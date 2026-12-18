@@ -34,6 +34,10 @@
 Відкрийте [issue на GitHub](https://github.com/NikoriakViktor/python-fundamentals/issues) або натисніть
 ✏️ угорі сторінки, щоб запропонувати виправлення.
 
-## Ліцензія
+## Ліцензія і цитування
 
-Текст — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.uk) (з посиланням на автора), код — MIT.
+Текст — за ліцензією [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.uk): можна використовувати з посиланням на автора (Viktor Nikoriak) і книгу. Код — MIT.
+
+```text
+Nikoriak, V. (2026). Основи Python. https://nikoriakviktor.github.io/python-fundamentals/
+```
