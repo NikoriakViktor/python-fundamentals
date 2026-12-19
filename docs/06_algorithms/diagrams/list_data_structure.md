@@ -9,13 +9,13 @@ graph TD
     subgraph ARRAY["Python list (Динамічний масив)"]
         direction LR
         B0["ptr[0]→42"] --- B1["ptr[1]→'hi'"] --- B2["ptr[2]→True"] --- B3["ptr[3]→[...]"]
-        style ARRAY fill:#e8f4fd,stroke:#2196F3
+        style ARRAY fill:#e8f4fd,stroke:#2196F3,color:#1a1a1a
     end
 
     subgraph LINKED["Зв'язний список (Вузли в RAM)"]
         direction LR
         N1["Node\ndata=10\nnext→"] --> N2["Node\ndata=20\nnext→"] --> N3["Node\ndata=30\nnext=None"]
-        style LINKED fill:#fef3e2,stroke:#FF9800
+        style LINKED fill:#fef3e2,stroke:#FF9800,color:#1a1a1a
     end
 
     ARRAY --- |"O(1) доступ\nO(n) insert"| A_LABEL[" "]
@@ -38,7 +38,7 @@ flowchart LR
 
     subgraph AFTER["Після вставки X між A і B"]
         A2["Node A\nnext→"] --> X2["Node X\nnext→"] --> B2["Node B\nnext=None"]
-        style X2 fill:#c8e6c9,stroke:#4CAF50
+        style X2 fill:#c8e6c9,stroke:#4CAF50,color:#1a1a1a
     end
 
     BEFORE -->|"1. new_node = Node(X)\n2. new_node.next = B\n3. A.next = new_node"| AFTER
@@ -62,7 +62,7 @@ flowchart TD
     subgraph AFTER["Після видалення B"]
         A2["Node A\nnext→"] --> C2["Node C\nnext=None"]
         B2["Node B 🗑️\n(ізольований → GC)"]
-        style B2 fill:#ffcdd2,stroke:#f44336
+        style B2 fill:#ffcdd2,stroke:#f44336,color:#1a1a1a
     end
 
     BEFORE -->|"A.next = C\n(обхідний шлях)"| AFTER
@@ -100,8 +100,8 @@ graph TB
     CONTRACT -->|"делегує до"| SECRET
     CLIENT -.->|"❌ НЕ ЗНАЄ"| SECRET
 
-    style CONTRACT fill:#e8f5e9,stroke:#4CAF50
-    style SECRET fill:#ffebee,stroke:#f44336
+    style CONTRACT fill:#e8f5e9,stroke:#4CAF50,color:#1a1a1a
+    style SECRET fill:#ffebee,stroke:#f44336,color:#1a1a1a
 ```
 
 **Принцип:** Змінити реалізацію (масив → дерево → хеш) — клієнтський код не зламається.
@@ -148,7 +148,7 @@ flowchart TD
     subgraph STACK_STATE["Стан стека після push(A), push(B), push(C)"]
         direction TB
         TOP["⬆️ top"] --> NC["Node C\nnext→"] --> NB["Node B\nnext→"] --> NA["Node A\nnext=None"]
-        style NC fill:#c8e6c9,stroke:#4CAF50
+        style NC fill:#c8e6c9,stroke:#4CAF50,color:#1a1a1a
     end
 
     subgraph POP["pop() — O(1)"]
@@ -212,8 +212,8 @@ graph LR
     N2 -->|prev| N1
     N1 -->|prev| SH
 
-    style SH fill:#eeeeee,stroke:#9E9E9E
-    style ST fill:#eeeeee,stroke:#9E9E9E
+    style SH fill:#eeeeee,stroke:#9E9E9E,color:#1a1a1a
+    style ST fill:#eeeeee,stroke:#9E9E9E,color:#1a1a1a
 ```
 
 **Sentinel (dummy) усуває граничні випадки:**
@@ -275,9 +275,9 @@ graph TB
         STRUCT["Структура даних\n__iter__()"] -->|"yield data"| GEN["Генератор\n(приховує Node)"] -->|"next()"| CL["for x in obj"]
     end
 
-    style ADAPTER fill:#e8f5e9,stroke:#4CAF50
-    style VISITOR fill:#e8eaf6,stroke:#3F51B5
-    style ITERATOR fill:#fff3e0,stroke:#FF9800
+    style ADAPTER fill:#e8f5e9,stroke:#4CAF50,color:#1a1a1a
+    style VISITOR fill:#e8eaf6,stroke:#3F51B5,color:#1a1a1a
+    style ITERATOR fill:#fff3e0,stroke:#FF9800,color:#1a1a1a
 ```
 
 ---
@@ -327,9 +327,9 @@ flowchart TD
     SLL -->|"maxlen="| CIRC["Кільцевий буфер\ncollections.deque(maxlen=N)"]
     DLL -->|"optimized in C"| DEQUE["collections.deque"]
 
-    style NODE fill:#fff9c4,stroke:#FFC107,stroke-width:2px
-    style BST fill:#fce4ec,stroke:#E91E63
-    style DEQUE fill:#e8f5e9,stroke:#4CAF50
+    style NODE fill:#fff9c4,stroke:#FFC107,stroke-width:2px,color:#1a1a1a
+    style BST fill:#fce4ec,stroke:#E91E63,color:#1a1a1a
+    style DEQUE fill:#e8f5e9,stroke:#4CAF50,color:#1a1a1a
 ```
 
 **Головний інсайт:** Розуміння Node → розуміння будь-якої нелінійної структури даних.
