@@ -1,5 +1,7 @@
 # Схема роботи контекстного менеджера
 
+Що саме робить Python, коли бачить `with manager as resource:`, — і в якій точці вирішується, полетить виняток далі чи буде придушений? Схема відповідає на це по кроках, а код до кожного кроку — у розділі [«Контекстні менеджери»](07_context_managers.ipynb).
+
 ## Візуальна модель виконання (`with`)
 
 ```mermaid
@@ -14,17 +16,34 @@ flowchart TD
 
     F --> G{Чи виник виняток?}
 
-    G -- Ні --> H["manager.__exit__ без помилки"]
-    G -- Так --> I["manager.__exit__ з помилкою"]
+    G -- ні --> H["manager.__exit__ без помилки"]
+    G -- так --> I["manager.__exit__ з помилкою"]
 
     I --> J{exit повернув True?}
 
-    J -- Так --> K[Виняток пригнічено]
-    J -- Ні --> L[Виняток передається далі]
+    J -- так --> K[Виняток пригнічено]
+    J -- ні --> L[Виняток передається далі]
 
     H --> M[Кінець]
     K --> M
     L --> M
+
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class A,B,C,D,E,F,M step;
+    class G,J decision;
+    class H,K success;
+    class L error;
+    class I warning;
 ```
 
 ---
+
+## Документація Python
+
+- [The `with` statement](https://docs.python.org/3/reference/compound_stmts.html#the-with-statement) — ті самі кроки словами: `__enter__`, тіло, `__exit__` з інформацією про виняток.
+- [With Statement Context Managers](https://docs.python.org/3/reference/datamodel.html#context-managers) — що означає `True` або `False` з `__exit__`.
+- [`contextlib`](https://docs.python.org/3/library/contextlib.html) — готові менеджери стандартної бібліотеки, зокрема `suppress` (гілка «виняток пригнічено»).

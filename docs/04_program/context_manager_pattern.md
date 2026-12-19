@@ -8,6 +8,8 @@
 
 **Проблема.** Відкрили файл чи транзакцію — і посередині стався виняток. Хто закриє файл? Хто відкотить половинчасті зміни?
 
+**Питання.** Як зробити, щоб прибирання — закрити файл, відкотити зміни — відбувалося за **будь-якого** виходу з блоку і щоб про нього неможливо було забути?
+
 **Рішення.** Клас з `__enter__` і `__exit__`. Python **гарантує** виклик `__exit__` після блоку `with` — і після успіху, і після винятку.
 
 ```mermaid
@@ -53,21 +55,30 @@ sequenceDiagram
 items = [1, 2]
 with ListTransaction(items) as w:
     w.append(3)
-with ListTransaction(items) as w:
-    w.append(4)
-    raise ValueError("збій")
+try:
+    with ListTransaction(items) as w:
+        w.append(4)
+        raise ValueError("збій")
+except ValueError:
+    pass                      # __exit__ повернув False — виняток вилетів з with
 print(items)
 ```
 
 ```text
-COMMIT
-ROLLBACK: ValueError
+COMMIT: зміни зафіксовано
+ROLLBACK: помилка ValueError — оригінал збережено
 [1, 2, 3]
 ```
 
 **Що повертає `__exit__`.** `False` (або `None`) — виняток летить далі. `True` — виняток «з'їдено». Повертати `True` можна лише свідомо, як `contextlib.suppress`.
 
 **Де ще зустрінеш:** `with open(...)`, `with lock:`, `with session.begin():` у SQLAlchemy, `transaction.atomic()` у Django.
+
+## Документація Python
+
+- [`contextlib`](https://docs.python.org/3/library/contextlib.html) — `@contextmanager`, `suppress` і `ExitStack`: менеджер без власного класу.
+- [With Statement Context Managers](https://docs.python.org/3/reference/datamodel.html#context-managers) — протокол `__enter__` / `__exit__` і значення, яке повертає `__exit__`.
+- [The `with` statement](https://docs.python.org/3/reference/compound_stmts.html#the-with-statement) — у який `try...finally` Python розгортає `with`.
 
 ---
 

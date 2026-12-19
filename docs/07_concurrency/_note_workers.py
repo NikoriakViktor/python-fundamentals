@@ -13,7 +13,7 @@ def heavy_computation(x):
 
 
 def intense_math(x):
-    return sum(i * i for i in range(50_000))
+    return sum(i * i for i in range(1_500_000))
 
 
 def process_image_chunk(args):
@@ -23,8 +23,21 @@ def process_image_chunk(args):
 
 
 def convert_grayscale(image_id):
-    return sum(i * i for i in range(100_000))
+    return sum(i * i for i in range(2_000_000))
 
 
 def worker_task(x):
     return x ** 2
+
+
+def add_unsafe(shared, times):
+    """Збільшує спільне число без замка: прочитати, додати, записати."""
+    for _ in range(times):
+        shared.value += 1
+
+
+def add_safe(shared, times):
+    """Те саме, але кожне збільшення — під замком самого Value."""
+    for _ in range(times):
+        with shared.get_lock():
+            shared.value += 1
