@@ -79,8 +79,8 @@ flowchart LR
     before -->|"❌ O(n) зсув усіх елементів"| after
 
     classDef highlight fill:#FF6B6B,color:#fff
-    style before fill:#fff5f5
-    style after  fill:#fff5f5
+    style before fill:#fff5f5,color:#1a1a1a
+    style after  fill:#fff5f5,color:#1a1a1a
 ```
 
 ### Рішення: `deque.popleft()` — O(1)
