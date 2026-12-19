@@ -1,4 +1,4 @@
-# 🧠 Ієрархія пошуку атрибутів у Python (`__getattribute__`)
+# Ієрархія пошуку атрибутів у Python (`__getattribute__`)
 
 ## 🔍 Загальна ідея
 
@@ -12,20 +12,29 @@ obj.attr → Python запускає алгоритм пошуку
 
 ```mermaid
 flowchart TD
-    A[obj.attr] --> B{Data Descriptor?}
-    B -- Yes --> B1[call __get__]
-    B -- No --> C{instance dict has attr?}
-    C -- Yes --> C1[return value]
-    C -- No --> D{Non-data Descriptor?}
-    D -- Yes --> D1[call __get__]
-    D -- No --> E{class or MRO has attr?}
-    E -- Yes --> E1[return value]
-    E -- No --> F[AttributeError then getattr]
+    A["obj.attr"] --> B{"data-дескриптор<br>у класі?"}
+    B -- так --> B1["виклик __get__"]
+    B -- ні --> C{"attr є в<br>instance.__dict__?"}
+    C -- так --> C1["повернути значення"]
+    C -- ні --> D{"non-data<br>дескриптор?"}
+    D -- так --> D1["виклик __get__"]
+    D -- ні --> E{"attr є в класі<br>чи в MRO?"}
+    E -- так --> E1["повернути значення"]
+    E -- ні --> F["AttributeError,<br>потім __getattr__"]
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class A step;
+    class B,C,D,E decision;
+    class B1,C1,D1,E1 success;
+    class F error;
 ```
 
 ---
 
-# 🥇 1. Data Descriptor (найвищий пріоритет)
+## 🥇 1. Data-дескриптор (найвищий пріоритет)
 
 👉 Атрибут у класі має:
 
@@ -68,22 +77,30 @@ Data descriptor = повний контроль над атрибутом
 
 ---
 
-## 🔁 Візуалізація
+### 🔁 Візуалізація
 
 ---
 
 ```mermaid
 flowchart LR
-    A["obj.attr"] --> B["Data Descriptor"]
-    B --> C["call __get__"]
-    C --> D["Result"]
+    A["obj.attr"] --> B["data-дескриптор"]
+    B --> C["виклик __get__"]
+    C --> D["результат"]
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class A,C step;
+    class B warning;
+    class D success;
 ```
 
 ---
 
-# 🥈 2. instance.**dict**
+## 🥈 2. `instance.__dict__`
 
-👉 Якщо descriptor не знайдено:
+👉 Якщо data-дескриптора не знайдено:
 
 ```python
 a.__dict__['x']
@@ -113,17 +130,25 @@ instance.__dict__ = реальний стан об’єкта
 
 ---
 
-## 🔁 Візуалізація
+### 🔁 Візуалізація
 
 ```mermaid
 flowchart LR
-    A[obj.attr] --> B[instance.__dict__]
-    B --> C[Return value]
+    A["obj.attr"] --> B["instance.__dict__"]
+    B --> C["повернути значення"]
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class A step;
+    class B warning;
+    class C success;
 ```
 
 ---
 
-# 🥉 3. Non-data Descriptor
+## 🥉 3. Non-data дескриптор
 
 👉 Має тільки `__get__`, без `__set__`
 
@@ -159,24 +184,32 @@ print(a.method)  # → 100
 ### 🧠 Інсайт
 
 ```text
-Non-data descriptor можна перекрити instance значенням
+Non-data дескриптор можна перекрити значенням в instance.__dict__
 ```
 
 ---
 
-## 🔁 Візуалізація
+### 🔁 Візуалізація
 
 ```mermaid
 flowchart LR
-    A["obj.attr"] --> B["Non-data Descriptor"]
-    B --> C["call __get__"]
-    C --> D["Result"]
+    A["obj.attr"] --> B["non-data дескриптор"]
+    B --> C["виклик __get__"]
+    C --> D["результат"]
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class A,C step;
+    class B warning;
+    class D success;
 ```
 
 ---
 
 
-# 🏁 4. Class / MRO
+## 🏁 4. Клас і MRO
 
 👉 Якщо нічого не знайдено раніше:
 
@@ -193,22 +226,30 @@ print(a.x)
 ### 🧠 Інсайт
 
 ```text
-class.__dict__ = fallback рівень
+class.__dict__ = запасний рівень (fallback)
 ```
 
 ---
 
-## 🔁 Візуалізація
+### 🔁 Візуалізація
 
 ```mermaid
 flowchart LR
-    A[obj.attr] --> B[class / MRO]
-    B --> C[Return value]
+    A["obj.attr"] --> B["клас і MRO"]
+    B --> C["повернути значення"]
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class A step;
+    class B warning;
+    class C success;
 ```
 
 ---
 
-# 💀 5. **getattr** (останній шанс)
+## 💀 5. `__getattr__` (останній шанс)
 
 ```python
 class A:
@@ -218,49 +259,67 @@ class A:
 
 ---
 
-## 🔁 Візуалізація
+### 🔁 Візуалізація
 
 ```mermaid
 flowchart LR
-    A[AttributeError] --> B[__getattr__]
-    B --> C[Return fallback]
+    A["AttributeError"] --> B["__getattr__"]
+    B --> C["запасне значення"]
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class A error;
+    class B warning;
+    class C success;
 ```
 
 ---
 
-# 🔥 Повна ієрархія (компактно)
+## 🔥 Повна ієрархія (компактно)
 
 ```mermaid
 flowchart TD
-    A[obj.attr]
+    A["obj.attr"]
 
-    A --> B1[1. Data Descriptor]
-    B1 -->|yes| R1[__get__ → RETURN]
+    A --> B1["1. data-дескриптор"]
+    B1 -->|так| R1["__get__ → результат"]
 
-    B1 -->|no| B2[2. instance.__dict__]
-    B2 -->|yes| R2[RETURN]
+    B1 -->|ні| B2["2. instance.__dict__"]
+    B2 -->|так| R2["результат"]
 
-    B2 -->|no| B3[3. Non-data Descriptor]
-    B3 -->|yes| R3[__get__ → RETURN]
+    B2 -->|ні| B3["3. non-data дескриптор"]
+    B3 -->|так| R3["__get__ → результат"]
 
-    B3 -->|no| B4[4. class / MRO]
-    B4 -->|yes| R4[RETURN]
+    B3 -->|ні| B4["4. клас і MRO"]
+    B4 -->|так| R4["результат"]
 
-    B4 -->|no| B5[5. __getattr__]
-    B5 --> R5[RETURN or ERROR]
+    B4 -->|ні| B5["5. __getattr__"]
+    B5 --> R5["результат<br>або AttributeError"]
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class A step;
+    class B1,B2,B3,B4,B5 decision;
+    class R1,R2,R3,R4 success;
+    class R5 warning;
 ```
 
 ---
 
-# 🧠 Супер-мнемоніка
+## 🧠 Мнемоніка
 
 ```text
 CONTROL → INSTANCE → FLEX → DEFAULT → FALLBACK
+контроль → екземпляр → гнучкість → значення класу → запасний варіант
 ```
 
 ---
 
-# 💣 Ключовий експеримент
+## 💣 Ключовий експеримент
 
 ```python
 class A:
@@ -282,31 +341,41 @@ print(a.y)  # → 999
 
 ---
 
-# 🧠 Архітектурна модель
+## 🧠 Архітектурна модель
 
 ```mermaid
 flowchart TD
-    A[Access obj.attr]
+    A["доступ obj.attr"]
 
-    A --> B[Logic Layer]
-    B -->|Data Descriptor| C[Validation / Control]
+    A --> B["шар логіки"]
+    B -->|data-дескриптор| C["перевірка й контроль"]
 
-    A --> D[State Layer]
-    D -->|instance dict| E[Stored Data]
+    A --> D["шар стану"]
+    D -->|instance.__dict__| E["збережені дані"]
 
-    A --> F[Behavior Layer]
-    F -->|Non-data descriptor| G[Methods]
+    A --> F["шар поведінки"]
+    F -->|non-data дескриптор| G["методи"]
 
-    A --> H[Defaults]
-    H -->|class dict| I[Static Values]
+    A --> H["значення за замовчуванням"]
+    H -->|class.__dict__| I["атрибути класу"]
 
-    A --> J[Fallback]
-    J -->|__getattr__| K[Dynamic Handling]
+    A --> J["запасний шлях"]
+    J -->|__getattr__| K["динамічна обробка"]
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class A step;
+    class B,D,F,H,J decision;
+    class C warning;
+    class E,G,I success;
+    class K step;
 ```
 
 ---
 
 ```text
-Python спочатку шукає логіку (descriptor), потім стан (instance), потім поведінку і лише в кінці дефолти
+Python спочатку шукає логіку (дескриптор), потім стан (екземпляр), потім поведінку і лише в кінці значення за замовчуванням
 ```
 

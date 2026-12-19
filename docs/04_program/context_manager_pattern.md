@@ -53,15 +53,18 @@ sequenceDiagram
 items = [1, 2]
 with ListTransaction(items) as w:
     w.append(3)
-with ListTransaction(items) as w:
-    w.append(4)
-    raise ValueError("збій")
+try:
+    with ListTransaction(items) as w:
+        w.append(4)
+        raise ValueError("збій")
+except ValueError:
+    pass                      # __exit__ повернув False — виняток вилетів з with
 print(items)
 ```
 
 ```text
-COMMIT
-ROLLBACK: ValueError
+COMMIT: зміни зафіксовано
+ROLLBACK: помилка ValueError — оригінал збережено
 [1, 2, 3]
 ```
 
