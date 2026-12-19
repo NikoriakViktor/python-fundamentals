@@ -1,46 +1,25 @@
 """
-Допоміжні корутини для розділу «Asyncio»
-=======================================
-Цей файл вирішує проблему Windows + Jupyter:
+Допоміжні функції й корутини для розділу «asyncio»
+=================================================
+
+Jupyter і Colab уже мають запущений цикл подій, тому в клітинці ноутбука
+`asyncio.run(main())` завершиться помилкою
   RuntimeError: asyncio.run() cannot be called from a running event loop
 
-Jupyter вже запускає власний Event Loop. asyncio.run() не може запустити
-вкладений loop. Рішення: nest_asyncio або await безпосередньо в клітинці.
+У ноутбуці корутину запускають просто `await` на верхньому рівні клітинки:
 
-Використання в notebook:
-  from _coroutines import run, *
+    await main()
 
-  # Замість asyncio.run(main()):
-  await main()           # ← просто await, без asyncio.run()
-  # або:
-  run(main())            # ← run() з nest_asyncio підтримкою
+У звичайному .py-скрипті циклу подій ще немає, тож там пишуть:
+
+    asyncio.run(main())
+
+Функції для пулу процесів (наприклад, heavy_sync_math) лежать тут, а не в
+ноутбуці: процес-працівник мусить мати змогу їх імпортувати.
 """
 import asyncio
+import concurrent.futures
 import time
-from typing import Any, Coroutine
-
-# ── Jupyter-сумісний runner ──────────────────────────────────────────────────
-def run(coro: Coroutine) -> Any:
-    """
-    Запускає корутину у будь-якому середовищі:
-    - Jupyter (запущений loop) → nest_asyncio або get_event_loop().run_until_complete
-    - Звичайний Python script → asyncio.run()
-    """
-    try:
-        loop = asyncio.get_running_loop()
-        # Ми всередині запущеного loop (Jupyter) → використовуємо nest_asyncio
-        try:
-            import nest_asyncio
-            nest_asyncio.apply()
-            return loop.run_until_complete(coro)
-        except ImportError:
-            # Fallback: повертаємо coroutine — треба await у клітинці
-            print("Встанови nest_asyncio: pip install nest_asyncio")
-            print("Або використовуй 'await' замість 'run()'")
-            return coro
-    except RuntimeError:
-        # Немає запущеного loop (звичайний Python) → asyncio.run()
-        return asyncio.run(coro)
 
 
 # ── Coroutine Lifecycle ───────────────────────────────────────────────────────
@@ -48,7 +27,7 @@ def run(coro: Coroutine) -> Any:
 async def fetch_data_demo():
     """Базова корутина для демонстрації lifecycle."""
     print("Starting...")
-    await asyncio.sleep(1)
+    await asyncio.sleep(0.5)
     print("Finished")
     return "data"
 
@@ -71,14 +50,14 @@ async def lifecycle_demo():
 async def background_task_broken():
     """⛔ НЕПРАВИЛЬНО: time.sleep блокує Event Loop."""
     print("[TASK] Started (blocking!)")
-    time.sleep(3)
+    time.sleep(1.5)
     print("[TASK] Finished")
 
 
 async def background_task_correct():
     """✅ ПРАВИЛЬНО: await asyncio.sleep звільняє Event Loop."""
     print("[TASK] Started (async!)")
-    await asyncio.sleep(3)
+    await asyncio.sleep(1.5)
     print("[TASK] Finished")
 
 
@@ -99,7 +78,7 @@ async def blocking_demo():
 async def nonblocking_demo():
     """Показує кооперативне виконання через await."""
     print("З await asyncio.sleep (CORRECT):")
-    await asyncio.gather(background_task_correct(), health_ping(6))
+    await asyncio.gather(background_task_correct(), health_ping(4))
 
 
 # ── asyncio.gather ───────────────────────────────────────────────────────────
@@ -156,8 +135,8 @@ async def risky_operation(op_id: int):
 
 
 async def safe_gather_demo():
-    """Правильна обробка виняток у Tasks."""
-    print("=== Обробка виняток у Tasks ===")
+    """Правильна обробка винятків у Tasks."""
+    print("=== Обробка винятків у Tasks ===")
     tasks = [asyncio.create_task(risky_operation(i)) for i in range(4)]
     results = await asyncio.gather(*tasks, return_exceptions=True)
 
@@ -208,11 +187,6 @@ async def connection_pool_demo():
 
 # ── run_in_executor ───────────────────────────────────────────────────────────
 
-import concurrent.futures
-
-_process_pool = concurrent.futures.ProcessPoolExecutor(max_workers=2)
-
-
 def heavy_sync_math(n: int = 3_000_000) -> int:
     """CPU-bound синхронна функція."""
     return sum(i * i for i in range(n))
@@ -231,7 +205,8 @@ async def cpu_fixed_demo():
     """✅ CPU-bound в ProcessPoolExecutor — loop вільний."""
     print("[MATH] CPU loop у ProcessPool (CORRECT)...")
     t0 = time.perf_counter()
-    loop = asyncio.get_event_loop()
-    result = await loop.run_in_executor(_process_pool, heavy_sync_math, 3_000_000)
+    loop = asyncio.get_running_loop()
+    with concurrent.futures.ProcessPoolExecutor(max_workers=2) as pool:
+        result = await loop.run_in_executor(pool, heavy_sync_math, 3_000_000)
     print(f"[MATH] Done: {time.perf_counter()-t0:.2f}s — Event Loop був вільним!")
     return result
