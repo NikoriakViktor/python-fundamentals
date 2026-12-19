@@ -1,5 +1,7 @@
 # Схема роботи контекстного менеджера
 
+Що саме робить Python, коли бачить `with manager as resource:`, — і в якій точці вирішується, полетить виняток далі чи буде придушений? Схема відповідає на це по кроках, а код до кожного кроку — у розділі [«Контекстні менеджери»](07_context_managers.ipynb).
+
 ## Візуальна модель виконання (`with`)
 
 ```mermaid
@@ -39,3 +41,9 @@ flowchart TD
 ```
 
 ---
+
+## Документація Python
+
+- [The `with` statement](https://docs.python.org/3/reference/compound_stmts.html#the-with-statement) — ті самі кроки словами: `__enter__`, тіло, `__exit__` з інформацією про виняток.
+- [With Statement Context Managers](https://docs.python.org/3/reference/datamodel.html#context-managers) — що означає `True` або `False` з `__exit__`.
+- [`contextlib`](https://docs.python.org/3/library/contextlib.html) — готові менеджери стандартної бібліотеки, зокрема `suppress` (гілка «виняток пригнічено»).
