@@ -52,6 +52,8 @@ nav = ["nav:", "  - \"← nikoriak.dev\": https://nikoriak.dev/", "  - Про к
 if cfg["parts"]:
     for label, d in cfg["parts"]:
         nav.append(f'  - "{label}":'); nav += entries(docs / d, 4)
+        if (docs / "practice" / d).is_dir():   # practice goes right after the theory of its part
+            nav.append('    - "Практика":'); nav += entries(docs / "practice" / d, 6)
 else:
     nav += [l for l in entries(docs, 2) if not l.strip().startswith("- index.md")]
 repo = root.name
