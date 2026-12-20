@@ -8936,7 +8936,7 @@
 </tbody>
 </table>
 <blockquote>
-<p><strong>Де взяти дані.</strong> CSV на 1 млн рядків (127 MB) не входить до репозиторію книги. Код проєкту (<code>projects/ecommerce_analytics/core/data_loader.py</code>) і ця глава читають його з <code>projects/ecommerce_analytics/data/amazon_ecommerce_1M.csv</code> — поклади файл туди перед запуском.</p>
+<p><strong>Звідки дані.</strong> Датасет <a href="https://www.kaggle.com/datasets/sharmajicoder/amazon-e-commerce">«Amazon E-commerce» на Kaggle</a> (ліцензія MIT) — синтетичний: його згенерували так, щоб він поводився як справжній маркетплейс, тому не дивуйся, якщо H&amp;M там продає смартфони. У репозиторій книги CSV не входить (127 MB): наступна клітинка сама завантажить його з Kaggle при першому запуску — і в Colab, і локально. Реєстрація на Kaggle не потрібна.</p>
 </blockquote>
 </div>
 </div>
@@ -8952,19 +8952,37 @@
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Завантажуємо датасет</span>
 <span class="c1"># 1M рядків — для навчання беремо перші 200k (швидше, але репрезентативно)</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="n">REPO_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>          <span class="c1"># ноутбук лежить у docs/05_oop/</span>
 
-<span class="n">DATA_FILE</span> <span class="o">=</span> <span class="n">REPO_DIR</span> <span class="o">/</span> <span class="s2">"projects"</span> <span class="o">/</span> <span class="s2">"ecommerce_analytics"</span> <span class="o">/</span> <span class="s2">"data"</span> <span class="o">/</span> <span class="s2">"amazon_ecommerce_1M.csv"</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">KAGGLE_URL</span> <span class="o">=</span> <span class="s2">"https://www.kaggle.com/api/v1/datasets/download/sharmajicoder/amazon-e-commerce"</span>
+
+<span class="n">REPO_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="k">if</span> <span class="p">(</span><span class="n">REPO_DIR</span> <span class="o">/</span> <span class="s2">"projects"</span> <span class="o">/</span> <span class="s2">"ecommerce_analytics"</span><span class="p">)</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>   <span class="c1"># ноутбук відкрито з репозиторію книги</span>
+    <span class="n">DATA_DIR</span> <span class="o">=</span> <span class="n">REPO_DIR</span> <span class="o">/</span> <span class="s2">"projects"</span> <span class="o">/</span> <span class="s2">"ecommerce_analytics"</span> <span class="o">/</span> <span class="s2">"data"</span>
+<span class="k">else</span><span class="p">:</span>                                                          <span class="c1"># Colab або будь-яка інша папка</span>
+    <span class="n">DATA_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"data"</span>
+<span class="n">DATA_FILE</span> <span class="o">=</span> <span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"amazon_ecommerce_1M.csv"</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="n">DATA_FILE</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+    <span class="n">DATA_DIR</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Файлу ще немає — завантажуємо з Kaggle (zip ≈ 40 MB) ..."</span><span class="p">)</span>
+    <span class="n">zip_path</span> <span class="o">=</span> <span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"amazon-e-commerce.zip"</span>
+    <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span><span class="n">KAGGLE_URL</span><span class="p">,</span> <span class="n">zip_path</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">zip_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">archive</span><span class="p">:</span>
+        <span class="n">archive</span><span class="o">.</span><span class="n">extract</span><span class="p">(</span><span class="n">DATA_FILE</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">DATA_DIR</span><span class="p">)</span>
+    <span class="n">zip_path</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>
 
 <span class="n">SAMPLE_SIZE</span> <span class="o">=</span> <span class="mi">200_000</span>  <span class="c1"># збільш до None щоб завантажити всі 1M рядків</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Читаємо: </span><span class="si">{</span><span class="n">DATA_FILE</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">REPO_DIR</span><span class="p">)</span><span class="si">}</span><span class="s1"> ...'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Читаємо: </span><span class="si">{</span><span class="n">DATA_FILE</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1"> (</span><span class="si">{</span><span class="n">DATA_FILE</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="s1">.0f</span><span class="si">}</span><span class="s1"> MB) ...'</span><span class="p">)</span>
 <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">DATA_FILE</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s1">'purchase_date'</span><span class="p">],</span> <span class="n">nrows</span><span class="o">=</span><span class="n">SAMPLE_SIZE</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Завантажено: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1"> рядків × </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span><span class="si">}</span><span class="s1"> стовпців'</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Память: </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">memory_usage</span><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1"> MB'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Пам</span><span class="se">\'</span><span class="s1">ять: </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">memory_usage</span><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="o">**</span><span class="mi">2</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1"> MB'</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -8977,15 +8995,16 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Читаємо: projects/ecommerce_analytics/data/amazon_ecommerce_1M.csv ...
+<pre>Файлу ще немає — завантажуємо з Kaggle (zip ≈ 40 MB) ...
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Завантажено: 200,000 рядків × 20 стовпців
-Память: 42.1 MB
+<pre>Читаємо: amazon_ecommerce_1M.csv (127 MB) ...
+Завантажено: 200,000 рядків × 20 стовпців
+Пам'ять: 42.1 MB
 </pre>
 </div>
 </div>
@@ -9537,13 +9556,7 @@ Name: count, dtype: int64
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Запускаємо пайплайн:
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  ✓ filter_delivered          →  58,635 рядків
+  ✓ filter_delivered          →  58,635 рядків
   ✓ add_revenue_band          →  58,635 рядків
   ✓ add_is_late               →  58,635 рядків
   ✓ add_discount_tier         →  58,635 рядків
@@ -9771,7 +9784,7 @@ Name: count, dtype: int64
 <pre>=== Виклик з декораторами ===
 [LOG]   avg_order_value_v2(df з 200,000 рядків) ...
 [LOG]   → 10013.19
-[TIMER] avg_order_value_v2             17.9 ms
+[TIMER] avg_order_value_v2             13.3 ms
 
 [TIMER] return_rate_v2                 0.2 ms
 </pre>
@@ -9906,16 +9919,16 @@ Name: count, dtype: int64
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>=== Amazon India — 200k — KPI Summary ===
-  Записів:             200,000
-  Виручка:          ₹ 587,123,645
-</pre>
+<pre>=== Amazon India — 200k — KPI Summary ===</pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  Середній чек:     ₹   10,013.19
+<pre>
+  Записів:             200,000
+  Виручка:          ₹ 587,123,645
+  Середній чек:     ₹   10,013.19
   Ставка повернень:       11.7%
 </pre>
 </div>
@@ -10200,30 +10213,12 @@ date_range = 2024-03-31 – 2026-03-31
 <pre>=== Sales Analysis ===
   Записів:             200,000
   Дати:              2024-03-31 – 2026-03-31
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  Виручка:          ₹ 587,123,645
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  Середній чек:     ₹   10,013.19
+  Виручка:          ₹ 587,123,645
+  Середній чек:     ₹   10,013.19
   Ставка повернень:       11.7%
 
   Виручка по категоріях:
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>    Electronics     ₹ 388,071,940
+    Electronics     ₹ 388,071,940
     Home            ₹  90,559,727
     Sports          ₹  67,237,953
     Beauty          ₹  22,239,549
@@ -10319,24 +10314,18 @@ Name: count, dtype: int64
 <pre>=== Return Analysis ===
   Записів:             200,000
   Дати:              2024-03-31 – 2026-03-31
-  Виручка:          ₹ 587,123,645
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  Середній чек:     ₹   10,013.19
+<pre>  Виручка:          ₹ 587,123,645
+  Середній чек:     ₹   10,013.19
   Ставка повернень:       11.7%
 
   Ставки повернень по категоріях:
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>    Clothing        11.9%
+    Clothing        11.9%
     Sports          11.8%
     Beauty          11.8%
     Home            11.7%
@@ -10568,24 +10557,12 @@ S2753      265373.0        0.097        4.02
 === Amazon India — Analytics/Sales ===
   Записів:             200,000
   Дати:              2024-03-31 – 2026-03-31
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  Виручка:          ₹ 587,123,645
+  Виручка:          ₹ 587,123,645
   Середній чек:     ₹   10,013.19
   Ставка повернень:       11.7%
 
   Виручка по категоріях:
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>    Electronics     ₹ 388,071,940
+    Electronics     ₹ 388,071,940
     Home            ₹  90,559,727
     Sports          ₹  67,237,953
     Beauty          ₹  22,239,549
@@ -10601,7 +10578,13 @@ S2753      265373.0        0.097        4.02
     Electronics     11.4%
 
   Топ-5 продавців:
-    S6505        ₹     302,280
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>    S6505        ₹     302,280
     S6001        ₹     279,337
     S7515        ₹     278,729
     S6608        ₹     265,797
@@ -10609,13 +10592,7 @@ S2753      265373.0        0.097        4.02
 =======================================================
 
 KPI dict (для дашборду):
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  total_revenue             587123645.02
+  total_revenue             587123645.02
   avg_order_value           10013.19
   return_rate               0.1171
   top_category              Electronics
@@ -10752,7 +10729,13 @@ KPI dict (для дашборду):
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>[DataLoader] Завантажено: 200,000 рядків
-[DataLoader] Аналіз завершено успішно
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[DataLoader] Аналіз завершено успішно
 [DataLoader] Ресурси вивільнено
 
 KPI:
