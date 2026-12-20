@@ -7,6 +7,8 @@ data_loader.py — завантаження та фільтрація катал
   Вони не змішуються.
 """
 
+import urllib.request
+import zipfile
 from pathlib import Path
 
 import pandas as pd
@@ -14,6 +16,21 @@ import streamlit as st
 
 # Шлях до CSV — на рівень вище від цієї папки
 DATA_PATH = Path(__file__).parent.parent / "data" / "amazon_ecommerce_1M.csv"
+
+# Датасет «Amazon E-commerce» (Kaggle, MIT, синтетичний); у репозиторій не входить
+KAGGLE_URL = "https://www.kaggle.com/api/v1/datasets/download/sharmajicoder/amazon-e-commerce"
+
+
+def ensure_data(path: Path = DATA_PATH) -> Path:
+    """Завантажує CSV з Kaggle, якщо його ще немає на диску (zip ≈ 40 MB)."""
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        zip_path = path.with_suffix(".zip")
+        urllib.request.urlretrieve(KAGGLE_URL, zip_path)
+        with zipfile.ZipFile(zip_path) as archive:
+            archive.extract(path.name, path.parent)
+        zip_path.unlink()
+    return path
 
 # Тільки потрібні для каталогу колонки.
 # 1M рядків × 20 колонок → 1M рядків × 13 колонок = менше пам'яті.
@@ -43,7 +60,7 @@ def load_catalog() -> pd.DataFrame:
     Не завантажуємо всі 1M рядків у пам'ять без потреби:
     usecols зчитує тільки вказані колонки вже під час парсингу CSV.
     """
-    df = pd.read_csv(DATA_PATH, usecols=CATALOG_COLS)
+    df = pd.read_csv(ensure_data(), usecols=CATALOG_COLS)
     # Округлюємо числа для чистішого відображення
     df["final_price"] = df["final_price"].round(0).astype(int)
     df["price"]       = df["price"].round(0).astype(int)

@@ -5,6 +5,7 @@ import time
 
 sys.path.append(str(Path(__file__).parent.parent))
 
+from core.data_loader import ensure_data
 from core.analyzer import (
     DataLoader,
     METRIC_REGISTRY,
@@ -552,7 +553,7 @@ df[df['delivery_status'] == 'Delivered']
 # RUN
 # ─────────────────────────
 
-with DataLoader(DATA_PATH) as (sales, returns):
+with DataLoader(ensure_data(DATA_PATH)) as (sales, returns):
 
     controller = AnalyzerController(sales, returns)
 
