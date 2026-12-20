@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Що саме запускає твій код</title>
+<meta name="description" content="Інтерактивна схема: що відбувається між файлом hello.py і виводом на екран — термінал, PATH, інтерпретатор, байткод, sys.path, venv, pip, Jupyter-кернел і Colab.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Paths in this flow come from a real run on Linux (Python 3.12) in a folder hello_project;
+   the beginning of the path to that folder is shortened to «…». Windows paths are labelled.
+   ===================================================================== */
+const DATA = {
+  title: `Що саме запускає твій <span class="hl">код</span>`,
+  subtitle: `Анна, термінал, PATH, інтерпретатор, venv, pip, кернел: шлях від <code>hello.py</code> до екрана · <a href="https://nikoriak.dev/python-fundamentals/01_start/python_mental_model/">розділ у книзі «Основи Python»</a>`,
+  canvas: {w: 960, h: 1080},
+  kinds: {
+    you:   {fill: "#fff2e7", stroke: "#f08a45"},
+    tool:  {fill: "#e9f1ff", stroke: "#4b86f0"},
+    jup:   {fill: "#e4f6fb", stroke: "#1f9fbf"},
+    colab: {fill: "#fdf4d6", stroke: "#d4ad2e"},
+    py:    {fill: "#e6f8ee", stroke: "#27a564"},
+    eng:   {fill: "#f2ecff", stroke: "#8b5cf6"},
+    lib:   {fill: "#e3f6f2", stroke: "#14a38b"},
+    pip:   {fill: "#eceeff", stroke: "#5b63d6"},
+    out:   {fill: "#e6f8ee", stroke: "#1f9d55"},
+    err:   {fill: "#ffebee", stroke: "#e5484d"},
+    dec:   {fill: "#fff8db", stroke: "#e0b000"},
+  },
+  colors: {flow: "#2f6df0", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Шлях коду до виконання"], ["ok", false, "Успіх: модуль знайдено, вивід"], ["bad", false, "Помилка"],
+           ["back", true, "Результат повертається в ноутбук"], ["rel", true, "«містить» або «інший варіант»"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Що відбувається між файлом і екраном?",
+    html: `<p>Анна встановила бібліотеку, а <code>import</code> каже <code>ModuleNotFoundError</code>. Щоб зрозуміти чому, пройди шлях її коду.</p><p>Натисни на <b>будь-який блок</b>, щоб дізнатися, що це таке, — простими словами, з командою, яку можна запустити.</p><p>Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі).</p>`,
+    example: `Проєкт Анни <code>hello_project</code> з файлом <code>hello.py</code> і віртуальним середовищем <code>.venv</code>. Усі шляхи й виводи — зі справжнього запуску на Linux (Python 3.12); початок шляху до папки скорочено до <code>…</code>.`,
+  },
+  nodes: {
+  you:    {x: 340, y: 16,  w: 240, h: 62, kind: "you",  emoji: "🧑‍💻", title: "Анна · hello.py", sub: "текст програми у файлі"},
+  ide:    {x: 20,  y: 118, w: 250, h: 62, kind: "tool", emoji: "🧰", title: "Редактор / IDE", sub: "PyCharm, VS Code: кнопка ▶"},
+  term:   {x: 340, y: 118, w: 240, h: 62, kind: "tool", emoji: "⌨️", title: "Термінал", sub: "команда python hello.py"},
+  nb:     {x: 670, y: 118, w: 250, h: 62, kind: "jup",  emoji: "📓", title: "Ноутбук у браузері", sub: "клітинки й вивід під ними"},
+  path:   {x: 345, y: 212, w: 230, h: 92, kind: "dec",  emoji: "❓", title: "PATH", sub: "який файл python?", diamond: true},
+  server: {x: 670, y: 218, w: 250, h: 62, kind: "jup",  emoji: "🖥️", title: "Jupyter Server", sub: "відкриває .ipynb, запускає кернели"},
+  kspec:  {x: 670, y: 318, w: 250, h: 62, kind: "jup",  emoji: "🗂️", title: "kernelspec", sub: "kernel.json: який python запустити"},
+  venv:   {x: 20,  y: 418, w: 250, h: 62, kind: "py",   emoji: "📁", title: ".venv — середовище", sub: "папка: свій python + свої пакети"},
+  interp: {x: 330, y: 412, w: 260, h: 74, kind: "py",   emoji: "🐍", title: "Інтерпретатор python", sub: "конкретний файл: .venv/bin/python<br>або .venv\\Scripts\\python.exe"},
+  kernel: {x: 670, y: 418, w: 250, h: 62, kind: "jup",  emoji: "⚙️", title: "Кернел (kernel)", sub: "окремий процес, тримає змінні"},
+  comp:   {x: 340, y: 530, w: 240, h: 62, kind: "eng",  emoji: "🔧", title: "Компілятор", sub: "текст → байткод"},
+  colab:  {x: 670, y: 530, w: 250, h: 62, kind: "colab", emoji: "☁️", title: "Colab", sub: "кернел на машині Google"},
+  pvm:    {x: 340, y: 630, w: 240, h: 62, kind: "eng",  emoji: "🏭", title: "Віртуальна машина", sub: "PVM · виконує байткод"},
+  out:    {x: 670, y: 630, w: 250, h: 62, kind: "out",  emoji: "🖥️", title: "Вивід на екран", sub: "термінал, вікно Run, під клітинкою"},
+  imp:    {x: 330, y: 726, w: 260, h: 96, kind: "dec",  emoji: "❓", title: "import", sub: "шукає в папках sys.path", diamond: true},
+  err:    {x: 670, y: 742, w: 250, h: 62, kind: "err",  emoji: "❌", title: "ModuleNotFoundError", sub: "модуля немає в sys.path"},
+  site:   {x: 20,  y: 866, w: 250, h: 62, kind: "lib",  emoji: "📦", title: "site-packages", sub: "бібліотеки саме цього python"},
+  stdlib: {x: 340, y: 866, w: 240, h: 62, kind: "lib",  emoji: "📚", title: "Стандартна бібліотека", sub: "statistics, json… — разом з Python"},
+  pip:    {x: 20,  y: 990, w: 250, h: 62, kind: "pip",  emoji: "📥", title: "pip", sub: "ставить пакет у свій site-packages"},
+  },
+  edges: {
+  you_ide:   {from: "you.l",  to: "ide.t",  kind: "flow"},
+  you_term:  {from: "you.b",  to: "term.t", kind: "flow"},
+  you_nb:    {from: "you.r",  to: "nb.t",   kind: "flow"},
+  term_path: {from: "term.b", to: "path.t", kind: "flow"},
+  path_int:  {from: "path.b", to: "interp.t", kind: "flow", label: "перший знайдений", lt: .5},
+  ide_int:   {from: "ide.r@.5", to: "interp.l@.3", kind: "flow", via: [[300, 149], [300, 434]], label: "вибраний python", lx: 300, ly: 300},
+  venv_int:  {from: "venv.r", to: "interp.l@.78", kind: "rel", label: "містить", lx: 300, ly: 490},
+  venv_site: {from: "venv.b@.3", to: "site.t@.3", kind: "rel", label: "містить", lx: 95, ly: 670},
+  nb_server: {from: "nb.b",   to: "server.t", kind: "flow"},
+  server_ks: {from: "server.b", to: "kspec.t", kind: "flow"},
+  ks_kernel: {from: "kspec.b", to: "kernel.t", kind: "flow"},
+  kernel_int:{from: "kernel.l", to: "interp.r", kind: "flow", label: "запускає"},
+  kernel_colab: {from: "kernel.b", to: "colab.t", kind: "rel", label: "або в хмарі"},
+  int_comp:  {from: "interp.b", to: "comp.t", kind: "flow"},
+  comp_pvm:  {from: "comp.b", to: "pvm.t", kind: "flow", label: "байткод"},
+  pvm_out:   {from: "pvm.r",  to: "out.l", kind: "ok", label: "print"},
+  pvm_imp:   {from: "pvm.b",  to: "imp.t", kind: "flow"},
+  imp_std:   {from: "imp.b",  to: "stdlib.t", kind: "ok", label: "знайшов"},
+  imp_site:  {from: "imp.l",  to: "site.t@.75", kind: "ok", label: "знайшов"},
+  imp_err:   {from: "imp.r",  to: "err.l", kind: "bad", label: "немає"},
+  pip_site:  {from: "pip.t",  to: "site.b", kind: "flow", label: "install"},
+  out_nb:    {from: "out.r",  to: "nb.r", kind: "back", via: [[946, 661], [946, 149]], label: "під клітинку", lx: 946, ly: 400},
+  },
+  info: {
+  you: {badge: "Код Анни", text: `<p>Файл Анни <code>hello.py</code> — звичайний текст. Його можна відкрити навіть Блокнотом. Сам по собі він нічого не робить: щоб код виконався, його має прочитати програма — <b>інтерпретатор Python</b>.</p><p>Дійти до інтерпретатора можна трьома дорогами: кнопкою ▶ у редакторі, командою в терміналі або клітинкою ноутбука. Схема показує всі три.</p>`,
+    code: `<span class="cm"># hello.py</span>\nimport statistics\n\nprices = [120, 90, 150]\nprint("Середня ціна:", statistics.mean(prices))`,
+    tip: `«Запустити файл» означає «попросити інтерпретатор прочитати цей текст і виконати його».`},
+  ide: {badge: "Редактор", text: `<p><b>IDE</b> (PyCharm, VS Code) — редактор з підказками, підсвіткою й дебагером. Код вона <b>не виконує</b>.</p><p>Коли ти тиснеш ▶, IDE запускає <b>вибраний у налаштуваннях</b> інтерпретатор — конкретний файл — і передає йому шлях до твого файлу. PATH тут не потрібен: IDE знає повний шлях.</p>`,
+    lbl: "так виглядає команда, яку IDE запускає за тебе (приклад)",
+    code: `…/hello_project/.venv/bin/python …/hello_project/hello.py`,
+    tip: `Де вибрати інтерпретатор: PyCharm — у правому нижньому куті вікна; VS Code — палітра команд → <b>Python: Select Interpreter</b>.`},
+  term: {badge: "Термінал", text: `<p><b>Термінал</b> — вікно, у якому ти пишеш команди текстом. Усередині працює <b>оболонка</b> (shell): bash або zsh на macOS/Linux, PowerShell на Windows. Вона читає команду й запускає потрібну програму.</p><p>Команда <code>python hello.py</code> означає: «знайди програму з назвою <code>python</code> і передай їй файл <code>hello.py</code>».</p>`,
+    code: `python hello.py      <span class="cm"># Windows</span>\npython3 hello.py     <span class="cm"># macOS / Linux без активованого venv</span>`,
+    tip: `<code>(.venv)</code> на початку рядка означає, що venv активовано: <code>python</code> знайдеться всередині <code>.venv</code>.`},
+  path: {badge: "Пошук програми", text: `<p><b>PATH</b> — змінна середовища: список папок, у яких оболонка шукає програми за назвою. Папки розділені <code>:</code> (на Windows — <code>;</code>).</p><p>Оболонка перебирає папки <b>зліва направо</b> і запускає перший знайдений файл <code>python</code>. Активація venv додає папку <code>.venv/bin</code> (<code>.venv\\Scripts</code>) <b>на початок</b> PATH — тому після активації знаходиться python із venv.</p>`,
+    code: `<span class="cm"># який файл запуститься на команду python?</span>\nwhich python         <span class="cm"># macOS / Linux</span>\nwhere.exe python     <span class="cm"># Windows</span>`,
+    tip: `На Linux, де виконувалися приклади, до активації команди <code>python</code> взагалі не було (лише <code>python3</code>). Після активації <code>which python</code> показав <code>…/hello_project/.venv/bin/python</code>.`},
+  interp: {badge: "Інтерпретатор", text: `<p><b>Інтерпретатор</b> — це програма, тобто <b>файл</b> на диску: <code>/usr/bin/python3</code>, <code>.venv/bin/python</code> або <code>C:\\…\\.venv\\Scripts\\python.exe</code>. На одному комп'ютері їх буває кілька.</p><p>Коли ти його запускаєш, операційна система створює <b>процес</b> — запущену програму з власною пам'яттю. Усередині процесу працюють компілятор і віртуальна машина Python.</p>`,
+    code: `import sys\nprint(sys.executable)   <span class="cm"># який файл python виконує цей код</span>\n<span class="out">…/hello_project/.venv/bin/python</span>`,
+    tip: `Питання «чи встановлена бібліотека?» має сенс лише разом із «у <b>який</b> python?». У кожного свій набір пакетів.`},
+  venv: {badge: "Віртуальне середовище", text: `<p><b>venv</b> — це просто <b>папка</b>. Команда <code>python -m venv .venv</code> кладе в неї:</p><ul><li><code>bin/python</code> — посилання на базовий Python (на Windows — <code>Scripts\\python.exe</code>);</li><li><code>lib/python3.12/site-packages</code> — <b>своя</b> порожня полиця для бібліотек (є лише pip);</li><li><code>activate</code> — скрипт, що змінює PATH;</li><li><code>pyvenv.cfg</code> — звідки взято базовий Python.</li></ul>`,
+    code: `.venv\n├── bin\n│   ├── activate          <span class="cm"># + .csh .fish Activate.ps1</span>\n│   ├── pip  pip3  pip3.12\n│   └── python -> python3 -> /usr/bin/python3\n├── include/python3.12\n├── lib/python3.12/site-packages\n├── lib64 -> lib\n└── pyvenv.cfg`,
+    tip: `venv не копіює мову й не змінює її — лише дає проєкту окремий python з окремою полицею бібліотек. Видалив папку — видалив середовище.`},
+  comp: {badge: "Компілятор", text: `<p>Перед виконанням Python перекладає текст програми в <b>байткод</b> — прості інструкції для своєї віртуальної машини.</p><p>Тут ловляться синтаксичні помилки: якщо в файлі є <code>SyntaxError</code>, не виконається <b>жоден</b> рядок, навіть перший. Байткод <b>імпортованих</b> модулів Python зберігає в папці <code>__pycache__</code> (файли <code>.pyc</code>), щоб наступного разу не компілювати знову. Для головного файлу, який ти запускаєш, <code>.pyc</code> не створюється.</p>`,
+    lbl: "байткод рядка print(\"Привіт!\") — модуль dis, Python 3.12",
+    code: `  1   2 PUSH_NULL\n      4 LOAD_NAME     0 (print)\n      6 LOAD_CONST    0 ('Привіт!')\n      8 CALL          1\n     16 POP_TOP`,
+    tip: `Байткод — не машинний код процесора. Його розуміє лише віртуальна машина Python, тому той самий <code>.py</code> працює на Windows, macOS і Linux.`},
+  pvm: {badge: "Виконавець", text: `<p><b>Віртуальна машина Python (PVM)</b> — цикл усередині інтерпретатора: бере інструкцію байткоду, виконує, бере наступну. <code>LOAD_NAME</code> — знайти ім'я, <code>CALL</code> — викликати функцію.</p><p>Це не окрема програма і не VirtualBox: це частина того самого процесу <code>python</code>. Усі змінні живуть у пам'яті цього процесу — і зникають, коли він завершується.</p>`,
+    code: `prices = [120, 90, 150]   <span class="cm"># список у пам'яті процесу</span>\nimport statistics         <span class="cm"># PVM просить знайти модуль</span>`,
+    tip: `Коли PVM зустрічає <code>import</code>, вона шукає модуль у папках <code>sys.path</code> — це наступний блок.`},
+  imp: {badge: "Пошук модуля", text: `<p><code>sys.path</code> — список папок, де python шукає модулі. Порядок:</p><ul><li>папка твого скрипта;</li><li>стандартна бібліотека базового Python;</li><li><code>site-packages</code> <b>саме цього</b> python.</li></ul><p>Перший збіг виграє. Не знайшов ніде — <code>ModuleNotFoundError</code>.</p>`,
+    lbl: "sys.path python-а з .venv (справжній вивід, Linux)",
+    code: `<span class="out">…/hello_project\n/usr/lib/python312.zip\n/usr/lib/python3.12\n/usr/lib/python3.12/lib-dynload\n…/hello_project/.venv/lib/python3.12/site-packages</span>`,
+    tip: `Не називай свої файли як модулі: файл <code>statistics.py</code> поруч із <code>hello.py</code> знайдеться першим і «сховає» справжній модуль.`},
+  stdlib: {badge: "Стандартна бібліотека", text: `<p>Модулі, які приходять разом з Python: <code>statistics</code>, <code>json</code>, <code>pathlib</code>, <code>datetime</code>… Вони лежать у папці <b>базового</b> Python і спільні для всіх venv, створених з нього. <code>pip install</code> для них не потрібен.</p>`,
+    code: `import statistics\nprint(statistics.__file__)\n<span class="out">/usr/lib/python3.12/statistics.py</span>`,
+    tip: `Частина модулів (наприклад, <code>math</code> на Linux) вбудована прямо в програму python і файлу <code>.py</code> не має.`},
+  site: {badge: "Сторонні бібліотеки", text: `<p><b>site-packages</b> — папка для бібліотек, які ставить pip (<code>requests</code>, <code>pandas</code>…). У <b>кожного</b> python своя: у глобального — одна, у кожного venv — своя.</p><p>Тому бібліотека, встановлена в один python, не існує для іншого.</p>`,
+    lbl: "вміст .venv/lib/python3.12/site-packages після pip install requests",
+    code: `<span class="out">certifi  charset_normalizer  idna\npip  requests  urllib3\n</span><span class="cm">(+ папки *.dist-info з версіями)</span>`,
+    tip: `На Windows ця папка — <code>.venv\\Lib\\site-packages</code>.`},
+  pip: {badge: "Встановлювач", text: `<p><b>pip</b> завантажує пакет з PyPI (каталогу бібліотек Python) і розпаковує його в <code>site-packages</code> <b>того python, яким pip запущено</b>.</p><p>Команда <code>pip</code> — маленький скрипт, перший рядок якого вказує на «свій» python. Надійніше писати <code>python -m pip</code>: тоді pip гарантовано належить тому самому python, що й команда <code>python</code>.</p>`,
+    code: `python -m pip install requests\npython -m pip --version\n<span class="out">pip 24.0 from …/hello_project/.venv/lib/python3.12/site-packages/pip (python 3.12)</span>`,
+    tip: `У ноутбуці пиши <code>%pip install requests</code>: так пакет потрапить у python кернела.`},
+  nb: {badge: "Інтерфейс", text: `<p>JupyterLab, Jupyter Notebook, а також ноутбуки у VS Code і PyCharm — це <b>інтерфейс</b>: клітинки, текст і вивід під ними. Код у браузері не виконується.</p><p>Коли ти тиснеш <b>Shift+Enter</b>, текст клітинки відправляється серверу, а той передає його кернелу.</p>`,
+    code: `x = 42\nprint(x * 2)\n<span class="out">84</span>`,
+    tip: `Ноутбук (<code>.ipynb</code>) — файл з клітинками й збереженим виводом. Змінні в ньому не зберігаються: вони живуть у кернелі.`},
+  server: {badge: "Сервер", text: `<p><b>Jupyter Server</b> — програма, яку запускає команда <code>jupyter lab</code>. Вона відкриває й зберігає <code>.ipynb</code>, запускає кернели й пересилає між браузером і кернелом код і результати.</p>`,
+    code: `jupyter lab\n<span class="out">…  http://localhost:8888/lab?token=…</span>`,
+    tip: `Сервер і кернел можуть працювати на різних python: сервер — з одного venv, кернел — з іншого.`},
+  kspec: {badge: "Опис кернела", text: `<p><b>kernelspec</b> — папка з файлом <code>kernel.json</code>. Головне в ньому — <code>argv</code>: команда, якою сервер запускає кернел. Перший елемент — шлях до python.</p><p>Реєструє venv як кернел пакет <b>ipykernel</b>: <code>python -m ipykernel install --user --name …</code>.</p>`,
+    lbl: "kernel.json зареєстрованого venv (справжній файл)",
+    code: `{\n "argv": [\n  "…/hello_project/.venv/bin/python",\n  "-Xfrozen_modules=off",\n  "-m", "ipykernel_launcher",\n  "-f", "{connection_file}"\n ],\n "display_name": "Python (hello_project)"\n}`,
+    tip: `У стандартного кернела «Python 3 (ipykernel)» в <code>argv</code> стоїть просто <code>"python"</code> — Jupyter підставляє туди той python, на якому працює сам сервер. Список кернелів: <code>jupyter kernelspec list</code>.`},
+  kernel: {badge: "Кернел", text: `<p><b>Кернел</b> — окремий процес python, запущений командою з kernelspec. Він виконує код клітинок і тримає в пам'яті всі змінні.</p><p><b>Restart</b> завершує процес і запускає новий — пам'ять порожня.</p>`,
+    lbl: "справжній запуск: x = 42, потім Restart, потім print(x)",
+    code: `<span class="er">NameError: name 'x' is not defined</span>`,
+    tip: `Який python у кернела — дізнаєшся в клітинці: <code>import sys; print(sys.executable)</code>.`},
+  colab: {badge: "У хмарі", text: `<p><b>Google Colab</b> — та сама схема «браузер → сервер → кернел», але сервер і кернел працюють на віртуальній машині Google. На твоєму комп'ютері лише браузер.</p><p>Пакети, встановлені через <code>%pip</code>, і файли в <code>/content</code> живуть до кінця сесії.</p>`,
+    code: `%pip install назва-пакета   <span class="cm"># на початку ноутбука</span>`,
+    tip: `venv і вибір інтерпретатора в Colab не потрібні: python і більшість популярних бібліотек уже є на машині.`},
+  out: {badge: "Результат", text: `<p><code>print</code> пише в <b>стандартний вивід</b> процесу. Куди він потрапить, залежить від того, хто запустив python: у термінал, у вікно Run редактора або — через сервер — під клітинку ноутбука.</p>`,
+    code: `<span class="out">Середня ціна: 120</span>`,
+    tip: `Якщо вивід порожній, а помилки немає — перевір, чи файл, який ти редагуєш, той самий, що запускається.`},
+  err: {badge: "Помилка", text: `<p><code>ModuleNotFoundError</code> означає: <b>цей</b> python пройшов усі папки свого <code>sys.path</code> і модуля не знайшов. Найчастіше пакет встановлено, але в <b>інший</b> python.</p>`,
+    lbl: "той самий hello.py, запущений python-ом з іншого venv",
+    code: `<span class="er">Traceback (most recent call last):\n  File "…/hello_project/hello.py", line 3, in &lt;module&gt;\n    import requests\nModuleNotFoundError: No module named 'requests'</span>`,
+    tip: `Перший крок — надрукувати <code>sys.executable</code> і поставити пакет саме в цей python: <code>"шлях/до/python" -m pip install requests</code>.`},
+  },
+  scenarios: {
+  run: {button: "① python hello.py", tone: "ok", name: "python hello.py у терміналі", steps: [
+    {node: "you", title: "Анна зберегла hello.py", text: `<p>Анна рахує середню ціну трьох страв з меню кафе. У файлі — чотири рядки тексту. Поки що це просто текст на диску.</p>`, code: "@you", tip: `Нічого не виконується, доки якась програма не прочитає файл.`},
+    {node: "term", edge: "you_term", title: "Термінал: команда", text: `<p>Анна відкриває термінал у папці проєкту, активує venv і пише команду. Оболонка має знайти програму з назвою <code>python</code>.</p>`, code: `source .venv/bin/activate     <span class="cm"># macOS / Linux</span>\n.venv\\Scripts\\activate        <span class="cm"># Windows</span>\npython hello.py`, tip: `Після активації на початку рядка з'являється <code>(.venv)</code>.`},
+    {node: "path", edge: "term_path", title: "PATH: який python?", text: `<p>Оболонка перебирає папки зі змінної <b>PATH</b> зліва направо. Активація поставила <code>.venv/bin</code> першою — тож знайдеться python з venv.</p>`, code: `which python\n<span class="out">…/hello_project/.venv/bin/python</span>`, tip: `Без активації знайшовся б інший файл — той, чия папка стоїть у PATH раніше.`},
+    {node: "interp", edge: "path_int", title: "Стартує процес python", text: `<p>Операційна система запускає файл <code>.venv/bin/python</code> — створює <b>процес</b>. Йому передається аргумент <code>hello.py</code>: «прочитай і виконай цей файл».</p>`, code: `import sys\nprint(sys.executable)\n<span class="out">…/hello_project/.venv/bin/python</span>`, tip: `<code>sys.executable</code> — найкоротша відповідь на питання «який python зараз працює?».`},
+    {node: "comp", edge: "int_comp", title: "Текст → байткод", text: `<p>Компілятор читає весь файл і перекладає його в байткод. Якщо тут знайдеться синтаксична помилка, не виконається жоден рядок.</p>`, lbl: "@comp", code: "@comp", tip: `Для головного файлу <code>.pyc</code> не зберігається; <code>__pycache__</code> з'являється лише для модулів, які імпортують.`},
+    {node: "pvm", edge: "comp_pvm", title: "PVM виконує інструкції", text: `<p>Віртуальна машина бере інструкції одну за одною. Перша — <code>import statistics</code>: потрібен модуль.</p>`, code: `import statistics   <span class="cm">← виконується зараз</span>`, tip: `Порядок виконання — згори донизу, як написано у файлі.`},
+    {node: "imp", edge: "pvm_imp", title: "import шукає в sys.path", text: `<p>Python перебирає папки <code>sys.path</code>: папка скрипта — немає, далі стандартна бібліотека — є <code>statistics.py</code>.</p>`, code: "@imp", tip: "@imp"},
+    {node: "stdlib", edge: "imp_std", title: "Знайдено у стандартній бібліотеці", text: `<p>Модуль завантажено. Його функції тепер доступні як <code>statistics.mean</code>. PVM повертається до наступних рядків файлу.</p>`, code: "@stdlib", tip: `Стандартну бібліотеку не треба встановлювати — вона є в кожному Python.`},
+    {node: "out", edge: "pvm_out", title: "print → термінал", text: `<p>PVM створює список, рахує середнє й викликає <code>print</code>. Текст іде в стандартний вивід процесу — у твій термінал. Файл закінчився — процес завершується, пам'ять звільняється.</p>`, code: `python hello.py\n<span class="out">Середня ціна: 120</span>`, tip: `Змінна <code>prices</code> зникла разом із процесом. Наступний запуск почнеться з нуля.`},
+  ]},
+  imp: {button: "② import requests ✅", tone: "ok", name: "import requests — звідки береться бібліотека", steps: [
+    {node: "you", title: "Анні потрібна requests", text: `<p>Анна хоче, щоб скрипт завантажував сторінку меню кафе з інтернету. <code>requests</code> — стороння бібліотека для HTTP-запитів. У стандартну бібліотеку вона не входить, тож її треба встановити.</p>`, code: `<span class="cm"># hello.py</span>\nimport sys\nprint("Python:", sys.executable)\nimport requests\nprint("requests", requests.__version__, "з", requests.__file__)`, tip: `Код однаковий для всіх python. Відрізняється лише те, що встановлено поруч із кожним.`},
+    {node: "term", edge: "you_term", title: "Активуй venv", text: `<p>Спершу — активація, щоб команда <code>python</code> вела в <code>.venv</code>.</p>`, code: `source .venv/bin/activate\nwhich python\n<span class="out">…/hello_project/.venv/bin/python</span>`, tip: `Не впевнений — дивись <code>(.venv)</code> на початку рядка.`},
+    {node: "pip", title: "python -m pip install requests", text: `<p>pip, запущений через цей python, завантажує <code>requests</code> з PyPI разом із залежностями.</p>`, code: `python -m pip install requests\n<span class="out">Successfully installed certifi-2026.11.20 charset_normalizer-3.5.3\n  idna-3.22 requests-2.34.2 urllib3-2.8.1</span>`, tip: `<code>python -m pip</code> = «pip того python, який стоїть перед <code>-m</code>».`},
+    {node: "site", edge: "pip_site", title: "Пакет ліг у site-packages", text: `<p>Файли бібліотеки тепер лежать у <code>.venv/lib/python3.12/site-packages</code> — на полиці <b>цього</b> venv. Глобальний python і інші venv їх не бачать.</p>`, lbl: "@site", code: "@site", tip: `Перевірити, що встановлено в цей python: <code>python -m pip list</code>.`},
+    {node: "interp", edge: "venv_int", also: ["venv"], title: "Запуск тим самим python", text: `<p><code>python hello.py</code> — PATH веде в <code>.venv/bin/python</code>, той самий, у який ставив pip.</p>`, code: `python hello.py\n<span class="out">Python: …/hello_project/.venv/bin/python</span>`, tip: `Головне правило: <b>pip і запуск — через один і той самий python</b>.`},
+    {node: "pvm", edge: ["int_comp", "comp_pvm"], also: ["comp"], title: "PVM доходить до import", text: `<p>Байткод готовий, PVM виконує рядок <code>import requests</code>.</p>`, code: `import requests   <span class="cm">← виконується зараз</span>`, tip: `Якщо модуль уже імпортували раніше в цьому процесі, python візьме його з пам'яті й шукати не буде.`},
+    {node: "imp", edge: "pvm_imp", title: "Пошук по sys.path", text: `<p>Папка скрипта — немає. Стандартна бібліотека — немає. Остання папка — <code>.venv/…/site-packages</code>.</p>`, code: "@imp", tip: `Останній рядок <code>sys.path</code> залежить від того, <b>який</b> python запущено.`},
+    {node: "site", edge: "imp_site", title: "Знайдено в site-packages", text: `<p>Python знаходить папку <code>requests</code> і завантажує модуль.</p>`, code: `print(requests.__file__)\n<span class="out">…/hello_project/.venv/lib/python3.12/site-packages/requests/__init__.py</span>`, tip: `<code>модуль.__file__</code> показує, з якого саме файлу модуль завантажено.`},
+    {node: "out", edge: "pvm_out", title: "Працює", text: `<p>Справжній вивід цього запуску:</p>`, code: `<span class="out">Python: …/hello_project/.venv/bin/python\nrequests 2.34.2 з …/hello_project/.venv/lib/python3.12/site-packages/requests/__init__.py</span>`, tip: `Тепер подивись сценарій ③: той самий файл, інший python.`},
+  ]},
+  err: {button: "③ ModuleNotFound ❌", tone: "err", name: "ModuleNotFoundError: «я ж встановила!»", steps: [
+    {node: "you", title: "Той самий hello.py", text: `<p>Код не змінився. Пакет <code>requests</code> Анна вже ставила. Але в редакторі програма падає. «Я ж встановила!» — пише вона Максимові. Він питає: «А куди саме?»</p>`, code: `import requests`, tip: `Код не винен. Шукай, <b>який</b> python його виконує.`},
+    {node: "pip", title: "pip поставив пакет у .venv", text: `<p>Раніше Анна встановила пакет з активованим <code>.venv</code> — пакет ліг у його site-packages.</p>`, code: `python -m pip install requests\n<span class="out">Successfully installed … requests-2.34.2 …</span>`, tip: `Пакет встановлено <b>в один конкретний python</b>, а не «в комп'ютер».`},
+    {node: "site", edge: "pip_site", title: "requests — лише в .venv", text: `<p>Пакет є тільки на полиці <code>.venv</code>.</p>`, code: `.venv/lib/python3.12/site-packages/requests   <span class="cm">✓ є</span>\nother_env/lib/python3.12/site-packages        <span class="cm">лише pip</span>`, tip: `Свіжий venv містить у site-packages тільки pip.`},
+    {node: "ide", edge: "you_ide", color: "bad", title: "А запускає IDE — іншим python", text: `<p>Анна тисне ▶ у редакторі. Але в налаштуваннях проєкту вибрано інший інтерпретатор: глобальний python, інший venv (тут — <code>other_env</code>) або python, що його IDE створила сама.</p>`, code: `<span class="cm"># що запустила IDE</span>\n…/hello_project/other_env/bin/python hello.py`, tip: `Те саме буває в терміналі без активації і в ноутбуці з кернелом іншого середовища.`},
+    {node: "interp", edge: "ide_int", color: "bad", title: "Стартує «чужий» python", text: `<p>Перший рядок програми друкує, хто її виконує, — і це не <code>.venv</code>.</p>`, code: `<span class="out">Python: …/hello_project/other_env/bin/python</span>`, tip: `Порівняй цей шлях із тим, куди ставив pip. Різні — ось і причина.`},
+    {node: "pvm", edge: ["int_comp", "comp_pvm"], also: ["comp"], title: "PVM доходить до import", text: `<p>Байткод виконується, черга рядка <code>import requests</code>.</p>`, code: `import requests   <span class="cm">← виконується зараз</span>`, tip: `Усе, що було до <code>import</code>, уже виконалося — тому шлях встиг надрукуватися.`},
+    {node: "imp", edge: "pvm_imp", title: "sys.path цього python", text: `<p>Остання папка в списку — <code>other_env/…/site-packages</code>. Там <code>requests</code> немає.</p>`, code: `<span class="out">…/hello_project\n/usr/lib/python312.zip\n/usr/lib/python3.12\n/usr/lib/python3.12/lib-dynload\n…/hello_project/other_env/lib/python3.12/site-packages</span>`, tip: `Порівняй із <code>sys.path</code> у сценарії ②: відрізняється лише останній рядок.`},
+    {node: "err", edge: "imp_err", title: "ModuleNotFoundError", text: `<p>Справжній вивід того самого файлу, запущеного python-ом з <code>other_env</code>:</p>`, code: "@err", tip: `«No module named» означає «у <b>моїх</b> папках такого немає», а не «пакет не існує».`},
+    {node: "venv", edge: "venv_int", color: "ok", title: "Як виправити", text: `<p>Два способи — обидва роблять так, щоб pip і запуск ішли через один python:</p><ul><li>вибрати в IDE інтерпретатор з <code>.venv</code> (PyCharm — правий нижній кут; VS Code — <b>Python: Select Interpreter</b>; у ноутбуці — кернел цього venv);</li><li>або поставити пакет саме в той python, що запускає код.</li></ul>`, code: `import sys; print(sys.executable)     <span class="cm"># 1. хто виконує?</span>\n"&lt;цей шлях&gt;" -m pip install requests  <span class="cm"># 2. ставимо туди</span>\n%pip install requests                <span class="cm"># у ноутбуці</span>`, tip: `Після встановлення в ноутбуці, де модуль уже пробували імпортувати, зроби <b>Restart</b> кернела.`},
+  ]},
+  jup: {button: "④ Клітинка Jupyter", name: "Клітинка в Jupyter", steps: [
+    {node: "nb", title: "Shift+Enter у браузері", text: `<p>Анна виконує клітинку в ноутбуці. Браузер нічого не рахує: він відправляє текст клітинки серверу.</p>`, code: `import sys\nprint(sys.executable)\nx = 42`, tip: `Зірочка <code>[*]</code> ліворуч від клітинки означає «кернел ще працює».`},
+    {node: "server", edge: "nb_server", title: "Jupyter Server", text: `<p>Сервер (програма, запущена командою <code>jupyter lab</code>) знає, який кернел прив'язаний до ноутбука, і пересилає йому код.</p>`, code: "@server", tip: "@server"},
+    {node: "kspec", edge: "server_ks", title: "kernelspec: яким python?", text: `<p>Кернел запускається командою з <code>kernel.json</code> вибраного кернела. Перший елемент <code>argv</code> — шлях до python.</p>`, lbl: "@kspec", code: "@kspec", tip: `Усі зареєстровані кернели: <code>jupyter kernelspec list</code>.`},
+    {node: "kernel", edge: "ks_kernel", title: "Кернел — окремий процес", text: `<p>Кернел запускається один раз, коли ти відкриваєш ноутбук, і далі живе, виконуючи клітинку за клітинкою. Змінні з усіх виконаних клітинок — у його пам'яті.</p>`, code: `<span class="cm"># у кожного відкритого ноутбука свій процес-кернел</span>`, tip: `Закрив вкладку — кернел може й далі працювати. Зупинити: панель запущених кернелів або <b>Shut Down Kernel</b>.`},
+    {node: "interp", edge: "kernel_int", title: "Який python виконує клітинку", text: `<p>Кернел — це python із <code>argv</code>. Справжній вивід першої клітинки в кернелі «Python (hello_project)»:</p>`, code: `<span class="out">…/hello_project/.venv/bin/python</span>`, tip: `Ця клітинка — найшвидша перевірка, що ноутбук працює в потрібному venv.`},
+    {node: "pvm", edge: ["int_comp", "comp_pvm"], also: ["comp"], title: "Код виконується", text: `<p>Далі все як у терміналі: байткод, PVM, <code>import</code> шукає в <code>sys.path</code> python-а кернела. <code>x = 42</code> лягає в пам'ять процесу-кернела.</p>`, code: `x = 42   <span class="cm"># живе в кернелі, не у файлі .ipynb</span>`, tip: `Тому <code>%pip install</code> ставить пакет у python кернела, а <code>pip</code> у терміналі — у той, що знайдеться в PATH.`},
+    {node: "out", edge: "pvm_out", title: "Вивід повертається під клітинку", text: `<p>Кернел відправляє вивід серверу, сервер — браузеру. Анна бачить його під клітинкою.</p>`, code: `<span class="out">…/hello_project/.venv/bin/python</span>`, tip: `Вивід зберігається у файлі <code>.ipynb</code>, змінні — ні.`},
+    {node: "nb", edge: "out_nb", title: "Restart: пам'ять порожня", text: `<p><b>Kernel → Restart Kernel</b> завершує процес і запускає новий. Справжній результат <code>print(x)</code> після перезапуску:</p>`, code: `<span class="er">NameError: name 'x' is not defined</span>`, tip: `Після Restart виконай клітинки знову, згори донизу: <b>Restart Kernel and Run All Cells</b>.`},
+    {node: "venv", edge: "venv_int", title: "Підключити свій venv як кернел", text: `<p>Щоб ноутбук бачив бібліотеки проєкту, кернел має працювати на python з <code>.venv</code>. Встанови в venv <b>ipykernel</b> і зареєструй його:</p>`, code: `<span class="cm"># у терміналі з активованим .venv</span>\npython -m pip install ipykernel\npython -m ipykernel install --user --name hello-project \\\n    --display-name "Python (hello_project)"`, tip: `Далі вибери кернел: JupyterLab — назва кернела вгорі праворуч; VS Code і PyCharm — <b>Select Kernel</b> / список кернелів над ноутбуком → python з <code>.venv</code>.`},
+    {node: "colab", edge: "kernel_colab", title: "А в Colab?", text: `<p>Та сама схема, але сервер і кернел — на машині Google. Вибирати venv не треба; пакети ставиш <code>%pip install</code>, і вони живуть до кінця сесії.</p>`, code: "@colab", tip: `Після відключення сесії зникають змінні, встановлені пакети й файли в <code>/content</code>.`},
+  ]},
+  },
+};
+
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const dot = spec.indexOf("."), id = spec.slice(0, dot), rest = spec.slice(dot + 1);   // "node.side@.3": split at the first dot only
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>
+<!-- postbuild_links -->

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Як диспетчерська знаходить поїздку</title>
+<meta name="description" content="Інтерактивна схема: як диспетчерська «Смачно + Таксі» шукає поїздку — лінійний пошук, бінарний пошук у відсортованому списку, словник-індекс, hash(key) % n, кошики й колізії.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Code and outputs in this flow come from the chapters 03_search_dispatcher and 04_hashing_dispatcher, run with Python 3.12.
+   ===================================================================== */
+const DATA = {
+  title: `Як диспетчерська <span class="hl">знаходить поїздку</span>`,
+  subtitle: `Анна, журнал поїздок «Смачно + Таксі», лінійний пошук, бінарний пошук і словник-індекс · <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/03_search_dispatcher/">розділ «Пошук»</a> · <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/04_hashing_dispatcher/">розділ «Хеш-структури»</a>`,
+  canvas: {w: 960, h: 830},
+  kinds: {
+    you:   {fill: "#fff2e7", stroke: "#f08a45"},
+    data:  {fill: "#e9f1ff", stroke: "#4b86f0"},
+    lin:   {fill: "#f2f4f7", stroke: "#667085"},
+    bin:   {fill: "#f2ecff", stroke: "#8b5cf6"},
+    hash:  {fill: "#e3f6f2", stroke: "#14a38b"},
+    out:   {fill: "#e6f8ee", stroke: "#1f9d55"},
+    err:   {fill: "#ffebee", stroke: "#e5484d"},
+    dec:   {fill: "#fff8db", stroke: "#e0b000"},
+  },
+  colors: {flow: "#2f6df0", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Хід пошуку"], ["ok", false, "Знайдено"], ["bad", false, "Не знайдено або хибна відповідь"],
+           ["back", true, "«ні» — наступна спроба"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Як знайти одну поїздку серед мільйона?",
+    html: `<p>Диспетчерка «Смачно + Таксі» щодня питає Анну: «Чи їздив цей клієнт?», «Чи була поїздка о 18:40?», «Покажи поїздку №845». Відповідь на кожне питання — пошук у журналі. Максим щоразу питає одне: <b>«А що ти знаєш про ці дані?»</b> Від відповіді залежить, скільки кроків знадобиться: усі записи, двадцять чи один.</p><p>Натисни на <b>будь-який блок</b>, щоб дізнатися, що він робить, — з кодом із книги.</p><p>Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі). Кожен сценарій рахує кроки.</p>`,
+    example: `Дані — з розділів книги: шість клієнтів у списку <code>clients</code>, одинадцять моментів початку поїздок <code>starts</code> (у хвилинах від опівночі), вісім поїздок <code>trips</code> і вісім кошиків хеш-таблиці. Усі виводи — зі справжнього запуску (Python 3.12).`,
+  },
+  nodes: {
+  query:  {x: 350, y: 16,  w: 260, h: 62, kind: "you",  emoji: "☎️", title: "Питання диспетчерки", sub: "клієнт, час чи номер поїздки"},
+  journal:{x: 350, y: 112, w: 260, h: 66, kind: "data", emoji: "📒", title: "Журнал поїздок", sub: "list: записи підряд, з позиції 0"},
+  know:   {x: 355, y: 208, w: 250, h: 108, kind: "dec", emoji: "❓", title: "Що відомо?", sub: "про порядок даних", diamond: true},
+  linear: {x: 20,  y: 360, w: 250, h: 66, kind: "lin",  emoji: "🚶", title: "Лінійний пошук", sub: "кожен запис від першого: O(n)"},
+  binary: {x: 355, y: 360, w: 250, h: 66, kind: "bin",  emoji: "✂️", title: "Бінарний пошук", sub: "середина, половину геть: O(log n)"},
+  index:  {x: 690, y: 360, w: 250, h: 66, kind: "hash", emoji: "🗂️", title: "Індекс by_id (dict)", sub: "будується один раз: O(n)"},
+  hash:   {x: 690, y: 466, w: 250, h: 66, kind: "hash", emoji: "#️⃣", title: "hash(key) % n", sub: "номер кошика без перебору"},
+  bucket: {x: 690, y: 572, w: 250, h: 74, kind: "hash", emoji: "🧺", title: "Кошик", sub: "кілька ключів, якщо колізія"},
+  eq:     {x: 355, y: 572, w: 250, h: 74, kind: "dec",  emoji: "⚖️", title: "Перевірка ==", sub: "цей запис — шуканий?"},
+  found:  {x: 200, y: 740, w: 260, h: 66, kind: "out",  emoji: "✅", title: "Знайдено", sub: "позиція, запис, кількість кроків"},
+  notfound:{x: 560, y: 740, w: 250, h: 66, kind: "err", emoji: "❌", title: "Не знайдено", sub: "-1, None або KeyError"},
+  },
+  edges: {
+  q_j:      {from: "query.b", to: "journal.t", kind: "flow"},
+  j_k:      {from: "journal.b", to: "know.t", kind: "flow"},
+  k_lin:    {from: "know.l", to: "linear.t", kind: "flow", label: "нічого"},
+  k_bin:    {from: "know.b", to: "binary.t", kind: "flow", label: "відсортовано", ly: 338, lx: 480},
+  k_idx:    {from: "know.r", to: "index.t", kind: "flow", label: "шукаємо за ключем"},
+  lin_eq:   {from: "linear.b@.3", to: "eq.l@.3", kind: "flow"},
+  eq_lin:   {from: "eq.l@.75", to: "linear.b@.75", kind: "back", label: "ні → наступний", lx: 207, ly: 520},
+  bin_eq:   {from: "binary.b@.3", to: "eq.t@.3", kind: "flow"},
+  eq_bin:   {from: "eq.t@.7", to: "binary.b@.7", kind: "back", label: "ні → половину геть", lx: 560, ly: 499},
+  idx_hash: {from: "index.b", to: "hash.t", kind: "flow"},
+  hash_bkt: {from: "hash.b", to: "bucket.t", kind: "flow"},
+  bkt_eq:   {from: "bucket.l@.3", to: "eq.r@.3", kind: "flow"},
+  eq_bkt:   {from: "eq.r@.75", to: "bucket.l@.75", kind: "back", label: "ні", lx: 648, ly: 627},
+  eq_found: {from: "eq.b@.3", to: "found.t@.65", kind: "ok", label: "так"},
+  eq_nf:    {from: "eq.b@.7", to: "notfound.t@.4", kind: "bad", label: "більше нема"},
+  },
+  info: {
+  query: {badge: "Питання", text: `<p>За одну зміну диспетчерка ставить Анні кілька питань. Кожне можна розв'язати перебором, і саме з перебору Анна починає. Максим відповідає питанням: «А що ти знаєш про ці дані?»</p>`,
+    code: `<span class="cm"># чи їздив клієнт сьогодні?         → нічого не відомо</span>\n<span class="cm"># чи була поїздка о 18:40?          → час відсортований</span>\n<span class="cm"># покажи поїздку №845               → є номер-ключ</span>\nprint(18 * 60 + 40)\n<span class="out">1120</span>`,
+    tip: `Час система пише в <b>хвилинах від опівночі</b>: 18:40 — це <code>1120</code>. Так моменти легко порівнювати як числа.`},
+  journal: {badge: "Дані", text: `<p><b>Журнал</b> — звичайний список Python (<code>list</code>). Записи лежать підряд, і до кожного можна дістатися за номером позиції (<b>індексом</b>) за один крок: <code>items[7]</code>.</p><p>Але щоб знайти запис <b>за значенням</b>, список нічого не підказує — його треба перебирати. Якщо тільки ми не знаємо про дані щось більше.</p>`,
+    code: `clients = ["Марта", "Олег", "Ірина", "Тарас", "Олена", "Богдан"]\nstarts = [425, 510, 612, 700, 845, 930, 1035, 1120, 1210, 1290, 1375]`,
+    tip: `<code>clients</code> — у порядку дзвінків. <code>starts</code> — <b>відсортований</b>: записи додаються в міру того, як починаються поїздки.`},
+  know: {badge: "Вибір стратегії", text: `<p>Головне питання Максима. Відповідь вибирає алгоритм:</p><ul><li><b>нічого</b> не відомо → лінійний пошук;</li><li>дані <b>відсортовані</b> → бінарний пошук;</li><li>шукаємо <b>за ключем</b> (номером), і запитів багато → один раз побудувати словник-індекс.</li></ul>`,
+    code: `<span class="cm"># що відомо        стратегія         складність</span>\n<span class="cm"># нічого           лінійний пошук    O(n)</span>\n<span class="cm"># відсортовано     бінарний пошук    O(log n)</span>\n<span class="cm"># ключ             dict-індекс       O(1) в середньому</span>`,
+    tip: `Складність <b>O(n)</b> — кроків стільки, скільки записів. <b>O(log n)</b> — стільки, скільки разів n ділиться навпіл. <b>O(1)</b> — кілька кроків, хоч би скільки було даних.`},
+  linear: {badge: "Лінійний пошук", text: `<p>Перевіряємо записи по черзі, від першого. Функція повертає пару <code>(індекс, кроки)</code>; <code>-1</code> означає «не знайдено».</p><p>Порядок даних не потрібен — тому лінійний пошук працює завжди. Ціна: у найгіршому випадку переглядаємо <b>всі</b> n записів.</p>`,
+    code: `def linear_search(items, target):\n    steps = 0\n    for i in range(len(items)):\n        steps += 1\n        if items[i] == target:\n            return i, steps\n    return -1, steps`,
+    tip: `Вбудований <code>x in list</code> — той самий лінійний пошук, тільки написаний на C. Швидший у рази, але все одно O(n).`},
+  binary: {badge: "Бінарний пошук", text: `<p>Список відсортований — тож дивимось на <b>середній</b> запис (<code>mid</code>). Якщо там 15:30, а шукаємо 18:40, уся ліва половина ще раніша — її відкидаємо. Одне порівняння — мінус половина даних.</p><p><code>low</code> і <code>high</code> — межі частини, де шуканий ще може бути.</p>`,
+    code: `def binary_search(items, target):\n    low, high = 0, len(items) - 1\n    steps = 0\n    while low &lt;= high:\n        mid = (low + high) // 2\n        steps += 1\n        if items[mid] == target:\n            return mid, steps\n        if items[mid] &lt; target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1, steps`,
+    tip: `Готовий бінарний пошук — <code>bisect.bisect_left(starts, 1120)</code> зі стандартної бібліотеки. Для 18:40 він повертає <code>7</code>.`},
+  index: {badge: "Словник-індекс", text: `<p><b>Індекс</b> — словник «номер поїздки → поїздка». Його будують <b>один раз</b>, переглянувши журнал (O(n)). Далі кожен запит <code>by_id[845]</code> — кілька кроків, без перебору.</p><p>Словник (<code>dict</code>) усередині — <b>хеш-таблиця</b>: масив кошиків, номер кошика рахується з ключа.</p>`,
+    code: `by_id = {trip.id: trip for trip in trips}\n\nprint(by_id[845].client)\nprint(by_id.get(999))\n<span class="out">Тарас\nNone</span>`,
+    tip: `Індекс окупається, коли запитів багато. На 100 дзвінків у журналі з 1000 поїздок: лінійно — <b>53493</b> кроки, з індексом — <b>1100</b> (1000 на побудову + 100 запитів).`},
+  hash: {badge: "Хеш-функція", text: `<p><code>hash(key)</code> перетворює ключ на ціле число — <b>хеш</b>. Залишок від ділення на кількість кошиків (<code>% n</code>) дає номер кошика. Жодного перебору: номер кошика просто обчислюється.</p><p>Для малих цілих <code>hash(n) == n</code>, тож тут видно, куди піде кожен номер.</p>`,
+    code: `print(hash(845), hash(845) % 8)\n<span class="out">845 5</span>`,
+    tip: `Модель з 8 кошиків — спрощена, з розділу «Хеш-структури». Справжній <code>dict</code> сам вибирає розмір таблиці й тримає кошиків більше, ніж ключів.`},
+  bucket: {badge: "Кошик", text: `<p>Кошик — місце в таблиці для ключів з однаковим номером. Зазвичай там один ключ. Коли два різні ключі отримують той самий номер — це <b>колізія</b>: обидва лежать в одному кошику, і там їх доводиться порівнювати по черзі.</p>`,
+    lbl: "8 кошиків для поїздок 1120, 425, 930, 612, 845 (справжній вивід)",
+    code: `buckets = [[] for _ in range(8)]\nfor trip_id in [1120, 425, 930, 612, 845]:\n    buckets[hash(trip_id) % 8].append(trip_id)\n<span class="out">0 [1120]\n1 [425]\n2 [930]\n3 []\n4 [612]\n5 [845]\n6 []\n7 []</span>`,
+    tip: `Справжній <code>dict</code> при колізії не кладе ключі в список, а шукає іншу вільну комірку (відкрита адресація). Як це зібрати власноруч — у лабораторії «Власна хеш-таблиця».`},
+  eq: {badge: "Порівняння", text: `<p>Усі три стратегії закінчуються тим самим: порівняти запис із шуканим через <code>==</code>. Різниця — <b>скільки разів</b> доведеться порівнювати:</p><ul><li>лінійний пошук — до n разів;</li><li>бінарний — близько log₂ n разів;</li><li>словник — лише ключі одного кошика.</li></ul>`,
+    code: `def find_in_table(buckets, key):\n    bucket = buckets[hash(key) % len(buckets)]\n    comparisons = 0\n    for item in bucket:\n        comparisons += 1\n        if item == key:\n            return True, comparisons\n    return False, comparisons`,
+    tip: `Тому словник вимагає двох речей від ключа: <code>hash</code> (щоб знайти кошик) і <code>==</code> (щоб відрізнити ключі в одному кошику).`},
+  found: {badge: "Результат", text: `<p>Шуканий запис знайдено. Кожна функція книги повертає не лише результат, а й <b>кількість кроків</b> — щоб різницю між стратегіями було видно числами.</p>`,
+    code: `print(linear_search(clients, "Тарас"))\nprint(binary_search(starts, 1120))\nprint(by_id[845].client)\n<span class="out">(3, 4)\n(7, 4)\nТарас</span>`,
+    tip: `Дослід подвоєння: бінарний пошук на 1000 записах — 9 кроків, на 2000 — 10, на мільйоні — 19.`},
+  notfound: {badge: "Не знайдено", text: `<p>Кожна стратегія по-своєму каже «немає»: лінійний і бінарний пошук повертають <code>-1</code>, <code>by_id.get(999)</code> — <code>None</code>, а <code>by_id[999]</code> кидає <code>KeyError</code>.</p><p>Небезпечніше інше: бінарний пошук на <b>невідсортованому</b> списку не падає, а <b>мовчки бреше</b> — каже «немає», хоча запис є.</p>`,
+    code: `print(linear_search(clients, "Софія"))\nprint(binary_search([1120, 425, 930, 612], 1120))\n<span class="out">(-1, 6)\n</span><span class="er">(-1, 3)</span>  <span class="cm"># 1120 є, але пошук її не знайшов</span>`,
+    tip: `Відповідь «немає» лінійний пошук дає лише після перевірки <b>всіх</b> записів — це його найгірший випадок.`},
+  },
+  scenarios: {
+  client: {button: "① Чи їздив клієнт?", name: "Чи їздив клієнт? — лінійний пошук", steps: [
+    {node: "query", title: "«Тарас сьогодні їздив?»", text: `<p>Клієнт Тарас дзвонить зі скаргою, і диспетчерка хоче переконатися, що він сьогодні справді їздив. Анна відкриває список клієнтів зміни.</p>`, code: `clients = ["Марта", "Олег", "Ірина", "Тарас", "Олена", "Богдан"]`, tip: `Список записаний у порядку дзвінків: імена йдуть як завгодно.`},
+    {node: "journal", edge: "q_j", title: "Журнал у порядку дзвінків", text: `<p>Шість записів, жодного порядку за абеткою. Позиції — від 0 до 5.</p>`, code: `<span class="cm"># позиція:  0        1       2        3        4        5</span>\n<span class="cm">#          "Марта"  "Олег"  "Ірина"  "Тарас"  "Олена"  "Богдан"</span>`, tip: `За позицією <code>clients[3]</code> — один крок. За іменем — треба шукати.`},
+    {node: "know", edge: "j_k", title: "Що відомо про дані? — нічого", text: `<p>Максим питає: «А що ти знаєш про ці дані?» Анна чесно відповідає: нічого. Порядку немає, номерів-ключів немає. Скористатися нічим — лишається перевіряти кожен запис.</p>`, code: "@know", tip: "@know"},
+    {node: "linear", edge: "k_lin", title: "Починаємо з позиції 0", text: `<p><code>linear_search</code> бере перший запис і рахує кроки.</p>`, code: "@linear", tip: `Цикл іде позиціями <code>0, 1, 2, …</code> — по одному порівнянню на крок.`},
+    {node: "eq", edge: "lin_eq", title: "Крок 1: «Марта» == «Тарас»? Ні", text: `<p>Перший запис — не той. Пошук не може зробити жодного висновку про решту: порядку ж немає.</p>`, code: `items[0] == "Тарас"   <span class="cm"># "Марта" → False, steps = 1</span>`, tip: `Без порядку одна невдала перевірка нічого не каже про інші записи.`},
+    {node: "linear", edge: "eq_lin", title: "Кроки 2 і 3: «Олег», «Ірина»", text: `<p>Цикл бере наступні записи. Обидва — не Тарас.</p>`, code: `items[1] == "Тарас"   <span class="cm"># "Олег"  → False, steps = 2</span>\nitems[2] == "Тарас"   <span class="cm"># "Ірина" → False, steps = 3</span>`, tip: `Пунктирна стрілка — повернення циклу до наступного запису.`},
+    {node: "eq", edge: "lin_eq", title: "Крок 4: «Тарас» == «Тарас»? Так", text: `<p>Позиція 3 — збіг. Цикл зупиняється, решту записів не дивимось.</p>`, code: `items[3] == "Тарас"   <span class="cm"># True, steps = 4</span>`, tip: `Пощастило: Тарас у середині. Якби він дзвонив останнім — було б 6 кроків.`},
+    {node: "found", edge: "eq_found", title: "Знайдено: (3, 4)", text: `<p>Справжній вивід: позиція 3, чотири кроки.</p>`, code: `print(linear_search(clients, "Тарас"))\n<span class="out">(3, 4)</span>`, tip: `На мільйоні записів у порядку дзвінків той самий пошук робить у середньому пів мільйона кроків.`},
+    {node: "notfound", edge: "eq_nf", title: "А Софія? (-1, 6)", text: `<p>Софії в журналі немає. Щоб сказати «не їздила», пошук мусить перевірити <b>всі</b> шість записів — це найгірший випадок, O(n).</p>`, code: `print(linear_search(clients, "Софія"))\n<span class="out">(-1, 6)</span>`, tip: `Відповідь «немає» — найдорожча: її не можна дати раніше, ніж перевірено все.`},
+  ]},
+  time: {button: "② Поїздка о 18:40", name: "Поїздка о 18:40 — бінарний пошук", steps: [
+    {node: "query", title: "«Чи була поїздка о 18:40?»", text: `<p>Диспетчерка питає про конкретний момент. 18:40 — це <code>18 * 60 + 40</code> хвилин від опівночі.</p>`, code: `print(18 * 60 + 40)\n<span class="out">1120</span>`, tip: `Шукаємо число <code>1120</code>.`},
+    {node: "journal", edge: "q_j", title: "Моменти початку — по порядку", text: `<p>Система записує початок поїздки, коли вона починається, тож список <code>starts</code> завжди <b>відсортований</b>.</p>`, code: `starts = [425, 510, 612, 700, 845, 930, 1035, 1120, 1210, 1290, 1375]\n<span class="cm"># позиції:  0    1    2    3    4    5    6     7     8     9    10</span>`, tip: `Одинадцять записів: позиції від 0 до 10.`},
+    {node: "know", edge: "j_k", title: "Що відомо? — відсортовано", text: `<p>Максим питає: «Записи йдуть по порядку. Навіщо тоді починати з першого?» Порядок дозволяє одним порівнянням відкинути половину.</p>`, code: "@know", tip: `Без порядку цей трюк не працює — побачиш на останньому кроці.`},
+    {node: "binary", edge: "k_bin", title: "Крок 1: low 0 … high 10, mid 5", text: `<p>Середина діапазону — позиція <code>(0 + 10) // 2 = 5</code>, там <code>930</code> (15:30).</p>`, code: `low, high = 0, 10\nmid = (low + high) // 2    <span class="cm"># 5 → starts[5] = 930</span>`, tip: `<code>//</code> — ділення з відкиданням дробової частини.`},
+    {node: "eq", edge: "bin_eq", title: "930 == 1120? Ні, менше", text: `<p>930 менше за 1120. Отже 1120, якщо вона є, — праворуч. Уся ліва половина (позиції 0…5) — ще раніша, її відкидаємо.</p>`, code: `930 &lt; 1120   <span class="cm"># → low = mid + 1 = 6, steps = 1</span>`, tip: `Одне порівняння прибрало шість записів.`},
+    {node: "binary", edge: "eq_bin", title: "Крок 2: 6 … 10, mid 8 → 1210", text: `<p>Нова середина — позиція 8, там <code>1210</code> (20:10). Це більше за 1120: відкидаємо праву частину.</p>`, code: `mid = (6 + 10) // 2   <span class="cm"># 8 → 1210 > 1120 → high = 7, steps = 2</span>`, tip: `Лишилися позиції 6 і 7.`},
+    {node: "binary", edge: "eq_bin", title: "Крок 3: 6 … 7, mid 6 → 1035", text: `<p>Середина — позиція 6, там <code>1035</code> (17:15). Менше: <code>low = 7</code>.</p>`, code: `mid = (6 + 7) // 2    <span class="cm"># 6 → 1035 &lt; 1120 → low = 7, steps = 3</span>`, tip: `Лишилась одна позиція: 7 … 7.`},
+    {node: "eq", edge: "bin_eq", title: "Крок 4: mid 7 → 1120 == 1120", text: `<p>Позиція 7 — збіг. Поїздка о 18:40 була.</p>`, code: `<span class="cm"># крок  low…high  mid → значення</span>\n<span class="cm">#  1     0…10     5 → 930    менше  → low = 6</span>\n<span class="cm">#  2     6…10     8 → 1210   більше → high = 7</span>\n<span class="cm">#  3     6…7      6 → 1035   менше  → low = 7</span>\n<span class="cm">#  4     7…7      7 → 1120   знайдено</span>`, tip: `Порядок середин — 5 → 8 → 6 → 7. Пройди його пальцем по списку <code>starts</code>.`},
+    {node: "found", edge: "eq_found", title: "Знайдено: (7, 4)", text: `<p>Справжній вивід — позиція 7, чотири кроки. А скільки кроків на більших журналах (шукаємо відсутнє значення, найгірший випадок)?</p>`, code: `print(binary_search(starts, 1120))\n<span class="out">(7, 4)</span>\n\n<span class="out">     1000 записів → 9 кроків\n     2000 записів → 10 кроків\n     4000 записів → 11 кроків\n  1000000 записів → 19 кроків</span>`, tip: `Подвоїли дані — <b>+1 крок</b>. Мільйон записів — 19 кроків замість мільйона. Це O(log n).`},
+    {node: "notfound", edge: "eq_nf", color: "bad", title: "Пастка: невідсортований журнал", text: `<p>Анна пробує той самий пошук на журналі в порядку дзвінків. Він не падає — він <b>мовчки бреше</b>: 1120 у списку є, а відповідь «немає».</p>`, code: `print(binary_search([1120, 425, 930, 612], 1120))\n<span class="er">(-1, 3)</span>\nprint(binary_search(sorted([1120, 425, 930, 612]), 1120))\n<span class="out">(3, 3)</span>`, tip: `Висновок «ліва половина менша» тримається лише на порядку. Без нього — або спершу <code>sorted()</code> (O(n log n)), або лінійний пошук.`},
+  ]},
+  byid: {button: "③ Поїздка #845", tone: "ok", name: "Поїздка #845 — словник-індекс", steps: [
+    {node: "query", title: "«Покажи поїздку №845»", text: `<p>Клієнт називає номер поїздки. Журнал прийшов від Ірини у порядку дзвінків, невідсортованим.</p>`, code: `trips = [\n    Trip(1120, "Марта", "Поділ", "Оболонь", 230),\n    Trip(425, "Олег", "Вокзал", "Поділ", 150),\n    Trip(930, "Марта", "Оболонь", "Поділ", 270),\n    Trip(612, "Ірина", "Печерськ", "Вокзал", 180),\n    Trip(845, "Тарас", "Поділ", "Оболонь", 320),\n    Trip(1035, "Олег", "Поділ", "Вокзал", 120),\n    Trip(700, "Олена", "Оболонь", "Поділ", 410),\n    Trip(510, "Богдан", "Вокзал", "Печерськ", 150),\n]`, tip: `<code>Trip</code> — <code>NamedTuple</code> з полями <code>id, client, start, end, fare</code>.`},
+    {node: "journal", edge: "q_j", title: "Наївно: перебір на кожен дзвінок", text: `<p>Спершу Анна шукає лінійно — так, як уміє.</p>`, code: `def find_trip(trips, trip_id):\n    steps = 0\n    for trip in trips:\n        steps += 1\n        if trip.id == trip_id:\n            return trip, steps\n    return None, steps\n\nprint(find_trip(trips, 845))\n<span class="out">(Trip(id=845, client='Тарас', start='Поділ', end='Оболонь', fare=320), 5)</span>`, tip: `П'ять кроків на один дзвінок. А дзвінків за зміну — сотні.`},
+    {node: "know", edge: "j_k", title: "Що відомо? — є ключ", text: `<p>Максим питає: «А якщо один раз розкласти журнал за номерами?» Номер поїздки унікальний — це готовий <b>ключ</b>.</p>`, code: "@know", tip: `Не змінюй алгоритм — зміни представлення даних.`},
+    {node: "index", edge: "k_idx", title: "Будуємо індекс один раз", text: `<p>Один прохід журналом — і словник «номер → поїздка» готовий. Вісім поїздок — вісім ключів.</p>`, code: `by_id = {trip.id: trip for trip in trips}\nprint(len(by_id))\n<span class="out">8</span>`, tip: `Побудова — O(n), один раз. Кожен наступний запит — O(1) в середньому.`},
+    {node: "hash", edge: "idx_hash", title: "by_id[845]: рахуємо кошик", text: `<p>Словник не перебирає ключі. Він обчислює хеш ключа і з нього — номер кошика. У моделі з 8 кошиків:</p>`, code: `print(hash(845), hash(845) % 8)\n<span class="out">845 5</span>`, tip: `Одна арифметична дія — і ми знаємо, де шукати.`},
+    {node: "bucket", edge: "hash_bkt", title: "Кошик 5: [845]", text: `<p>У кошику 5 лежить один ключ — сам 845. Колізії немає.</p>`, lbl: "@bucket", code: "@bucket", tip: `Решту сім кошиків словник навіть не відкриває.`},
+    {node: "eq", edge: "bkt_eq", title: "845 == 845? Так, 1 порівняння", text: `<p>Залишилося переконатися, що ключ у кошику — той самий. Одне порівняння.</p>`, code: `print(find_in_table(buckets, 845))\n<span class="out">(True, 1)</span>`, tip: `Порівняй: лінійний пошук тієї самої поїздки — 5 кроків.`},
+    {node: "found", edge: "eq_found", title: "Тарас, Поділ → Оболонь, 320 грн", text: `<p>Справжній вивід запиту до індексу:</p>`, code: `print(by_id[845])\n<span class="out">Trip(id=845, client='Тарас', start='Поділ', end='Оболонь', fare=320)</span>`, tip: `<code>by_id.get(999)</code> поверне <code>None</code>, а <code>by_id[999]</code> — <code>KeyError: 999</code>.`},
+    {node: "index", title: "Коли індекс окупається", text: `<p>Для <b>одного</b> дзвінка індекс не окупився б: побудова коштує прохід усім журналом. Анна рахує 100 дзвінків на журналі з 1000 поїздок:</p>`, code: `linear_steps = sum(find_trip(big_journal, trip_id)[1] for trip_id in calls)\nindex_steps = len(big_journal) + len(calls)\nprint(linear_steps, index_steps)\n<span class="out">53493 1100</span>`, tip: `1000 кроків на побудову + по одному на кожен із 100 запитів — проти пів журналу на кожен дзвінок.`},
+  ]},
+  collision: {button: "④ Колізія 1128", name: "Колізія: 1128 у кошику 0", steps: [
+    {node: "query", title: "Нова поїздка 1128", text: `<p>Анна питає Максима, як словник знаходить ключ, нічого не перебираючи. Він пропонує дослід: додати в таблицю з 8 кошиків номер <code>1128</code>.</p>`, code: `<span class="cm"># у який кошик потрапить 1128 і скільки порівнянь знадобиться, щоб його знайти?</span>`, tip: `🤔 Спершу передбач, потім крокуй далі.`},
+    {node: "index", edge: ["q_j", "j_k", "k_idx"], also: ["journal", "know"], title: "Таблиця з 8 кошиків", text: `<p>У таблиці вже п'ять номерів поїздок. Кожен лежить у своєму кошику.</p>`, lbl: "@bucket", code: "@bucket", tip: `Це спрощена модель хеш-таблиці з розділу «Хеш-структури».`},
+    {node: "hash", edge: "idx_hash", title: "1128 % 8 = 0", text: `<p>Рахуємо кошик для 1128 — і для порівняння для 1120:</p>`, code: `print(hash(1128), hash(1128) % 8, hash(1120) % 8)\n<span class="out">1128 0 0</span>`, tip: `Різні ключі, однаковий номер кошика: <b>колізія</b>.`},
+    {node: "bucket", edge: "hash_bkt", title: "Кошик 0: [1120, 1128]", text: `<p>1128 лягає в кошик 0, де вже є 1120.</p>`, code: `buckets[hash(1128) % 8].append(1128)\nprint(buckets[0])\n<span class="out">[1120, 1128]</span>`, tip: `Ключі в одному кошику доводиться розрізняти вже через <code>==</code>.`},
+    {node: "eq", edge: "bkt_eq", title: "Порівняння 1: 1120 == 1128? Ні", text: `<p>Шукаємо 1128. Перший ключ у кошику — 1120. Не той.</p>`, code: `item == key   <span class="cm"># 1120 == 1128 → False, comparisons = 1</span>`, tip: `Тут хеш уже не допомагає: у кошику — звичайний лінійний пошук.`},
+    {node: "bucket", edge: "eq_bkt", title: "Наступний ключ у кошику", text: `<p>Цикл <code>for item in bucket</code> бере наступний ключ.</p>`, code: `for item in bucket:   <span class="cm"># [1120, 1128] → 1128</span>`, tip: `Що довші кошики, то повільніший пошук. Тому таблиця має бути просторою.`},
+    {node: "eq", edge: "bkt_eq", title: "Порівняння 2: 1128 == 1128? Так", text: `<p>Другий ключ — шуканий.</p>`, code: `item == key   <span class="cm"># 1128 == 1128 → True, comparisons = 2</span>`, tip: `Два порівняння замість одного — ціна колізії.`},
+    {node: "found", edge: "eq_found", title: "(True, 2) проти (True, 1)", text: `<p>Справжній вивід: 1128 знайдено за 2 порівняння, а 845 у кошику без колізії — за 1.</p>`, code: `print(find_in_table(buckets, 1128))\nprint(find_in_table(buckets, 845))\n<span class="out">(True, 2)\n(True, 1)</span>`, tip: `Справжній <code>dict</code> тримає кошиків більше, ніж ключів, тож колізій мало і пошук в середньому O(1).`},
+    {node: "notfound", edge: "eq_nf", title: "А якщо ключа немає?", text: `<p>Анна шукає номер 1136 — його в таблиці немає, але 1136 % 8 теж 0. Щоб сказати «немає», треба порівняти з усіма ключами кошика 0.</p>`, code: `print(find_in_table(buckets, 1136))\n<span class="out">(False, 2)</span>`, tip: `Пошук відсутнього ключа переглядає весь кошик — але лише один кошик, а не всю таблицю.`},
+  ]},
+  },
+};
+
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const dot = spec.indexOf("."), id = spec.slice(0, dot), rest = spec.slice(dot + 1);
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>
+<!-- postbuild_links -->

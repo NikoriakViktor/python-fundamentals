@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -6684,6 +6684,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8397,6 +8408,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8985,10 +9007,13 @@
 <h1 id="multiprocessing">Multiprocessing: справжній паралелізм і архітектура виконавців<a class="anchor-link headerlink" href="#multiprocessing">¶</a></h1>
 <p>Ізоляція пам'яті, GIL, міжпроцесна взаємодія (IPC), <code>ProcessPoolExecutor</code> і <code>concurrent.futures</code>.</p>
 <h2 id="_1">Про що цей розділ<a class="anchor-link headerlink" href="#_1">¶</a></h2>
-<p>У розділі <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/02_threading/">«Потоки і конкурентність»</a> ми розібрали <code>threading</code> і зіткнулися з <strong>GIL</strong>.</p>
-<p>Там потоки пришвидшили очікування мережі в рази. Тепер задача інша: двічі порахувати <code>sum(i * i for i in range(5_000_000))</code>. Процесор має кілька ядер, ти загортаєш обидва обчислення в потоки — і час майже не змінюється. Ядра є, а рахує одне.</p>
+<p>Огляд новин для Ірини збирається за секунди: у розділах <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/02_threading/">«Потоки і конкурентність»</a> і <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/03_multithreaded_scraper/">«Багатопотоковий скрапер»</a> потоки пришвидшили очікування мережі в рази. Але там же Анна зіткнулася з <strong>GIL</strong> — замком, який пускає виконувати Python-код лише один потік за раз.</p>
+<p>Тепер Максим показує їй інший бік диспетчерської: нічний перерахунок — статистика поїздок по районах, ціни маршрутів на завтра. Тут програма нічого не чекає, вона рахує. Щоб побачити суть без зайвих деталей, Максим пропонує замінити справжній перерахунок формулою, яка так само тримає процесор: двічі порахувати <code>sum(i * i for i in range(5_000_000))</code>. Процесор має кілька ядер, Анна загортає обидва обчислення в потоки — і час майже не змінюється. Ядра є, а рахує одне.</p>
 <blockquote>
 <p><strong>Головне питання розділу:</strong> як змусити Python рахувати на кількох ядрах одночасно, якщо GIL пускає до байткоду лише один потік?</p>
+</blockquote>
+<blockquote>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_wait_or_compute.html">Чекає чи рахує: куди йде час</a> — порівняй сценарії ② (райони в потоках: один GIL) і ③ (райони в процесах: свій GIL і pickle), а ④ покаже, коли процеси не окупаються.</p>
 </blockquote>
 <p>Відповідь: <strong><code>multiprocessing</code></strong> — Python просить операційну систему запустити ще кілька інтерпретаторів.</p>
 <p>Але ось що дивує більшість розробників:</p>
@@ -9005,7 +9030,7 @@
 </pre></div>
 <p>Якщо ти відповів <code>1</code> — цей розділ саме для тебе. Перевіримо в розділі «Під капотом».</p>
 <hr/>
-<p><strong>Цей розділ розвінчує 5 хибних уявлень:</strong></p>
+<p><strong>Максим збирає п'ять хибних уявлень, з якими Анна (і майже кожен новачок) приходить до процесів:</strong></p>
 <table>
 <thead>
 <tr>
@@ -9109,7 +9134,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="1">Розбір 1. Ілюзія спільного світу<a class="anchor-link headerlink" href="#1">¶</a></h2>
-<p><strong>Хибне уявлення:</strong> потоки й процеси — одне й те саме, просто процеси «потужніші».</p>
+<p><strong>Хибне уявлення:</strong> потоки й процеси — одне й те саме, просто процеси «потужніші». Максим питає: «Якщо процес змінить список, батько це побачить?»</p>
 <p>🤔 <strong>Як думаєш:</strong> подивись на код нижче й, <strong>не запускаючи</strong>, вирішуй: що виведе кожен сценарій?</p>
 <ul>
 <li>А) Обидва сценарії додадуть елемент до списку</li>
@@ -9282,7 +9307,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="2-gil">Розбір 2. Парадокс уповільнення: GIL і задачі, що рахують<a class="anchor-link headerlink" href="#2-gil">¶</a></h2>
-<p><strong>Хибне уявлення:</strong> якщо додати <code>threading</code> до важких обчислень, вони стануть швидшими.</p>
+<p><strong>Хибне уявлення:</strong> якщо додати <code>threading</code> до важких обчислень, вони стануть швидшими. Саме так Анна й зробила з нічним перерахунком.</p>
 <p>🤔 <strong>Як думаєш:</strong> що станеться з часом виконання порівняно з послідовним запуском?</p>
 <ul>
 <li>А) Потоки й процеси — удвічі швидше</li>
@@ -9423,6 +9448,10 @@ Multiprocessing ШВИДШИЙ — кожен процес має власний
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p>🧭 Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_wait_or_compute.html#cpu">потоки на обчисленнях</a>.</p>
+<p>🧭 Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_wait_or_compute.html#proc">процеси на обчисленнях</a>.</p>
+</blockquote>
 </div>
 </div>
 </div>
@@ -9434,7 +9463,7 @@ Multiprocessing ШВИДШИЙ — кожен процес має власний
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="3">Розбір 3. Невидима стіна: ціна пакування даних<a class="anchor-link headerlink" href="#3">¶</a></h2>
-<p><strong>Хибне уявлення:</strong> якщо <code>multiprocessing</code> швидший для математики — його варто брати завжди.</p>
+<p><strong>Хибне уявлення:</strong> якщо <code>multiprocessing</code> швидший для математики — його варто брати завжди. Після розбору 2 Анна готова перевести на процеси всю диспетчерську. Максим питає: «А скільки коштує передати процесу дані?»</p>
 <p>🤔 <strong>Як думаєш:</strong></p>
 <div class="highlight"><pre><span></span><span class="n">huge_dataset</span> <span class="o">=</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">10000</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">500</span><span class="p">)]</span>
 
@@ -9628,6 +9657,9 @@ ProcessPool був повільніший у 2.3x
 <span class="k">with</span> <span class="n">ProcessPoolExecutor</span><span class="p">()</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
     <span class="n">results</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">process_file</span><span class="p">,</span> <span class="p">[</span><span class="s2">"/data/chunk_01.bin"</span><span class="p">,</span> <span class="s2">"/data/chunk_02.bin"</span><span class="p">])</span>
 </pre></div>
+<blockquote>
+<p>🧭 Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_wait_or_compute.html#tiny">дрібні задачі в процесах — де губиться час</a>.</p>
+</blockquote>
 </div>
 </div>
 </div>
@@ -9640,6 +9672,7 @@ ProcessPool був повільніший у 2.3x
 <hr/>
 <h2 id="_14">Під капотом: рівень операційної системи<a class="anchor-link headerlink" href="#_14">¶</a></h2>
 <h3 id="fork-spawn"><code>fork()</code> чи <code>spawn()</code><a class="anchor-link headerlink" href="#fork-spawn">¶</a></h3>
+<p>Анна питає Максима, чому той самий код поводиться по-різному на її ноутбуці з Linux і на комп'ютері Ірини з Windows. Відповідь — у тому, як операційна система створює новий процес.</p>
 <table>
 <thead>
 <tr>
@@ -10703,7 +10736,7 @@ f1 cancelled (уже виконується): False
 <hr/>
 <h2 id="_21">Приклади<a class="anchor-link headerlink" href="#_21">¶</a></h2>
 <h3 id="multiprocessingvalue">Приклад: спільний лічильник через <code>multiprocessing.Value</code><a class="anchor-link headerlink" href="#multiprocessingvalue">¶</a></h3>
-<p>Звичайна змінна в процесах не спільна (розбір 1). Якщо п'ять процесів мають рахувати в одне число, його кладуть у <strong>спільну пам'ять</strong>: <code>multiprocessing.Value('i', 0)</code> — ціле число, яке бачать усі процеси.</p>
+<p>Звичайна змінна в процесах не спільна (розбір 1). Але Анні потрібен один лічильник оброблених за ніч замовлень на всі процеси. Якщо п'ять процесів мають рахувати в одне число, його кладуть у <strong>спільну пам'ять</strong>: <code>multiprocessing.Value('i', 0)</code> — ціле число, яке бачать усі процеси.</p>
 <p>🤔 <strong>Як думаєш:</strong> п'ять процесів, кожен 100 000 разів робить <code>shared.value += 1</code> без замка. Що отримаємо?</p>
 <ul>
 <li><strong>А)</strong> рівно 500 000 — у кожного процесу свій GIL, вони одне одному не заважають</li>
@@ -10779,7 +10812,7 @@ f1 cancelled (уже виконується): False
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_22">Приклад: правильний інструмент для кожної задачі<a class="anchor-link headerlink" href="#_22">¶</a></h3>
-<p>Три задачі — три різні відповіді:</p>
+<p>Ірина готує нове друковане меню, чорно-біле, і просить Анну підготувати фото страв. Фото треба завантажити й перевести у відтінки сірого; Максим додає до цього ще одну дрібну задачу диспетчерської і питає, що брати для кожної з трьох:</p>
 <ul>
 <li><strong>A.</strong> Завантажити 20 зображень (по 0,2 с очікування мережі) — задача чекає → пул потоків.</li>
 <li><strong>B.</strong> Перевести 20 зображень у відтінки сірого (<code>convert_grayscale</code> рахує) — задача рахує → пул процесів, функція з <code>_note_workers.py</code>.</li>
@@ -10875,6 +10908,7 @@ f1 cancelled (уже виконується): False
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_23">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_23">¶</a></h2>
+<p>Максим перевіряє, чи Анна тепер відрізняє процес від потоку:</p>
 <ol>
 <li>Чому <code>shared_data</code> після потоку змінився, а після процесу лишився порожнім?</li>
 <li>Чому два потоки не пришвидшили <code>heavy_math</code>, а два процеси — пришвидшили?</li>
@@ -10918,6 +10952,17 @@ f1 cancelled (уже виконується): False
 <li><a href="https://docs.python.org/3/library/concurrent.futures.html"><code>concurrent.futures</code></a> — <code>ProcessPoolExecutor</code>, <code>Future</code>, <code>cancel()</code> і <code>as_completed</code>.</li>
 <li><a href="https://docs.python.org/3/library/pickle.html"><code>pickle</code></a> — розділ «What can be pickled and unpickled?»: чому lambda, сокет і генератор не передаються в процес.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9db7f7ca">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_25">Далі<a class="anchor-link headerlink" href="#_25">¶</a></h2>
+<p>Того ж вечора Максим дзвонить Анні: у Карпатах повінь, волонтерській групі, з якою він працює, бракує рук для обробки супутникових знімків. У <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/05_flood_pipeline_lab/">лабораторній про повінь</a> Анна збирає все про потоки й процеси в один конвеєр — і цього разу на кону не виторг кафе, а час рятувальників.</p>
 </div>
 </div>
 </div>

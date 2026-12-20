@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -4064,10 +4064,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-фінальне-завдання" class="md-nav__link">
+  <a href="#-приклад-одна-функція--три-реакції" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        🧩 Фінальне завдання
+        🧩 Приклад: одна функція — три реакції
       </span>
     </span>
   </a>
@@ -7735,10 +7735,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-фінальне-завдання" class="md-nav__link">
+  <a href="#-приклад-одна-функція--три-реакції" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        🧩 Фінальне завдання
+        🧩 Приклад: одна функція — три реакції
       </span>
     </span>
   </a>
@@ -7952,6 +7952,7 @@
 <p><strong>Рівень:</strong> Beginner → Intermediate
 <strong>Розділ:</strong> <a href="../../../03_functions/04_first_class_functions/">Функції як об'єкти першого класу</a> · <strong>Інтерактивна версія:</strong> <a href="../../../interactive/pattern_01_callback.html">pattern_01_callback.html</a></p>
 </blockquote>
+<p>Ще в частині про функції Анна передавала функцію як аргумент — <code>key=</code> у <code>sorted</code>, обробники команд сервісу. Максим каже, що в цього прийому є назва — <strong>зворотний виклик</strong> (callback), і він ще не раз трапиться: у класах, потоках, веб-фреймворках. Приклад нижче навмисно абстрактний (обробка числа), щоб нічого не відволікало від самої ідеї.</p>
 <hr />
 <blockquote>
 <p>🧭 <strong>Цей файл — не визначення. Це подорож.</strong>
@@ -8136,24 +8137,28 @@
 <hr />
 <h2 id="-діаграма-базовий-callback">📐 Діаграма: Базовий Callback<a class="headerlink" href="#-діаграма-базовий-callback" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
-    Client["👤 Викликач\n(знає що треба зробити)"]
-    Main["⚙️ process_data(data, handler)\n(знає коли викликати)"]
-    CB["🔧 handler(result)\n(знає як реагувати)"]
+    Client["👤 Викликач&lt;br&gt;(знає що треба зробити)"]
+    Main["⚙️ process_data(data, handler)&lt;br&gt;(знає коли викликати)"]
+    CB["🔧 handler(result)&lt;br&gt;(знає як реагувати)"]
     Result["✅ Готово"]
 
     Client --&gt;|"передає функцію як аргумент"| Main
     Main --&gt;|"handler(result) — коли готово"| CB
     CB --&gt; Result
 
-    style Client fill:#3498db,color:#fff
-    style Main fill:#2ecc71,color:#fff
-    style CB fill:#e67e22,color:#fff
-    style Result fill:#27ae60,color:#fff</code></pre>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Client decision
+    class Main,Result success
+    class CB warning</code></pre>
 <hr />
 <h2 id="-діаграма-success--error-розгалуження">📐 Діаграма: Success / Error розгалуження<a class="headerlink" href="#-діаграма-success--error-розгалуження" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     Input["📥 process_data(data, on_success, on_error)"]
-    Try{"Обробка\nуспішна?"}
+    Try{"Обробка&lt;br&gt;успішна?"}
     S["✅ on_success(result)"]
     E["❌ on_error(message)"]
     End["🏁 Done"]
@@ -8162,9 +8167,14 @@
     Try --&gt;|"так"| S --&gt; End
     Try --&gt;|"ні"| E --&gt; End
 
-    style Try fill:#f39c12,color:#fff
-    style S fill:#27ae60,color:#fff
-    style E fill:#e74c3c,color:#fff</code></pre>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Try warning
+    class S success
+    class E error</code></pre>
 <hr />
 <h2 id="-діаграма-event-driven-gui--web">📐 Діаграма: Event-driven (GUI / Web)<a class="headerlink" href="#-діаграма-event-driven-gui--web" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>sequenceDiagram
@@ -8238,25 +8248,29 @@
 </table>
 <p>Саме тому всі фреймворки використовують callbacks: вони не можуть знати, що <strong>твій</strong> код хоче зробити з результатом. Тому вони залишають «гачок» — місце, куди ти передаєш свою функцію.</p>
 <hr />
-<h2 id="-фінальне-завдання">🧩 Фінальне завдання<a class="headerlink" href="#-фінальне-завдання" title="Permanent link">&para;</a></h2>
-<p>Напиши функцію <code>process_number(n, callback)</code> і три callback-функції:</p>
+<h2 id="-приклад-одна-функція--три-реакції">🧩 Приклад: одна функція — три реакції<a class="headerlink" href="#-приклад-одна-функція--три-реакції" title="Permanent link">&para;</a></h2>
+<p><code>process_number(n, callback)</code> подвоює число й передає результат у callback. Три різні callback-функції реагують по-різному, а сама <code>process_number</code> не змінюється жодного разу:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">process_number</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">callback</span><span class="p">):</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    <span class="c1"># обчисли щось з n і передай у callback</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="k">pass</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">n</span> <span class="o">*</span> <span class="mi">2</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="n">callback</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 <a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
 <a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">print_result</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    <span class="c1"># виведи результат</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>    <span class="k">pass</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">square_result</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>    <span class="c1"># виведи квадрат результату</span>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>    <span class="k">pass</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="k">def</span><span class="w"> </span><span class="nf">cube_result</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>    <span class="c1"># виведи куб результату</span>
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>    <span class="k">pass</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Результат:"</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">square_result</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Квадрат:"</span><span class="p">,</span> <span class="n">result</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">cube_result</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Куб:"</span><span class="p">,</span> <span class="n">result</span> <span class="o">**</span> <span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="k">for</span> <span class="n">callback</span> <span class="ow">in</span> <span class="p">(</span><span class="n">print_result</span><span class="p">,</span> <span class="n">square_result</span><span class="p">,</span> <span class="n">cube_result</span><span class="p">):</span>
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>    <span class="n">process_number</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">callback</span><span class="p">)</span>
 </code></pre></div>
-<p>Виклич <code>process_number</code> тричі — з кожним callback. Переконайся, що <code>process_number</code> жодного разу не змінюється.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Результат: 10
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>Квадрат: 100
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>Куб: 1000
+</code></pre></div>
+<p>Чому працює: <code>process_number</code> знає, <strong>коли</strong> реагувати, а callback — <strong>як</strong>. Нова реакція — нова маленька функція, а не правка <code>process_number</code>.</p>
 <hr />
 <h2 id="-ключові-правила">📋 Ключові правила<a class="headerlink" href="#-ключові-правила" title="Permanent link">&para;</a></h2>
 <table>

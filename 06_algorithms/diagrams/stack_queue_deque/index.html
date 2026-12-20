@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -7722,6 +7722,7 @@
 
 
 <h1 id="діаграми-стек-черга-й-дек">Діаграми: стек, черга й дек<a class="headerlink" href="#діаграми-стек-черга-й-дек" title="Permanent link">&para;</a></h1>
+<p>Схеми до розділу <a href="../../07_stack_queue_deque/">«Стек, черга й дек»</a>. Анна повертається до них, коли вирішує, кого з тих, що чекають, обслужити першим: останнього (стек), першого (черга) чи брати з обох кінців (дек).</p>
 <p>Mermaid-схеми для візуалізації потоку даних у стеках, чергах та двосторонніх чергах.</p>
 <hr />
 <h2 id="1-stack-lifo--потік-переривання">1. Stack (LIFO) — Потік «Переривання»<a class="headerlink" href="#1-stack-lifo--потік-переривання" title="Permanent link">&para;</a></h2>
@@ -7736,114 +7737,132 @@
     PUSH["append(item)"] --&gt;|"O(1) — додаємо зверху"| T3
     T3 --&gt;|"O(1) — знімаємо зверху"| POP["pop() → Task C"]
 
-    style T3 fill:#FF6B6B,color:#fff
-    style T2 fill:#FFB347,color:#000
-    style T1 fill:#98D8C8,color:#000
-    style PUSH fill:#4ECDC4,color:#fff
-    style POP  fill:#FF6B6B,color:#fff</code></pre>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class T3 warning
+    class T2,T1 step
+    class PUSH decision
+    class POP success</code></pre>
 <hr />
 <h2 id="2-queue-fifo--потік-справедливість">2. Queue (FIFO) — Потік «Справедливість»<a class="headerlink" href="#2-queue-fifo--потік-справедливість" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
-    IN["append(item)\nO(1)"]
+    IN["append(item)&lt;br&gt;O(1)"]
 
     subgraph queue["🚶 Queue (FIFO — First-In, First-Out)"]
         direction LR
-        R1["Request-001\n(найстаріший)"]
+        R1["Request-001&lt;br&gt;(найстаріший)"]
         R2["Request-002"]
         R3["Request-003"]
-        R4["Request-004\n(найновіший)"]
+        R4["Request-004&lt;br&gt;(найновіший)"]
         R1 --- R2 --- R3 --- R4
     end
 
-    OUT["popleft()\nO(1) → Request-001"]
+    OUT["popleft()&lt;br&gt;O(1) → Request-001"]
 
-    IN --&gt;|"ENQUEUE\n(в кінець)"| R4
-    R1 --&gt;|"DEQUEUE\n(з початку)"| OUT
+    IN --&gt;|"ENQUEUE&lt;br&gt;(в кінець)"| R4
+    R1 --&gt;|"DEQUEUE&lt;br&gt;(з початку)"| OUT
 
-    style R1 fill:#4ECDC4,color:#000
-    style R4 fill:#FFB347,color:#000
-    style IN  fill:#4ECDC4,color:#fff
-    style OUT fill:#FF6B6B,color:#fff</code></pre>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class R1 warning
+    class R4 step
+    class IN decision
+    class OUT success</code></pre>
 <hr />
 <h2 id="3-деградація-list-при-використанні-як-черга">3. Деградація list при використанні як черга<a class="headerlink" href="#3-деградація-list-при-використанні-як-черга" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
     subgraph before["Список до pop(0): 1M елементів"]
         direction LR
-        E0["[0]\nFirst"]:::highlight
+        E0["[0]&lt;br&gt;First"]:::warning
         E1["[1]"]
         E2["[2]"]
-        EN["...\n[999999]"]
+        EN["...&lt;br&gt;[999999]"]
         E0 --- E1 --- E2 --- EN
     end
 
     subgraph after["Після pop(0): потрібно зсунути 999999 елементів!"]
         direction LR
-        A0["[0]\n← shift"]
-        A1["[1]\n← shift"]
-        AN["...\n← shift"]
+        A0["[0]&lt;br&gt;← shift"]
+        A1["[1]&lt;br&gt;← shift"]
+        AN["...&lt;br&gt;← shift"]
         A0 --- A1 --- AN
     end
 
     before --&gt;|"❌ O(n) зсув усіх елементів"| after
 
-    classDef highlight fill:#FF6B6B,color:#fff
-    style before fill:#fff5f5,color:#1a1a1a
-    style after  fill:#fff5f5,color:#1a1a1a</code></pre>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class before,after error
+    class A0,A1,AN,E1,E2,EN step</code></pre>
 <h3 id="рішення-dequepopleft--o1">Рішення: <code>deque.popleft()</code> — O(1)<a class="headerlink" href="#рішення-dequepopleft--o1" title="Permanent link">&para;</a></h3>
 <pre class="mermaid"><code>flowchart LR
     subgraph deque_mem["deque: doubly-linked list"]
         direction LR
-        HEAD["HEAD\nvказівник"]
-        N1["Node\nFirst\n⟷"]:::highlight
-        N2["Node\n..."]
-        N3["Node\nLast"]
-        TAIL["TAIL\nvказівник"]
+        HEAD["HEAD&lt;br&gt;vказівник"]
+        N1["Node&lt;br&gt;First&lt;br&gt;⟷"]:::warning
+        N2["Node&lt;br&gt;..."]
+        N3["Node&lt;br&gt;Last"]
+        TAIL["TAIL&lt;br&gt;vказівник"]
         HEAD --&gt;|ptr| N1
         N1 --&gt;|next| N2
         N2 --&gt;|next| N3
         N3 --&gt;|ptr| TAIL
     end
 
-    OUT["popleft()\n→ First"]
+    OUT["popleft()&lt;br&gt;→ First"]
 
-    N1 --&gt;|"✅ лише переключити HEAD ptr\nO(1)"| OUT
+    N1 --&gt;|"✅ лише переключити HEAD ptr&lt;br&gt;O(1)"| OUT
 
-    classDef highlight fill:#4ECDC4,color:#000
-    style OUT fill:#4ECDC4,color:#fff</code></pre>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class OUT success</code></pre>
 <hr />
 <h2 id="4-deque--двосторонній-потік">4. Deque — Двосторонній Потік<a class="headerlink" href="#4-deque--двосторонній-потік" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
-    AL["appendleft(x)\nO(1)"] --&gt;|"← лівий кінець"| LEFT
+    AL["appendleft(x)&lt;br&gt;O(1)"] --&gt;|"← лівий кінець"| LEFT
 
     subgraph deque["🃏 deque (Double-Ended Queue)"]
         direction LR
-        LEFT["[LEFT]\nelem_1"]
+        LEFT["[LEFT]&lt;br&gt;elem_1"]
         E2["elem_2"]
         E3["elem_3"]
-        RIGHT["[RIGHT]\nelem_N"]
+        RIGHT["[RIGHT]&lt;br&gt;elem_N"]
         LEFT --- E2 --- E3 --- RIGHT
     end
 
-    RIGHT --&gt;|"правий кінець →"| AR["append(x)\nO(1)"]
-    LEFT  --&gt;|"← лівий кінець"| PL["popleft()\nO(1)"]
-    RIGHT --&gt;|"правий кінець →"| PR["pop()\nO(1)"]
+    RIGHT --&gt;|"правий кінець →"| AR["append(x)&lt;br&gt;O(1)"]
+    LEFT  --&gt;|"← лівий кінець"| PL["popleft()&lt;br&gt;O(1)"]
+    RIGHT --&gt;|"правий кінець →"| PR["pop()&lt;br&gt;O(1)"]
 
-    style LEFT  fill:#4ECDC4,color:#000
-    style RIGHT fill:#FFB347,color:#000
-    style AL fill:#4ECDC4,color:#fff
-    style PL fill:#4ECDC4,color:#fff
-    style AR fill:#FFB347,color:#000
-    style PR fill:#FFB347,color:#000</code></pre>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class LEFT,AL,PL decision
+    class RIGHT,AR,PR warning</code></pre>
 <hr />
 <h2 id="5-circular-buffer-maxlen5">5. Circular Buffer (maxlen=5)<a class="headerlink" href="#5-circular-buffer-maxlen5" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
     subgraph full["Буфер повний (maxlen=5)"]
         direction LR
-        B1["log_1\n(найстаріший)"]:::old
+        B1["log_1&lt;br&gt;(найстаріший)"]:::error
         B2["log_2"]
         B3["log_3"]
         B4["log_4"]
-        B5["log_5\n(найновіший)"]
+        B5["log_5&lt;br&gt;(найновіший)"]
         B1 --- B2 --- B3 --- B4 --- B5
     end
 
@@ -7855,15 +7874,18 @@
         C3["log_3"]
         C4["log_4"]
         C5["log_5"]
-        C6["log_6\n(новий)"]:::new
+        C6["log_6&lt;br&gt;(новий)"]:::success
         C2 --- C3 --- C4 --- C5 --- C6
     end
 
-    full --&gt;|"log_1 автоматично\nвидаляється ✅ O(1)"| after
+    full --&gt;|"log_1 автоматично&lt;br&gt;видаляється ✅ O(1)"| after
     NEW --&gt; after
 
-    classDef old fill:#FF6B6B,color:#fff
-    classDef new fill:#4ECDC4,color:#000</code></pre>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;</code></pre>
 <hr />
 <h2 id="6-call-stack--рекурсія-fact3">6. Call Stack — Рекурсія fact(3)<a class="headerlink" href="#6-call-stack--рекурсія-fact3" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>sequenceDiagram
@@ -7903,16 +7925,19 @@
 
     subgraph DFS_order["DFS (Stack/LIFO) — занурення"]
         direction LR
-        D1(("1\nA")):::dfs --- D2(("2\nB")):::dfs --- D3(("3\nD")):::dfs --- D4(("4\nE")):::dfs --- D5(("5\nC")):::dfs --- D6(("6\nF")):::dfs --- D7(("7\nG")):::dfs
+        D1(("1&lt;br&gt;A")):::warning --- D2(("2&lt;br&gt;B")):::warning --- D3(("3&lt;br&gt;D")):::warning --- D4(("4&lt;br&gt;E")):::warning --- D5(("5&lt;br&gt;C")):::warning --- D6(("6&lt;br&gt;F")):::warning --- D7(("7&lt;br&gt;G")):::warning
     end
 
     subgraph BFS_order["BFS (Queue/FIFO) — рівні"]
         direction LR
-        B1(("1\nA")):::bfs --- B2(("2\nB")):::bfs --- B3(("3\nC")):::bfs --- B4(("4\nD")):::bfs --- B5(("5\nE")):::bfs --- B6(("6\nF")):::bfs --- B7(("7\nG")):::bfs
+        B1(("1&lt;br&gt;A")):::decision --- B2(("2&lt;br&gt;B")):::decision --- B3(("3&lt;br&gt;C")):::decision --- B4(("4&lt;br&gt;D")):::decision --- B5(("5&lt;br&gt;E")):::decision --- B6(("6&lt;br&gt;F")):::decision --- B7(("7&lt;br&gt;G")):::decision
     end
 
-    classDef dfs fill:#FF6B6B,color:#fff
-    classDef bfs fill:#4ECDC4,color:#000</code></pre>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;</code></pre>
 <hr />
 <h2 id="8-порівняльна-таблиця-list-vs-deque-vs-queuequeue">8. Порівняльна таблиця: list vs deque vs queue.Queue<a class="headerlink" href="#8-порівняльна-таблиця-list-vs-deque-vs-queuequeue" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>quadrantChart
@@ -7968,11 +7993,13 @@
     Q4 --&gt;|Ні| DEQUE["deque: append + popleft O(1)"]
     Q4 --&gt;|Так| QUEUE_Q["queue.Queue: thread-safe"]
 
-    style LIST fill:#4ECDC4,color:#000
-    style LIST_STACK fill:#4ECDC4,color:#000
-    style DEQUE fill:#4ECDC4,color:#000
-    style DEQUE_MAX fill:#FFB347,color:#000
-    style QUEUE_Q fill:#98D8C8,color:#000 fill:#98D8C8,color:#000</code></pre>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class LIST,LIST_STACK,DEQUE,DEQUE_MAX,QUEUE_Q success
+    class Q1,Q2,Q3,Q4 decision</code></pre>
 
 
 

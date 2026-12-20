@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -7732,13 +7732,17 @@
 
 
 <h1 id="діаграми-графи-та-neo4j">Діаграми: графи та Neo4j<a class="headerlink" href="#діаграми-графи-та-neo4j" title="Permanent link">&para;</a></h1>
+<p>Схеми до розділу <a href="../../14_graphs/">«Графи: BFS, DFS, алгоритм Дейкстри та Neo4j»</a> і до <a href="../../15_graphs_lab/">лабораторії з графом зон таксі Нью-Йорка</a>. Анна відкриває цю сторінку, коли хоче побачити, як BFS розходиться хвилею, а Дейкстра обирає найдешевший маршрут, — без коду, лише потік. Вузол — це зона, ребро — маршрут між зонами.</p>
 <hr />
 <h2 id="1-що-таке-граф-основна-анатомія">1. Що таке граф? Основна анатомія<a class="headerlink" href="#1-що-таке-граф-основна-анатомія" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
-    classDef node fill:#1a3a5c,stroke:#4fc3f7,color:#ffffff;
-    classDef edge_label fill:#263238,stroke:#90a4ae,color:#cfd8dc;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    A["🏙️ Вузол A\n(Node / Vertex)"]
+    A["🏙️ Вузол A&lt;br&gt;(Node / Vertex)"]
     B["🏙️ Вузол B"]
     C["🏙️ Вузол C"]
     D["🏙️ Вузол D"]
@@ -7750,7 +7754,7 @@
     C --&gt;|"Ребро"| D
     D --&gt;|"Ребро"| E
 
-    class A,B,C,D,E node</code></pre>
+    class A,B,C,D,E decision</code></pre>
 <p><strong>Граф G = (V, E)</strong>, де:
 - <strong>V</strong> — множина вузлів (vertices): <code>{A, B, C, D, E}</code>
 - <strong>E</strong> — множина ребер (edges): <code>{(A,B), (A,C), (B,D), (C,D), (D,E)}</code></p>
@@ -7806,14 +7810,17 @@
 <hr />
 <h2 id="3-зважений-граф--реальні-витрати-на-ребрах">3. Зважений граф — реальні «витрати» на ребрах<a class="headerlink" href="#3-зважений-граф--реальні-витрати-на-ребрах" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
-    classDef city fill:#1a3a5c,stroke:#4fc3f7,color:#ffffff;
-    classDef weight fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    NYC["🗽 NYC\nзона 132"] 
-    JFK["✈️ JFK\nзона 132→138"]
-    BK["🏢 Brooklyn\nзона 11"]
-    QNS["🏡 Queens\nзона 92"]
-    BX["🌉 Bronx\nзона 3"]
+    NYC["🗽 NYC&lt;br&gt;зона 132"] 
+    JFK["✈️ JFK&lt;br&gt;зона 132→138"]
+    BK["🏢 Brooklyn&lt;br&gt;зона 11"]
+    QNS["🏡 Queens&lt;br&gt;зона 92"]
+    BX["🌉 Bronx&lt;br&gt;зона 3"]
 
     NYC --&gt;|"⚡ 2.1 miles"| JFK
     NYC --&gt;|"🚗 4.7 miles"| BK
@@ -7821,7 +7828,7 @@
     NYC --&gt;|"🚖 12.6 miles"| BX
     BK --&gt;|"3.4 miles"| QNS
 
-    class NYC,JFK,BK,QNS,BX city</code></pre>
+    class NYC,JFK,BK,QNS,BX decision</code></pre>
 <p><strong>Навіщо потрібні ваги:</strong>
 - Без ваги: BFS знаходить шлях з мінімальною кількістю переходів (хопів)
 - З вагою: Dijkstra / A* знаходить шлях з <strong>мінімальною вартістю</strong> (дистанція, час, $)
@@ -7867,13 +7874,13 @@
 <hr />
 <h2 id="5-bfs--обхід-у-ширину-хвиля">5. BFS — обхід у ширину (хвиля)<a class="headerlink" href="#5-bfs--обхід-у-ширину-хвиля" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TB
-    classDef start fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef level1 fill:#1a3a5c,stroke:#4fc3f7,color:#ffffff;
-    classDef level2 fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef level3 fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef queue fill:#263238,stroke:#546e7a,color:#90a4ae;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    S["🚀 Старт (S)\nЧерга: [S]"]
+    S["🚀 Старт (S)&lt;br&gt;Черга: [S]"]
     A["A — Рівень 1"]
     B["B — Рівень 1"]
     C["C — Рівень 1"]
@@ -7890,13 +7897,13 @@
     D --&gt; F
     E --&gt; F
 
-    Q1["📦 Черга (FIFO Queue)\nКрок 1: [S]\nКрок 2: [A, B, C]\nКрок 3: [D, E]\nКрок 4: [F]"]
+    Q1["📦 Черга (FIFO Queue)&lt;br&gt;Крок 1: [S]&lt;br&gt;Крок 2: [A, B, C]&lt;br&gt;Крок 3: [D, E]&lt;br&gt;Крок 4: [F]"]
 
-    class S start
-    class A,B,C level1
-    class D,E level2
-    class F level3
-    class Q1 queue</code></pre>
+    class S success
+    class A,B,C decision
+    class D,E warning
+    class F error
+    class Q1 step</code></pre>
 <p><strong>BFS Гарантія:</strong> перший раз коли алгоритм знаходить цільовий вузол — це <strong>найкоротший шлях</strong> (мінімум хопів).</p>
 <p><strong>Складність:</strong>
 - Час: <code>O(V + E)</code>
@@ -7904,9 +7911,11 @@
 <hr />
 <h2 id="6-dfs--обхід-у-глибину-занурення">6. DFS — обхід у глибину (занурення)<a class="headerlink" href="#6-dfs--обхід-у-глибину-занурення" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
-    classDef visited fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef backtrack fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef current fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph DFS_Path["DFS: занурюємось по одному шляху"]
         direction LR
@@ -7918,17 +7927,16 @@
     end
 
     %% spacer
-    SPACE[" "]:::hidden
+    DFS_Path ~~~ Stack
 
     subgraph Stack["📚 Стек (LIFO)"]
         ST["S → A → E → G"]
     end
 
-    classDef hidden fill:transparent,stroke:transparent
 
-    class S2,A2,E2 visited
-    class D2 backtrack
-    class G2 current</code></pre>
+    class S2,A2,E2 success
+    class D2 error
+    class G2 warning</code></pre>
 <p><strong>DFS застосування:</strong>
 - Пошук зв'язних компонент (окремих острівців у мережі)
 - Топологічне сортування (порядок компіляції файлів)
@@ -7937,31 +7945,33 @@
 <hr />
 <h2 id="7-алгоритм-дейкстри--найдешевший-маршрут">7. Алгоритм Дейкстри — найдешевший маршрут<a class="headerlink" href="#7-алгоритм-дейкстри--найдешевший-маршрут" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
-    classDef unvisited fill:#263238,stroke:#546e7a,color:#90a4ae;
-    classDef settled fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef current fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph Dijkstra["Dijkstra від вузла S до T"]
-        S3["🚀 S\ndist=0"] --&gt;|"4"| A3["A\ndist=4"]
-        S3 --&gt;|"7"| B3["B\ndist=7"]
-        A3 --&gt;|"2"| C3["C\ndist=6"]
+        S3["🚀 S&lt;br&gt;dist=0"] --&gt;|"4"| A3["A&lt;br&gt;dist=4"]
+        S3 --&gt;|"7"| B3["B&lt;br&gt;dist=7"]
+        A3 --&gt;|"2"| C3["C&lt;br&gt;dist=6"]
         A3 --&gt;|"5"| B3
-        B3 --&gt;|"3"| T3["🎯 T\ndist=9"]
+        B3 --&gt;|"3"| T3["🎯 T&lt;br&gt;dist=9"]
         C3 --&gt;|"3"| T3
     end
 
     subgraph Steps["Кроки алгоритму"]
-        ST2["Крок 1: обрати S (dist=0)\nОновити: A=4, B=7"]
-        ST3["Крок 2: обрати A (dist=4) — найменший\nОновити: C=6, B=min(7, 4+5)=7"]
-        ST4["Крок 3: обрати C (dist=6)\nОновити: T=min(∞, 6+3)=9"]
-        ST5["Крок 4: обрати B (dist=7)\nОновити: T=min(9, 7+3)=9 (не змінилось)"]
+        ST2["Крок 1: обрати S (dist=0)&lt;br&gt;Оновити: A=4, B=7"]
+        ST3["Крок 2: обрати A (dist=4) — найменший&lt;br&gt;Оновити: C=6, B=min(7, 4+5)=7"]
+        ST4["Крок 3: обрати C (dist=6)&lt;br&gt;Оновити: T=min(∞, 6+3)=9"]
+        ST5["Крок 4: обрати B (dist=7)&lt;br&gt;Оновити: T=min(9, 7+3)=9 (не змінилось)"]
         ST6["✅ Результат: S→A→C→T, вартість=9"]
     end
 
-    class S3 settled
-    class A3,C3 settled
-    class B3 current
-    class T3 unvisited</code></pre>
+    class S3 success
+    class A3,C3 success
+    class B3 warning
+    class T3 step</code></pre>
 <p><strong>Dijkstra vs BFS:</strong></p>
 <table>
 <thead>
@@ -7998,41 +8008,43 @@
 <h2 id="8-sql-join-vs-graph-traversal--проблема-глибини">8. SQL JOIN vs. Graph Traversal — проблема глибини<a class="headerlink" href="#8-sql-join-vs-graph-traversal--проблема-глибини" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TB
     subgraph SQL_Problem["🐌 SQL: друзі друзів — 4 рівні глибини"]
-        SQL1["SELECT * FROM users u1\nJOIN friendships f1 ON u1.id = f1.user_id\nJOIN users u2 ON f1.friend_id = u2.id\nJOIN friendships f2 ON u2.id = f2.user_id\n... (ще 2 JOINs)\n\n⏱️ 1500 секунд при 1M користувачів"]
-        SQL_WARN["⚠️ Проблема: кожен JOIN\nгенерує Cartesian Product\nПродуктивність деградує\nЕКСПОНЕНЦІАЛЬНО"]
+        SQL1["SELECT * FROM users u1&lt;br&gt;JOIN friendships f1 ON u1.id = f1.user_id&lt;br&gt;JOIN users u2 ON f1.friend_id = u2.id&lt;br&gt;JOIN friendships f2 ON u2.id = f2.user_id&lt;br&gt;... (ще 2 JOINs)&lt;br&gt;&lt;br&gt;⏱️ 1500 секунд при 1M користувачів"]
+        SQL_WARN["⚠️ Проблема: кожен JOIN&lt;br&gt;генерує Cartesian Product&lt;br&gt;Продуктивність деградує&lt;br&gt;ЕКСПОНЕНЦІАЛЬНО"]
     end
 
     subgraph Neo4j_Solution["⚡ Neo4j: та сама задача"]
-        CYP["MATCH (p:Person {name: 'Alice'})\n-[:FRIENDS_WITH*1..4]-&gt;(friend:Person)\nRETURN friend.name\n\n⏱️ 1.3 секунди — та сама кількість даних!"]
-        NEO_WHY["✅ Чому швидко:\nIndex-Free Adjacency\nКожен вузол = прямий pointer\nна сусідів на диску\nO(1) замість O(log N) для JOINs"]
+        CYP["MATCH (p:Person {name: 'Alice'})&lt;br&gt;-[:FRIENDS_WITH*1..4]-&gt;(friend:Person)&lt;br&gt;RETURN friend.name&lt;br&gt;&lt;br&gt;⏱️ 1.3 секунди — та сама кількість даних!"]
+        NEO_WHY["✅ Чому швидко:&lt;br&gt;Index-Free Adjacency&lt;br&gt;Кожен вузол = прямий pointer&lt;br&gt;на сусідів на диску&lt;br&gt;O(1) замість O(log N) для JOINs"]
     end
 
     SQL_Problem --&gt;|"Та сама задача"| Neo4j_Solution</code></pre>
 <hr />
 <h2 id="9-neo4j-index-free-adjacency--архітектура-зберігання">9. Neo4j Index-Free Adjacency — архітектура зберігання<a class="headerlink" href="#9-neo4j-index-free-adjacency--архітектура-зберігання" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
-    classDef node_block fill:#1a3a5c,stroke:#4fc3f7,color:#ffffff;
-    classDef rel_block fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef prop_block fill:#263238,stroke:#546e7a,color:#90a4ae;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph NodeRecord["📦 Запис вузла (фіксований розмір)"]
-        NR["Node Record\n├─ in_use: bool\n├─ first_rel_id: → R1 (pointer!)\n├─ first_prop_id: → P1\n└─ labels: Person"]
+        NR["Node Record&lt;br&gt;├─ in_use: bool&lt;br&gt;├─ first_rel_id: → R1 (pointer!)&lt;br&gt;├─ first_prop_id: → P1&lt;br&gt;└─ labels: Person"]
     end
 
     subgraph RelRecord["🔗 Запис ребра (relationship)"]
-        R1["Rel Record R1\n├─ type: FRIENDS_WITH\n├─ start_node: → Alice\n├─ end_node: → Bob\n├─ next_rel_start: → R2\n└─ next_rel_end: → R5"]
+        R1["Rel Record R1&lt;br&gt;├─ type: FRIENDS_WITH&lt;br&gt;├─ start_node: → Alice&lt;br&gt;├─ end_node: → Bob&lt;br&gt;├─ next_rel_start: → R2&lt;br&gt;└─ next_rel_end: → R5"]
     end
 
     subgraph PropRecord["📝 Запис властивості"]
-        P1["Prop Record P1\n├─ key: name\n├─ value: 'Alice'\n└─ next_prop: → P2"]
+        P1["Prop Record P1&lt;br&gt;├─ key: name&lt;br&gt;├─ value: 'Alice'&lt;br&gt;└─ next_prop: → P2"]
     end
 
     NR --&gt;|"O(1) pointer"| R1
     NR --&gt;|"O(1) pointer"| P1
 
-    class NR node_block
-    class R1 rel_block
-    class P1 prop_block</code></pre>
+    class NR decision
+    class R1 warning
+    class P1 step</code></pre>
 <blockquote>
 <p><strong>Секрет Neo4j:</strong> обхід ребра — це просто <strong>chase pointer</strong> (слідувати по вказівнику).
 Не потрібно сканувати жодний глобальний індекс. Час: <strong>O(1)</strong>, незалежно від розміру БД.</p>
@@ -8040,31 +8052,32 @@
 <hr />
 <h2 id="10-nyc-taxi-zone-graph--наш-сценарій">10. NYC Taxi Zone Graph — наш сценарій<a class="headerlink" href="#10-nyc-taxi-zone-graph--наш-сценарій" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
-    classDef manhattan fill:#1a3a5c,stroke:#4fc3f7,color:#ffffff;
-    classDef brooklyn fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef queens fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef bronx fill:#4e1f1f,stroke:#f44336,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    Z132["🗽 Zone 132\nMidtown\n(багато поїздок)"]
-    Z138["✈️ Zone 138\nJFK Airport"]
-    Z236["🏢 Zone 236\nUpper West Side"]
-    Z11["🌉 Zone 11\nBrooklyn Heights"]
-    Z92["🏡 Zone 92\nJackson Heights\nQueens"]
-    Z3["🌆 Zone 3\nBronx"]
+    Z132["🗽 Zone 132&lt;br&gt;Midtown&lt;br&gt;(багато поїздок)"]
+    Z138["✈️ Zone 138&lt;br&gt;JFK Airport"]
+    Z236["🏢 Zone 236&lt;br&gt;Upper West Side"]
+    Z11["🌉 Zone 11&lt;br&gt;Brooklyn Heights"]
+    Z92["🏡 Zone 92&lt;br&gt;Jackson Heights&lt;br&gt;Queens"]
+    Z3["🌆 Zone 3&lt;br&gt;Bronx"]
 
-    Z132 --&gt;|"avg 4.2 mi\n$18.5"| Z138
-    Z132 --&gt;|"avg 2.1 mi\n$12.3"| Z236
-    Z132 --&gt;|"avg 6.7 mi\n$24.1"| Z11
-    Z236 --&gt;|"avg 8.3 mi\n$28.7"| Z92
-    Z11 --&gt;|"avg 3.4 mi\n$15.2"| Z92
-    Z92 --&gt;|"avg 5.1 mi\n$19.8"| Z3
-    Z3 --&gt;|"avg 14.2 mi\n$45.3"| Z138
+    Z132 --&gt;|"avg 4.2 mi&lt;br&gt;$18.5"| Z138
+    Z132 --&gt;|"avg 2.1 mi&lt;br&gt;$12.3"| Z236
+    Z132 --&gt;|"avg 6.7 mi&lt;br&gt;$24.1"| Z11
+    Z236 --&gt;|"avg 8.3 mi&lt;br&gt;$28.7"| Z92
+    Z11 --&gt;|"avg 3.4 mi&lt;br&gt;$15.2"| Z92
+    Z92 --&gt;|"avg 5.1 mi&lt;br&gt;$19.8"| Z3
+    Z3 --&gt;|"avg 14.2 mi&lt;br&gt;$45.3"| Z138
 
-    class Z132,Z236 manhattan
-    class Z11 brooklyn
-    class Z92 queens
-    class Z3 bronx
-    class Z138 manhattan</code></pre>
+    class Z132,Z236 decision
+    class Z11 success
+    class Z92 warning
+    class Z3 error
+    class Z138 decision</code></pre>
 <p><strong>Задача лабораторії:</strong>
 1. Завантажити NYC Taxi дані через DuckDB (3M+ рядків)
 2. Побудувати граф зон (adjacency list) з реальних поїздок
@@ -8074,17 +8087,19 @@
 <hr />
 <h2 id="11-recommendation-engine--граф-рекомендацій">11. Recommendation Engine — граф рекомендацій<a class="headerlink" href="#11-recommendation-engine--граф-рекомендацій" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
-    classDef user fill:#1a3a5c,stroke:#4fc3f7,color:#ffffff;
-    classDef product fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef rec fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    UA["👤 User A\n(запит)"]
-    UB["👤 User B\n(схожий)"]
-    UC["👤 User C\n(схожий)"]
+    UA["👤 User A&lt;br&gt;(запит)"]
+    UB["👤 User B&lt;br&gt;(схожий)"]
+    UC["👤 User C&lt;br&gt;(схожий)"]
 
-    P1["📦 Product 1\n(купив A і B)"]
-    P2["📦 Product 2\n(купив B)"]
-    P3["📦 Product 3\n(купив C)"]
+    P1["📦 Product 1&lt;br&gt;(купив A і B)"]
+    P2["📦 Product 2&lt;br&gt;(купив B)"]
+    P3["📦 Product 3&lt;br&gt;(купив C)"]
 
     UA --&gt;|"BOUGHT"| P1
     UB --&gt;|"BOUGHT"| P1
@@ -8092,14 +8107,14 @@
     UC --&gt;|"BOUGHT"| P1
     UC --&gt;|"BOUGHT"| P3
 
-    REC["💡 Рекомендації для A:\nProduct 2 (через B)\nProduct 3 (через C)"]
+    REC["💡 Рекомендації для A:&lt;br&gt;Product 2 (через B)&lt;br&gt;Product 3 (через C)"]
 
     P2 -.-&gt;|"RECOMMEND →"| REC
     P3 -.-&gt;|"RECOMMEND →"| REC
 
-    class UA,UB,UC user
-    class P1,P2,P3 product
-    class REC rec</code></pre>
+    class UA,UB,UC decision
+    class P1,P2,P3 success
+    class REC warning</code></pre>
 <p><strong>Cypher запит (Neo4j):</strong>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">:</span><span class="n">User</span><span class="w"> </span><span class="p">{</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="s">"A"</span><span class="p">})</span><span class="o">-[</span><span class="p">:</span><span class="n">BOUGHT</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">p</span><span class="p">:</span><span class="n">Product</span><span class="p">)</span><span class="o">&lt;-[</span><span class="p">:</span><span class="n">BOUGHT</span><span class="o">]-</span><span class="p">(</span><span class="n">similar</span><span class="p">:</span><span class="n">User</span><span class="p">)</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">similar</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">BOUGHT</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">rec</span><span class="p">:</span><span class="n">Product</span><span class="p">)</span>
@@ -8111,19 +8126,20 @@
 <hr />
 <h2 id="12-fraud-detection--виявлення-шахрайських-кілець">12. Fraud Detection — виявлення шахрайських кілець<a class="headerlink" href="#12-fraud-detection--виявлення-шахрайських-кілець" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
-    classDef legit fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef suspect fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef fraud fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef shared fill:#263238,stroke:#546e7a,color:#90a4ae;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    ACC1["💳 Account A\n(нова)"]
-    ACC2["💳 Account B\n(нова)"]
-    ACC3["💳 Account C\n(нова)"]
-    KNOWN["☠️ Відомий\nшахрай"]
+    ACC1["💳 Account A&lt;br&gt;(нова)"]
+    ACC2["💳 Account B&lt;br&gt;(нова)"]
+    ACC3["💳 Account C&lt;br&gt;(нова)"]
+    KNOWN["☠️ Відомий&lt;br&gt;шахрай"]
 
-    PHONE["📱 Телефон\n+380XX-XXX"]
-    IP["🌐 IP\n192.168.1.1"]
-    DEVICE["💻 Device\nMAC:AA:BB"]
+    PHONE["📱 Телефон&lt;br&gt;+380XX-XXX"]
+    IP["🌐 IP&lt;br&gt;192.168.1.1"]
+    DEVICE["💻 Device&lt;br&gt;MAC:AA:BB"]
 
     ACC1 --&gt;|"USES"| PHONE
     ACC2 --&gt;|"USES"| PHONE
@@ -8132,12 +8148,12 @@
     ACC2 --&gt;|"USES"| DEVICE
     KNOWN --&gt;|"USES"| DEVICE
 
-    WARNING["⚠️ Neo4j знаходить:\nACC1, ACC2, ACC3 пов'язані через\nспільні пристрої/IP з відомим шахраєм\nSQL не знайде це за 5 JOINs"]
+    WARNING["⚠️ Neo4j знаходить:&lt;br&gt;ACC1, ACC2, ACC3 пов'язані через&lt;br&gt;спільні пристрої/IP з відомим шахраєм&lt;br&gt;SQL не знайде це за 5 JOINs"]
 
-    class ACC1,ACC2,ACC3 suspect
-    class KNOWN fraud
-    class PHONE,IP,DEVICE shared
-    class WARNING fraud</code></pre>
+    class ACC1,ACC2,ACC3 warning
+    class KNOWN error
+    class PHONE,IP,DEVICE step
+    class WARNING error</code></pre>
 
 
 

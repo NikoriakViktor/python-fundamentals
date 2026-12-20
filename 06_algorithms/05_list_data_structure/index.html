@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -5628,6 +5628,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8612,6 +8623,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -9226,8 +9248,10 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="_1">Список як структура даних: динамічний масив і зв'язний список<a class="anchor-link headerlink" href="#_1">¶</a></h1>
-<p>Диспетчерська таксі тримає чергу дзвінків у звичайному <code>list</code>: новий дзвінок — <code>append</code> у кінець, наступний на обробку — <code>pop(0)</code> з початку. На сотні дзвінків усе працює. У годину пік черга розростається до десятків тисяч — і саме <code>pop(0)</code> починає з'їдати час, хоча <code>queue[i]</code> і <code>append</code> лишаються миттєвими.</p>
+<p>Після третьої зміни Анна довіряє словникам. Але черга дзвінків диспетчерської досі лежить у звичайному <code>list</code>, як Анна написала її ще для доставки: новий дзвінок — <code>append</code> у кінець, наступний на обробку — <code>pop(0)</code> з початку. На сотні дзвінків усе працює. Ірина помічає, що в годину пік, коли черга розростається до десятків тисяч, диспетчерка чекає саме на «наступний дзвінок». Анна заміряє: <code>pop(0)</code> з'їдає час, хоча <code>queue[i]</code> і <code>append</code> лишаються миттєвими. Максим питає: «А як <code>list</code> лежить у пам'яті?»</p>
+<blockquote>
 <p><strong>Головне питання розділу:</strong> чому та сама структура миттєво дає елемент за індексом, але повільно віддає перший — і що треба змінити в організації пам'яті, щоб брати з початку так само дешево?</p>
+</blockquote>
 <h2 id="_2">Про що цей розділ?<a class="anchor-link headerlink" href="#_2">¶</a></h2>
 <p>Відповідь у тому, що «список» — це не конкретна структура, а <strong>абстракція</strong>, яку можна реалізувати
 двома принципово різними способами:</p>
@@ -9654,6 +9678,7 @@ CPython використовує формулу: new_capacity = (old + 3) | 3  (
 <h2 id="2">Частина 2: зв'язний список — децентралізована архітектура<a class="anchor-link headerlink" href="#2">¶</a></h2>
 <hr/>
 <h3 id="_5">Ментальна модель: відмова від монолітності<a class="anchor-link headerlink" href="#_5">¶</a></h3>
+<p>Максим питає: «Що, як не тримати елементи поруч, а дати кожному знати, де лежить наступний?»</p>
 <p>Зв'язний список <strong>не вимагає суцільного блоку RAM</strong>. Дані зберігаються
 в незалежних об'єктах — <strong>вузлах (Nodes)</strong> — які можуть бути розкидані
 у будь-яких вільних куточках пам'яті.</p>
@@ -9940,7 +9965,7 @@ search(99) → False
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="on2">Наївна побудова: де ховається <code>O(n²)</code><a class="anchor-link headerlink" href="#on2">¶</a></h3>
-<p><code>prepend</code> у нашого <code>LinkedList</code> — <code>O(1)</code>: новий вузол просто стає головою. А <code>append</code>? Подивись на код: щоб дочепити вузол у кінець, він щоразу йде від голови до хвоста.</p>
+<p><code>prepend</code> у нашого <code>LinkedList</code> — <code>O(1)</code>: новий вузол просто стає головою. А <code>append</code>? Анна вже радіє, що вставка — це лише зміна одного вказівника. Максим просить подивитись на код: щоб дочепити вузол у кінець, він щоразу йде від голови до хвоста.</p>
 <p>🤔 <strong>Як думаєш:</strong> побудувати список з n елементів, викликаючи <code>append</code> n разів, — це <code>O(n)</code> чи <code>O(n²)</code>? Що покаже дослід подвоєння?</p>
 </div>
 </div>
@@ -10682,6 +10707,7 @@ pop():     повертаємо top.data, top = top.next
 dequeue():   повертаємо head.data, head = head.next
 </code></pre>
 <p>Потрібно відстежувати <strong>обидва кінці</strong> для O(1) на обох операціях. Це та сама відповідь на повільний <code>append</code> з частини 3: вказівник <code>_tail</code> дає хвіст одразу, без проходу від голови.</p>
+<p>Тепер можна повернутися до черги дзвінків з початку розділу.</p>
 <p>🤔 <strong>Як думаєш:</strong> у черзі 50 000 дзвінків, забираємо половину з початку. У скільки разів <code>LinkedQueue.dequeue()</code> випередить <code>list.pop(0)</code> — приблизно ×2, ×50 чи ×5000?</p>
 </div>
 </div>
@@ -11344,6 +11370,7 @@ Node-класи відповідають лише за зберігання да
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="_14">Приклад: черга з двох стеків<a class="anchor-link headerlink" href="#_14">¶</a></h2>
+<p>Максим дає Анні задачу, яку люблять на співбесідах: зробити чергу, маючи лише стеки.</p>
 <p><code>QueueFromTwoStacks</code> — черга FIFO на <strong>двох стеках</strong> (двох списках Python): <code>_stack_in</code> приймає нові елементи, а <code>dequeue</code>, коли <code>_stack_out</code> порожній, один раз перекладає в нього все з <code>_stack_in</code> і знімає верхній елемент. Перекладання перевертає порядок — і найстаріший елемент опиняється на вершині.</p>
 <p><strong>Складність:</strong> <code>enqueue</code> — <code>O(1)</code>, <code>dequeue</code> — амортизовано <code>O(1)</code>: кожен елемент перекладається лише раз.</p>
 </div>
@@ -11546,8 +11573,6 @@ get(4) = 40
 Структура даних — це рішення про те, <strong>як дані фізично ляжуть на мікросхеми RAM</strong>.
 Розуміння цього дозволяє передбачати вузькі місця ще до написання першого рядка коду.</p>
 </blockquote>
-<hr/>
-<p><em>Далі: <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/06_list_data_structure_lab/">лабораторія — черга диспетчера таксі</a>, потім <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/07_stack_queue_deque/">стек, черга й дек</a> і <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/08_search_hashing/">алгоритми пошуку та хешування</a></em></p>
 </div>
 </div>
 </div>
@@ -11558,7 +11583,7 @@ get(4) = 40
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_16">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_16">¶</a></h2>
-<p><strong>1.</strong> Чому <code>lst[n // 2]</code> не повільнішає, коли список росте в 100 разів, а <code>lst.insert(0, x)</code> — повільнішає?</p>
+<p><strong>1.</strong> Ірина питає: «Чому черга гальмувала, а пошук за номером у тому самому списку — ні?» Чому <code>lst[n // 2]</code> не повільнішає, коли список росте в 100 разів, а <code>lst.insert(0, x)</code> — повільнішає?</p>
 <details><summary>Відповідь</summary>
 <p>Адреса елемента — <code>base_address + i × pointer_size</code>, одна формула для будь-якого n. А вставка на початок мусить зсунути всі n вказівників на одну позицію праворуч, тож її ціна росте разом з n.</p>
 </details>
@@ -11570,7 +11595,7 @@ get(4) = 40
 <details><summary>Відповідь</summary>
 <p><code>list</code> виділяє пам'ять із запасом (over-allocation). Поки запас є, <code>append</code> лише записує вказівник у вільну комірку. Коли запас вичерпано, список виділяє більший блок і копіює туди вказівники. Копіювань мало, тому в середньому <code>append</code> — <code>O(1)</code>.</p>
 </details>
-<p><strong>4.</strong> Чому Python зробив <code>list</code> масивом, а не зв'язним списком, хоча зв'язний список вставляє на початок за <code>O(1)</code>?</p>
+<p><strong>4.</strong> Максим питає: чому Python зробив <code>list</code> масивом, а не зв'язним списком, хоча зв'язний список вставляє на початок за <code>O(1)</code>?</p>
 <details><summary>Відповідь</summary>
 <p>Найчастіші операції зі списком — читати, ходити за індексом, додавати в кінець. Масив робить усі три за <code>O(1)</code>, а зв'язний список ходить за індексом за <code>O(n)</code>. До того ж вузол — окремий об'єкт Python: у замірі вище 48 байт проти 8 байт на комірку масиву, і вузли розкидані по пам'яті. Дешева вставка на початок потрібна рідше — для неї є <code>collections.deque</code>.</p>
 </details>
@@ -11603,6 +11628,17 @@ get(4) = 40
 <li><a href="https://docs.python.org/uk/3/tutorial/classes.html#iterators">Ітератори</a> і <a href="https://docs.python.org/uk/3/tutorial/classes.html#generators">генератори</a> — як <code>__iter__</code> з <code>yield</code> робить клас придатним для <code>for</code>.</li>
 <li><a href="https://docs.python.org/3/library/collections.abc.html"><code>collections.abc</code></a> — <code>Sized</code>, <code>Iterable</code>, <code>Container</code> і які методи кожен вимагає.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=story-next">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_18">Далі<a class="anchor-link headerlink" href="#_18">¶</a></h2>
+<p>Анна тепер знає, чому <code>pop(0)</code> гальмує і що дає зв'язний список. Максим пропонує перевірити це на справжній черзі поїздок: <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/06_list_data_structure_lab/">лабораторія — черга диспетчера таксі</a>. Потім — <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/07_stack_queue_deque/">стек, черга й дек</a> і <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/08_search_hashing/">алгоритми пошуку та хешування</a>.</p>
 </div>
 </div>
 </div>

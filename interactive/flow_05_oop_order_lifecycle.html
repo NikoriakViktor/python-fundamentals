@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Життя замовлення</title>
+<meta name="description" content="Інтерактивна схема: як замовлення кафе проходить від рядка каси через Order.from_line, перевірки в __init__ і add_order до статусів SafeOrder за таблицею TRANSITIONS і властивостей лише для читання.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Classes and outputs in this flow come from the book's chapters 05_oop/01_classes and
+   05_oop/05_encapsulation, run on Linux with Python 3.12.
+   ===================================================================== */
+const DATA = {
+  title: `Життя <span class="hl">замовлення</span>`,
+  subtitle: `Анна, кав'ярня «Смачно»: від рядка каси до номера, статусів і властивостей лише для читання · розділи <a href="https://nikoriak.dev/python-fundamentals/05_oop/01_classes/">Класи</a> і <a href="https://nikoriak.dev/python-fundamentals/05_oop/05_encapsulation/">Інкапсуляція</a>`,
+  canvas: {w: 960, h: 1130},
+  kinds: {
+    you:   {fill: "#fff2e7", stroke: "#f08a45"},
+    tool:  {fill: "#e9f1ff", stroke: "#4b86f0"},
+    eng:   {fill: "#f2ecff", stroke: "#8b5cf6"},
+    store: {fill: "#e3f6f2", stroke: "#14a38b"},
+    out:   {fill: "#e6f8ee", stroke: "#1f9d55"},
+    err:   {fill: "#ffebee", stroke: "#e5484d"},
+    dec:   {fill: "#fff8db", stroke: "#e0b000"},
+  },
+  colors: {flow: "#2f6df0", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Виклик: хто кого запускає"], ["ok", false, "Перевірку пройдено, стан змінено"], ["bad", false, "Відмова: виняток, стан не змінився"],
+           ["rel", true, "Звідки метод бере дані"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Як замовлення народжується і живе",
+    html: `<p>Ірина хоче двох речей: щоб номери замовлень видавав лише сервіс, і щоб ніхто — навіть скрипт самої Анни — не міг поставити «доставлено» неготовому замовленню чи переписати суму. Схема показує, через які <b>двері</b> проходить замовлення: від рядка каси до статусу <code>delivered</code>.</p><p>Натисни на <b>будь-який блок</b>, щоб дізнатися, що він робить, з кодом із книги.</p><p>Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі).</p>`,
+    example: `Верхня половина — клас <code>Order</code> і <code>DeliveryService</code> з розділу «Класи». Нижня — <code>SafeOrder</code> з розділу «Інкапсуляція»: те саме замовлення, але зі статусами й властивостями лише для читання. Код дослівно з книги, усі виводи — зі справжнього запуску на Python 3.12.`,
+  },
+  nodes: {
+  line:     {x: 340, y: 16,   w: 240, h: 62, kind: "you",   emoji: "🧾", title: "Рядок каси", sub: "2024-07-19 18:30;540.00;50;2"},
+  nid:      {x: 20,  y: 118,  w: 250, h: 62, kind: "store", emoji: "🔢", title: "next_id", sub: "лічильник номерів сервісу"},
+  add:      {x: 340, y: 118,  w: 240, h: 62, kind: "tool",  emoji: "🏪", title: "add_order(line)", sub: "DeliveryService — єдині двері"},
+  fl:       {x: 340, y: 218,  w: 240, h: 62, kind: "eng",   emoji: "🏭", title: "Order.from_line", sub: "@classmethod: cls = Order"},
+  fields:   {x: 310, y: 318,  w: 300, h: 100, kind: "dec",  emoji: "❓", title: "4 поля?", sub: "len(line.split(\";\")) == 4", diamond: true},
+  err_fmt:  {x: 670, y: 337,  w: 250, h: 62, kind: "err",   emoji: "❌", title: "ValueError", sub: "очікували 4 поля, а маємо 3"},
+  init:     {x: 310, y: 458,  w: 300, h: 100, kind: "dec",  emoji: "🛡️", title: "__init__: правила?", sub: "bill > 0 · guests ≥ 1", diamond: true},
+  err_rule: {x: 670, y: 477,  w: 250, h: 62, kind: "err",   emoji: "❌", title: "ValueError", sub: "гостей має бути хоча б один"},
+  orders:   {x: 20,  y: 598,  w: 250, h: 62, kind: "store", emoji: "🗂️", title: "orders", sub: "{номер: Order} — словник сервісу"},
+  obj:      {x: 340, y: 598,  w: 240, h: 62, kind: "out",   emoji: "✅", title: "Order №1", sub: "об'єкт є: правила виконано"},
+  trans:    {x: 20,  y: 700,  w: 250, h: 62, kind: "store", emoji: "📋", title: "TRANSITIONS", sub: "статус → дозволені наступні"},
+  safe:     {x: 340, y: 700,  w: 240, h: 62, kind: "eng",   emoji: "🚪", title: "Методи-двері", sub: "cook() · send() · deliver() · cancel()"},
+  move:     {x: 310, y: 800,  w: 300, h: 100, kind: "dec",  emoji: "❓", title: "_move: дозволено?", sub: "є в TRANSITIONS[_status]", diamond: true},
+  err_move: {x: 670, y: 819,  w: 250, h: 62, kind: "err",   emoji: "❌", title: "ValueError", sub: "не можна on_the_way → cancelled"},
+  script:   {x: 20,  y: 940,  w: 250, h: 62, kind: "you",   emoji: "✍️", title: "Скрипт знижок Анни", sub: "пише прямо в order.bill"},
+  status:   {x: 340, y: 940,  w: 240, h: 62, kind: "store", emoji: "🗃️", title: "_status · _history", sub: "змінює лише _move"},
+  prop:     {x: 340, y: 1050, w: 240, h: 62, kind: "tool",  emoji: "👁️", title: "@property", sub: "bill, status, history — читання"},
+  err_attr: {x: 670, y: 1050, w: 250, h: 62, kind: "err",   emoji: "❌", title: "AttributeError", sub: "property has no setter"},
+  },
+  edges: {
+  line_add:    {from: "line.b", to: "add.t", kind: "flow"},
+  nid_add:     {from: "nid.r", to: "add.l", kind: "rel"},
+  add_fl:      {from: "add.b", to: "fl.t", kind: "flow"},
+  fl_fields:   {from: "fl.b", to: "fields.t", kind: "flow"},
+  fields_err:  {from: "fields.r", to: "err_fmt.l", kind: "bad", label: "ні"},
+  fields_init: {from: "fields.b", to: "init.t", kind: "flow", label: "так · cls(…)"},
+  init_err:    {from: "init.r", to: "err_rule.l", kind: "bad", label: "ні"},
+  init_obj:    {from: "init.b", to: "obj.t", kind: "ok", label: "так"},
+  obj_orders:  {from: "obj.l", to: "orders.r", kind: "ok"},
+  orders_nid:  {from: "orders.t", to: "nid.b", kind: "ok", label: "next_id += 1", lx: 145, ly: 390},
+  obj_safe:    {from: "obj.b", to: "safe.t", kind: "flow"},
+  trans_move:  {from: "trans.b", to: "move.l", kind: "rel", label: "TRANSITIONS[_status]", lx: 168, ly: 812},
+  safe_move:   {from: "safe.b", to: "move.t", kind: "flow"},
+  move_err:    {from: "move.r", to: "err_move.l", kind: "bad", label: "ні"},
+  move_status: {from: "move.b", to: "status.t", kind: "ok", label: "так"},
+  status_prop: {from: "status.b", to: "prop.t", kind: "ok"},
+  script_prop: {from: "script.b", to: "prop.l", kind: "bad", label: "order.bill = …"},
+  prop_err:    {from: "prop.r", to: "err_attr.l", kind: "bad", label: "запис"},
+  },
+  info: {
+  line: {badge: "Вхідні дані", text: `<p>Каса кафе «Смачно» вивантажує кожне замовлення одним рядком: час, чек, чайові й кількість гостей через <code>;</code>. Рядок — просто текст: у ньому може бути що завгодно, навіть 0 гостей.</p>`,
+    code: `"2024-07-19 18:30;540.00;50;2"\n<span class="cm"># час;чек;чайові;гостей</span>`,
+    tip: `Ірина якось принесла рядок з нулем гостей і спитала, чому програма його прийняла. Звідси — уся ця схема.`},
+  nid: {badge: "Стан сервісу", text: `<p><code>next_id</code> — атрибут екземпляра <code>DeliveryService</code>: номер, який отримає наступне замовлення. Його збільшує лише <code>add_order</code>, і лише <b>після</b> того, як замовлення успішно створено.</p>`,
+    code: `smachno = DeliveryService()\nprint(smachno.next_id, smachno.orders)\n<span class="out">1 {}</span>`,
+    tip: `У кожної кав'ярні — свій сервіс і свій лічильник: <code>smachno.next_id</code> і <code>podil_cafe.next_id</code> незалежні.`},
+  add: {badge: "Сервіс", text: `<p><code>DeliveryService</code> — клас-сервіс: він тримає всі замовлення кав'ярні й видає номери. <code>add_order</code> — <b>єдині двері</b>, через які замовлення потрапляє в сервіс: правило «номери видає лише сервіс» не обійти одним <code>append</code>.</p>`,
+    code: `class DeliveryService:\n    def __init__(self):\n        self.orders = {}\n        self.deliveries = {}\n        self.next_id = 1\n\n    def add_order(self, line):\n        order = Order.from_line(line, self.next_id)\n        self.orders[order.id] = order\n        self.next_id += 1\n        return order`,
+    tip: `Порядок рядків — теж правило: <b>спершу перевірити й створити, потім змінювати стан</b>.`},
+  fl: {badge: "Альтернативний конструктор", text: `<p><code>@classmethod</code> — метод, що отримує не екземпляр, а <b>сам клас</b> у параметрі <code>cls</code>. <code>from_line</code> розбирає рядок, перетворює типи й викликає <code>cls(...)</code>, тобто звичайний конструктор.</p>`,
+    code: `@classmethod\ndef from_line(cls, line, order_id):\n    """Рядок каси "2024-07-19 18:30;540.00;50;2" → Order."""\n    fields = line.split(";")\n    if len(fields) != 4:\n        raise ValueError(f"очікували 4 поля, а маємо {len(fields)}")\n    time_text, bill, tip, guests = fields\n    return cls(order_id, datetime.strptime(time_text, "%Y-%m-%d %H:%M"),\n               float(bill), float(tip), int(guests))`,
+    tip: `<code>cls(...)</code>, а не <code>Order(...)</code>: викликаний через нащадка <code>KioskOrder</code>, метод створить саме <code>KioskOrder</code>.`},
+  fields: {badge: "Перевірка формату", text: `<p>Формат рядка знає лише <code>from_line</code>: якщо полів не 4, рядок навіть не дійде до конструктора.</p>`,
+    code: `print("2024-07-19 18:30;540.00;50;2".split(";"))\n<span class="out">['2024-07-19 18:30', '540.00', '50', '2']</span>`,
+    tip: `Кожна перевірка — там, де їй місце: формат — у <code>from_line</code>, правила замовлення — в <code>__init__</code>.`},
+  err_fmt: {badge: "Помилка формату", text: `<p>Рядок без поля гостей. <code>from_line</code> піднімає <code>ValueError</code> ще до <code>cls(...)</code>.</p>`,
+    lbl: "приклад 4.3: дві різні помилки", code: `for line in ["2024-07-21 14:20;610.00;60;0", "2024-07-21 14:20;610.00;60"]:\n    try:\n        Order.from_line(line, 8)\n    except ValueError as error:\n        print(f"{line!r} → {error}")\n<span class="out">'2024-07-21 14:20;610.00;60;0' → гостей має бути хоча б один, а маємо 0\n</span><span class="er">'2024-07-21 14:20;610.00;60' → очікували 4 поля, а маємо 3</span>`,
+    tip: `Виняток вилітає з <code>add_order</code> так само, як із <code>__init__</code>: <code>next_id</code> не змінюється.`},
+  init: {badge: "Правила", text: `<p>Метод <code>__init__</code> Python викликає, щоб заповнити щойно створений об'єкт. Тут живуть <b>правила</b> замовлення: чек більший за 0, гостей хоча б один. Якщо правило порушено, <code>raise</code> зупиняє створення — об'єкта просто немає.</p>`,
+    code: `def __init__(self, order_id, time, bill, tip, guests):\n    if bill &lt;= 0:\n        raise ValueError(f"сума чека має бути більшою за 0, а маємо {bill}")\n    if guests &lt; 1:\n        raise ValueError(f"гостей має бути хоча б один, а маємо {guests}")\n    self.id = order_id\n    ...`,
+    tip: `Хоч би звідки прийшли дані — з каси, з CLI чи з тесту, — правила ті самі.`},
+  err_rule: {badge: "Порушене правило", text: `<p><code>ValueError</code> з <code>__init__</code> пролітає крізь <code>from_line</code> і <code>add_order</code>. Рядки після виклику <code>from_line</code> — <code>self.orders[...] = …</code> і <code>self.next_id += 1</code> — не виконуються.</p>`,
+    code: `<span class="er">Помилка: гостей має бути хоча б один, а маємо 0</span>\n<span class="out">next_id: 3 | замовлень: 2</span>`,
+    tip: `Невдалий рядок не «з'їдає» номер — у нумерації не лишається дірки.`},
+  obj: {badge: "Екземпляр", text: `<p>Перевірки пройдено — є об'єкт <code>Order</code>. Тепер кожен, хто має замовлення, може бути певен: чек > 0, гостей ≥ 1.</p>`,
+    code: `print(order, order.__dict__)\n<span class="out">Order(№1, 2024-07-19 18:30, 540.00 грн) {'id': 1, 'time': datetime.datetime(2024, 7, 19, 18, 30), 'bill': 540.0, 'tip': 50.0, 'guests': 2}</span>`,
+    tip: `Перевірка в <code>__init__</code> захищає лише <b>народження</b>. Що далі — нижня половина схеми.`},
+  orders: {badge: "Сховище сервісу", text: `<p><code>orders</code> — словник «номер → замовлення» всередині сервісу. Ключ — номер, тож знайти замовлення можна одразу, без перебору.</p>`,
+    code: `print(smachno.orders)\n<span class="out">{1: Order(№1, 2024-07-19 18:30, 540.00 грн), 2: Order(№2, 2024-07-20 20:15, 980.00 грн)}</span>`,
+    tip: `Порівняй зі списком з прикладу 6.1: там один <code>append</code> повз функцію дав номери <code>[1, 2, 1, 4]</code>.`},
+  trans: {badge: "Правила як дані", text: `<p><b>Скінченний автомат</b> — модель, у якій об'єкт перебуває в одному зі станів, а переходи між ними дозволені лише за таблицею. <code>TRANSITIONS</code> — ця таблиця: словник «стан → множина дозволених наступних».</p>`,
+    code: `for state, next_states in Order.TRANSITIONS.items():\n    print(f"{state:>10} → {', '.join(sorted(next_states)) or '(кінцевий стан)'}")\n<span class="out">       new → cancelled, cooking\n   cooking → cancelled, on_the_way\non_the_way → delivered\n delivered → (кінцевий стан)\n cancelled → (кінцевий стан)</span>`,
+    tip: `Новий стан (самовивіз: <code>ready</code>, <code>picked_up</code>) — це рядки в словнику, а <code>_move</code> не змінюється.`},
+  safe: {badge: "Інтерфейс", text: `<p>Розділ «Інкапсуляція»: Анна знайшла, що її власний скрипт ставив «доставлено» замовленням, які кухня й не починала. Тепер статус змінюють лише публічні методи — <b>двері</b>. Кожен з них лише просить <code>_move</code> перейти в потрібний стан.</p>`,
+    code: `def cook(self):\n    self._move("cooking")\n\ndef send(self):\n    self._move("on_the_way")\n\ndef deliver(self):\n    self._move("delivered")\n\ndef cancel(self):\n    self._move("cancelled")`,
+    tip: `Підкреслення в <code>_move</code>, <code>_status</code> — домовленість «внутрішнє, ззовні не чіпай».`},
+  move: {badge: "Одна перевірка", text: `<p><code>_move</code> — <b>єдине</b> місце, де змінюється статус. Він питає таблицю: чи є новий статус серед дозволених для поточного? Ні — <code>ValueError</code>, і стан лишається правильним.</p>`,
+    code: `def _move(self, new_status):\n    if new_status not in self.TRANSITIONS[self._status]:\n        raise ValueError(f"замовлення №{self.id}: не можна {self._status} → {new_status}")\n    self._status = new_status\n    self._history.append(new_status)`,
+    tip: `Знову «спершу перевір — потім змінюй»: присвоєння стоять після перевірки.`},
+  err_move: {badge: "Заборонений перехід", text: `<p>Перехід, якого немає в таблиці, відхилено. <code>_status</code> і <code>_history</code> не змінилися.</p>`,
+    code: `<span class="er">замовлення №1: не можна on_the_way → cancelled</span>`,
+    tip: `Скасувати можна, поки водій не виїхав: з <code>on_the_way</code> є лише один шлях — <code>delivered</code>.`},
+  status: {badge: "Внутрішній стан", text: `<p><code>_status</code> — поточний статус, <code>_history</code> — список усіх статусів по черзі. Їх змінює тільки <code>_move</code>.</p>`,
+    code: `print(vars(order))\n<span class="out">{'id': 1, '_bill': 486.0, '_status': 'cooking', '_history': ['new', 'cooking']}</span>`,
+    tip: `Історія завжди правдива: у неї потрапляють лише переходи, які пройшли перевірку.`},
+  prop: {badge: "Лише читання", text: `<p><code>@property</code> — метод, до якого звертаються як до атрибута: <code>order.status</code> без дужок. Кухня, водій і звіт читають статус і суму, але сеттера (методу для запису) немає — записати не можна.</p>`,
+    code: `@property\ndef bill(self):\n    return self._bill\n\n@property\ndef status(self):\n    return self._status\n\n@property\ndef history(self):\n    return tuple(self._history)`,
+    tip: `<code>history</code> віддає кортеж-копію: змінити історію через неї теж не вийде.`},
+  script: {badge: "Хто пише в обхід", text: `<p>Ірина знайшла в місячному звіті від'ємний виторг. Причина — скрипт знижок Анни: він писав прямо в <code>order.bill</code>. Зі звичайним атрибутом це «працювало» мовчки.</p>`,
+    code: `order.bill = order.bill - 600   <span class="cm"># так було до SafeOrder</span>`,
+    tip: `Правильні двері для знижки — метод <code>apply_discount(percent)</code> з двома перевірками: статус <code>new</code> і знижка від 1 до 50 %.`},
+  err_attr: {badge: "Запис заборонено", text: `<p><code>property</code> — data-дескриптор: Python перевіряє його раніше за словник екземпляра. Сеттера немає, тож на присвоєння він відповідає <code>AttributeError</code>.</p>`,
+    code: `<span class="er">AttributeError: property 'bill' of 'SafeOrder' object has no setter</span>`,
+    tip: `Чому дескриптор виграє — у схемі <a href="flow_05_oop_attribute_lookup.html#setdesc">«Що робить Python при obj.attr»</a>.`},
+  },
+  scenarios: {
+  number: {button: "① Рядок → номер", tone: "ok", name: "Коректний рядок отримує номер", steps: [
+    {node: "line", title: "Перший рядок вечора", text: `<p>Кав'ярня «Смачно» відкриває зміну: сервіс порожній, і Анна передає йому перший рядок каси.</p>`, code: `smachno = DeliveryService()\nsmachno.add_order("2024-07-19 18:30;540.00;50;2")`, tip: `Анна не пише номер сама — його видасть сервіс.`},
+    {node: "add", edge: ["line_add", "nid_add"], also: ["nid"], title: "add_order бере next_id", text: `<p>Сервіс передає рядок і свій поточний <code>next_id</code> — 1 — у <code>Order.from_line</code>.</p>`, code: `order = Order.from_line(line, self.next_id)   <span class="cm"># next_id = 1</span>`, tip: `Номер ще не «витрачено»: лічильник зміниться лише після успіху.`},
+    {node: "fl", edge: "add_fl", title: "from_line: cls = Order", text: `<p>Метод викликано на класі, тож <code>cls</code> — це <code>Order</code>. Рядок ділиться на поля.</p>`, code: "@fl", tip: "@fl"},
+    {node: "fields", edge: "fl_fields", title: "4 поля — так", text: `<p>Полів рівно чотири: формат правильний. Далі — перетворення типів і <code>cls(...)</code>.</p>`, code: `line = "2024-07-19 18:30;540.00;50;2"\nprint(line.split(";"), len(line.split(";")))\n<span class="out">['2024-07-19 18:30', '540.00', '50', '2'] 4</span>`, tip: `<code>float("540.00")</code>, <code>float("50")</code>, <code>int("2")</code>, <code>datetime.strptime(...)</code>.`},
+    {node: "init", edge: "fields_init", title: "__init__: 540.0 > 0, 2 ≥ 1", text: `<p>Обидва правила виконано — <code>raise</code> не спрацював, атрибути записано в об'єкт.</p>`, code: "@init", tip: "@init"},
+    {node: "obj", edge: "init_obj", title: "Order №1 створено", text: `<p>Справжній вивід:</p>`, code: "@obj", tip: `Об'єкт повертається з <code>from_line</code> назад в <code>add_order</code>.`},
+    {node: "orders", edge: "obj_orders", title: "orders[1] = order", text: `<p>Лише тепер сервіс змінює свій стан: кладе замовлення в словник за номером.</p>`, code: `self.orders[order.id] = order`, tip: `Словник за номером — щоб <code>find(2)</code> знаходив замовлення одразу.`},
+    {node: "nid", edge: "orders_nid", title: "next_id += 1", text: `<p>Лічильник зсувається: наступне замовлення отримає 2. Ще один рядок — і <code>next_id</code> уже 3.</p>`, code: `smachno.add_order("2024-07-20 20:15;980.00;120;4")\nprint(smachno.orders)\nprint("next_id:", smachno.next_id)\n<span class="out">{1: Order(№1, 2024-07-19 18:30, 540.00 грн), 2: Order(№2, 2024-07-20 20:15, 980.00 грн)}\nnext_id: 3</span>`, tip: `Тепер подивись сценарій ②: що буде з <code>next_id</code>, якщо рядок зламаний.`},
+  ]},
+  zero: {button: "② 0 гостей ❌", tone: "err", name: "Рядок з нулем гостей: номер не пропадає", steps: [
+    {node: "line", title: "Рядок з нулем гостей", text: `<p>У <code>smachno</code> вже два замовлення, <code>next_id</code> — 3. Каса вивантажує рядок, у якому гостей 0 — той самий, з яким Ірина прийшла до Анни.</p>`, code: `smachno.add_order("2024-07-21 14:20;610.00;60;0")`, tip: `🤔 Як думаєш: після помилки <code>next_id</code> буде 3 чи 4?`},
+    {node: "add", edge: ["line_add", "nid_add"], also: ["nid"], title: "add_order: next_id = 3", text: `<p>Сервіс передає рядок і номер 3 у <code>from_line</code>. Рядки <code>self.orders[...]</code> і <code>self.next_id += 1</code> стоять <b>після</b> цього виклику.</p>`, code: `order = Order.from_line(line, self.next_id)   <span class="cm"># ← зараз тут</span>\nself.orders[order.id] = order\nself.next_id += 1`, tip: `Порядок рядків вирішить, чи пропаде номер.`},
+    {node: "fl", edge: "add_fl", title: "from_line розбирає рядок", text: `<p>Формат правильний — 4 поля, і <code>int("0")</code> дає 0 без жодних скарг. Тип правильний, а значення — ні.</p>`, code: `print("2024-07-21 14:20;610.00;60;0".split(";"))\n<span class="out">['2024-07-21 14:20', '610.00', '60', '0']</span>`, tip: `Перетворення типів не перевіряє змісту: це робота <code>__init__</code>.`},
+    {node: "fields", edge: "fl_fields", title: "4 поля — так", text: `<p>Перевірка формату пройдена, <code>from_line</code> викликає <code>cls(3, …, 610.0, 60.0, 0)</code>.</p>`, code: `return cls(order_id, datetime.strptime(time_text, "%Y-%m-%d %H:%M"),\n           float(bill), float(tip), int(guests))`, tip: `Якби полів було 3 — помилка вилетіла б уже тут.`},
+    {node: "init", edge: "fields_init", title: "__init__: guests < 1", text: `<p>Чек 610.0 > 0 — гаразд. Гостей 0 — правило порушено, <code>raise</code>.</p>`, code: `if guests &lt; 1:\n    raise ValueError(f"гостей має бути хоча б один, а маємо {guests}")`, tip: `Об'єкт так і не з'явився: <code>raise</code> зупинив його створення.`},
+    {node: "err_rule", edge: "init_err", title: "ValueError летить угору", text: `<p>Виняток проходить крізь <code>from_line</code> і <code>add_order</code> до коду, що викликав. Справжній вивід прикладу 7.4:</p>`, code: `try:\n    smachno.add_order("2024-07-21 14:20;610.00;60;0")\nexcept ValueError as error:\n    print("Помилка:", error)\nprint("next_id:", smachno.next_id, "| замовлень:", len(smachno.orders))\n<span class="out">Помилка: гостей має бути хоча б один, а маємо 0\nnext_id: 3 | замовлень: 2</span>`, tip: `<code>next_id</code> лишився 3: до <code>self.next_id += 1</code> виконання не дійшло.`},
+    {node: "nid", title: "Номер 3 не пропав", text: `<p>Лічильник і словник не змінились. Якби <code>next_id += 1</code> стояв першим у методі, невдалий рядок лишив би «дірку» в нумерації.</p>`, code: `<span class="out">next_id: 3 | замовлень: 2</span>`, tip: `Правило «спершу перевір і створи, потім змінюй стан» — те саме, що в <code>_move</code> нижче.`},
+    {node: "obj", edge: ["init_obj", "obj_orders", "orders_nid"], also: ["orders"], title: "Виправлений рядок — номер 3", text: `<p>Ірина виправляє кількість гостей, і замовлення отримує саме номер 3.</p>`, code: `third = smachno.add_order("2024-07-21 14:20;610.00;60;3")\nprint("наступне отримало номер", third.id)\n<span class="out">наступне отримало номер 3</span>`, tip: `Відповідь на головне питання розділу «Класи»: правило живе в одному методі, повз який номер не видати.`},
+  ]},
+  cancel: {button: "③ Скасувати в дорозі ❌", tone: "err", name: "Скасування замовлення, що вже в дорозі", steps: [
+    {node: "safe", edge: "obj_safe", title: "Замовлення зі статусами", text: `<p>Розділ «Інкапсуляція». Ірина питає: «Як замовлення може бути доставленим, якщо кухня його ще не почала?» Максим — Анні: «Які переходи взагалі дозволені — і де це записано?» Нове замовлення починає зі статусу <code>new</code>.</p>`, code: `order = Order(1, 540.0)\nprint(order._status, order._history)\n<span class="out">new ['new']</span>`, tip: `Тут <code>Order(order_id, bill)</code> — версія з розділу «Інкапсуляція», з <code>TRANSITIONS</code> і <code>_move</code>.`},
+    {node: "trans", title: "Таблиця переходів", text: `<p>Увесь автомат — п'ять рядків словника.</p>`, code: "@trans", tip: "@trans"},
+    {node: "move", edge: ["safe_move", "trans_move"], title: "cook(): new → cooking?", text: `<p><code>cook()</code> просить <code>_move("cooking")</code>. <code>"cooking"</code> є в <code>TRANSITIONS["new"]</code> — дозволено.</p>`, code: `order.cook()`, tip: `Метод-двері нічого не перевіряє сам — перевірка одна, у <code>_move</code>.`},
+    {node: "status", edge: "move_status", title: "_status = cooking", text: `<p>Статус змінено, перехід дописано в історію.</p>`, code: `print(order._status, order._history)\n<span class="out">cooking ['new', 'cooking']</span>`, tip: `Кухня бачить замовлення в роботі.`},
+    {node: "move", title: "send(): cooking → on_the_way", text: `<p><code>send()</code> — той самий шлях: <code>"on_the_way"</code> є серед дозволених для <code>cooking</code>. Водій виїхав. Що тепер дозволено?</p>`, code: `order.send()\nprint(order._status, order.TRANSITIONS[order._status])\n<span class="out">on_the_way {'delivered'}</span>`, tip: `З <code>on_the_way</code> — лише один перехід.`},
+    {node: "move", title: "cancel(): on_the_way → cancelled?", text: `<p>Клієнт дзвонить і хоче скасувати. <code>cancel()</code> просить <code>_move("cancelled")</code>, але <code>"cancelled"</code> немає в <code>{'delivered'}</code>.</p>`, code: `order.cancel()   <span class="cm"># new_status not in TRANSITIONS["on_the_way"]</span>`, tip: `🤔 Як думаєш: після відмови статус буде <code>on_the_way</code> чи <code>cancelled</code>?`},
+    {node: "err_move", edge: "move_err", title: "ValueError — скасування відхилено", text: `<p>Справжній вивід прикладу 4.1:</p>`, code: `try:\n    order.cancel()\nexcept ValueError as error:\n    print(error)\nprint(order._status)\n<span class="out">замовлення №1: не можна on_the_way → cancelled\non_the_way</span>`, tip: `<code>raise</code> стоїть до присвоєнь — статус не змінився.`},
+    {node: "status", edge: "move_status", title: "deliver() — і правдива історія", text: `<p>Водій довозить замовлення. В історії немає жодного недозволеного кроку.</p>`, code: `order.deliver()\nprint(order._history)\n<span class="out">['new', 'cooking', 'on_the_way', 'delivered']</span>`, tip: `<code>delivered</code> і <code>cancelled</code> — кінцеві стани: з них переходів немає.`},
+  ]},
+  nosetter: {button: "④ order.bill = … ❌", tone: "err", name: "Запис у властивість без сеттера", steps: [
+    {node: "script", title: "Старий скрипт знижок", text: `<p>Ось як Анна колись «давала знижку»: прямим присвоєнням. Зі звичайним атрибутом сума стала від'ємною, і ніхто не помітив, доки Ірина не відкрила звіт.</p>`, code: "@script", tip: `Перевірка в <code>__init__</code> захищає народження, але не таке присвоєння.`},
+    {node: "safe", edge: "obj_safe", title: "SafeOrder і правильні двері", text: `<p><code>SafeOrder</code> збирає все разом: суму в <code>_bill</code>, автомат статусів і властивості лише для читання. Знижка — тільки методом <code>apply_discount</code>, і тільки для нового замовлення.</p>`, code: `order = SafeOrder(1, 540.0)\norder.apply_discount(10)\nprint(order.bill, order.status)\n<span class="out">486.0 new</span>`, tip: `540 − 10 % = 486.0.`},
+    {node: "status", edge: ["safe_move", "move_status"], also: ["move"], title: "cook(): статус cooking", text: `<p>Кухня почала готувати. Стан зберігається у «внутрішніх» атрибутах з підкресленням.</p>`, code: `order.cook()\nprint(vars(order))\n<span class="out">{'id': 1, '_bill': 486.0, '_status': 'cooking', '_history': ['new', 'cooking']}</span>`, tip: `Імен <code>bill</code> і <code>status</code> у словнику екземпляра немає — ними керують властивості в класі.`},
+    {node: "prop", edge: "status_prop", title: "Читати — можна", text: `<p>Кухня, водій і звіт читають <code>order.bill</code>, <code>order.status</code>, <code>order.history</code> як звичайні атрибути.</p>`, code: `print(order.bill, order.status, order.history)\n<span class="out">486.0 cooking ('new', 'cooking')</span>`, tip: `Дужок не треба: <code>@property</code> викликає метод за тебе.`},
+    {node: "err_attr", edge: ["script_prop", "prop_err"], also: ["script"], title: "order.bill = 1.0 → AttributeError", text: `<p>Спроба записати в обхід правил. <code>bill</code> у класі — <code>property</code>, тобто data-дескриптор, і сеттера в нього немає (<code>fset</code> — <code>None</code>).</p>`, code: `print(type(vars(SafeOrder)["bill"]).__name__, hasattr(vars(SafeOrder)["bill"], "__set__"), vars(SafeOrder)["bill"].fset)\ntry:\n    order.bill = 1.0\nexcept AttributeError as error:\n    print("AttributeError:", error)\n<span class="out">property True None\nAttributeError: property 'bill' of 'SafeOrder' object has no setter</span>`, tip: `Те саме з <code>order.status = "delivered"</code>: <code>property 'status' of 'SafeOrder' object has no setter</code>.`},
+    {node: "err_move", edge: ["safe_move", "move_err"], also: ["move"], title: "А якщо через методи?", text: `<p>Двері теж тримають правила. Приклад 6.2: знижка після початку готування і доставка без відправлення — обидві відхилені.</p>`, code: `<span class="out">ValueError — знижку можна дати лише новому замовленню, а статус cooking\nValueError — замовлення №1: не можна cooking → delivered\nAttributeError — запис заборонено</span>`, tip: `Три рядки помилок — три відхилені спроби.`},
+    {node: "status", edge: "move_status", title: "Чесний маршрут", text: `<p>Після <code>send()</code> і <code>deliver()</code> — правильна сума і правдива історія.</p>`, code: `order.send()\norder.deliver()\nprint(order.bill, order.status, order.history)\n<span class="out">486.0 delivered ('new', 'cooking', 'on_the_way', 'delivered')</span>`, tip: `Від'ємного виторгу в звіті Ірини більше не буде: суму змінюють лише двері з перевірками.`},
+  ]},
+  },
+};
+
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const dot = spec.indexOf("."), id = spec.slice(0, dot), rest = spec.slice(dot + 1);   // "node.side@.8": split at the first dot only
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>
+<!-- postbuild_links -->

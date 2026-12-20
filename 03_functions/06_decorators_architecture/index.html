@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -2446,6 +2446,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Документація Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
       </span>
     </span>
   </a>
@@ -7807,6 +7818,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8401,12 +8423,15 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="_1">🏗️ Декоратори як архітектурний інструмент<a class="anchor-link headerlink" href="#_1">¶</a></h1>
-<p>Платіжний сервіс росте: десятки функцій, і кожна має журналювати виклик, перевіряти права й валідувати суму. Нові вимоги приходять щотижня. У главі <a href="https://nikoriak.dev/python-fundamentals/03_functions/05_decorators/">«Декоратори»</a> ми винесли одну перевірку з тіла функцій. Тепер питання ширше.</p>
+<p>Доставка «Смачно + Таксі» почала приймати оплату карткою, і платіжна частина сервісу Анни росте: десятки функцій, і кожна має журналювати виклик, перевіряти права й валідувати суму. Нові вимоги від Ірини приходять щотижня. У главі <a href="https://nikoriak.dev/python-fundamentals/03_functions/05_decorators/">«Декоратори»</a> Анна винесла одну перевірку з тіла функцій. Тепер Максим ставить питання ширше.</p>
 <blockquote>
-<p><strong>Головне питання глави:</strong> як FastAPI, pytest чи <code>functools</code> додають поведінку до твоїх функцій одним рядком над <code>def</code> — і чи можеш ти збудувати такий механізм сам, без бібліотек?</p>
+<p><strong>Головне питання розділу:</strong> як FastAPI, pytest чи <code>functools</code> додають поведінку до твоїх функцій одним рядком над <code>def</code> — і чи можеш ти збудувати такий механізм сам, без бібліотек?</p>
+</blockquote>
+<blockquote>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_decorator_call.html#router">Що відбувається, коли викликаєш задекоровану функцію</a> — сценарій ④ «Маршрутизатор @get»: декоратор, що в момент <code>def</code> лише записує функцію в <code>ROUTES</code>; сценарії ② і ③ — стек із двох декораторів.</p>
 </blockquote>
 <h2 id="_2">Про що ця глава?<a class="anchor-link headerlink" href="#_2">¶</a></h2>
-<p>У главі <a href="https://nikoriak.dev/python-fundamentals/03_functions/05_decorators/">«Декоратори»</a> ми побудували декоратори для блогу з ролями і закінчили декоратором <code>@timer</code>. Ти бачив синтаксис — тепер ми розберемо <strong>механізм і архітектурну логіку</strong>.</p>
+<p>У главі <a href="https://nikoriak.dev/python-fundamentals/03_functions/05_decorators/">«Декоратори»</a> Анна побудувала декоратори для блогу кафе з ролями і закінчили декоратором <code>@timer</code>. Ти бачив синтаксис — тепер ми розберемо <strong>механізм і архітектурну логіку</strong>.</p>
 <p>Ця глава <strong>не про синтаксис</strong>. Вона про системне мислення.</p>
 <blockquote>
 <p>💡 <strong>Головна ідея:</strong>
@@ -8845,7 +8870,7 @@ wrapper("Alice")          ← викликається замість greet
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="4-1">4. Патерн 1: журнал викликів — наскрізна функціональність<a class="anchor-link headerlink" href="#4-1">¶</a></h2>
-<p>Уявімо систему: 10 функцій обробляють дані. Менеджер каже: «Логуйте кожен виклик».</p>
+<p>У платіжній частині сервісу 10 функцій обробляють дані. Ірина каже: «Хочу бачити кожен виклик у журналі».</p>
 <p><strong>Поганий підхід:</strong> додати <code>print</code> у кожну функцію → 10 змін, дублювання, складне відключення.</p>
 <p><strong>Правильний підхід:</strong> написати один <code>@log_action</code> декоратор.</p>
 <div class="jp-Mermaid"><pre class="mermaid">
@@ -9288,6 +9313,7 @@ flowchart TD
 <p>Саме так працює <strong>middleware</strong> у FastAPI, Django, Express:</p>
 <pre><code>Запит → CORS → Auth → RateLimit → Validation → Handler → Response
 </code></pre>
+<p>Той самий стек на <code>require_role</code> і <code>log_call</code>, з виводом на кожному кроці: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_decorator_call.html#guestA">сценарії ② і ③</a> інтерактивної схеми.</p>
 </div>
 </div>
 </div>
@@ -9672,7 +9698,7 @@ lru_cache.wrapper(10)
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="10-">10. 🚀 Міні-проєкт: Система обробки платежів<a class="anchor-link headerlink" href="#10-">¶</a></h2>
-<p>Збираємо все разом. Будуємо пайплайн для обробки платежу через стек декораторів.</p>
+<p>Анна збирає все разом: пайплайн для обробки платежу за доставку через стек декораторів.</p>
 <p><strong>Архітектура:</strong></p>
 <div class="jp-Mermaid"><pre class="mermaid">
 flowchart TD
@@ -9818,7 +9844,7 @@ flowchart TD
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="appget">Збудуй сам: маршрутизатор у стилі <code>@app.get</code><a class="anchor-link headerlink" href="#appget">¶</a></h3>
-<p>Повернімось до головного питання. Згадай відповідь з початку глави: декоратор виконується <strong>в момент <code>def</code></strong>. Значить, він може не загортати функцію, а просто <strong>записати її кудись</strong>. Чи вистачить цього, щоб збудувати серце вебфреймворку?</p>
+<p>Повернімось до головного питання. Згадай відповідь з початку глави: декоратор виконується <strong>в момент <code>def</code></strong>. Значить, він може не загортати функцію, а просто <strong>записати її кудись</strong>. Максим питає: чи вистачить цього, щоб збудувати серце вебфреймворку?</p>
 </div>
 </div>
 </div>
@@ -9930,6 +9956,7 @@ flowchart TD
 <p><code>@get("/payments")</code> виконався тієї миті, коли Python читав <code>def list_payments</code>, — тому маршрути зареєстровані ще до першого запиту. Для <code>/refunds</code> обробника немає, і <code>handle</code> повертає <code>404</code>.</p>
 </details>
 <p>Ось і весь секрет <code>@app.get</code>: фабрика декораторів на шість рядків (разом із docstring) і словник. Справжній FastAPI ще розбирає параметри з URL, перевіряє типи й перетворює відповідь на JSON, але реєстрація маршрутів працює саме так. Додати новий шлях — один рядок над новою функцією; <code>handle</code> при цьому не змінюється.</p>
+<p>Покроково, від <code>def</code> до відповіді <code>404</code>: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_decorator_call.html#router">сценарій ④ «Маршрутизатор @get»</a>.</p>
 </div>
 </div>
 </div>
@@ -10153,7 +10180,7 @@ Payment(amount=100.5, currency='UAH', status='pending')
 <details><summary>Відповідь</summary><code>@</code> — синтаксичний цукор: Python створює функцію, передає її в декоратор і прив'язує ім'я до того, що декоратор повернув. Єдина різниця — з <code>@</code> незадекорована версія жодної миті не доступна під своїм ім'ям.</details>
 <p><strong>2.</strong> Навіщо <code>@functools.wraps(func)</code> і що зламалося б без нього у фреймворку на зразок FastAPI?</p>
 <details><summary>Відповідь</summary>Без <code>wraps</code> задекорована функція має ім'я <code>wrapper</code>, чужий docstring і сигнатуру <code>(*args, **kwargs)</code>. FastAPI читає сигнатуру, щоб зрозуміти, які параметри брати із запиту, і будує з імен документацію. <code>wraps</code> копіює метадані й додає <code>__wrapped__</code>, за яким <code>inspect.signature</code> знаходить справжню сигнатуру.</details>
-<p><strong>3.</strong> Як порядок <code>@log_action</code> над <code>@requires_admin</code> впливає на те, що потрапить у журнал?</p>
+<p><strong>3.</strong> Ірина питає: як порядок <code>@log_action</code> над <code>@requires_admin</code> впливає на те, що потрапить у журнал?</p>
 <details><summary>Відповідь</summary>При виклику першим виконується зовнішній <code>wrapper</code>. Якщо журнал зовні, він записує кожну спробу, зокрема ті, яким авторизація відмовить. Якщо авторизація зовні, заборонені виклики до журналу не дійдуть. Порядок — частина архітектури, як порядок middleware.</details>
 <p><strong>4.</strong> Чому <code>register</code> у маршрутизаторі повертає саму <code>func</code>, а не нову обгортку?</p>
 <details><summary>Відповідь</summary>Його робота — запис у <code>ROUTES</code> у момент <code>def</code>, а поведінка функції не змінюється. Обгортка була б зайвим шаром без жодної користі. Декоратор не зобов'язаний загортати: він зобов'язаний лише повернути те, що стане значенням імені.</details>
@@ -10188,6 +10215,17 @@ Payment(amount=100.5, currency='UAH', status='pending')
 <li><a href="https://docs.python.org/3/library/functools.html#functools.lru_cache"><code>functools.lru_cache</code></a> — <code>maxsize</code>, <code>cache_info()</code> і чому аргументи мають бути хешованими.</li>
 <li><a href="https://docs.python.org/3/library/dataclasses.html"><code>dataclasses</code></a> — декоратор класу <code>@dataclass</code>: які методи він генерує і як їх налаштувати.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e7138f24">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_9">Далі<a class="anchor-link headerlink" href="#_9">¶</a></h2>
+<p>Платежі тепер проходять крізь журнал, перевірку прав і валідацію, а бізнес-логіка лишилась чистою. Ірина приходить з новим питанням: «У які дні тижня й на який прийом їжі ми заробляємо найбільше — за два роки?» Замовлень за такий час набирається сотні тисяч. Як порахувати аналітику, не тримаючи їх усіх у пам'яті, — у розділі <a href="https://nikoriak.dev/python-fundamentals/03_functions/07_iterators_generators/">«Ітератори й генератори»</a>.</p>
 </div>
 </div>
 </div>

@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -5383,6 +5383,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8068,6 +8079,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8682,14 +8704,13 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="list-deque">Лабораторія: черга диспетчера таксі — <code>list</code>, зв'язний список чи <code>deque</code><a class="anchor-link headerlink" href="#list-deque">¶</a></h1>
+<p>У розділі <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/05_list_data_structure/">«Список як структура даних»</a> Анна зрозуміла, чому <code>pop(0)</code> гальмує. Ірину теорія не переконує: «Покажи на справжній черзі». Справжніх поїздок у «Смачно + Таксі» поки замало, щоб відтворити годину пік великого міста. Тому Максим бере відкриті дані таксі Нью-Йорка (NYC Yellow Taxi): мільйони реальних поїздок, які може завантажити кожен.</p>
 <h2 id="_1">Що ми будуємо?<a class="anchor-link headerlink" href="#_1">¶</a></h2>
 <p>Ми симулюємо <strong>систему диспетчеризації таксі</strong> на реальних даних NYC Yellow Taxi.
 Кожна поїздка — один елемент у черзі. Система обробляє поїздки в порядку FIFO.</p>
 <p>Година пік: поїздки надходять швидше, ніж диспетчер встигає їх роздавати, і черга росте. Перше рішення, яке спадає на думку, — звичайний <code>list</code>: <code>append</code> у кінець, <code>pop(0)</code> з початку. Воно працює. Питання — до якого розміру черги.</p>
-<p><strong>Центральне питання цієї лабораторії:</strong></p>
 <blockquote>
-<p>Яку структуру даних обрати для черги — <code>list</code>, <code>LinkedList</code> чи <code>deque</code>?
-І чому це має значення в production?</p>
+<p><strong>Головне питання розділу:</strong> яку структуру даних обрати для черги — <code>list</code>, <code>LinkedList</code> чи <code>deque</code>? І чому це має значення в робочій системі, а не лише на папері?</p>
 </blockquote>
 <hr/>
 <h2 id="_2">Карта лабораторії<a class="anchor-link headerlink" href="#_2">¶</a></h2>
@@ -8992,7 +9013,7 @@ Python list[dict]     ← наші «поїздки» для симуляції 
 <h3 id="_4">Сценарій: диспетчер приймає поїздки<a class="anchor-link headerlink" href="#_4">¶</a></h3>
 <p>Уявіть чергу таксі: машини прибувають, встають у хвіст черги.
 Диспетчер обробляє з голови (FIFO).</p>
-<p>Перша ідея джуніора:</p>
+<p>Перша ідея Анни — та сама, що в коді доставки:</p>
 <div class="highlight"><pre><span></span><span class="n">queue</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">trips</span><span class="p">)</span>
 <span class="k">while</span> <span class="n">queue</span><span class="p">:</span>
     <span class="n">trip</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>   <span class="c1"># забираємо першу поїздку</span>
@@ -9095,7 +9116,7 @@ Python list[dict]     ← наші «поїздки» для симуляції 
 <summary>Перевір себе</summary>
 <p><strong>б</strong> — близько мілісекунди. Зовсім не катастрофа: зсув вказівників робить C-функція копіювання пам'яті, і 12,5 мільйона зсувів вона проходить дуже швидко.</p>
 </details>
-<p>То, може, <code>pop(0)</code> — нормальне рішення, а розмови про <code>O(n²)</code> — перебільшення? Питання поставлено неправильно. Не «скільки зараз», а <strong>як зміниться час, коли поїздок стане в 20 разів більше</strong>. Відповідь — у частині 5, а поки що зберемо два інші диспетчери.</p>
+<p>Анна питає: то, може, <code>pop(0)</code> — нормальне рішення, а розмови про <code>O(n²)</code> — перебільшення? Максим відповідає, що питання поставлено неправильно. Не «скільки зараз», а <strong>як зміниться час, коли поїздок стане в 20 разів більше</strong>. Відповідь — у частині 5, а поки що зберемо два інші диспетчери.</p>
 </div>
 </div>
 </div>
@@ -9253,6 +9274,7 @@ dequeue():  data = head.data; head = head.next  → O(1)
 <h2 id="4-collectionsdeque">Частина 4: <code>collections.deque</code> — рішення для робочого коду<a class="anchor-link headerlink" href="#4-collectionsdeque">¶</a></h2>
 <hr/>
 <h3 id="linkedqueue">Чому не просто використати наш <code>LinkedQueue</code>?<a class="anchor-link headerlink" href="#linkedqueue">¶</a></h3>
+<p>Анна пишається своїм <code>LinkedQueue</code>. Максим питає: «А хто його підтримуватиме й тестуватиме, коли в стандартній бібліотеці вже є готова черга?»</p>
 <p>Наш <code>LinkedQueue</code> — чудовий навчальний приклад, але в production є нюанси:</p>
 <table>
 <thead>
@@ -9761,7 +9783,7 @@ n = 10,000 → list: ~100M зсувів
 <hr/>
 <h2 id="7">Частина 7: аналітика поїздок — реалістичний контекст<a class="anchor-link headerlink" href="#7">¶</a></h2>
 <hr/>
-<p>Тепер що ми обробили всі поїздки через чергу — проаналізуємо дані.
+<p>Тепер, коли ми обробили всі поїздки через чергу, Ірина питає вже не про швидкість, а про самі поїздки. Проаналізуємо дані.
 Це показує, що структури даних — не самоціль, а <strong>інструмент</strong> для реальних задач.</p>
 </div>
 </div>
@@ -10136,8 +10158,6 @@ senior-інженера від junior: <strong>вибір структури д�
 Правильний вибір на старті → система, яка масштабується.<br/>
 Неправильний вибір → O(n²) квадратична катастрофа під навантаженням.</p>
 </blockquote>
-<hr/>
-<p><em>Теорія — у розділі <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/05_list_data_structure/">«Список як архітектурне рішення»</a></em></p>
 </div>
 </div>
 </div>
@@ -10148,11 +10168,11 @@ senior-інженера від junior: <strong>вибір структури д�
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_14">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_14">¶</a></h2>
-<p><strong>1.</strong> Чому на 5 000 поїздках <code>list.pop(0)</code> здавався прийнятним, а на 100 000 — ні?</p>
+<p><strong>1.</strong> Ірина питає: «На п'яти тисячах поїздок старий код працював. Чому його треба міняти?» Чому на 5 000 поїздках <code>list.pop(0)</code> здавався прийнятним, а на 100 000 — ні?</p>
 <details><summary>Відповідь</summary>
 <p>Кожен окремий зсув дешевий (C-копіювання пам'яті), тому на малих n різниця губиться в мілісекундах. Але обробка всієї черги — <code>O(n²)</code>: у 20 разів більше поїздок дають приблизно в 400 разів більше роботи, а <code>deque</code> — лише в 20.</p>
 </details>
-<p><strong>2.</strong> Чому наш <code>LinkedQueue</code> з <code>O(1)</code> на операцію однаково програє <code>deque</code> з тим самим <code>O(1)</code>?</p>
+<p><strong>2.</strong> Максим питає: чому наш <code>LinkedQueue</code> з <code>O(1)</code> на операцію однаково програє <code>deque</code> з тим самим <code>O(1)</code>?</p>
 <details><summary>Відповідь</summary>
 <p>Big O каже, як росте час, а не скільки коштує один крок. Наш крок — кілька рядків Python і новий об'єкт <code>_Node</code> на кожен елемент. Крок <code>deque</code> — кілька інструкцій C у блоці на 64 елементи, без окремого об'єкта на кожен.</p>
 </details>
@@ -10192,6 +10212,17 @@ senior-інженера від junior: <strong>вибір структури д�
 <li><a href="https://docs.python.org/3/library/queue.html"><code>queue</code></a> — потокобезпечні черги з таблиці вибору структури.</li>
 <li><a href="https://docs.python.org/3/library/time.html#time.perf_counter"><code>time.perf_counter</code></a> — годинник, яким заміряно всі три диспетчери.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=story-next">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_16">Далі<a class="anchor-link headerlink" href="#_16">¶</a></h2>
+<p>Чергу дзвінків Анна переписала на <code>deque</code>. Теорія до лабораторії — у розділі <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/05_list_data_structure/">«Список як структура даних»</a>. А Ірина вже питає про інше: якщо машина одна, а дзвінків три, кого везти першим? Про це — <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/07_stack_queue_deque/">стек, черга й дек</a>.</p>
 </div>
 </div>
 </div>

@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -6667,7 +6667,7 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Далі
+        Що почитати далі
       </span>
     </span>
   </a>
@@ -6701,6 +6701,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Документація Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
       </span>
     </span>
   </a>
@@ -8565,7 +8576,7 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Далі
+        Що почитати далі
       </span>
     </span>
   </a>
@@ -8599,6 +8610,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Документація Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
       </span>
     </span>
   </a>
@@ -9191,12 +9213,20 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="asyncio">⚡ Потоки, процеси, asyncio: ранковий звіт диспетчерської<a class="anchor-link headerlink" href="#asyncio">¶</a></h1>
-<p>Диспетчерська «Смачно + Таксі» щоранку робить дві речі:</p>
+<p>Диспетчерська «Смачно + Таксі» вже має свої структури даних: пакет <code>dispatch</code> з <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/17_data_structures_package/">попередньої частини</a> відповідає на кожне питання диспетчера за <code>O(1)</code> чи <code>O(log n)</code>. Тепер Анна помічає інше: програма швидко <em>думає</em>, але довго <em>чекає</em>. Щоранку диспетчерська робить дві речі:</p>
 <ol>
-<li><strong>опитує 5 ресторанів</strong>, чи вони відкриті (кожна відповідь — 0,5 с очікування мережі);</li>
+<li><strong>опитує 5 ресторанів-партнерів</strong>, чи вони відкриті (кожна відповідь — 0,5 с очікування мережі);</li>
 <li><strong>рахує важку статистику</strong> по 4 районах (процесор зайнятий на 100 %).</li>
 </ol>
-<p>Послідовно це займає кілька секунд. Сьогодні пришвидшуємо обидві задачі трьома інструментами — і вчимося обирати, який із них брати.</p>
+<p>Послідовно це займає кілька секунд. Ірина питає по-діловому: «Зараз ресторанів п'ять. А коли їх буде п'ятдесят — я чекатиму звіт пів хвилини щоранку?»</p>
+<blockquote>
+<p><strong>Головне питання розділу:</strong> як пришвидшити задачу, яка чекає, і задачу, яка рахує, — і як зрозуміти, котрий із трьох інструментів (потоки, процеси, <code>asyncio</code>) брати для кожної?</p>
+</blockquote>
+<blockquote>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_wait_or_compute.html">Чекає чи рахує: куди йде час</a> — клікни блоки «GIL», «pickle і канал ОС», «Процеси-працівники»; сценарії: ресторани в потоках, райони в потоках і в процесах, дрібні задачі в процесах.</p>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_event_loop.html">Акція о дев'ятій: цикл подій</a> — клікни «Цикл подій», «Черга готових», «Селектор (epoll)»; сценарії: <code>gather</code> трьох ресторанів, <code>time.sleep</code> у корутині, <code>Semaphore(2)</code>, обчислення через <code>run_in_executor</code>.</p>
+</blockquote>
+<p>Цей розділ — огляд усієї частини: кожен інструмент на тих самих ресторанах і районах. Наступні розділи розбирають кожен глибше.</p>
 <table>
 <thead>
 <tr>
@@ -9432,7 +9462,7 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="01">Приклад 0.1. Скільки це займає без жодних хитрощів<a class="anchor-link headerlink" href="#01">¶</a></h3>
-<p>Спершу — <strong>вимір</strong>. Без нього не зрозуміти, чи щось пришвидшилось.</p>
+<p>Анна вже хоче писати потоки, але Максим зупиняє: «Спершу скажи, скільки це займає зараз». Без <strong>виміру</strong> не зрозуміти, чи щось пришвидшилось.</p>
 </div>
 </div>
 </div>
@@ -9510,7 +9540,7 @@
 </tbody>
 </table>
 <h3 id="02">Приклад 0.2. Чекає чи рахує?<a class="anchor-link headerlink" href="#02">¶</a></h3>
-<p>Ось як класифікувати типові задачі диспетчерської. Головне питання: <strong>на що йде час — на очікування чи на обчислення?</strong></p>
+<p>Ось як класифікувати типові задачі диспетчерської. Максим ставить одне питання до кожної: <strong>«На що йде час — на очікування чи на обчислення?»</strong></p>
 </div>
 </div>
 </div>
@@ -9577,6 +9607,7 @@ IO  → потоки / asyncio | надіслати 1000 SMS через API
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="1">1. Потоки: чекати одночасно<a class="anchor-link headerlink" href="#1">¶</a></h2>
+<p>Анна дивиться на 2,5 с ресторанів і питає себе: якщо процесор увесь цей час простоює, чому б не чекати п'ять відповідей одночасно?</p>
 <p><strong>Потік</strong> — окрема лінія виконання всередині однієї програми (процесу). Потоки однієї програми ділять пам'ять: бачать ті самі змінні. Потоки допомагають ресторанам, бо під час <code>time.sleep</code> чи мережевого запиту потік <strong>відпускає GIL</strong> (розділ 3) — і поки він чекає, працюють інші.</p>
 <p>Найпростіший спосіб — <strong>пул потоків</strong> <code>ThreadPoolExecutor</code>: він сам створює потоки, роздає їм задачі й збирає результати.</p>
 <p><strong>🔮 Прогноз:</strong> скільки займе опитування 5 ресторанів через <code>ThreadPoolExecutor</code>? У якому порядку будуть результати?</p>
@@ -9584,6 +9615,9 @@ IO  → потоки / asyncio | надіслати 1000 SMS через API
 <summary>Відповідь</summary>
 <p>Близько 0,5 с: п'ять очікувань ідуть одночасно. <code>pool.map</code> повертає результати <strong>в порядку вхідного списку</strong>, хоч би в якому порядку закінчились потоки.</p>
 </details>
+<blockquote>
+<p>🧭 Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_wait_or_compute.html#io">5 ресторанів у потоках: хто бере GIL і коли його віддає</a>.</p>
+</blockquote>
 <h3 id="11-poolmap-map">Приклад 1.1. <code>pool.map</code> — те саме, що <code>map</code>, але в потоках<a class="anchor-link headerlink" href="#11-poolmap-map">¶</a></h3>
 </div>
 </div>
@@ -9834,7 +9868,7 @@ IO  → потоки / asyncio | надіслати 1000 SMS через API
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Видно хвилі: у момент 0,00 два потоки почали два ресторани; приблизно о 0,50 обидва закінчили й одразу взяли наступні. Потоки <strong>перевикористовуються</strong>: пул не створює новий потік на кожну задачу.</p>
 <h3 id="15-submit-as_completed">Приклад 1.5. <code>submit</code> і <code>as_completed</code>: результат — щойно готовий<a class="anchor-link headerlink" href="#15-submit-as_completed">¶</a></h3>
-<p><code>pool.map</code> повертає результати в порядку входу: якщо перший ресторан найповільніший, решта чекає на нього. Інший спосіб — <code>pool.submit(функція, аргументи)</code>: він одразу повертає <strong><code>Future</code></strong> («квитанцію» на майбутній результат). <code>as_completed(futures)</code> видає квитанції в порядку <strong>готовності</strong>.</p>
+<p>Максим питає: «А якщо перший ресторан у списку — найповільніший?» <code>pool.map</code> повертає результати в порядку входу, тож решта чекатиме на нього. Інший спосіб — <code>pool.submit(функція, аргументи)</code>: він одразу повертає <strong><code>Future</code></strong> («квитанцію» на майбутній результат). <code>as_completed(futures)</code> видає квитанції в порядку <strong>готовності</strong>.</p>
 </div>
 </div>
 </div>
@@ -9931,7 +9965,7 @@ IO  → потоки / asyncio | надіслати 1000 SMS через API
 </tbody>
 </table>
 <h3 id="16">Приклад 1.6. Помилка в потоці<a class="anchor-link headerlink" href="#16">¶</a></h3>
-<p>Що, як один ресторан не відповів і функція кинула виняток? <strong>Потік не друкує помилку сам</strong> — вона зберігається у <code>Future</code> і вилітає, коли ти просиш результат: <code>future.result()</code>.</p>
+<p>Наступне питання Максима: «Що, як один ресторан не відповів і функція кинула виняток?» <strong>Потік не друкує помилку сам</strong> — вона зберігається у <code>Future</code> і вилітає, коли ти просиш результат: <code>future.result()</code>.</p>
 </div>
 </div>
 </div>
@@ -10268,7 +10302,7 @@ map зупинився на: Суші Оболонь: сервер не відп
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Серед рядків є три головні: <code>LOAD_GLOBAL balance</code> (<strong>прочитати</strong>), <code>BINARY_OP +=</code> (<strong>додати</strong>; у Python 3.10 цей рядок називається <code>INPLACE_ADD</code>), <code>STORE_GLOBAL balance</code> (<strong>записати</strong>). Між будь-якими двома кроками Python може перемкнутися на інший потік. Тоді два потоки прочитають те саме старе значення — і одна з оплат загубиться.</p>
 <h3 id="22">Приклад 2.2. Чотири каси, одна змінна<a class="anchor-link headerlink" href="#22">¶</a></h3>
-<p>Чотири каси одночасно зараховують по 1000 оплат по 1 грн. <code>time.sleep(0)</code> між «прочитати» і «записати» лише віддає чергу іншому потоку — щоб проблема проявилася наочно, а не раз на мільйон.</p>
+<p>Ірина приходить зі звітом: оплат за день було більше, ніж грошей на рахунку. Анна відтворює це в малому: чотири каси одночасно зараховують по 1000 оплат по 1 грн. <code>time.sleep(0)</code> між «прочитати» і «записати» лише віддає чергу іншому потоку — щоб проблема проявилася наочно, а не раз на мільйон.</p>
 <p><strong>🔮 Прогноз:</strong> скільки буде на рахунку після роботи чотирьох кас?</p>
 <details>
 <summary>Відповідь</summary>
@@ -10412,7 +10446,7 @@ map зупинився на: Суші Оболонь: сервер не відп
 <p><code>with lock:</code> — те саме, що <code>lock.acquire()</code> на вході і <code>lock.release()</code> на виході, навіть якщо всередині стався виняток. Тому завжди пиши саме <code>with</code>.</p>
 <p>Ціна замка: усередині <code>with lock:</code> каси працюють <strong>по черзі</strong>. Чим більше коду під замком, тим менше користі від потоків. Під замок — лише те, що справді чіпає спільні дані.</p>
 <h3 id="24">Приклад 2.4. Без спільних змінних<a class="anchor-link headerlink" href="#24">¶</a></h3>
-<p>Кращий шлях — не ділити змінну взагалі. Кожна каса <strong>повертає</strong>, скільки оплат прийняла, а головна програма підсумовує результати <code>pool.map</code>. Жодного <code>global</code>, жодного <code>Lock</code>.</p>
+<p>Максим питає: «А навіщо касам одна спільна змінна?» Кращий шлях — не ділити її взагалі. Кожна каса <strong>повертає</strong>, скільки оплат прийняла, а головна програма підсумовує результати <code>pool.map</code>. Жодного <code>global</code>, жодного <code>Lock</code>.</p>
 </div>
 </div>
 </div>
@@ -10746,8 +10780,13 @@ map зупинився на: Суші Оболонь: сервер не відп
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="3-gil">3. GIL і процеси<a class="anchor-link headerlink" href="#3-gil">¶</a></h2>
+<p>Анна пробує той самий трюк на районах. Максим питає: «Потоки допомогли ресторанам. Чому ти певна, що допоможуть і статистиці?» Щоб відповісти, треба знати про один замок усередині Python.</p>
 <p><strong>GIL</strong> (Global Interpreter Lock) — замок у звичайному CPython: у кожен момент байт-код Python виконує <strong>лише один потік</strong>. Під час очікування (I/O) потік його відпускає — тому потоки й допомогли ресторанам. А під час обчислень на чистому Python потоки лише чергуються. Бібліотеки, написані на C (наприклад, NumPy), можуть відпускати GIL і під час обчислень — там картина інша.</p>
 <p>З Python 3.14 є окрема, офіційно підтримувана збірка <strong>без GIL</strong> (free-threaded). Її видно в <code>python -VV</code> (рядок містить <code>free-threading build</code>). Цей розділ — про звичайну збірку з GIL.</p>
+<blockquote>
+<p>🧭 Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_wait_or_compute.html#cpu">райони в потоках — GIL передається по черзі</a>.</p>
+<p>🧭 Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_wait_or_compute.html#proc">райони в процесах — свій GIL на кожному ядрі</a>.</p>
+</blockquote>
 <h3 id="31">Приклад 3.1. Перевір свою збірку<a class="anchor-link headerlink" href="#31">¶</a></h3>
 </div>
 </div>
@@ -10792,7 +10831,7 @@ GIL увімкнено: True
 <p><strong>🔮 Прогноз:</strong> чи пришвидшать 4 потоки підрахунок <code>count_primes</code> для 4 районів? А 4 процеси?</p>
 <details>
 <summary>Відповідь</summary>
-<p>Потоки — ні: через <strong>GIL</strong> байт-код у кожен момент виконує лише один потік, вони чергуються. Процеси — так: у кожного свій інтерпретатор і свій GIL, вони рахують на різних ядрах. На нашій 4-ядерній машині: послідовно ≈0,7 с, потоки ≈0,7–0,8 с, процеси ≈0,2 с.</p>
+<p>Потоки — ні: через <strong>GIL</strong> байт-код у кожен момент виконує лише один потік, вони чергуються. Процеси — так: у кожного свій інтерпретатор і свій GIL, вони рахують на різних ядрах. На нашій 4-ядерній машині: послідовно ≈0,3 с, потоки теж ≈0,3 с, процеси ≈0,1 с (виміри нижче).</p>
 </details>
 <h3 id="32">Приклад 3.2. Потоки проти процесів на обчисленнях<a class="anchor-link headerlink" href="#32">¶</a></h3>
 <p><code>ProcessPoolExecutor</code> має той самий інтерфейс, що й пул потоків: <code>map</code>, <code>submit</code>, <code>with</code>. Різниця — всередині: кожен працівник — окремий процес.</p>
@@ -11048,13 +11087,16 @@ orders у ноутбуці: []
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Процеси не безкоштовні.</strong> Запустити працівника, запакувати й переслати дані — це час.</p>
+<p>Процеси перемогли — і Анна хоче віддати їм усе. Максим питає: «Навіть зовсім дрібні задачі?» <strong>Процеси не безкоштовні.</strong> Запустити працівника, запакувати й переслати дані — це час.</p>
 <p><strong>🔮 Прогноз:</strong> 4 крихітні задачі <code>count_primes(100)</code> — що швидше: послідовно чи в 4 процесах (разом зі стартом пулу)?</p>
 <details>
 <summary>Відповідь</summary>
 <p>Послідовно — частки мілісекунди. Процеси — у сотні разів довше: майже весь час іде на старт працівників і пересилання даних. На Windows і macOS (<code>spawn</code>) різниця ще більша. Процеси окупаються, коли кожна задача рахує помітний час, а даних ходить мало. Тому — спершу виміряй.</p>
 </details>
 <h3 id="37">Приклад 3.7. Ціна процесів<a class="anchor-link headerlink" href="#37">¶</a></h3>
+<blockquote>
+<p>🧭 Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_wait_or_compute.html#tiny">дрібні задачі в процесах — старт і pickle дорожчі за роботу</a>.</p>
+</blockquote>
 </div>
 </div>
 </div>
@@ -11198,9 +11240,12 @@ orders у ноутбуці: []
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="4-asyncio">4. <code>asyncio</code>: тисячі очікувань в одному потоці<a class="anchor-link headerlink" href="#4-asyncio">¶</a></h2>
-<p>Потоки чекають одночасно, але кожен потік — це пам'ять і перемикання операційною системою. <code>asyncio</code> робить те саме <strong>в одному потоці</strong>: задачі самі кажуть «я зараз чекаю — працюй з іншими».</p>
+<p>Максим підкидає наступне питання: «А якщо ресторанів не п'ять, а п'ять тисяч — п'ять тисяч потоків?» Потоки чекають одночасно, але кожен потік — це пам'ять і перемикання операційною системою. <code>asyncio</code> робить те саме <strong>в одному потоці</strong>: задачі самі кажуть «я зараз чекаю — працюй з іншими».</p>
 <p><code>async def</code> створює <strong>корутину</strong>: виклик не виконує тіло, а повертає об'єкт — як генераторна функція (розділ <a href="https://nikoriak.dev/python-fundamentals/03_functions/07_iterators_generators/">«Ітератори та генератори»</a>). Запускає корутини <strong>цикл подій</strong> (event loop) — диспетчер, який виконує задачі по черзі в одному потоці й перемикається, коли задача чекає. Місце, де можна стати на паузу, позначає <code>await</code>.</p>
 <p>У Jupyter і Colab цикл подій уже працює, тому <strong>замість <code>asyncio.run(main())</code> пиши <code>await main()</code></strong> прямо в клітинці. У <code>.py</code>-файлі — навпаки, <code>asyncio.run(main())</code>: він створює цикл, виконує корутину й закриває цикл.</p>
+<blockquote>
+<p>🧭 Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_event_loop.html#gather"><code>gather</code> трьох ресторанів у циклі подій</a>.</p>
+</blockquote>
 <h3 id="41">Приклад 4.1. Корутина — це ще не виконання<a class="anchor-link headerlink" href="#41">¶</a></h3>
 </div>
 </div>
@@ -11520,7 +11565,7 @@ gather повернув у порядку запуску: ['Борщ і Ко', '
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>🔮 Прогноз:</strong> колега написав опитування з <code>await</code>, але без <code>gather</code>. Скільки воно займе?</p>
+<p><strong>🔮 Прогноз:</strong> перша асинхронна версія Анни — з <code>await</code>, але без <code>gather</code>. Скільки вона займе?</p>
 <div class="highlight"><pre><span></span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">check_one_by_one</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
     <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
@@ -11592,6 +11637,9 @@ gather повернув у порядку запуску: ['Борщ і Ко', '
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="46">Приклад 4.6. Помилка: блокуючий виклик у корутині<a class="anchor-link headerlink" href="#46">¶</a></h3>
 <p>Інша поширена помилка — <code>time.sleep</code> (чи будь-який звичайний блокуючий виклик) усередині <code>async def</code>. Він зупиняє <strong>весь</strong> цикл подій: поки один ресторан «спить», ніхто інший не працює.</p>
+<blockquote>
+<p>🧭 Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_event_loop.html#frozen"><code>time.sleep</code> у корутині заморожує цикл</a>.</p>
+</blockquote>
 </div>
 </div>
 </div>
@@ -12211,6 +12259,9 @@ ok      Шаурма Центр: відкрито
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="52-asyncio">Приклад 5.2. Обчислення — у процеси навіть з <code>asyncio</code><a class="anchor-link headerlink" href="#52-asyncio">¶</a></h3>
 <p><code>to_thread</code> бере потоки зі стандартного пулу циклу подій (<code>min(32, ядра + 4)</code>), тож на тисячах викликів час упреться в цей розмір. А для <strong>обчислень</strong> на чистому Python <code>to_thread</code> не допоможе — GIL той самий. Їх відправляють у пул процесів через <code>loop.run_in_executor</code>:</p>
+<blockquote>
+<p>🧭 Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_event_loop.html#heavy">обчислення в пулі процесів, поки цикл обслуговує клієнтів</a>.</p>
+</blockquote>
 </div>
 </div>
 </div>
@@ -12272,12 +12323,15 @@ ok      Шаурма Центр: відкрито
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="6-asynciosemaphore">6. Обмежити одночасність: <code>asyncio.Semaphore</code><a class="anchor-link headerlink" href="#6-asynciosemaphore">¶</a></h2>
-<p><code>gather</code> запускає <strong>все одразу</strong>: 5 ресторанів — 5 запитів, 5000 — 5000. Сервер може такого не витримати або заблокувати тебе. У пулі потоків межу задає <code>max_workers</code>, в <code>asyncio</code> — <strong>семафор</strong>: <code>asyncio.Semaphore(2)</code> пускає в захищений блок <code>async with semaphore:</code> не більше двох корутин одночасно, решта чекають біля входу.</p>
+<p>Максим питає: «А сервер ресторану витримає, якщо ти постукаєш до нього п'ять тисяч разів за мить?» <code>gather</code> запускає <strong>все одразу</strong>: 5 ресторанів — 5 запитів, 5000 — 5000. Сервер може такого не витримати або заблокувати тебе. У пулі потоків межу задає <code>max_workers</code>, в <code>asyncio</code> — <strong>семафор</strong>: <code>asyncio.Semaphore(2)</code> пускає в захищений блок <code>async with semaphore:</code> не більше двох корутин одночасно, решта чекають біля входу.</p>
 <p><strong>🔮 Прогноз:</strong> 5 ресторанів по 0,5 с, межа — 2. Скільки часу?</p>
 <details>
 <summary>Відповідь</summary>
 <p>Близько 1,5 с: три «хвилі» — 2 + 2 + 1.</p>
 </details>
+<blockquote>
+<p>🧭 Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_event_loop.html#sem"><code>Semaphore(2)</code> — три хвилі запитів</a>.</p>
+</blockquote>
 <h3 id="61">Приклад 6.1. Лічильник «у польоті»<a class="anchor-link headerlink" href="#61">¶</a></h3>
 <p><code>check_counted</code> сама рахує, скільки запитів виконується одночасно, і запам'ятовує максимум. Спершу — <strong>без</strong> семафора:</p>
 </div>
@@ -12428,7 +12482,7 @@ ok      Шаурма Центр: відкрито
 <hr/>
 <h2 id="7">7. Одна задача — чотири способи<a class="anchor-link headerlink" href="#7">¶</a></h2>
 <h3 id="71-5">Приклад 7.1. Опитати 5 ресторанів: порівняння<a class="anchor-link headerlink" href="#71-5">¶</a></h3>
-<p>Зведемо разом усе, що робили з ресторанами. Задача та сама — інструменти різні.</p>
+<p>Ірина питає, що ж у підсумку брати. Зведемо разом усе, що Анна робила з ресторанами: задача та сама, інструменти різні.</p>
 </div>
 </div>
 </div>
@@ -12609,9 +12663,9 @@ ok      Шаурма Центр: відкрито
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
-<h2 id="_2">Далі<a class="anchor-link headerlink" href="#_2">¶</a></h2>
+<h2 id="_2">Що почитати далі<a class="anchor-link headerlink" href="#_2">¶</a></h2>
 <ul>
-<li>Почитати далі: <a href="https://realpython.com/python-concurrency/">Real Python — Speed Up Your Python Program With Concurrency</a> (≈40 хв), <a href="https://superfastpython.com/python-concurrency-choose-api/">SuperFastPython — як обрати API для конкурентності</a>.</li>
+<li>Статті: <a href="https://realpython.com/python-concurrency/">Real Python — Speed Up Your Python Program With Concurrency</a> (≈40 хв), <a href="https://superfastpython.com/python-concurrency-choose-api/">SuperFastPython — як обрати API для конкурентності</a>.</li>
 <li>Без GIL: <a href="https://docs.python.org/3/howto/free-threading-python.html">Python support for free threading</a>, <a href="https://peps.python.org/pep-0779/">PEP 779</a> — чому з 3.14 збірка без GIL офіційно підтримується.</li>
 <li><strong>Поглиблений рівень — наступні розділи.</strong> Там ці самі теми розписано значно детальніше, на реальних проєктах: <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/02_threading/">потоки й конкурентність</a> і <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/03_multithreaded_scraper/">багатопотоковий скрейпер</a>; <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/04_multiprocessing/">multiprocessing</a> і <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/05_flood_pipeline_lab/">лабораторна: паралельний конвеєр обробки даних</a>; <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/06_asyncio/">asyncio</a>.</li>
 <li><strong><a href="https://nikoriak.dev/python-fundamentals/06_algorithms/17_data_structures_package/">Структури даних</a></strong>: стек, черга, купа, префіксне дерево й LRU-кеш.</li>
@@ -12626,6 +12680,7 @@ ok      Шаурма Центр: відкрито
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_3">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_3">¶</a></h2>
+<p>Максим перевіряє Анну питаннями «чому», а не «що»; відповідай разом з нею, а потім розгорни відповіді.</p>
 <ol>
 <li>Чим задача, що чекає, відрізняється від задачі, що рахує? Що прискорює кожну?</li>
 <li>Чому потоки не прискорили <code>count_primes</code>?</li>
@@ -12687,6 +12742,17 @@ ok      Шаурма Центр: відкрито
 <li><a href="https://docs.python.org/3/library/asyncio-task.html"><code>asyncio</code> — Coroutines and Tasks</a> — розділи «Coroutines», «Awaitables», «Running Tasks Concurrently», «Running in Threads», «Task Groups».</li>
 <li><a href="https://docs.python.org/3/howto/free-threading-python.html">Python support for free threading</a> — як перевірити, чи GIL увімкнено, і що змінюється в збірці без нього.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7cb567b2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_5">Далі<a class="anchor-link headerlink" href="#_5">¶</a></h2>
+<p>Ранковий звіт тепер готовий за пів секунди, а не за дві з половиною. Але диспетчерська росте: на кожне замовлення — запити до сотні зовнішніх сервісів, а лічильник оплат знову розходиться з касою. У розділі <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/02_threading/">«Потоки і конкурентність»</a> Максим показує Анні, що насправді відбувається, коли Python виконує кілька потоків, — і як не загубити жодного оновлення.</p>
 </div>
 </div>
 </div>

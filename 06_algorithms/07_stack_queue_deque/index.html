@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -5498,6 +5498,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_19" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8244,6 +8255,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_19" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8858,8 +8880,13 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="_1">Стек, черга й дек: порядок обробки даних<a class="anchor-link headerlink" href="#_1">¶</a></h1>
-<p>Диспетчерська таксі прийняла три дзвінки: Марта о 18:00, Олег о 18:02, Ірина о 18:05. Вільна машина одна. Кого везти першим? Якщо щоразу брати останній дзвінок, Марта може не дочекатися ніколи. А в текстовому редакторі навпаки: «Скасувати» має прибрати саме <strong>останню</strong> дію, а не першу за день.</p>
+<p>Черга дзвінків уже на <code>deque</code>, і Ірина приходить з питанням, яке не про швидкість. Диспетчерська прийняла три дзвінки: Марта о 18:00, Олег о 18:02, Ігор о 18:05. Вільна машина одна. Кого везти першим? Анна пропонує брати найсвіжіший дзвінок — так простіше в коді. Максим питає: «А коли тоді дочекається Марта?» Якщо щоразу брати останній дзвінок, Марта може не дочекатися ніколи. А в редакторі розкладу, який Анна теж пише для диспетчерської, навпаки: «Скасувати» має прибрати саме <strong>останню</strong> дію, а не першу за день.</p>
+<blockquote>
 <p><strong>Головне питання розділу:</strong> хто з тих, що чекають, буде оброблений першим — і чому цю відповідь дає не ланцюжок <code>if</code>, а вибір структури даних?</p>
+</blockquote>
+<blockquote>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_06_dispatcher_queue.html">Хто їде першим: Dispatcher зсередини</a> — як черга, купа і стек разом вирішують, хто їде першим; сценарії «① Звичайні: по черзі» і «③ Скасувати».</p>
+</blockquote>
 <h2 id="_2">Про що цей розділ?<a class="anchor-link headerlink" href="#_2">¶</a></h2>
 <p>Перестань думати про структури даних як про "контейнери" або коробки для зберігання змінних.<br/>
 Натомість думай про них як про <strong>механізми маршрутизації</strong>, які диктують <em>коли</em> і <em>в якому порядку</em> твої дані отримають свою чергу на обробку.</p>
@@ -9343,7 +9370,7 @@ Python обмежує глибину рекурсії (за замовчуван
 <p>Поведінково черга представляє <strong>справедливість і буферизацію</strong>.<br/>
 Дані обробляються в точному хронологічному порядку їх надходження.<br/>
 Черга поглинає піки трафіку, гарантуючи рівномірне навантаження на споживача.</p>
-<p><strong>Аналогія:</strong> касова черга у супермаркеті або черга принтера.<br/>
+<p><strong>Аналогія:</strong> черга дзвінків диспетчерської, касова черга у супермаркеті або черга принтера.<br/>
 Хто прийшов першим — обслуговується першим. Нові клієнти встають у кінець черги.</p>
 <h3 id="list">Архітектурна пастка: чому <code>list</code> — токсичний для черги<a class="anchor-link headerlink" href="#list">¶</a></h3>
 <div class="highlight"><pre><span></span><span class="c1"># НЕПРАВИЛЬНО — не робіть так!</span>
@@ -9481,6 +9508,7 @@ deque швидший у 89.8x разів
 </tr>
 </tbody>
 </table>
+<p>Черга на <code>deque</code> у справжньому сервісі диспетчерської — сценарій <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_06_dispatcher_queue.html#fifo">«Звичайні: по черзі»</a> на інтерактивній схемі.</p>
 </div>
 </div>
 </div>
@@ -10209,7 +10237,7 @@ deque швидший у 89.8x разів
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_13">Наївна спроба: рекурсія на глибокому дереві<a class="anchor-link headerlink" href="#_13">¶</a></h3>
-<p>Обидва обходи дали однаковий результат. То навіщо явний стек? Справжні дерева бувають глибокими: ланцюжок вкладених папок, обхід зв'язного списку, граф доріг. Зробимо ланцюжок з 5 000 вкладених папок і спробуємо порахувати їх рекурсивно. Клітинка <strong>навмисно</strong> перехоплює <code>RecursionError</code>, щоб показати, де ламається наївна версія.</p>
+<p>Обидва обходи дали однаковий результат. Анна питає: то навіщо явний стек? Максим відповідає питанням: «А якщо дерево глибоке?» Справжні дерева бувають глибокими: ланцюжок вкладених папок, обхід зв'язного списку, граф доріг. Зробимо ланцюжок з 5 000 вкладених папок і спробуємо порахувати їх рекурсивно. Клітинка <strong>навмисно</strong> перехоплює <code>RecursionError</code>, щоб показати, де ламається наївна версія.</p>
 </div>
 </div>
 </div>
@@ -10587,7 +10615,7 @@ python<span class="w"> </span>run_policy_lab.py
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_17">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_17">¶</a></h2>
-<p><strong>1.</strong> Чому <code>list</code> — добрий стек, але погана черга, хоча це та сама структура?</p>
+<p><strong>1.</strong> Ірина питає: «Ти ж сама казала, що <code>list</code> швидкий. Чому для дзвінків він не годиться?» Чому <code>list</code> — добрий стек, але погана черга, хоча це та сама структура?</p>
 <details><summary>Відповідь</summary>
 <p>Стек працює з кінцем масиву: <code>append</code> і <code>pop()</code> нічого не зсувають. Черга забирає з початку: <code>pop(0)</code> зсуває всі елементи, що залишилися, — <code>O(n)</code> на кожну операцію.</p>
 </details>
@@ -10599,7 +10627,7 @@ python<span class="w"> </span>run_policy_lab.py
 <details><summary>Відповідь</summary>
 <p>Стек віддає останнє покладене першим. Щоб першим обійти лівого сусіда, його треба покласти останнім — тобто класти сусідів справа наліво. Тоді порядок збігається з рекурсивним обходом.</p>
 </details>
-<p><strong>4.</strong> Чому з <code>deque(maxlen=3)</code> не потрібен жоден <code>if len(buffer) &gt; 3</code>?</p>
+<p><strong>4.</strong> Максим питає: чому з <code>deque(maxlen=3)</code> не потрібен жоден <code>if len(buffer) &gt; 3</code>?</p>
 <details><summary>Відповідь</summary>
 <p>Обмеження вбудоване в саму структуру: коли буфер повний, <code>append</code> сам викидає найстаріший елемент з протилежного кінця за <code>O(1)</code>. Політика «тримати останні N» стає властивістю даних, а не кодом навколо них.</p>
 </details>
@@ -10631,6 +10659,17 @@ python<span class="w"> </span>run_policy_lab.py
 <li><a href="https://docs.python.org/3/library/queue.html"><code>queue</code></a> — <code>Queue</code>, <code>put</code>, <code>get</code>, <code>task_done</code> для обміну задачами між потоками.</li>
 <li><a href="https://docs.python.org/3/library/sys.html#sys.getrecursionlimit"><code>sys.getrecursionlimit</code></a> — межа глибини рекурсії, через яку падає рекурсивний DFS.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=story-next">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_19">Далі<a class="anchor-link headerlink" href="#_19">¶</a></h2>
+<p>Дзвінки тепер обслуговуються чесно, а «Скасувати» прибирає останню дію. Наступного разу Максим розповідає Анні історію з іншого проєкту, каси магазину, де товар шукають серед мільйона кодів, і питає, як заглянути всередину <code>dict</code>: <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/08_search_hashing/">алгоритми пошуку та хешування</a>.</p>
 </div>
 </div>
 </div>

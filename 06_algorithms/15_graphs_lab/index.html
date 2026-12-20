@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -5710,6 +5710,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8236,6 +8247,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8850,8 +8872,10 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="-">Лабораторія: граф зон таксі Нью-Йорка<a class="anchor-link headerlink" href="#-">¶</a></h1>
-<p>Диспетчер отримує запит із зони 132. Вільні машини стоять у двадцяти зонах міста — кого відправити? У розділі <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/14_graphs/">«Графи»</a> граф зон ми написали вручну, шість вузлів. Тут графа немає ніде: є лише таблиця поїздок NYC Yellow Taxi, рядок за рядком — «звідки», «куди», «скільки заплатили».</p>
-<p><strong>Головне питання:</strong> як із тисяч рядків поїздок отримати мережу зон — і яку машину обрати: ту, що за найменше переходів, чи ту, що найдешевше?</p>
+<p>Ірина питає Анну, чи її пошук маршруту працюватиме на справжніх поїздках, де графа ніхто не малював. Своїх даних для цього в «Смачно + Таксі» замало, тож Максим знову бере відкритий журнал таксі Нью-Йорка, а для бази даних — Neo4j. Диспетчер отримує запит із зони 132. Вільні машини стоять у двадцяти зонах міста — кого відправити? У розділі <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/14_graphs/">«Графи»</a> граф зон ми написали вручну, шість вузлів. Тут графа немає ніде: є лише таблиця поїздок NYC Yellow Taxi, рядок за рядком — «звідки», «куди», «скільки заплатили».</p>
+<blockquote>
+<p><strong>Головне питання розділу:</strong> як із тисяч рядків поїздок отримати мережу зон — і яку машину обрати: ту, що за найменше переходів, чи ту, що найдешевше?</p>
+</blockquote>
 <p>Відповідь будуватимемо шарами: таблиця → граф у словнику Python → BFS і Дейкстра → той самий граф у Neo4j.</p>
 <hr/>
 <h2 id="_1">Карта лабораторії<a class="anchor-link headerlink" href="#_1">¶</a></h2>
@@ -9206,7 +9230,7 @@ RAM для DataFrame: 254.0 KB
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2">Частина 2: побудова графу зон<a class="anchor-link headerlink" href="#2">¶</a></h2>
-<p>У таблиці немає слів «вузол» і «ребро». Що з її колонок може стати вузлом? Зона — вона повторюється в тисячах рядків. А ребром — пара «звідки → куди». Одна поїздка — ще не дорога: щоб ребро щось означало, візьмемо пари зон, між якими поїздок кілька, і середню ціну як вагу.</p>
+<p>У таблиці немає слів «вузол» і «ребро». Максим питає: «Що з її колонок може стати вузлом?» Зона — вона повторюється в тисячах рядків. А ребром — пара «звідки → куди». Одна поїздка — ще не дорога: щоб ребро щось означало, візьмемо пари зон, між якими поїздок кілька, і середню ціну як вагу.</p>
 <h3 id="_3">Концепція відображення<a class="anchor-link headerlink" href="#_3">¶</a></h3>
 <pre><code>DataFrame рядок:  pu_zone=132, do_zone=138, total_amount=45.30
          ↓
@@ -9397,7 +9421,7 @@ Density = 27.61%
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="3-bfs">Частина 3: диспетчер на BFS — найближча зона за кількістю переходів<a class="anchor-link headerlink" href="#3-bfs">¶</a></h2>
 <h3 id="_4">Задача диспетчера<a class="anchor-link headerlink" href="#_4">¶</a></h3>
-<p>Є запит з <strong>зони 132</strong> (Midtown Manhattan).
+<p>Є запит з <strong>зони 132</strong> (аеропорт JFK).
 BFS відповідає на питання: <strong>«Яка зона знаходиться за мінімальну кількість переходів?»</strong></p>
 <h3 id="bfs">Коли BFS підходить, а коли ні?<a class="anchor-link headerlink" href="#bfs">¶</a></h3>
 <ul>
@@ -9493,6 +9517,7 @@ Zone 143       1  132 → 143
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="4">Частина 4: диспетчер на алгоритмі Дейкстри — найдешевший маршрут<a class="anchor-link headerlink" href="#4">¶</a></h2>
 <h3 id="_5">Чому алгоритм Дейкстри кращий для реального диспетчера?<a class="anchor-link headerlink" href="#_5">¶</a></h3>
+<p>Ірина дивиться на список BFS і питає: «А скільки коштує кожен із цих переходів?»</p>
 <p>BFS вважає, що всі переходи між зонами <strong>однаково дорогі</strong>: для нього обидва ребра нижче — «один крок».<br/>
 Але реально:</p>
 <ul>
@@ -9607,7 +9632,7 @@ Zone 239  $        89.1  132 → 239
 <hr/>
 <h2 id="5-neo4j-cypher">Частина 5: Neo4j — реальне підключення і Cypher<a class="anchor-link headerlink" href="#5-neo4j-cypher">¶</a></h2>
 <p>До цього моменту граф існував лише <strong>в пам'яті Python</strong> (adjacency list у dict).<br/>
-Тепер ми завантажимо <strong>ті самі дані</strong> (<code>zone_pairs</code>) у Neo4j і виконаємо
+Максим каже, що в робочій диспетчерській граф живе не в словнику, а в базі. Тепер ми завантажимо <strong>ті самі дані</strong> (<code>zone_pairs</code>) у Neo4j і виконаємо
 BFS і Dijkstra через <strong>Cypher</strong> — мову запитів до графової бази.</p>
 <h3 id="_6">Що змінюється?<a class="anchor-link headerlink" href="#_6">¶</a></h3>
 <table>
@@ -10832,8 +10857,8 @@ Zone 138       1             1.0  132 → 138
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_16">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_16">¶</a></h2>
 <ol>
-<li>Чому ребро графа створюємо лише для пар зон з кількома поїздками (<code>MIN_TRIPS</code>), а не з однієї?</li>
-<li>Чому BFS і Дейкстра ранжують ті самі зони по-різному?</li>
+<li>Максим питає: чому ребро графа створюємо лише для пар зон з кількома поїздками (<code>MIN_TRIPS</code>), а не з однієї?</li>
+<li>Ірина питає: «Чому дві програми радять різні машини?» Чому BFS і Дейкстра ранжують ті самі зони по-різному?</li>
 <li>Чому в цьому графі зона може бути досяжною з 132, а з неї самої — нікуди не поїхати?</li>
 <li>Чому <code>REDUCE</code> по всіх шляхах до 4 ребер у Cypher дав ту саму відповідь, що Дейкстра, і чому так не роблять на мільйонах вузлів?</li>
 </ol>
@@ -10855,6 +10880,17 @@ Zone 138       1             1.0  132 → 138
 <li><a href="https://neo4j.com/docs/python-manual/current/">Neo4j Python Driver Manual</a> — <code>GraphDatabase.driver</code>, сесії й параметри запитів, якими ми завантажуємо граф.</li>
 <li><a href="https://duckdb.org/docs/stable/sql/samples">DuckDB: Samples</a> — як <code>USING SAMPLE</code> бере 5 000 поїздок з мільйонів.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=story-next">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_18">Далі<a class="anchor-link headerlink" href="#_18">¶</a></h2>
+<p>Тепер Анна вміє вибрати машину для клієнта. Наступна скарга приходить від водіїв: вони самі обирають замовлення на зміну і хочуть заробити більше. Ірина просить Анну скласти водієві найвигідніший розклад: <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/16_greedy_dp_scheduling/">розклад водія: жадібний алгоритм і динамічне програмування</a>. Як Neo4j зберігає граф на диску — на сторінці <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/neo4j/">«Архітектура Neo4j»</a>.</p>
 </div>
 </div>
 </div>

@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -7118,19 +7118,19 @@
   
 </li>
         
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
+          <li class="md-nav__item">
   <a href="#_43" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Далі
+        Де потоки впираються в межу
       </span>
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -7161,6 +7161,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Документація Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_46" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
       </span>
     </span>
   </a>
@@ -9422,19 +9433,19 @@
   
 </li>
         
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
+          <li class="md-nav__item">
   <a href="#_43" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Далі
+        Де потоки впираються в межу
       </span>
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -9465,6 +9476,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Документація Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_46" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
       </span>
     </span>
   </a>
@@ -10059,18 +10081,22 @@
 <h1 id="python">Потоки і конкурентність: як Python керує потоками<a class="anchor-link headerlink" href="#python">¶</a></h1>
 <p>Стан гонитви, GIL, замки, взаємне блокування і <code>ThreadPoolExecutor</code>.</p>
 <h2 id="_1">Про що цей розділ<a class="anchor-link headerlink" href="#_1">¶</a></h2>
-<p>Твоя програма збирає дані зі 100 API. Кожен запит — пів секунди очікування мережі, а процесор тим часом нічого не робить: послідовно це 50 секунд простою. Потоки обіцяють перетворити їх на пів секунди. Але щойно кілька потоків починають змінювати спільні дані — баланс рахунку, лічильник кліків, словник стану, — частина змін тихо зникає, без жодного винятку.</p>
+<p>Після <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/01_concurrency_intro/">огляду</a> ранковий звіт диспетчерської «Смачно + Таксі» готовий за пів секунди. Але сервіс росте: щоб прийняти й розвезти замовлення, Анна звертається до сотні зовнішніх сервісів (API) — ресторанів, карт, оплати, SMS. Кожен запит — пів секунди очікування мережі, а процесор тим часом нічого не робить: послідовно це 50 секунд простою. Потоки обіцяють перетворити їх на пів секунди. А ще Ірина помітила, що лічильник оплат за день знову не збігається з касою: щойно кілька потоків починають змінювати спільні дані — баланс рахунку, лічильник кліків, словник стану, — частина змін тихо зникає, без жодного винятку.</p>
+<p><strong>API</strong> — це «вхід» до чужої програми для інших програм: диспетчерська надсилає запит на адресу сервісу карт і отримує відповідь, як браузер отримує сторінку.</p>
 <blockquote>
 <p><strong>Головне питання розділу:</strong> як змусити програму чекати на сотню відповідей одночасно — і не загубити при цьому жодного оновлення спільних даних?</p>
 </blockquote>
-<p>Згадай, як працюють HTTP-запити:</p>
+<blockquote>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_wait_or_compute.html">Чекає чи рахує: куди йде час</a> — клікни блоки «GIL» і «ОС: очікування»; сценарій ① — як п'ять потоків чекають разом, ② — чому потоки не пришвидшують обчислення.</p>
+</blockquote>
+<p>Згадай, як працюють HTTP-запити. <strong>HTTP-запит</strong> — звернення програми до сервера через інтернет (так браузер відкриває сторінку), а <code>requests.get()</code> — функція популярної бібліотеки <code>requests</code>, яка такий запит робить:</p>
 <ul>
-<li><code>requests.get()</code> блокує потік;</li>
+<li><code>requests.get()</code> блокує потік — програма зупиняється на цьому рядку, поки не прийде відповідь;</li>
 <li>поки один запит виконується, програма просто чекає;</li>
 <li>якщо треба 100 запитів — невже вони підуть по черзі?</li>
 </ul>
 <p><strong>Ні.</strong> Є кращий спосіб.</p>
-<p>Більшість Python-розробників у якийсь момент пишуть:</p>
+<p>Анна, як і більшість Python-розробників, спершу пише:</p>
 <div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
 
 <span class="n">t</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">fetch_data</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">url</span><span class="p">,))</span>
@@ -10085,6 +10111,7 @@
 <li>перемикання контексту: ОС може перервати потік у будь-який момент.</li>
 </ul>
 <h2 id="_2">Головна мета розділу<a class="anchor-link headerlink" href="#_2">¶</a></h2>
+<p>Максим формулює її так:</p>
 <blockquote>
 <p><strong>Перестати бачити код як послідовний.</strong> Навчитися подумки програвати хаотичне, недетерміноване виконання кількох потоків.</p>
 </blockquote>
@@ -10127,10 +10154,11 @@
 </tr>
 </tbody>
 </table>
+<p>Не страшно, якщо ці назви поки незнайомі: це популярні інструменти для вебсервісів і фонових задач. Важливо інше — під капотом у них ті самі потоки, які ти зараз розбереш.</p>
 <h2 id="_4">Що треба знати заздалегідь<a class="anchor-link headerlink" href="#_4">¶</a></h2>
 <ul>
-<li>що таке блокуюче введення-виведення (blocking I/O);</li>
-<li>що таке HTTP-запит;</li>
+<li>що таке блокуюче введення-виведення (blocking I/O): програма стоїть і чекає мережу, диск чи базу даних;</li>
+<li>що таке HTTP-запит (абзац вище);</li>
 <li>базовий Python: функції, глобальні змінні, винятки.</li>
 </ul>
 <p>Спершу варто прочитати оглядовий розділ <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/01_concurrency_intro/">«Потоки, процеси, asyncio»</a>.</p>
@@ -10189,7 +10217,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="1">1. Перший потік: недетермінізм<a class="anchor-link headerlink" href="#1">¶</a></h2>
 <h3 id="_9">Потоки можуть завершуватися в різному порядку<a class="anchor-link headerlink" href="#_9">¶</a></h3>
-<p>У звичайному Python-коді команди виконуються зверху вниз. А якщо запустити кілька потоків?</p>
+<p>У звичайному Python-коді команди виконуються зверху вниз. А якщо запустити кілька потоків? Максим просить Анну спершу вгадати, а вже потім запускати.</p>
 <p>🤔 <strong>Як думаєш:</strong> п'ять потоків стартують по черзі — <code>Worker 0</code>, <code>Worker 1</code>, …, <code>Worker 4</code>. Кожен «працює» випадковий час від 0,1 до 0,5 с. У якому порядку вони завершаться?</p>
 <ul>
 <li><strong>А)</strong> 0, 1, 2, 3, 4 — у порядку старту</li>
@@ -10364,7 +10392,7 @@ Worker 2
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2">2. Задачі, що чекають: як потоки «імітують» паралелізм<a class="anchor-link headerlink" href="#2">¶</a></h2>
 <h3 id="_12">Порівняння: послідовно чи конкурентно<a class="anchor-link headerlink" href="#_12">¶</a></h3>
-<p>Подивимось, скільки часу займають 5 «мережевих запитів» по 0,5 с — послідовно і в потоках.</p>
+<p>Анна питає себе: якщо кожен запит здебільшого чекає, чи можна чекати разом? Подивимось, скільки часу займають 5 «мережевих запитів» по 0,5 с — послідовно і в потоках.</p>
 <p>🤔 <strong>Як думаєш:</strong> послідовно це 5 × 0,5 = 2,5 с. Скільки займуть ті самі запити у п'яти потоках?</p>
 <ul>
 <li><strong>А)</strong> ті самі 2,5 с — процесор усе одно один</li>
@@ -10567,6 +10595,9 @@ Worker 2
 Разом: ~0,5 с замість 2,5 с
 </code></pre>
 <p><strong>Головна думка.</strong> Потоки не виконуються в одну й ту саму мікросекунду. Але вони <strong>віддають GIL</strong>, коли змушені чекати. Це і є конкурентність (concurrency): не паралелізм, а ефективне використання часу очікування.</p>
+<blockquote>
+<p>🧭 Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_07_wait_or_compute.html#io">та сама шкала часу на схемі: GIL, sleep, пробудження</a>.</p>
+</blockquote>
 </div>
 </div>
 </div>
@@ -10578,7 +10609,7 @@ Worker 2
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="3">3. Стан гонитви: тихе пошкодження даних<a class="anchor-link headerlink" href="#3">¶</a></h2>
 <h3 id="_14">Відтворюємо стан гонитви<a class="anchor-link headerlink" href="#_14">¶</a></h3>
-<p>Зупинись. Перед тим як запустити — <strong>передбач результат</strong>.</p>
+<p>Ірина показує Анні звіт: оплат зараховано менше, ніж їх було насправді. Максим відтворює це на найпростішому лічильнику. Зупинись. Перед тим як запустити — <strong>передбач результат</strong>.</p>
 <p>🤔 <strong>Як думаєш:</strong> два потоки, кожен збільшує лічильник на 1 десять тисяч разів. Між читанням і записом стоїть <code>time.sleep(0)</code> — він лише дозволяє іншому потоку вклинитися.
 Що виведе <code>print(counter)</code> в кінці?</p>
 <ul>
@@ -10700,7 +10731,7 @@ Worker 2
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="4-lock">4. <code>Lock</code>: виправляємо стан гонитви<a class="anchor-link headerlink" href="#4-lock">¶</a></h2>
-<p>Що спільного в усіх втрачених оновленнях? Між «прочитати» і «записати» встиг вклинитися інший потік. Значить, ці кроки треба зробити неподільними: поки один потік у них, інший чекає біля входу. Саме це й робить замок.</p>
+<p>Максим питає: «Що спільного в усіх втрачених оновленнях?» Між «прочитати» і «записати» встиг вклинитися інший потік. Значить, ці кроки треба зробити неподільними: поки один потік у них, інший чекає біля входу. Саме це й робить замок.</p>
 <h3 id="lock">Що таке <code>Lock</code> (м'ютекс)<a class="anchor-link headerlink" href="#lock">¶</a></h3>
 <p><strong><code>Lock</code></strong> (замок, м'ютекс) — прапорець «зайнято/вільно», який підтримує операційна система. Коли потік викликає <code>acquire()</code> на вже зайнятому замку:</p>
 <ol>
@@ -10894,6 +10925,7 @@ sequenceDiagram
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="5">5. Взаємне блокування: програма, що зависає назавжди<a class="anchor-link headerlink" href="#5">¶</a></h2>
+<p>Замок працює — і в коді Анни їх стає два, <code>lock_a</code> і <code>lock_b</code>. Максим питає: «А якщо два потоки візьмуть їх у різному порядку?»</p>
 <p>🤔 <strong>Як думаєш:</strong> що виведе цей код?</p>
 <ul>
 <li><strong>A)</strong> Обидві задачі виконаються успішно</li>
@@ -11109,6 +11141,7 @@ sequenceDiagram
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="6">6. Чий це ідентифікатор: стек проти купи<a class="anchor-link headerlink" href="#6">¶</a></h2>
+<p>Диспетчерська записує в спільний словник, який потік був активним останнім (<code>last_active</code>), а потім кожен потік читає звідти «своє». Максим питає: «А воно точно твоє?»</p>
 <p>🤔 <strong>Як думаєш:</strong> чи надрукує потік <code>thread_id</code>, що <strong>не</strong> збігається з його власним?</p>
 <ul>
 <li><strong>A)</strong> Ні — <code>thread_id</code> переданий локально, він завжди свій</li>
@@ -11304,7 +11337,7 @@ shared_state    ← купа (одна копія для ВСІХ потоків
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="8-threadpoolexecutor">8. <code>ThreadPoolExecutor</code>: пул потоків<a class="anchor-link headerlink" href="#8-threadpoolexecutor">¶</a></h2>
-<p>Досі ми щоразу писали одне й те саме: створити потоки, <code>.start()</code>, <code>.join()</code>, зібрати результати в спільний словник. А якщо задач тисяча — тисяча потоків? І куди дінеться виняток, якщо один потік впаде?</p>
+<p>Досі Анна щоразу писала одне й те саме: створити потоки, <code>.start()</code>, <code>.join()</code>, зібрати результати в спільний словник. Максим питає: «А якщо задач тисяча — тисяча потоків? І куди дінеться виняток, якщо один потік впаде?»</p>
 <p>Ручне керування потоками (<code>Thread()</code>, <code>.start()</code>, <code>.join()</code>) у робочому коді — не найкращий вибір.</p>
 <p><strong>Проблеми ручного керування:</strong></p>
 <ul>
@@ -11944,7 +11977,7 @@ executor.map: 100%|<span class="ansi-cyan-fg">██████████</sp
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="9">9. Виробник — споживач: архітектура без спільного стану<a class="anchor-link headerlink" href="#9">¶</a></h2>
 <h3 id="_29">Найбезпечніший спосіб обміну даними між потоками<a class="anchor-link headerlink" href="#_29">¶</a></h3>
-<p><code>Lock</code> рятує, але кожен новий спільний об'єкт — це ще один замок і ще одне місце, де його можна забути. А чи можна взагалі нічого не ділити?</p>
+<p><code>Lock</code> рятує, але кожен новий спільний об'єкт — це ще один замок і ще одне місце, де його можна забути. Максим питає: «А чи можна взагалі нічого не ділити?» Так працює кухня «Смачно»: кухар не бігає з тарілкою до кур'єра, а ставить її на полицю видачі.</p>
 <p>Замість того щоб ділити спільні змінні (і боротися зі станом гонитви та замками), передавай дані через <strong>чергу</strong>.</p>
 <p><code>queue.Queue</code> — потокобезпечна черга. Усередині вона вже використовує <code>Lock</code> і <code>Condition</code>, тож керувати ними вручну не треба.</p>
 <p>На цьому ж принципі побудовані <strong>Celery</strong>, <strong>RabbitMQ</strong>, черги в <strong>Redis</strong>.</p>
@@ -13267,7 +13300,7 @@ Gunicorn workers: 100%|<span class="ansi-blue-fg">██████████
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Далі — п'ять розборів за схемою «прогноз → спостереження → пояснення». Кожен ламає одне хибне уявлення про потоки.</p>
+<p>Далі Максим влаштовує Анні п'ять розборів за схемою «прогноз → спостереження → пояснення». Кожен ламає одне хибне уявлення про потоки.</p>
 <table>
 <thead>
 <tr>
@@ -13314,7 +13347,7 @@ Gunicorn workers: 100%|<span class="ansi-blue-fg">██████████
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="1_1">Розбір 1. Ілюзія атомарності: лічильник кліків<a class="anchor-link headerlink" href="#1_1">¶</a></h3>
-<p><strong>Контекст.</strong> Ти будуєш панель аналітики. Кожен клік користувача запускає фоновий потік, який збільшує глобальний лічильник. Імітуємо пікове навантаження: 100 потоків, кожен робить 100 000 збільшень.</p>
+<p><strong>Контекст.</strong> Анна будує для Ірини панель аналітики сайту доставки: скільки разів клієнти клацали меню. Кожен клік запускає фоновий потік, який збільшує глобальний лічильник. Імітуємо пікове навантаження: 100 потоків, кожен робить 100 000 збільшень.</p>
 <p>🤔 <strong>Як думаєш:</strong> що виведе <code>print(f"Total clicks: {counter}")</code>?</p>
 <ul>
 <li><strong>A)</strong> Рівно 10 000 000</li>
@@ -13472,7 +13505,7 @@ Gunicorn workers: 100%|<span class="ansi-blue-fg">██████████
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="3-executormap">Розбір 3. Таємно послідовний пул: порядок <code>executor.map</code><a class="anchor-link headerlink" href="#3-executormap">¶</a></h3>
-<p><strong>Контекст.</strong> Збираємо дані з 4 сайтів через <code>ThreadPoolExecutor</code>. Сайт 0 відповідає повільно — 2 с. Сайти 1–3 швидкі — 0,5 с. Використовуємо <code>executor.map</code>.</p>
+<p><strong>Контекст.</strong> Диспетчерська збирає дані з 4 сайтів партнерів через <code>ThreadPoolExecutor</code>. Сайт 0 відповідає повільно — 2 с. Сайти 1–3 швидкі — 0,5 с. Використовуємо <code>executor.map</code>.</p>
 <p>🤔 <strong>Як думаєш:</strong> коли на екрані з'явиться результат <strong>швидкого сайту 1</strong>?</p>
 <ul>
 <li><strong>A)</strong> Через 0,5 с — щойно він завершиться</li>
@@ -14534,7 +14567,7 @@ Daemon tasks: 100%|<span class="ansi-blue-fg">██████████</sp
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="1-2">Сценарій 1 (розбір 2). Банківський переказ: циклічне очікування<a class="anchor-link headerlink" href="#1-2">¶</a></h3>
-<p><strong>Контекст.</strong> Скрипт переказує гроші між двома рахунками. Для потокобезпечності спершу береться замок рахунку-джерела, потім — рахунку-отримувача. Аліса переказує Бобу 10, а Боб <strong>одночасно</strong> переказує Алісі 20.</p>
+<p><strong>Контекст.</strong> Класичний приклад з підручників, який Максим дає Анні перед тим, як вона писатиме перекази між рахунками кафе. Скрипт переказує гроші між двома рахунками. Для потокобезпечності спершу береться замок рахунку-джерела, потім — рахунку-отримувача. Аліса переказує Бобу 10, а Боб <strong>одночасно</strong> переказує Алісі 20.</p>
 <p>🤔 <strong>Як думаєш:</strong> що станеться?</p>
 <ul>
 <li><strong>A)</strong> Обидва перекази виконаються послідовно</li>
@@ -14993,7 +15026,7 @@ Daemon tasks: 100%|<span class="ansi-blue-fg">██████████</sp
 <li><strong><code>queue.Queue</code></strong> для обміну даними без стану гонитви.</li>
 </ol>
 <hr/>
-<h2 id="_43">Далі<a class="anchor-link headerlink" href="#_43">¶</a></h2>
+<h3 id="_43">Де потоки впираються в межу<a class="anchor-link headerlink" href="#_43">¶</a></h3>
 <p><strong><a href="https://nikoriak.dev/python-fundamentals/07_concurrency/04_multiprocessing/">Multiprocessing</a></strong> і <strong><a href="https://nikoriak.dev/python-fundamentals/07_concurrency/06_asyncio/">asyncio</a></strong></p>
 <p>Ми побачили, що потоки добре підходять для задач, що чекають, але мають обмеження:</p>
 <ul>
@@ -15012,7 +15045,7 @@ Daemon tasks: 100%|<span class="ansi-blue-fg">██████████</sp
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_44">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_44">¶</a></h2>
-<p>Відповідай без коду — своїми словами.</p>
+<p>Максим просить Анну відповісти без коду — своїми словами. Спробуй і ти.</p>
 <ol>
 <li>Якщо GIL не дозволяє двом потокам виконувати байткод Python одночасно, чому стан гонитви все одно виникає?
 <em>Підказка:</em> що відбувається між читанням і записом змінної? GIL передається між інструкціями байткоду, а не між рядками Python.</li>
@@ -15060,6 +15093,17 @@ Daemon tasks: 100%|<span class="ansi-blue-fg">██████████</sp
 <li><a href="https://docs.python.org/3/library/queue.html"><code>queue</code></a> — потокобезпечна <code>Queue</code>, <code>task_done()</code> і <code>join()</code> для конвеєра «виробник — споживач».</li>
 <li><a href="https://docs.python.org/3/howto/free-threading-python.html">Python support for free threading</a> — збірка без GIL і чому там стан гонитви проявляється частіше.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5a8566b5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_46">Далі<a class="anchor-link headerlink" href="#_46">¶</a></h2>
+<p>Ірина приходить із новим проханням: щоранку їй потрібен огляд свіжих новин для соцмереж кафе. Анна вже вміє чекати багато відповідей одночасно — у розділі <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/03_multithreaded_scraper/">«Багатопотоковий скрапер новин»</a> вона робить це на справжньому сайті.</p>
 </div>
 </div>
 </div>

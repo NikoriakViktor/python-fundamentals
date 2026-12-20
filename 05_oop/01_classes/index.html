@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -9206,8 +9206,16 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="_1">Класи, простір імен: сервіс доставки тримає свої правила<a class="anchor-link headerlink" href="#_1">¶</a></h1>
-<p>У попередніх розділах дані (<code>orders</code>) жили окремо від функцій, і правила — «номери видає лише сервіс», «одна доставка на замовлення» — можна було оминути, просто дописавши в список. Тепер стан і правила переїжджають в один <strong>клас</strong>.</p>
+<p>Після п'ятничної історії з тарифом у сервісу «Смачно + Таксі» є тести, і Анна вже спокійно вносить зміни. Але Максим, гортаючи її код, показує на рядок <code>orders.append(...)</code> у чужому скрипті: «Тести перевіряють твої функції. А хто перевірить тих, хто пише в список повз них?» Дані (<code>orders</code>) досі живуть окремо від функцій, і правила — «номери видає лише сервіс», «одна доставка на замовлення» — можна оминути, просто дописавши в список. А Ірина тим часом відкриває другу кав'ярню й хоче, щоб програма вела обидві. У цьому розділі стан і правила переїжджають в один <strong>клас</strong> — шаблон, за яким Python створює об'єкти зі своїми даними й своїми діями.</p>
+<blockquote>
 <p><strong>Головне питання розділу:</strong> як зробити, щоб правило «номери видає лише сервіс» не можна було оминути одним <code>append</code> — і щоб двох кав'ярень не доводилося рахувати двома наборами списків?</p>
+</blockquote>
+<blockquote>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_attribute_lookup.html">Що робить Python при obj.attr</a> — клацни блоки ①–⑤ і пройди сценарії «order.bill» і «FEES: затінення»: звідки Python бере атрибут екземпляра, метод і атрибут класу.</p>
+</blockquote>
+<blockquote>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_order_lifecycle.html">Життя замовлення</a> — сценарії «Рядок → номер» і «0 гостей»: як рядок каси проходить <code>from_line</code>, перевірки в <code>__init__</code> і <code>add_order</code>, і чому <code>next_id</code> не губиться.</p>
+</blockquote>
 <table>
 <thead>
 <tr>
@@ -9300,6 +9308,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="1">1. Усе — об'єкти<a class="anchor-link headerlink" href="#1">¶</a></h2>
+<p>Максим починає здалеку: «Що спільного між числом 540, рядком "Поділ" і функцією <code>len</code>?»</p>
 <p>Число, рядок, список, функція — усе це <strong>об'єкти</strong>. У кожного об'єкта є <strong>тип</strong>, або <strong>клас</strong>: він визначає, що з об'єктом можна робити. Клас — креслення, а об'єкти (<strong>екземпляри</strong>) — конкретні речі, зроблені за ним.</p>
 <h3 id="11">Приклад 1.1. У кожного значення є клас<a class="anchor-link headerlink" href="#11">¶</a></h3>
 </div>
@@ -9632,6 +9641,7 @@ True True
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="2-order">2. Спершу проєктуємо, потім пишемо: клас <code>Order</code><a class="anchor-link headerlink" href="#2-order">¶</a></h2>
+<p>Анна одразу хоче писати <code>class Order:</code>. Максим зупиняє: «Спершу скажи словами: що замовлення знає, що вміє і чого воно робити не повинно?»</p>
 <p>Готові класи хтось колись спроєктував. <code>list</code> <strong>знає</strong> елементи, <strong>вміє</strong> <code>append</code> і <code>sort</code> і <strong>змінюється</strong> сам. <code>tuple</code> знає елементи, але <code>append</code> у нього немає, бо його <strong>правило</strong> — незмінність. Свій клас починаємо так само: не з <code>class</code>, а з <strong>картки класу</strong> — п'яти запитань.</p>
 <table>
 <thead>
@@ -10283,6 +10293,7 @@ per_guest: 245.0 | share: 275.0
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="3">3. Атрибути класу й простір імен<a class="anchor-link headerlink" href="#3">¶</a></h2>
+<p>Максим: «Доставка на Оболонь коштує однаково для всіх замовлень. Де тримати ці ціни — у кожній доставці чи в одному місці?»</p>
 <p>Атрибут можна покласти не лише в екземпляр, а й у <strong>сам клас</strong>. Такий атрибут один на всіх — наприклад, вартість доставки за районами, однакова для всіх доставок.</p>
 <h3 id="31">Приклад 3.1. Тариф — атрибут класу<a class="anchor-link headerlink" href="#31">¶</a></h3>
 </div>
@@ -10453,6 +10464,9 @@ True False
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Присвоєння <code>second.FEES = …</code> <strong>завжди</strong> пише в екземпляр, а не в клас. Атрибут екземпляра «затуляє» однойменний атрибут класу — <strong>затінює</strong> його. Після <code>del</code> затінення зникає.</p>
+<blockquote>
+<p>🧭 Покроково: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_attribute_lookup.html#shadow">затінення в схемі пошуку атрибута</a>.</p>
+</blockquote>
 <h3 id="34">Приклад 3.4. Змінити атрибут класу — бачать усі<a class="anchor-link headerlink" href="#34">¶</a></h3>
 <p>Тариф подорожчав для всіх. Присвоюємо <strong>класу</strong> — і всі екземпляри без власного <code>FEES</code> одразу бачать нові ціни.</p>
 </div>
@@ -10848,6 +10862,7 @@ NameError: name 'VAT' is not defined
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="4-__init__-classmethod-staticmethod">4. Правила в <code>__init__</code>, <code>@classmethod</code> і <code>@staticmethod</code><a class="anchor-link headerlink" href="#4-__init__-classmethod-staticmethod">¶</a></h2>
+<p>Ірина приносить з каси рядок, у якому гостей — 0, і питає, чому програма його прийняла. Максим питає Анну: «А якщо неправильне замовлення взагалі не можна буде створити?»</p>
 <p>Четвертий рядок картки — <strong>правила</strong>: чек більший за 0, гостей хоча б один. Перевірки з розділу <a href="https://nikoriak.dev/python-fundamentals/04_program/03_exceptions/">Винятки</a> тепер живуть у <code>__init__</code>: неправильне замовлення <strong>неможливо створити</strong>, хоч би звідки воно прийшло.</p>
 <p>Замовлення часто приходять рядком каси (розділи <a href="https://nikoriak.dev/python-fundamentals/04_program/03_exceptions/">Винятки</a> і <a href="https://nikoriak.dev/python-fundamentals/04_program/05_files_json/">Файли та JSON</a>). Створювати <code>Order</code> одразу з рядка допоможе <strong>альтернативний конструктор</strong> — <code>@classmethod</code>: метод отримує не екземпляр, а <strong>сам клас</strong> (<code>cls</code>) і повертає новий об'єкт. Правило, якому не потрібні ні екземпляр, ні клас («яка година — який прийом їжі»), оформлюють <code>@staticmethod</code>.</p>
 <p>Нижче — повна версія <code>Order</code>, з якою працюватимемо до кінця розділу.</p>
@@ -11315,6 +11330,7 @@ True → TypeError: сума чека має бути числом, а маєм�
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="6">6. Архітектура: три способи тримати стан<a class="anchor-link headerlink" href="#6">¶</a></h2>
+<p>Максим: «Ти вже знаєш три способи тримати стан — список із функціями, замикання і клас. Який із них не дасть оминути правило?»</p>
 <p>Сервіс доставки можна організувати щонайменше трьома способами. Усі три правильні — різниться ціна змін і захищеність правил.</p>
 <table>
 <thead>
@@ -11521,6 +11537,7 @@ ValueError: сума чека має бути більшою за 0, а маєм
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="7-deliveryservice">7. Розібраний приклад: <code>DeliveryService</code><a class="anchor-link headerlink" href="#7-deliveryservice">¶</a></h2>
+<p>Тепер — відповідь Ірині: сервіс однієї кав'ярні, який сам видає номери й не приймає зайвих доставок. Друга кав'ярня — просто другий екземпляр того самого класу (приклад 7.3).</p>
 <p>Спершу картка — кожен її рядок знайдеш у коді нижче:</p>
 <table>
 <thead>
@@ -11767,6 +11784,9 @@ next_id: 3 | замовлень: 2
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Порівняй з прикладом 6.1: там один <code>append</code> повз функцію дав номери <code>[1, 2, 1, 4]</code> — дубль і дірку. Тут навіть зламаний рядок не залишив сліду: <code>next_id</code> лишився 3, і саме 3 отримало наступне замовлення. Це і є відповідь на головне питання розділу — правило живе в єдиному методі, повз який номер не видати.</p>
+<blockquote>
+<p>🧭 Покроково: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_order_lifecycle.html#zero">рядок з нулем гостей у схемі «Життя замовлення»</a>.</p>
+</blockquote>
 <p>Порядок рядків у методі — теж правило: <strong>спершу перевірити й створити, потім змінювати стан</strong>. Якби <code>next_id += 1</code> стояв першим, невдалий рядок лишив би «дірку» в нумерації.</p>
 <h3 id="75-findorder_id">Приклад 7.5. Новий метод: <code>find(order_id)</code><a class="anchor-link headerlink" href="#75-findorder_id">¶</a></h3>
 <p>Сервіс має вміти знайти замовлення за номером. У файлі <code>.py</code> метод просто дописують у клас. У ноутбуці, щоб не переписувати клас цілком, функцію можна <strong>приєднати</strong> до вже оголошеного класу: <code>DeliveryService.find = find</code>. Перший параметр — так само <code>self</code>.</p>
@@ -11997,6 +12017,7 @@ next_id: 3 | замовлень: 2
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="8">8. Промокод: від замикання до класу<a class="anchor-link headerlink" href="#8">¶</a></h2>
+<p>Ірина хоче акцію: промокод <code>LUCKY20</code> на перші три замовлення. Анна пише його так, як уміє з розділу про функції, — замиканням. Максим питає: «А як ти дізнаєшся, скільки використань лишилось?»</p>
 <h3 id="81">Приклад 8.1. Обмежений промокод — замикання<a class="anchor-link headerlink" href="#81">¶</a></h3>
 <p><code>LUCKY20</code> діє лише для перших трьох замовлень. Лічильник живе в замиканні:</p>
 </div>
@@ -12224,6 +12245,7 @@ ValueError: знижка має бути від 1 до 100 %, а маємо 150
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_5">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_5">¶</a></h2>
+<p>Максим перевіряє, чи Анна зрозуміла, а не запам'ятала. Спершу відповідай сам, потім розгортай відповіді.</p>
 <ol>
 <li>Чому метод <code>total</code> оголошено з параметром <code>self</code>, а викликаємо <code>order.total()</code> без аргументів? І що Python робить при <code>Order(1, …)</code>?</li>
 <li>Чому після двох <code>deliver()</code> у <code>courier.trips</code> — 2, а в <code>Courier.trips</code> — 0?</li>
@@ -12282,9 +12304,10 @@ ValueError: знижка має бути від 1 до 100 %, а маємо 150
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_7">Далі<a class="anchor-link headerlink" href="#_7">¶</a></h2>
+<p>Сервіс тепер сам тримає свої правила. Перш ніж розширювати його, Максим дає Анні відкриту таблицю пасажирів «Титаніка» — не з кафе, а для тренування: потренуватися з класами на справжніх даних, де 891 рядок і пропуски.</p>
 <ul>
-<li>Практикум на реальних даних — <a href="https://nikoriak.dev/python-fundamentals/05_oop/02_classes_titanic_lab/"><code>02_classes_titanic_lab.ipynb</code></a>: клас <code>Passenger</code> для пасажирів «Титаніка».</li>
-<li><strong><a href="https://nikoriak.dev/python-fundamentals/05_oop/03_inheritance_polymorphism/">Наслідування, поліморфізм</a></strong>: доставка таксі, кур'єром і самовивіз — різні класи з однаковим методом <code>fare()</code>.</li>
+<li>Лабораторна на реальних даних — <a href="https://nikoriak.dev/python-fundamentals/05_oop/02_classes_titanic_lab/"><code>02_classes_titanic_lab.ipynb</code></a>: клас <code>Passenger</code> для пасажирів «Титаніка».</li>
+<li><strong><a href="https://nikoriak.dev/python-fundamentals/05_oop/03_inheritance_polymorphism/">Наслідування, поліморфізм</a></strong>: Ірина додає кур'єра й самовивіз — доставка таксі, кур'єром і самовивіз стають різними класами з однаковим методом <code>fare()</code>.</li>
 </ul>
 </div>
 </div>

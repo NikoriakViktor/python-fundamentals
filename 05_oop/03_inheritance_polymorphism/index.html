@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -8908,8 +8908,14 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="_1">Наслідування, поліморфізм: таксі, кур'єр, самовивіз<a class="anchor-link headerlink" href="#_1">¶</a></h1>
-<p>Сервіс «Смачно + Таксі» тепер має кілька способів доставки: <strong>таксі</strong> (ціна за районом), <strong>кур'єр-пішохід</strong> (40 грн, лише Поділ), <strong>самовивіз</strong> (безкоштовно), а вночі — надбавка. Звіт для всіх однаковий: <code>fare()</code>, <code>eta()</code>, <code>describe()</code>.</p>
+<p>Після тренування на «Титаніку» Анна повертається до кафе. Ірина порахувала витрати: возити кожне замовлення таксі — задорого. Тепер сервіс «Смачно + Таксі» має кілька способів доставки: <strong>таксі</strong> (ціна за районом), <strong>кур'єр-пішохід</strong> (40 грн, лише Поділ), <strong>самовивіз</strong> (безкоштовно), а вночі — надбавка. Звіт для всіх однаковий: <code>fare()</code>, <code>eta()</code>, <code>describe()</code>.</p>
+<p>Ірина питає просто: «А коли з'явиться велосипед — ти знову все переписуватимеш?»</p>
+<blockquote>
 <p><strong>Головне питання розділу:</strong> як додати четвертий, п'ятий, десятий спосіб доставки так, щоб звіт диспетчера не змінився жодним рядком?</p>
+</blockquote>
+<blockquote>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_attribute_lookup.html">Що робить Python при obj.attr</a> — сценарій «pickup.describe()»: як Python знаходить <code>describe</code> у <code>Delivery</code> за MRO, а <code>self.fare()</code> усередині шукає знову, з <code>Pickup</code>.</p>
+</blockquote>
 <table>
 <thead>
 <tr>
@@ -8997,6 +9003,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="1">1. Базовий клас і перший нащадок<a class="anchor-link headerlink" href="#1">¶</a></h2>
+<p>Максим: «Що спільного в усіх способах доставки, а що в кожного своє?»</p>
 <p>Усі доставки мають номер замовлення й район, і всі вміють описати себе. Це спільне — у <strong>базовому</strong> (батьківському) класі.</p>
 <h3 id="11-delivery">Приклад 1.1. Базовий клас <code>Delivery</code><a class="anchor-link headerlink" href="#11-delivery">¶</a></h3>
 </div>
@@ -9272,6 +9279,9 @@ True
                               └─ усередині self.fare(): пошук знову з початку → Pickup.fare → 0
 </pre></div>
 <p>Головне — останній крок: <code>describe</code> написаний у <code>Delivery</code>, але <code>self</code> — це <code>pickup</code>, і <code>self.fare()</code> знаходить <code>Pickup.fare</code>. Базовий клас задає <strong>сценарій</strong>, нащадки підставляють <strong>деталі</strong>. <code>__repr__</code> знайшовся аж в <code>object</code>, а <code>driver</code> — ніде: у самовивозу водія немає.</p>
+<blockquote>
+<p>🧭 Покроково: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_attribute_lookup.html#mro">pickup.describe() у схемі пошуку атрибута</a>.</p>
+</blockquote>
 <h3 id="15-fare">Приклад 1.5. Нащадок забув перевизначити <code>fare()</code><a class="anchor-link headerlink" href="#15-fare">¶</a></h3>
 </div>
 </div>
@@ -9347,6 +9357,7 @@ NotImplementedError: BikeDraft має визначити fare()
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="2-super">2. <code>super()</code>: розширити, а не замінити<a class="anchor-link headerlink" href="#2-super">¶</a></h2>
+<p>Максим: «Таксі — теж доставка, але з водієм. Як додати водія, не переписуючи те, що вже вміє <code>Delivery</code>?»</p>
 <p>Таксі потребує ще й водія. Новий <code>__init__</code> нащадка <strong>заміняє</strong> батьківський, тому спершу треба викликати батьківський через <code>super()</code>, а потім додати своє.</p>
 <h3 id="21-taxidelivery">Приклад 2.1. <code>TaxiDelivery</code><a class="anchor-link headerlink" href="#21-taxidelivery">¶</a></h3>
 </div>
@@ -9685,7 +9696,7 @@ ValueError: кур'єр не ходить у район Печерськ
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Той самий рядок <code>delivery.describe()</code> робить три різні речі. Це <strong>поліморфізм</strong> («багато форм»): код звертається до спільного <strong>інтерфейсу</strong> — набору методів <code>fare</code>, <code>eta</code>, <code>describe</code>, — а кожен клас відповідає по-своєму. У циклі немає жодного <code>if isinstance(...)</code>.</p>
 <h3 id="33-if">Приклад 3.3. Те саме без поліморфізму: <code>if</code> за типом<a class="anchor-link headerlink" href="#33-if">¶</a></h3>
-<p>Для порівняння — як рахували б ціну, якби класи не мали власного <code>fare()</code>:</p>
+<p>Максим просить Анну написати те саме по-старому, щоб було з чим порівняти. Ось як рахували б ціну, якби класи не мали власного <code>fare()</code>:</p>
 </div>
 </div>
 </div>
@@ -9967,7 +9978,7 @@ AttributeError: 'PartnerCourier' object has no attribute 'eta'
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="4">4. Міксин і множинне наслідування<a class="anchor-link headerlink" href="#4">¶</a></h2>
-<p>Уночі таксі дорожче на 30 %. Ця надбавка стосується <strong>будь-якої</strong> доставки, тому зручно винести її в окремий маленький клас — <strong>міксин</strong> (mixin). Він не описує самостійну річ, лише додає поведінку. Клас може мати кілька батьків.</p>
+<p>Ірина вводить нічну надбавку: уночі таксі дорожче на 30 %. Максим питає: «Де вона має жити, щоб не копіювати її в кожен клас?» Ця надбавка стосується <strong>будь-якої</strong> доставки, тому зручно винести її в окремий маленький клас — <strong>міксин</strong> (mixin). Він не описує самостійну річ, лише додає поведінку. Клас може мати кілька батьків.</p>
 <p><strong>🔮 Прогноз:</strong> скільки коштуватиме нічне таксі на Печерськ (90 грн × 1.3)? Яким буде MRO?</p>
 <details>
 <summary>Відповідь</summary>
@@ -10461,7 +10472,7 @@ ValueError: кур'єр не ходить у район Печерськ
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Тепер усі три класи можна створити однаково — <code>cls(7, "Поділ")</code>, а водія за потреби передати третім аргументом. Таблиця класів працює без жодного <code>if</code>.</p>
 <h3 id="53">Приклад 5.3. Нащадок, що ламає батька<a class="anchor-link headerlink" href="#53">¶</a></h3>
-<p>Колега вирішила, що самовивіз має показувати не <code>0</code>, а слово.</p>
+<p>Анна вирішила, що в чеку для клієнта самовивіз має показувати не <code>0</code>, а слово, — і переписала <code>fare()</code>.</p>
 <p><strong>🔮 Прогноз:</strong> що станеться зі звітом «Разом за доставку»?</p>
 <details>
 <summary>Відповідь</summary>
@@ -10760,7 +10771,7 @@ ValueError: кур'єр не ходить у район Печерськ
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="7">7. Архітектура: ієрархія чи композиція?<a class="anchor-link headerlink" href="#7">¶</a></h2>
-<p>Задача: три способи доставки, і будь-який може бути нічним. Три рішення:</p>
+<p>Максим ускладнює задачу: три способи доставки, і будь-який може бути нічним. Три рішення:</p>
 <ul>
 <li><strong>А. Один клас і <code>if</code> за типом</strong> (приклад 3.3) — просто, поки способів два; кожен новий спосіб — правки в кожному <code>if</code>;</li>
 <li><strong>Б. Ієрархія класів</strong> — те, що ми зробили в розділах 1–6;</li>
@@ -11126,6 +11137,7 @@ ValueError: кур'єр не ходить у район Оболонь
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_4">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_4">¶</a></h2>
+<p>Максим перевіряє, чи Анна зрозуміла, як Python шукає методи. Спершу відповідай сам, потім розгортай відповіді.</p>
 <ol>
 <li>У <code>Pickup</code> немає методу <code>describe</code>. Чому <code>pickup.describe()</code> працює і чому <code>self.fare()</code> всередині нього повертає 0, а не падає з <code>NotImplementedError</code>?</li>
 <li>Чому без <code>super().__init__</code> у <code>TaxiDelivery</code> помилка з'являється не при створенні таксі, а пізніше — у <code>describe()</code>?</li>
@@ -11183,9 +11195,10 @@ ValueError: кур'єр не ходить у район Оболонь
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_6">Далі<a class="anchor-link headerlink" href="#_6">¶</a></h2>
+<p>Звіт диспетчера більше не боїться нових способів доставки. Максим пропонує ще одну тренувальну лабораторну на «Титаніку»: там наслідування, MRO й композиція перевіряються на 891 пасажирі, а питання «хто сяде в шлюпку» виявиться питанням архітектури.</p>
 <ul>
-<li>Практикум на реальних даних — <a href="https://nikoriak.dev/python-fundamentals/05_oop/04_inheritance_titanic_lab/"><code>04_inheritance_titanic_lab.ipynb</code></a>: ієрархія пасажирів «Титаніка».</li>
-<li><strong><a href="https://nikoriak.dev/python-fundamentals/05_oop/05_encapsulation/">Інкапсуляція, область видимості</a></strong>: як не дати коду ззовні записати в доставку від'ємну ціну.</li>
+<li>Лабораторна на реальних даних — <a href="https://nikoriak.dev/python-fundamentals/05_oop/04_inheritance_titanic_lab/"><code>04_inheritance_titanic_lab.ipynb</code></a>: ієрархія пасажирів «Титаніка».</li>
+<li><strong><a href="https://nikoriak.dev/python-fundamentals/05_oop/05_encapsulation/">Інкапсуляція, область видимості</a></strong>: Ірина знаходить у звіті від'ємний виторг — як не дати коду ззовні записати в замовлення від'ємну суму.</li>
 </ul>
 </div>
 </div>

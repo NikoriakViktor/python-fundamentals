@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -6693,7 +6693,7 @@
   <a href="#asyncio" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Що далі — <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/06_asyncio/">asyncio</a>
+        Третій підхід — <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/06_asyncio/">asyncio</a>
       </span>
     </span>
   </a>
@@ -6727,6 +6727,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Документація Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_32" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
       </span>
     </span>
   </a>
@@ -8401,7 +8412,7 @@
   <a href="#asyncio" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Що далі — <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/06_asyncio/">asyncio</a>
+        Третій підхід — <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/06_asyncio/">asyncio</a>
       </span>
     </span>
   </a>
@@ -8435,6 +8446,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Документація Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_32" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
       </span>
     </span>
   </a>
@@ -9028,6 +9050,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="_1">Лабораторна: конвеєр обробки знімків під час повені<a class="anchor-link headerlink" href="#_1">¶</a></h1>
 <p>Від послідовного провалу до гібридної архітектури — інженерна симуляція надзвичайної ситуації.</p>
+<p>Цього разу задачу приносить не Ірина. Максим волонтерить у групі, яка під час повеней обробляє супутникові знімки для рятувальників, і кличе Анну на допомогу. Це окрема історія-лабораторна: замість кафе — Карпати, замість замовлень — знімки. Усе, що Анна знає про потоки й процеси з <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/04_multiprocessing/">попереднього розділу</a>, тут перевіряється на дедлайні.</p>
 <hr/>
 <pre><code>╔══════════════════════════════════════════════════════════════╗
 ║  🚨  НАДЗВИЧАЙНА СИТУАЦІЯ  🚨                               ║
@@ -9041,7 +9064,7 @@
 ║  У тебе є 30 хвилин.                                         ║
 ╚══════════════════════════════════════════════════════════════╝
 </code></pre>
-<p><strong>Тайл</strong> — квадратний фрагмент супутникового радарного знімка (SAR), який обробляють окремо. Кожен тайл треба завантажити (чекаємо мережу), проаналізувати (рахує процесор) і записати в базу (знову чекаємо).</p>
+<p><strong>Sentinel-1</strong> — супутник Європейського космічного агентства, який знімає Землю радаром (SAR) і бачить воду навіть крізь хмари; <strong>ДСНС</strong> — Державна служба України з надзвичайних ситуацій. <strong>Тайл</strong> — квадратний фрагмент супутникового радарного знімка (SAR), який обробляють окремо. Кожен тайл треба завантажити (чекаємо мережу), проаналізувати (рахує процесор) і записати в базу (знову чекаємо).</p>
 <blockquote>
 <p><strong>Головне питання лабораторної:</strong> як обробити всі тайли до приходу води, якщо одне ядро не встигає, потоки впираються в GIL, а процеси платять за кожен переданий байт?</p>
 </blockquote>
@@ -9191,6 +9214,7 @@
 └─────────────────────────────────────────────────────────┘
 </code></pre>
 <h3 id="for-tile-in-tiles-processtile">Наївна реалізація: <code>for tile in tiles: process(tile)</code><a class="anchor-link headerlink" href="#for-tile-in-tiles-processtile">¶</a></h3>
+<p>Перше, що пише Анна, — звичайний цикл. Максим не сперечається, лише питає: «Встигне?»</p>
 <p>🤔 <strong>Як думаєш:</strong> 12 тайлів, дедлайн — 6 с. На кожен тайл: аналіз 0,25 с, завантаження 0,12 с, запис 0,05 с. Чи встигне послідовний конвеєр?</p>
 <ul>
 <li><strong>А)</strong> так, із великим запасом</li>
@@ -9429,7 +9453,7 @@
 </tbody>
 </table>
 <blockquote>
-<p><strong>Думка розробника:</strong> «Треба додати потоки! Потоки розв'яжуть проблему!»</p>
+<p><strong>Думка Анни:</strong> «Треба додати потоки! Потоки розв'яжуть проблему!»</p>
 </blockquote>
 </div>
 </div>
@@ -9443,10 +9467,10 @@
 <hr/>
 <h2 id="2">Етап 2. Ілюзія потоків<a class="anchor-link headerlink" href="#2">¶</a></h2>
 <pre><code>┌──────────────────────────────────────────────────────────┐
-│  ПОЧАТКІВЕЦЬ: «Я додав ThreadPoolExecutor!»              │
-│  ДОСВІДЧЕНИЙ: «Яка задача — чекає чи рахує?»             │
-│  ПОЧАТКІВЕЦЬ: «Рахує, матричні операції над SAR...»      │
-│  ДОСВІДЧЕНИЙ: (мовчить)                                  │
+│  АННА:   «Я додала ThreadPoolExecutor!»                  │
+│  МАКСИМ: «Яка задача — чекає чи рахує?»                  │
+│  АННА:   «Рахує, матричні операції над SAR...»           │
+│  МАКСИМ: (мовчить)                                       │
 └──────────────────────────────────────────────────────────┘
 </code></pre>
 <h3 id="gil">GIL: чому потоки не допомагають задачі, що рахує<a class="anchor-link headerlink" href="#gil">¶</a></h3>
@@ -9725,6 +9749,7 @@ GIL переходить по черзі -&gt; перемикання конте
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="3">Етап 3. Справжній паралелізм<a class="anchor-link headerlink" href="#3">¶</a></h2>
+<p>Максим нагадує Анні розбір 2 з розділу про процеси: «Якщо один GIL заважає — скільки GIL тобі потрібно?»</p>
 <pre><code>ІДЕЯ: запустити кілька інтерпретаторів Python, у кожного свій GIL.
 
 До fork():                  Після fork():
@@ -10030,16 +10055,16 @@ ProcessPool             0.38s      3.61x         8/16
 │  ТИЖДЕНЬ ПОТОМУ. Робоча система.                             │
 │                                                              │
 │  Конвеєр уже працює і обробляє повені в реальному часі.      │
-│  Новий розробник вирішує його «оптимізувати».                │
+│  Анна вирішує його «оптимізувати».                           │
 │                                                              │
-│  РОЗРОБНИК: «Ми ж перейшли на multiprocessing.»              │
-│  РОЗРОБНИК: «Тепер усе має літати.»                          │
+│  АННА: «Ми ж перейшли на multiprocessing.»                   │
+│  АННА: «Тепер усе має літати.»                               │
 │                                                              │
-│  Він додає:                                                  │
+│  Вона додає:                                                 │
 │                                                              │
 │  executor.map(process_tile, huge_numpy_arrays)               │
 │                                                              │
-│  де кожен тайл — 120 МБ растра SAR                           │
+│  де кожен тайл — 300 МБ растра SAR                           │
 │                                                              │
 │  Через 10 хвилин...                                          │
 │                                                              │
@@ -10048,14 +10073,15 @@ ProcessPool             0.38s      3.61x         8/16
 │  [система гальмує]                                           │
 │  [ядро ОС скидає пам'ять на диск (swap)...]                  │
 │                                                              │
-│  РОЗРОБНИК: «Чому multiprocessing ПОВІЛЬНІШИЙ?!»             │
+│  АННА: «Чому multiprocessing ПОВІЛЬНІШИЙ?!»                  │
 │                                                              │
 │  [послідовно:    8.2s]                                       │
 │  [ProcessPool:  47.3s]                                       │
 │                                                              │
-│  Архітектор мовчки відкриває htop.                           │
+│  Максим мовчки відкриває htop.                               │
 └──────────────────────────────────────────────────────────────┘
 </code></pre>
+<p>Це уявний сценарій, і числа в рамці ілюстративні; справжні заміри — нижче в цьому етапі. <code>htop</code> — програма, яка показує, наскільки завантажені процесор і пам'ять.</p>
 <h3 id="_9">Невидима стіна між процесами<a class="anchor-link headerlink" href="#_9">¶</a></h3>
 <p>На перший погляд <code>multiprocessing</code> просто запускає код на кількох ядрах. Але між процесами є критично важлива особливість:</p>
 <blockquote>
@@ -10107,7 +10133,7 @@ large_array ---&gt; дочірній процес
 <p>Це не передача вказівника, а справжнє копіювання пам'яті між адресними просторами.</p>
 <p><strong>3. Десеріалізація (<code>pickle.loads</code>).</strong> Дитина отримує байти, виділяє нову пам'ять, будує новий граф об'єктів і копіює туди дані. У результаті вона має ПОВНУ копію об'єкта.</p>
 <h3 id="_13">Чому це стає катастрофою<a class="anchor-link headerlink" href="#_13">¶</a></h3>
-<p>Уяви: один тайл — 120 МБ растра. Якщо працівників четверо, у черзі кілька задач, а виконавець ще й наперед забирає задачі, то система одночасно копіює через IPC гігабайти даних. ОС бачить не «аналіз повені», а</p>
+<p>Уяви: один тайл — 300 МБ растра. Якщо працівників четверо, у черзі кілька задач, а виконавець ще й наперед забирає задачі, то система одночасно копіює через IPC гігабайти даних. ОС бачить не «аналіз повені», а</p>
 <div class="highlight"><pre><span></span>ВИДІЛИТИ ПАМ'ЯТЬ
 СКОПІЮВАТИ ПАМ'ЯТЬ
 СКОПІЮВАТИ ПАМ'ЯТЬ
@@ -10267,7 +10293,7 @@ pickle.dumps() повертає: &lt;class 'bytes'&gt;
 </table>
 <p>Тобто система не аналізує SAR, а копіює пам'ять.</p>
 <h3 id="_17">Що це означає для архітектури<a class="anchor-link headerlink" href="#_17">¶</a></h3>
-<p>Новачок думає: «більше процесів = швидше». Архітектор питає: «скільки коштує переміщення даних?». Замість</p>
+<p>Анна думала: «більше процесів = швидше». Максим питає інше: «скільки коштує переміщення даних?». Замість</p>
 <div class="highlight"><pre><span></span><span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">worker</span><span class="p">,</span> <span class="n">huge_numpy_array</span><span class="p">)</span>
 </pre></div>
 <p>передавай шлях, ідентифікатор чи посилання:</p>
@@ -10465,7 +10491,7 @@ pickle.dumps() повертає: &lt;class 'bytes'&gt;
 <hr/>
 <h2 id="5_1">Етап 5. Режим архітектора: гібридний конвеєр<a class="anchor-link headerlink" href="#5_1">¶</a></h2>
 <pre><code>┌──────────────────────────────────────────────────────────────┐
-│ ГОЛОВНИЙ АРХІТЕКТОР: «Тепер ти розумієш усі проблеми.»       │
+│ МАКСИМ: «Тепер ти розумієш усі проблеми.»                    │
 │ «Спроєктуй правильну систему.»                               │
 │ Вимоги:                                                      │
 │ - завантаження тайлів паралельно (задача чекає)              │
@@ -10501,7 +10527,7 @@ pickle.dumps() повертає: &lt;class 'bytes'&gt;
 <p>Саме тому <strong>не можна взяти один виконавець для всього</strong>.</p>
 <p><strong>Етап 1 — завантаження.</strong> HTTP-запити, очікування Copernicus Hub, мережева затримка. Процесор майже нічого не рахує: під час <code>requests.get(...)</code> потік просто чекає відповіді сервера. Тут ідеальний <code>ThreadPoolExecutor</code> (наприклад, 10 працівників): потоки одночасно чекають мережу, не навантажують процесор і заповнюють час очікування.</p>
 <p><strong>Етап 2 — аналіз.</strong> Обчислення над растром, порогування, побудова маски затоплення, операції над пікселями — процесор справді рахує. Потоки тут погані через GIL: вони боротимуться за замок інтерпретатора, перемикатимуть контекст і працюватимуть майже послідовно. Тому тут <code>ProcessPoolExecutor(cpu_count())</code>: кожен процес має власний інтерпретатор і GIL і працює на окремому ядрі.</p>
-<p><strong>Етап 3 — запис.</strong> <code>INSERT</code> у PostGIS, запис на диск, затримка бази, очікування мережі — процесор знову майже не рахує. Знову пул потоків: він добре працює з базою, файлами й мережею.</p>
+<p><strong>Етап 3 — запис.</strong> <code>INSERT</code> у PostGIS (база даних PostgreSQL з підтримкою карт і координат), запис на диск, затримка бази, очікування мережі — процесор знову майже не рахує. Знову пул потоків: він добре працює з базою, файлами й мережею.</p>
 <h3 id="_21">Узгодження етапів через черги<a class="anchor-link headerlink" href="#_21">¶</a></h3>
 <div class="highlight"><pre><span></span>ЗАВАНТАЖЕННЯ → ЧЕРГА → АНАЛІЗ → ЧЕРГА → ЗАПИС
 </pre></div>
@@ -10907,7 +10933,7 @@ join() виконано -&gt; «зомбі» прибрано -&gt; OK
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="_26">Приклад: гібридний конвеєр під задані обмеження<a class="anchor-link headerlink" href="#_26">¶</a></h2>
-<p>Умова: завантаження (чекає, 0,15 с на тайл), аналіз SAR (рахує) і запис (чекає, 0,05 с) для 20 тайлів. Який виконавець і скільки працівників узяти на кожен етап — і який мінімальний час теоретично можливий?</p>
+<p>Максим дає Анні останню перевірку перед тим, як пустити її код у справжню зміну. Умова: завантаження (чекає, 0,15 с на тайл), аналіз SAR (рахує) і запис (чекає, 0,05 с) для 20 тайлів. Який виконавець і скільки працівників узяти на кожен етап — і який мінімальний час теоретично можливий?</p>
 <ul>
 <li><strong>Завантаження</strong> чекає → пул із 10 потоків.</li>
 <li><strong>Аналіз</strong> рахує → пул процесів, <code>max_workers = CPU_CORES</code>; функцію <code>stage2_analyze</code> беремо з <code>_flood_workers.py</code>.</li>
@@ -11077,7 +11103,7 @@ join() виконано -&gt; «зомбі» прибрано -&gt; OK
              +-- дані складні (об'єкт)?    -&gt; перевір pickle.dumps
              +-- Windows або macOS?        -&gt; захист __name__
 </code></pre>
-<h2 id="asyncio">Що далі — <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/06_asyncio/">asyncio</a><a class="anchor-link headerlink" href="#asyncio">¶</a></h2>
+<h2 id="asyncio">Третій підхід — <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/06_asyncio/">asyncio</a><a class="anchor-link headerlink" href="#asyncio">¶</a></h2>
 <p>Третій підхід до конкурентності:</p>
 <ul>
 <li><code>threading</code>: перемикання контексту на рівні ОС;</li>
@@ -11095,6 +11121,7 @@ join() виконано -&gt; «зомбі» прибрано -&gt; OK
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_30">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_30">¶</a></h2>
+<p>Після зміни Максим ставить Анні п'ять питань — щоб наступного разу вона спроєктувала конвеєр сама:</p>
 <ol>
 <li>Чому послідовний конвеєр задіює лише одне ядро, хоча ядер у комп'ютері багато?</li>
 <li>Чому пул потоків не пришвидшив аналіз тайлів, але добре пришвидшує завантаження?</li>
@@ -11138,6 +11165,17 @@ join() виконано -&gt; «зомбі» прибрано -&gt; OK
 <li><a href="https://docs.python.org/3/library/multiprocessing.html"><code>multiprocessing</code></a> — розділ «Programming guidelines»: що передавати процесам і чому потрібен <code>if __name__ == "__main__":</code>.</li>
 <li><a href="https://docs.python.org/3/library/pickle.html"><code>pickle</code></a> — як серіалізуються об'єкти, які передаються між процесами.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fd60bfc1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_32">Далі<a class="anchor-link headerlink" href="#_32">¶</a></h2>
+<p>Вода відступила, і Анна повертається до диспетчерської «Смачно + Таксі». А там Ірина вже планує акцію: о дев'ятій ранку тисяча клієнтів одночасно відкриють застосунок доставки. Потоків на тисячу з'єднань не напасешся — у розділі <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/06_asyncio/">«asyncio»</a> Анна вчиться обслуговувати їх усіх в одному потоці.</p>
 </div>
 </div>
 </div>

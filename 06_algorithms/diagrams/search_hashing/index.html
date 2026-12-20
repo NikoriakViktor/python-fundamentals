@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -7732,6 +7732,7 @@
 
 
 <h1 id="діаграми-алгоритми-пошуку-та-хешування">Діаграми: алгоритми пошуку та хешування<a class="headerlink" href="#діаграми-алгоритми-пошуку-та-хешування" title="Permanent link">&para;</a></h1>
+<p>Схеми до розділів <a href="../../03_search_dispatcher/">«Пошук: зміна диспетчера таксі»</a>, <a href="../../04_hashing_dispatcher/">«Хеш-структури»</a> і <a href="../../08_search_hashing/">«Алгоритми пошуку та хешування»</a>. Тут видно три способи, якими Анна шукала поїздку в журналі: перебір, ділення навпіл і хеш, що одразу обчислює місце ключа.</p>
 <hr />
 <h2 id="1-дві-фундаментальні-стратегії-пошуку">1. Дві Фундаментальні Стратегії Пошуку<a class="headerlink" href="#1-дві-фундаментальні-стратегії-пошуку" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
@@ -7758,13 +7759,15 @@
     TELE --&gt;|"Обчислюємо адресу"| RESULT
 
     %% ---- STYLE SYSTEM ----
-    classDef nav fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef hash fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef io fill:#263238,stroke:#90a4ae,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    class INPUT,RESULT io;
-    class NAV,L1,L2 nav;
-    class TELE,H1 hash;</code></pre>
+    class INPUT,RESULT step;
+    class NAV,L1,L2 decision;
+    class TELE,H1 success;</code></pre>
 <p><strong>Де використовується:</strong>
 - Лінійний: невідсортовані списки, малі об'єми
 - Бінарний: відсортовані колекції, <code>bisect</code> модуль
@@ -7785,55 +7788,63 @@
     end
 
     %% ---- STYLE SYSTEM ----
-    classDef node fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    class E0,E1,E2,E4,S1,S2,S3 node;
+    class E0,E1,E2,E4,S1,S2,S3 step;
     class E3,S4 success;
     class STEPS warning;</code></pre>
 <p><strong>Складність:</strong> O(n) — у найгіршому випадку перевіряємо всі елементи</p>
 <hr />
 <h2 id="3-бінарний-пошук-поділяй-і-володарюй-olog-n">3. Бінарний Пошук: «Поділяй і Володарюй» O(log n)<a class="headerlink" href="#3-бінарний-пошук-поділяй-і-володарюй-olog-n" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
-    START["Відсортований масив [2, 5, 8, 12, 16, 23, 38, 42, 56, 72, 91]\n target = 23\n low=0, high=10"]
+    START["Відсортований масив [2, 5, 8, 12, 16, 23, 38, 42, 56, 72, 91]&lt;br&gt; target = 23&lt;br&gt; low=0, high=10"]
 
     S1["mid=5 → 23&lt;br&gt;23 == 23 → FOUND ✓"]
 
     START --&gt; S1
 
     %% ---- STYLE SYSTEM ----
-    classDef info fill:#263238,stroke:#64b5f6,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    class START info;
+    class START step;
     class S1 success;</code></pre>
 <p><pre class="mermaid"><code>flowchart TD
-    START2["target = 16\n[2,5,8,12,16,23,38,42,56,72,91]\nlow=0, high=10"]
+    START2["target = 16&lt;br&gt;[2,5,8,12,16,23,38,42,56,72,91]&lt;br&gt;low=0, high=10"]
 
-    ST1["mid=5 → 23\n16 &lt; 23 → high=4"]
-    ST2["mid=2 → 8\n16 &gt; 8 → low=3"]
-    ST3["mid=3 → 12\n16 &gt; 12 → low=4"]
-    ST4["mid=4 → 16\nFOUND ✓"]
+    ST1["mid=5 → 23&lt;br&gt;16 &lt; 23 → high=4"]
+    ST2["mid=2 → 8&lt;br&gt;16 &gt; 8 → low=3"]
+    ST3["mid=3 → 12&lt;br&gt;16 &gt; 12 → low=4"]
+    ST4["mid=4 → 16&lt;br&gt;FOUND ✓"]
 
     START2 --&gt; ST1 --&gt; ST2 --&gt; ST3 --&gt; ST4
 
     %% ---- STYLE SYSTEM ----
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     class START2,ST1,ST2,ST3 step;
     class ST4 success;</code></pre>
 <pre class="mermaid"><code>flowchart TD
-    START["Start\nlow=0, high=n-1"]
+    START["Start&lt;br&gt;low=0, high=n-1"]
 
     CHECK{"low ≤ high?"}
     MID["mid = (low+high)//2"]
 
     COMPARE{"arr[mid] ? target"}
 
-    LEFT["target &lt; arr[mid]\nhigh = mid - 1"]
-    RIGHT["target &gt; arr[mid]\nlow = mid + 1"]
+    LEFT["target &lt; arr[mid]&lt;br&gt;high = mid - 1"]
+    RIGHT["target &gt; arr[mid]&lt;br&gt;low = mid + 1"]
 
     FOUND["FOUND ✓"]
     NOTFOUND["NOT FOUND"]
@@ -7847,10 +7858,11 @@
     COMPARE --&gt;|&gt;| RIGHT --&gt; CHECK
 
     %% STYLE
-    classDef step fill:#263238,stroke:#90a4ae,color:#fff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#fff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#fff;
-    classDef error fill:#4e1f1f,stroke:#f44336,color:#fff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     class START,MID,LEFT,RIGHT step;
     class CHECK,COMPARE decision;
@@ -7871,7 +7883,7 @@
     end
 
     subgraph HASH["Хеш-функція hash()"]
-        HF["hash(key) % capacity\n→ bucket index"]
+        HF["hash(key) % capacity&lt;br&gt;→ bucket index"]
     end
 
     subgraph TABLE["Розріджений масив buckets"]
@@ -7889,15 +7901,17 @@
     K2 --&gt; HASH --&gt; B3
     K3 --&gt; HASH --&gt; B6
 
-    classDef panel fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef hash fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef empty fill:#111827,stroke:#64b5f6,color:#ffffff;
-    classDef filled fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    class KEYS,TABLE panel;
-    class HASH,HF hash;
-    class B0,B1,B4,B5,B7 empty;
-    class B2,B3,B6 filled;</code></pre>
+    class KEYS,TABLE step;
+    class HASH,HF warning;
+    class B0,B1,B4,B5,B7 step;
+    class B2,B3,B6 success;
+    class K1,K2,K3 step</code></pre>
 <p><strong>Чому O(1)?</strong> Ми <strong>обчислюємо</strong> індекс, а не <strong>шукаємо</strong> — один стрибок в пам'яті.</p>
 <hr />
 <h2 id="5-внутрішній-процес-пошуку-у-python-dict-5-кроків">5. Внутрішній Процес Пошуку у Python <code>dict</code> (5 кроків)<a class="headerlink" href="#5-внутрішній-процес-пошуку-у-python-dict-5-кроків" title="Permanent link">&para;</a></h2>
@@ -7915,7 +7929,7 @@
     KEYERROR["KeyError або вставка"]
     RETURN["return value ✓"]
 
-    S4["Probing:\nnew_idx = (5*idx + perturb + 1) % size"]
+    S4["Probing:&lt;br&gt;new_idx = (5*idx + perturb + 1) % size"]
 
     START --&gt; S1 --&gt; S2 --&gt; S3
     S3 --&gt; EMPTY --&gt; KEYERROR
@@ -7924,11 +7938,11 @@
     S4 --&gt;|"repeat"| S3
 
     %% ---- DESIGN SYSTEM ----
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     class START,S1,S2 step;
     class S3 decision;
@@ -7958,14 +7972,16 @@
     COLLISION --&gt; OPEN
 
     %% ---- STYLE SYSTEM ----
-    classDef base fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef method fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef highlight fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    class COLLISION highlight;
-    class CHAIN,OPEN method;
-    class CB0,CB2,CB4,OB0,OB2,OB3 base;
-    class OB1 highlight;</code></pre>
+    class COLLISION warning;
+    class CHAIN,OPEN decision;
+    class CB0,CB2,CB4,OB0,OB2,OB3 step;
+    class OB1 warning;</code></pre>
 <p><strong>Чому Python вибрав Open Addressing?</strong>
 - Немає накладних витрат на вказівники зв'язного списку
 - Всі дані в одному суцільному масиві → CPU cache locality
@@ -7974,9 +7990,9 @@
 <h2 id="7-hashable-контракт-__hash__--__eq__">7. Hashable: Контракт <code>__hash__</code> + <code>__eq__</code><a class="headerlink" href="#7-hashable-контракт-__hash__--__eq__" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TB
     subgraph CONTRACT["Контракт Hashable об'єкта"]
-        R1["1. __hash__() → int\nЗначення НІКОЛИ не змінюється"]
-        R2["2. __eq__() → bool\nКоректне порівняння"]
-        R3["3. Золоте правило:\nякщо a == b → hash(a) == hash(b) ОБОВ'ЯЗКОВО"]
+        R1["1. __hash__() → int&lt;br&gt;Значення НІКОЛИ не змінюється"]
+        R2["2. __eq__() → bool&lt;br&gt;Коректне порівняння"]
+        R3["3. Золоте правило:&lt;br&gt;якщо a == b → hash(a) == hash(b) ОБОВ'ЯЗКОВО"]
     end
 
     subgraph LOOKUP["Двоетапний пошук у dict"]
@@ -7986,46 +8002,62 @@
     end
 
     subgraph IMMUTABLE["Чому незмінність критична"]
-        M1["my_list = [1, 2]\nd[my_list] = 'val'  → bucket #42"]
+        M1["my_list = [1, 2]&lt;br&gt;d[my_list] = 'val'  → bucket #42"]
         M2["my_list.append(3)  → hash змінився!"]
-        M3["d[my_list]  → шукає в bucket #99\n'val' назавжди загублено в bucket #42 ❌"]
+        M3["d[my_list]  → шукає в bucket #99&lt;br&gt;'val' назавжди загублено в bucket #42 ❌"]
         M1 --&gt; M2 --&gt; M3
-        style M3 fill:#2a2a2a,stroke:#ff9800,color:#fff
     end
 
     CONTRACT --&gt; LOOKUP
-    CONTRACT --&gt; IMMUTABLE</code></pre>
+    CONTRACT --&gt; IMMUTABLE
+
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class M3 warning</code></pre>
 <hr />
 <h2 id="8-компроміс-память-проти-швидкості">8. Компроміс: Пам'ять проти Швидкості<a class="headerlink" href="#8-компроміс-память-проти-швидкості" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
     subgraph LIST["list (масив вказівників)"]
-        LA["n=1000\n~8 KB"]
+        LA["n=1000&lt;br&gt;~8 KB"]
         LB["Пошук: O(n)"]
         LC["Вставка O(1) в кінець"]
     end
 
     subgraph DICT["dict (хеш-таблиця)"]
-        DA["n=1000\n~36 KB (≈4.5x більше)"]
+        DA["n=1000&lt;br&gt;~36 KB (≈4.5x більше)"]
         DB["Пошук: O(1)"]
         DC["≥1/3 bucket порожні ЗАВЖДИ"]
     end
 
-    TRADEOFF["⚖️ Компроміс:\nПам'ять ↑↑ → Час ↓↓"]
+    TRADEOFF["⚖️ Компроміс:&lt;br&gt;Пам'ять ↑↑ → Час ↓↓"]
 
     LIST --- TRADEOFF
     DICT --- TRADEOFF
 
-    classDef listStyle fill:#e3f2fd,stroke:#2196F3,color:#000;
-    classDef dictStyle fill:#e8f5e9,stroke:#4CAF50,color:#000;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    class LIST listStyle;
-    class DICT dictStyle;</code></pre>
+    class LIST decision;
+    class DICT success;
+    class DA,DB,DC,LA,LB,LC step</code></pre>
 <p><strong>Rehashing (перебудова таблиці):</strong>
 <pre class="mermaid"><code>flowchart LR
-    A["load_factor &gt; 0.67"] --&gt; B["Виділяємо новий масив\n(capacity × 2)"]
-    B --&gt; C["Перехешовуємо ВСІ елементи\n(нові індекси через новий size)"]
-    C --&gt; D["Ітератори по старому масиву\nстають НЕВАЛІДНИМИ → RuntimeError"]
-style D fill:#2a2a2a,stroke:#ff9800,color:#fff</code></pre></p>
+    A["load_factor &gt; 0.67"] --&gt; B["Виділяємо новий масив&lt;br&gt;(capacity × 2)"]
+    B --&gt; C["Перехешовуємо ВСІ елементи&lt;br&gt;(нові індекси через новий size)"]
+    C --&gt; D["Ітератори по старому масиву&lt;br&gt;стають НЕВАЛІДНИМИ → RuntimeError"]
+
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class D warning</code></pre></p>
 <hr />
 <h2 id="9-алгоритм-вибору-стратегії-пошуку">9. Алгоритм Вибору Стратегії Пошуку<a class="headerlink" href="#9-алгоритм-вибору-стратегії-пошуку" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
@@ -8053,15 +8085,16 @@ style D fill:#2a2a2a,stroke:#ff9800,color:#fff</code></pre></p>
     Q4 --&gt;|ні| R2
 
     %% ---- STYLE SYSTEM ----
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef result1 fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef result2 fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef result3 fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     class Q1,Q2,Q3,Q4 decision;
-    class R1 result1;
-    class R2 result2;
-    class R3 result3;</code></pre>
+    class R1 warning;
+    class R2 step;
+    class R3 success;</code></pre>
 <hr />
 <h2 id="10-порівняльна-складність-повна-картина">10. Порівняльна Складність: Повна Картина<a class="headerlink" href="#10-порівняльна-складність-повна-картина" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TD
@@ -8091,20 +8124,20 @@ style D fill:#2a2a2a,stroke:#ff9800,color:#fff</code></pre></p>
 <pre class="mermaid"><code>graph LR
 
     subgraph OLD["До Python 3.6"]
-        O1["Вставили:\n'banana', 'apple', 'cherry'"]
-        O2["Ітерація:\n'apple', 'cherry', 'banana'\n(хаотичний порядок)"]
+        O1["Вставили:&lt;br&gt;'banana', 'apple', 'cherry'"]
+        O2["Ітерація:&lt;br&gt;'apple', 'cherry', 'banana'&lt;br&gt;(хаотичний порядок)"]
         O1 --&gt; O2
     end
 
     subgraph NEW["Python 3.7+"]
-        N1["Вставили:\n'banana', 'apple', 'cherry'"]
-        N2["Ітерація:\n'banana', 'apple', 'cherry'\n(порядок збережено ✓)"]
+        N1["Вставили:&lt;br&gt;'banana', 'apple', 'cherry'"]
+        N2["Ітерація:&lt;br&gt;'banana', 'apple', 'cherry'&lt;br&gt;(порядок збережено ✓)"]
         N1 --&gt; N2
     end
 
     subgraph HOW["Як це працює (Compact Dict)"]
-        H1["Index array:\n[None, 2, 0, 1, ...]"]
-        H2["Data array:\n[('banana',3), ('apple',5), ('cherry',8)]"]
+        H1["Index array:&lt;br&gt;[None, 2, 0, 1, ...]"]
+        H2["Data array:&lt;br&gt;[('banana',3), ('apple',5), ('cherry',8)]"]
         H1 ---|"hash(key) → bucket → index → data"| H2
     end
 
@@ -8112,17 +8145,20 @@ style D fill:#2a2a2a,stroke:#ff9800,color:#fff</code></pre></p>
     NEW --&gt; HOW
 
     %% --- DESIGN SYSTEM ---
-    classDef danger fill:#2a2a2a,stroke:#f44336,color:#fff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#fff;
-    classDef neutral fill:#263238,stroke:#90a4ae,color:#fff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    class OLD danger;
+    class OLD error;
     class NEW success;
-    class HOW neutral;</code></pre>
+    class HOW step;
+    class H1,H2,N1,N2,O1,O2 step</code></pre>
 <hr />
 <h2 id="12-реальні-застосування">12. Реальні Застосування<a class="headerlink" href="#12-реальні-застосування" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TD
-    ROOT["Пошук та Хешування\nу реальному світі"]
+    ROOT["Пошук та Хешування&lt;br&gt;у реальному світі"]
 
     ROOT --&gt; BINARY["Бінарний пошук"]
     ROOT --&gt; HASH["Хеш-таблиці"]

@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -9052,8 +9052,13 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="_1">Інкапсуляція, область видимості: замовлення, яке себе захищає<a class="anchor-link headerlink" href="#_1">¶</a></h1>
-<p>Бухгалтер знайшла в звіті від'ємний виторг: скрипт знижок писав прямо в <code>order.bill</code>. А ще виставляв статус <code>"delivered"</code> замовленням, які кухня й не починала. Перевірка в <code>__init__</code> захищає лише <strong>народження</strong> об'єкта. Тепер — як зробити, щоб у стан вели тільки <strong>правильні двері</strong>.</p>
+<p>Ірина знайшла в місячному звіті від'ємний виторг. Анна шукала причину цілий вечір і знайшла: її власний скрипт знижок писав прямо в <code>order.bill</code>. А ще виставляв статус <code>"delivered"</code> замовленням, які кухня й не починала. Перевірка в <code>__init__</code> захищає лише <strong>народження</strong> об'єкта. Тепер — як зробити, щоб у стан вели тільки <strong>правильні двері</strong>.</p>
+<blockquote>
 <p><strong>Головне питання розділу:</strong> як зробити, щоб <code>order.bill = order.bill - 600</code> або статус «доставлено» для неготового замовлення стали неможливими — не лише при створенні, а протягом усього життя об'єкта?</p>
+</blockquote>
+<blockquote>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_order_lifecycle.html">Життя замовлення</a> — сценарії «Скасувати в дорозі» і «order.bill = …»: як <code>_move</code> перевіряє <code>TRANSITIONS</code> і чому властивість без сеттера відповідає <code>AttributeError</code>.</p>
+</blockquote>
 <table>
 <thead>
 <tr>
@@ -9334,6 +9339,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="2-_name-__name">2. <code>_name</code> і <code>__name</code><a class="anchor-link headerlink" href="#2-_name-__name">¶</a></h2>
+<p>Анна питає Максима, як у Python зробити поле приватним. Максим відповідає питанням: «А від кого саме ти захищаєшся — від випадкової помилки чи від того, хто свідомо лізе всередину?»</p>
 <p>Python не має ключових слів <code>private</code> чи <code>public</code>. Замість них — <strong>домовленості в іменах</strong>:</p>
 <table>
 <thead>
@@ -9786,6 +9792,7 @@ AttributeError: 'Order' object has no attribute '__kitchen_note'
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="3">3. Методи — двері в стан<a class="anchor-link headerlink" href="#3">¶</a></h2>
+<p>Максим: «Добре, суму сховали. А як тоді дати клієнту знижку?»</p>
 <p>Сховати <code>bill</code> за підкресленням мало: треба дати <strong>правильний спосіб</strong> її змінити. Знижку дає не той, хто викликає, віднімаючи число, а сам об'єкт — методом з перевіркою.</p>
 <h3 id="31">Приклад 3.1. Знижка — метод з правилом<a class="anchor-link headerlink" href="#31">¶</a></h3>
 </div>
@@ -10010,6 +10017,7 @@ tell: 540.0
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="4">4. Статуси: скінченний автомат<a class="anchor-link headerlink" href="#4">¶</a></h2>
+<p>Ірина: «Як замовлення може бути доставленим, якщо кухня його ще не почала?» Максим питає Анну: «Які переходи між статусами взагалі дозволені — і де це записано?»</p>
 <p>Статус — найнебезпечніше поле: від нього залежать кухня, водії й звіти. Замовлення проходить чіткий маршрут, і не кожен перехід дозволено:</p>
 <div class="highlight"><pre><span></span>           cook()             send()               deliver()
    new ───────────► cooking ───────────► on_the_way ───────────► delivered
@@ -10115,6 +10123,9 @@ tell: 540.0
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Скасування в дорозі відхилено, і стан лишився правильним. Публічні методи <code>cook</code>, <code>send</code>, <code>deliver</code>, <code>cancel</code> — <strong>інтерфейс</strong> замовлення. <code>_move</code>, <code>_status</code> і <code>_history</code> — внутрішня кухня.</p>
+<blockquote>
+<p>🧭 Покроково: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_order_lifecycle.html#cancel">скасування в дорозі в схемі «Життя замовлення»</a>.</p>
+</blockquote>
 <h3 id="42">Приклад 4.2. Правила — це дані<a class="anchor-link headerlink" href="#42">¶</a></h3>
 <p>Оскільки правила лежать у словнику, їх можна надрукувати як таблицю — без жодного об'єкта.</p>
 </div>
@@ -10318,6 +10329,7 @@ on_the_way: можна ['deliver']
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="5-property">5. <code>@property</code>: читати — так, писати — лише через правила<a class="anchor-link headerlink" href="#5-property">¶</a></h2>
+<p>Максим: «Статус мають бачити кухня, водій і звіт. Як дозволити читати, але не писати?»</p>
 <p>Читати <code>order._history</code> ззовні — незручно й непристойно (підкреслення!). Хочеться <code>order.status</code>, як звичайний атрибут, але без запису. Для цього є <strong><code>@property</code></strong>: метод, до якого звертаються як до атрибута.</p>
 <h3 id="51">Приклад 5.1. Властивості лише для читання<a class="anchor-link headerlink" href="#51">¶</a></h3>
 </div>
@@ -10923,6 +10935,9 @@ AttributeError — запис заборонено
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Згадай приклад 1.1: там один рядок <code>order.bill = order.bill - 600</code> мовчки дав <code>-60.0</code>. Тут той самий намір — змінити суму в обхід правил — закінчився <code>AttributeError</code>, а дві інші спроби відхилили методи-двері. Три рядки помилок — три відхилені спроби. Останній рядок — стан після чесного маршруту: сума 486.0 (знижка 10 % до готування), статус <code>delivered</code> і правдива історія.</p>
+<blockquote>
+<p>🧭 Покроково: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_order_lifecycle.html#nosetter">запис у властивість без сеттера</a>.</p>
+</blockquote>
 </div>
 </div>
 </div>
@@ -10934,6 +10949,7 @@ AttributeError — запис заборонено
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="7">7. Область видимості: чим менше, тим безпечніше<a class="anchor-link headerlink" href="#7">¶</a></h2>
+<p>Максим: «Ти закрила двері в класі. А чи немає таких самих відкритих дверей поза класами — у змінних модуля?»</p>
 <p>Інкапсуляція класу — окремий випадок ширшої ідеї: <strong>кожна змінна має бути видимою в найменшій потрібній області</strong>. У розділі <a href="https://nikoriak.dev/python-fundamentals/03_functions/03_namespaces_legb/">Простори імен і LEGB</a> ми розібрали LEGB — як Python <strong>шукає</strong> ім'я. Тепер — де його <strong>тримати</strong>.</p>
 <h3 id="71">Приклад 7.1. Присвоєння робить змінну локальною<a class="anchor-link headerlink" href="#71">¶</a></h3>
 <p>Перша версія сервісу рахувала замовлення в глобальній змінній.</p>
@@ -11539,6 +11555,7 @@ SERVICE_FEE після всіх викликів: 30
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="8">8. Де живе правило: у моделі чи в сервісі<a class="anchor-link headerlink" href="#8">¶</a></h2>
+<p>Максим: «Сума чека — справа самого замовлення. А хто стежить, щоб номери не повторювались і водій не віз два замовлення одночасно?»</p>
 <table>
 <thead>
 <tr>
@@ -11847,6 +11864,7 @@ False
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_5">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_5">¶</a></h2>
+<p>Максим перевіряє, чи Анна зрозуміла, від чого захищає кожен прийом. Спершу відповідай сам, потім розгортай відповіді.</p>
 <ol>
 <li>Чому перевірки в <code>__init__</code> недостатньо, щоб сума чека завжди була більшою за 0?</li>
 <li>Чому <code>__bill</code> не захищає від того, хто свідомо лізе всередину, — і від чого тоді захищає? Чому нащадок не бачить батьківського <code>self.__status</code>?</li>
@@ -11904,8 +11922,9 @@ False
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_7">Далі<a class="anchor-link headerlink" href="#_7">¶</a></h2>
+<p>Замовлення тепер захищає себе саме. Ірина тим часом думає про власний автопарк для доставки й просить Анну порівняти машини. Своїх машин у кафе ще немає, тож Максим дає відкриту таблицю <code>mpg</code> — 392 реальні автомобілі 1970–1982 років — для лабораторної.</p>
 <ul>
-<li>Практикум — <a href="https://nikoriak.dev/python-fundamentals/05_oop/06_cars_lab/"><code>06_cars_lab.ipynb</code></a>: «Автомобілі як об'єкти».</li>
+<li>Лабораторна — <a href="https://nikoriak.dev/python-fundamentals/05_oop/06_cars_lab/"><code>06_cars_lab.ipynb</code></a>: «Автомобілі як об'єкти».</li>
 <li><strong><a href="https://nikoriak.dev/python-fundamentals/05_oop/07_property_dunder/"><code>@property</code>, декоратори класів, dunder</a></strong>: протоколи Python, <code>@property</code> і дескриптори, декоратори класів.</li>
 </ul>
 </div>

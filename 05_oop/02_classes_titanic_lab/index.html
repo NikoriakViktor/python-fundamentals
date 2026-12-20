@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -3853,6 +3853,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Документація Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
       </span>
     </span>
   </a>
@@ -8308,6 +8319,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8906,9 +8928,10 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="_1">ООП на реальних даних: пасажири «Титаніка»<a class="anchor-link headerlink" href="#_1">¶</a></h1>
-<p>У розділі <a href="https://nikoriak.dev/python-fundamentals/05_oop/01_classes/">Класи, простір імен</a> ми познайомились із класами на прикладі сервісу доставки.
-Там клас тримав правила сервісу. Тепер у тебе 891 рядок таблиці пасажирів «Титаніка». Щоб дізнатися, чи вижила дитина третього класу, доводиться писати <code>df.iloc[i]['survived'] == 1 and df.iloc[i]['age'] &lt; 18</code> — і пам'ятати, що вік буває невідомий.</p>
+<p>У розділі <a href="https://nikoriak.dev/python-fundamentals/05_oop/01_classes/">Класи, простір імен</a> Анна написала <code>DeliveryService</code>, який сам тримає правила сервісу доставки. Але замовлень у кафе поки кілька десятків, і всі вони чисті. Тож Максим дає Анні відкриту таблицю, на якій тренується пів світу, — пасажирів «Титаніка». Це окрема лабораторна, не історія кафе: справжні дані, справжні пропуски, і клас доведеться писати так, щоб він їх витримав. У таблиці 891 рядок. Щоб дізнатися, чи вижила дитина третього класу, доводиться писати <code>df.iloc[i]['survived'] == 1 and df.iloc[i]['age'] &lt; 18</code> — і пам'ятати, що вік буває невідомий.</p>
+<blockquote>
 <p><strong>Головне питання розділу:</strong> як зробити, щоб пасажира можна було просто запитати — <code>p.is_child()</code>, <code>p.survived_text()</code> — і щоб уся таблиця відповіла на питання «хто вижив?» одним викликом?</p>
+</blockquote>
 <blockquote>
 <p>🎯 <strong>Головна ідея розділу:</strong><br/>
 Ми візьмемо реальний датасет — пасажирів Титаніка —<br/>
@@ -9743,7 +9766,7 @@ Name: 0, dtype: object
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Перша спроба впала: у рядка таблиці немає поведінки. Друга гірша — вона <strong>не впала</strong>: вік невідомий (<code>nan</code>), а умова мовчки відповіла «не дитина». Таку пастку доведеться пам'ятати в кожному місці, де ти пишеш <code>&lt; 18</code>.</p>
-<p>Що тут повторюватиметься в кожному аналізі? Правило «хто дитина» і перевірка на невідомий вік. Де їх написати <strong>один раз</strong>, щоб далі просто питати? У класі.</p>
+<p>Максим питає: «Що тут повторюватиметься в кожному аналізі?» Правило «хто дитина» і перевірка на невідомий вік. Де їх написати <strong>один раз</strong>, щоб далі просто питати? У класі.</p>
 </div>
 </div>
 </div>
@@ -9757,7 +9780,7 @@ Name: 0, dtype: object
 <h2 id="3-passenger">🏗️ Крок 3: Перша версія класу <code>Passenger</code><a class="anchor-link headerlink" href="#3-passenger">¶</a></h2>
 <p>Почнемо з мінімуму — лише <code>__init__</code>.<br/>
 Жодних методів, просто зберігаємо дані у атрибутах екземпляра.</p>
-<p><strong>Запитання перед кодом:</strong> що виведе <code>p1.sex</code>? А <code>p2.age</code>?</p>
+<p><strong>Максим питає перед кодом:</strong> що виведе <code>p1.sex</code>? А <code>p2.age</code>?</p>
 </div>
 </div>
 </div>
@@ -10987,7 +11010,7 @@ Passenger(sex='female', age=None, class=3, status=survived)  |  economy   |  в�
 <h2 id="12-titanicanalyzer">📊 Крок 12: Клас <code>TitanicAnalyzer</code> — аналіз колекції<a class="anchor-link headerlink" href="#12-titanicanalyzer">¶</a></h2>
 <p>Клас <code>Passenger</code> описує <strong>одну сутність</strong>.<br/>
 Але нам ще потрібна логіка для роботи з <strong>колекцією</strong> пасажирів.</p>
-<p>Де має жити метод «яка частка вижила»? У <code>Passenger</code>? Один пасажир не знає про інших 890 — отже, не в ньому.</p>
+<p>Максим питає, де має жити метод «яка частка вижила». У <code>Passenger</code>? Один пасажир не знає про інших 890 — отже, не в ньому.</p>
 <p>Для цього ми створимо окремий клас <code>TitanicAnalyzer</code>.<br/>
 Це класичний архітектурний поділ:</p>
 <table>
@@ -11944,6 +11967,7 @@ status = 0
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_23">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_23">¶</a></h2>
+<p>Питання Максима після лабораторної. Спершу відповідай сам, потім розгортай відповіді.</p>
 <ol>
 <li>Чому <code>Passenger.count</code> показав 915, хоча пасажирів у датасеті 891?</li>
 <li>Чому <code>p1.species = '…'</code> не змінило <code>p2.species</code>, а <code>Passenger.species = '…'</code> змінило?</li>
@@ -11991,6 +12015,17 @@ status = 0
 <li><a href="https://docs.python.org/3/builtins/functions.html">Вбудовані функції</a> — <code>classmethod</code>, <code>staticmethod</code>, <code>vars</code> (те саме, що <code>__dict__</code>).</li>
 <li><a href="https://docs.python.org/3/reference/executionmodel.html">Модель виконання</a> — чому простір імен класу не видно з методів без <code>self.</code>.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=story-next">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_25">Далі<a class="anchor-link headerlink" href="#_25">¶</a></h2>
+<p>Таблиця перетворилась на модель, яку можна розпитувати, — і Анна вже бачить, як те саме зробити з доставками кафе. Наступного дня Ірина просить: «Додай кур'єра-пішохода й самовивіз — і так, щоб звіт диспетчера не довелося переписувати». Про це — розділ <strong><a href="https://nikoriak.dev/python-fundamentals/05_oop/03_inheritance_polymorphism/">Наслідування, поліморфізм</a></strong>.</p>
 </div>
 </div>
 </div>

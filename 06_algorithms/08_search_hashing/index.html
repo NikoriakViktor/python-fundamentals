@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -6177,6 +6177,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_35" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -9548,6 +9559,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_35" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -10162,8 +10184,13 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="_1">Алгоритми пошуку та хешування<a class="anchor-link headerlink" href="#_1">¶</a></h1>
-<p>Каса магазину сканує товар і питає склад: «чи є товар з таким кодом?» Кодів — мільйон. Відповідь <code>код in список_кодів</code> приходить за кілька мілісекунд — і на кожному скануванні каса стоїть. Відсортуємо коди — бінарний пошук знайде відповідь за двадцять кроків. Але чи можна ще краще: знайти елемент, <strong>узагалі не шукаючи</strong>?</p>
+<p>Анна вже користується <code>dict</code> і <code>bisect</code>, але як вони влаштовані всередині, поки не знає. Максим розповідає їй історію з проєкту, який колись писав для мережі магазинів. Каса магазину сканує товар і питає склад: «чи є товар з таким кодом?» Кодів — мільйон. Відповідь <code>код in список_кодів</code> приходить за кілька мілісекунд — і на кожному скануванні каса стоїть. Відсортуємо коди — бінарний пошук знайде відповідь за двадцять кроків. Тоді Максим спитав себе: чи можна ще краще — знайти елемент, <strong>узагалі не шукаючи</strong>? Тепер він ставить це питання Анні. Та сама задача в диспетчерській — знайти поїздку, водія чи адресу серед мільйона записів.</p>
+<blockquote>
 <p><strong>Головне питання розділу:</strong> як знайти один елемент серед мільйона, не переглянувши жодного зайвого — і яку ціну за це доведеться заплатити?</p>
+</blockquote>
+<blockquote>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_06_dispatch_lookup.html">Як диспетчерська знаходить поїздку</a> — три стратегії пошуку на одній схемі: лінійний (сценарій ①), бінарний (②), словник і кошики (③, ④ — колізія).</p>
+</blockquote>
 <h2 id="_2">Про що цей розділ?<a class="anchor-link headerlink" href="#_2">¶</a></h2>
 <p>Як розробник, ти маєш розглядати пошук та хешування не як алгоритми з підручника, а як <strong>архітектурні стратегії управління продуктивністю</strong>.</p>
 <blockquote>
@@ -10579,7 +10606,7 @@ mid = (0+7)//2 = 3 → arr[3] = 40 → ЗНАЙДЕНО!
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Ручний пошук працює. У стандартній бібліотеці є готовий — <code>bisect</code>. Наприкінці наступної клітинки ми поставимо його проти <code>in</code> на мільйоні елементів.</p>
+<p>Ручний пошук працює. Максим питає: «Навіщо писати його самій, якщо в стандартній бібліотеці є готовий — <code>bisect</code>?» Наприкінці наступної клітинки ми поставимо його проти <code>in</code> на мільйоні елементів.</p>
 <p>🤔 <strong>Як думаєш:</strong> у скільки разів <code>bisect</code> випередить <code>in</code> на мільйоні — у 10, у 1000 чи в десятки тисяч разів?</p>
 </div>
 </div>
@@ -10746,7 +10773,7 @@ Linear    Dict/Set   Linear   bisect
 <h2 id="5-o1">Частина 5: хешування — <span class="arithmatex">\(O(1)\)</span>: математична телепортація<a class="anchor-link headerlink" href="#5-o1">¶</a></h2>
 <hr/>
 <h3 id="_6">Концепція: «Геніальна помічниця»<a class="anchor-link headerlink" href="#_6">¶</a></h3>
-<p>Що якби замість того, щоб гортати книгу обліку товарів, у вас була помічниця, яка пам'ятає ціну кожного товару <strong>напам'ять</strong>? Ви називаєте товар — вона миттєво видає ціну, незалежно від того, скільки товарів у магазині.</p>
+<p>Максим питає: що якби замість того, щоб гортати книгу обліку товарів, у вас була помічниця, яка пам'ятає ціну кожного товару <strong>напам'ять</strong>? Ви називаєте товар — вона миттєво видає ціну, незалежно від того, скільки товарів у магазині.</p>
 <p>Це і є хешування. Хеш-таблиця не <strong>шукає</strong> — вона <strong>обчислює</strong> точну адресу даних.</p>
 <h3 id="-">Архітектура хеш-таблиці<a class="anchor-link headerlink" href="#-">¶</a></h3>
 <p>Хеш-таблиця — це <strong>розріджений масив</strong> (масив із порожніми слотами, що називаються «кошиками» або buckets).</p>
@@ -11499,7 +11526,7 @@ Python тримає load factor &lt; 66%, щоб уникнути деграда
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="__hash__">Наївна спроба: «ліниве» <code>__hash__</code><a class="anchor-link headerlink" href="#__hash__">¶</a></h3>
-<p>У таблиці вище 100 ключів і чесна хеш-функція. А що, якщо хеш-функція погана — наприклад, усі ключі дають <strong>той самий</strong> хеш? Python не заборонить таке написати: метод <code>__hash__</code> повертає будь-яке ціле число.</p>
+<p>У таблиці вище 100 ключів і чесна хеш-функція. Максим питає: «А що, якщо хеш-функція погана — наприклад, усі ключі дають <strong>той самий</strong> хеш?» Python не заборонить таке написати: метод <code>__hash__</code> повертає будь-яке ціле число.</p>
 <p>🤔 <strong>Як думаєш:</strong> словник з 4 000 таких ключів будується вдвічі чи вчетверо довше, ніж з 2 000? А з чесним хешем?</p>
 </div>
 </div>
@@ -11855,7 +11882,7 @@ d[my_list]  # Python шукає в кошику #99... але "value" в кош�
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_29">Наївна спроба: хеш від полів, які можна змінювати<a class="anchor-link headerlink" href="#_29">¶</a></h3>
-<p><code>Vector2D</code> захищений від змін: поля сховані за <code>@property</code>. А що, якщо написати <code>__hash__</code> для класу, поля якого можна змінювати? Python це дозволить — перевіряти незмінність він не вміє.</p>
+<p><code>Vector2D</code> захищений від змін: поля сховані за <code>@property</code>. Анна питає: а що, якщо написати <code>__hash__</code> для класу, поля якого можна змінювати? Python це дозволить — перевіряти незмінність він не вміє.</p>
 <p>🤔 <strong>Як думаєш:</strong> точку додали в множину, потім змінили її <code>x</code>. Що поверне <code>point in visited</code>?</p>
 <ul>
 <li><strong>а)</strong> <code>True</code> — це ж той самий об'єкт;</li>
@@ -12048,7 +12075,7 @@ n= 1000: list=  8056 байт | set=  32984 байт | dict=  36952 байт
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Фінал: три стратегії на тих самих даних — лінійний пошук, бінарний і хешовий.</p>
+<p>Фінал: три стратегії на тих самих даних — лінійний пошук, бінарний і хешовий. Максим питає Анну, яку з них брати для довідника водіїв диспетчерської, і пропонує спершу поміряти.</p>
 <p>🤔 <strong>Як думаєш:</strong> n виросте в 1000 разів — зі 100 до 100 000. Як зміниться час кожної стратегії?</p>
 </div>
 </div>
@@ -12323,8 +12350,6 @@ CPython використовує <strong>відкриту адресацію з 
 Пошук — це боротьба з простором. Хешування — це уникнення цієї боротьби.
 Вибір між ними — це архітектурне рішення про компроміс між пам'яттю та часом.</p>
 </blockquote>
-<hr/>
-<p><em>Далі: <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/09_search_hashing_lab/">лабораторія — три практичні задачі</a>, потім <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/10_sorting/">алгоритми сортування</a></em></p>
 </div>
 </div>
 </div>
@@ -12343,7 +12368,7 @@ CPython використовує <strong>відкриту адресацію з 
 <details><summary>Відповідь</summary>
 <p>Множина запам'ятовує кошик за хешем на момент вставки. <code>MutablePoint</code> змінив поле, з якого рахується хеш, — і пошук пішов в інший кошик. Поля <code>Vector2D</code> сховані за <code>@property</code>, тому його хеш не змінюється протягом життя об'єкта.</p>
 </details>
-<p><strong>3.</strong> <code>set</code> знаходить елемент за <code>O(1)</code>, <code>bisect</code> — за <code>O(log n)</code>. Чому <code>bisect</code> інколи все одно кращий вибір?</p>
+<p><strong>3.</strong> Максим питає: <code>set</code> знаходить елемент за <code>O(1)</code>, <code>bisect</code> — за <code>O(log n)</code>. Чому <code>bisect</code> інколи все одно кращий вибір?</p>
 <details><summary>Відповідь</summary>
 <p>Відсортований список займає в кілька разів менше пам'яті, ніж множина, і вміє те, чого хеш-таблиця не вміє: відповідати на питання про діапазони («скільки значень між a і b»), про найближчий більший чи менший елемент, про порядок. До того ж його елементи не мусять бути hashable — лише порівнюваними.</p>
 </details>
@@ -12380,6 +12405,17 @@ CPython використовує <strong>відкриту адресацію з 
 <li><a href="https://docs.python.org/uk/3/tutorial/datastructures.html#dictionaries">Структури даних: множини й словники</a> — <code>set</code>, <code>dict</code> і порядок вставки.</li>
 <li><a href="https://wiki.python.org/moin/TimeComplexity">TimeComplexity (Python Wiki)</a> — середня й найгірша складність операцій <code>list</code>, <code>set</code>, <code>dict</code> у CPython.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=story-next">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_35">Далі<a class="anchor-link headerlink" href="#_35">¶</a></h2>
+<p>Тепер <code>dict</code> для Анни не чорна скринька. Максим пропонує наступний крок: зібрати власну хеш-таблицю й частотний словник, щоб побачити колізії й видалення своїми очима: <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/09_search_hashing_lab/">лабораторія — власна хеш-таблиця і частотний словник</a>. Потім — <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/10_sorting/">алгоритми сортування</a>.</p>
 </div>
 </div>
 </div>

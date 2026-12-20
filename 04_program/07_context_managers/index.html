@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -3786,6 +3786,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Документація Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_54" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
       </span>
     </span>
   </a>
@@ -9167,6 +9178,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_54" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -9763,9 +9785,14 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="_1">Контекстні менеджери: архітектура гарантованого життєвого циклу<a class="anchor-link headerlink" href="#_1">¶</a></h1>
-<p>Замовлення #42: склад зарезервував яблука, молоко і хліб, а платіжний шлюз упав посередині оплати. Резерв ніхто не зняв — товар «зайнятий» замовленням, якого вже не буде. З файлами те саме: відкрили, почали писати звіт, виняток — і <code>close()</code> так і не викликали.</p>
-<p>Будь-яка взаємодія із зовнішнім ресурсом рано чи пізно завершиться помилкою. Мережеві з’єднання обриваються, бази даних відхиляють запити, дані приходять невалідні. Якщо звільнення ресурсу — виклики <code>.close()</code>, <code>.release()</code> або <code>.rollback()</code> — тримається на пам’яті розробника, неминуче трапляються <strong>помилки через пропущене очищення ресурсів (errors of omission)</strong>: прибрати просто <em>забули</em>, або виконання до рядка з прибиранням так і не дійшло.</p>
+<p>Ірина замовляє продукти для кафе в інтернет-магазині постачальника. Одного разу її замовлення зарезервувало на складі яблука, молоко і хліб, а платіжний шлюз упав посередині оплати. Резерв ніхто не зняв — товар «зайнятий» замовленням, якого вже не буде. Анна розповідає про це Максимові, і він впізнає знайому помилку: «З файлами те саме: відкрили, почали писати звіт, виняток — і <code>close()</code> так і не викликали. У попередньому розділі тебе врятував <code>with</code>. А хто зніме резерв?»</p>
+<p>Будь-яка взаємодія із зовнішнім ресурсом рано чи пізно завершиться помилкою. Мережеві з’єднання обриваються, бази даних відхиляють запити, дані приходять некоректні. Якщо звільнення ресурсу — виклики <code>.close()</code>, <code>.release()</code> або <code>.rollback()</code> — тримається на пам’яті розробника, неминуче трапляються <strong>помилки через пропущене очищення ресурсів (errors of omission)</strong>: прибрати просто <em>забули</em>, або виконання до рядка з прибиранням так і не дійшло.</p>
+<blockquote>
 <p><strong>Головне питання розділу:</strong> як зробити, щоб прибирання відбувалося <strong>завжди</strong> — і після успіху, і після винятку, — і щоб про нього неможливо було забути?</p>
+</blockquote>
+<blockquote>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_04_program_with.html">Життя блоку with</a> — крок за кроком від виразу після <code>with</code> до <code>__enter__</code>, тіла блоку і <code>__exit__(exc_type, exc, tb)</code>; клікни на будь-який блок або обери сценарій: commit і rollback у <code>ListTransaction</code>, <code>contextlib.suppress</code>, резерв замовлення Ірини.</p>
+</blockquote>
 <p>Дійдемо до відповіді поступово: спершу заміряємо, скільки коштує забуте закриття, потім подивимося, як це лагодять вручну, і чому інструкція <code>with</code> надійніша.</p>
 <hr/>
 <h2 id="_2">Структура розділу<a class="anchor-link headerlink" href="#_2">¶</a></h2>
@@ -10099,6 +10126,7 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2-__enter__-__exit__">Частина 2: Протокол <code>__enter__</code> та <code>__exit__</code> — механіка «під капотом»<a class="anchor-link headerlink" href="#2-__enter__-__exit__">¶</a></h2>
+<p>🧭 Порядок викликів на схемі — <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_04_program_with.html">«Життя блоку with»</a>: натисни на <code>__enter__()</code>, <code>__exit__ з винятком</code> і розвилку «<code>__exit__</code> дав True?».</p>
 <hr/>
 </div>
 </div>
@@ -10110,8 +10138,10 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="dunder-">Пояснення: Два dunder-методи, що утворюють протокол<a class="anchor-link headerlink" href="#dunder-">¶</a></h3>
+<p>Анна питає: «А як <code>with</code> дізнається, що робити з моїм об'єктом?» Відповідь — у двох методах.</p>
 <p>Щоб об’єкт міг працювати з <code>with</code>, йому <strong>не потрібно успадковувати жоден базовий клас</strong>.
 Python використовує <em>duck typing</em>: достатньо реалізувати два спеціальні (dunder) методи.</p>
+<p>Три терміни для новачка. <strong>Клас</strong> — опис об'єкта разом з його методами (функціями всередині класу); <code>self</code> — це сам об'єкт. Докладно класи розібрано в розділі <a href="https://nikoriak.dev/python-fundamentals/05_oop/01_classes/">«Класи»</a>, а тут досить уміти їх прочитати. <strong>Dunder-методи</strong> — методи з двома підкресленнями з обох боків імені (<code>__enter__</code>, від «double underscore»): ти їх лише визначаєш, а викликає Python сам, у потрібний момент. <strong>Duck typing</strong> — «якщо ходить як качка і крякає як качка, це качка»: Python не питає, якого класу об'єкт, а лише перевіряє, чи є в нього потрібні методи.</p>
 <table>
 <thead>
 <tr>
@@ -10310,7 +10340,8 @@ __exit__: виходимо з контексту
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="3-listtransaction">Частина 3: Патерн транзакції — <code>ListTransaction</code><a class="anchor-link headerlink" href="#3-listtransaction">¶</a></h2>
-<p><code>__exit__</code> бачить, чи був виняток. Що корисного можна зробити з цим знанням, крім закриття файлу?</p>
+<p>Максим питає: «<code>__exit__</code> бачить, чи був виняток. Що корисного можна зробити з цим знанням, крім закриття файлу?»</p>
+<p>🧭 На схемі: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_04_program_with.html#commit">commit</a> і <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_04_program_with.html#rollback">rollback</a> крок за кроком.</p>
 <hr/>
 </div>
 </div>
@@ -10516,6 +10547,7 @@ ROLLBACK: помилка RuntimeError — оригінал збережено
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_15">Пояснення: Захист глобального стану<a class="anchor-link headerlink" href="#_15">¶</a></h3>
+<p>«А якщо прибрати треба не ресурс, а зміну, яку ти зробила лише на час?» — питає Максим.</p>
 <p>Іноді системі потрібно <strong>тимчасово змінити глобальний або процесний стан</strong> —
 рівень логування, точність обчислень, стандартний потік виводу — виконати операцію,
 а потім <strong>гарантовано повернути все до попереднього стану</strong>.</p>
@@ -10659,6 +10691,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="yield">Пояснення: Як <code>yield</code> «розділяє» функцію в контекстному менеджері<a class="anchor-link headerlink" href="#yield">¶</a></h3>
+<p>Анна написала вже два класи-менеджери й питає: «Для кожного маленького менеджера — цілий клас?»</p>
 <p>Створення окремого класу з <code>__enter__</code> та <code>__exit__</code> для кожної невеликої задачі —
 часто надмірне і порушує принцип лаконічності.</p>
 <p>Модуль <code>contextlib</code> і декоратор <code>@contextmanager</code> дозволяють описати
@@ -10940,6 +10973,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="deadlock">🔴 Взаємне блокування (deadlock) — зупинка програми<a class="anchor-link headerlink" href="#deadlock">¶</a></h3>
+<p>Цей патерн знадобиться Анні пізніше, коли диспетчерська «Смачно + Таксі» обслуговуватиме багато запитів одночасно. <strong>Потік</strong> (thread) — окрема лінія виконання всередині однієї програми: кілька потоків працюють ніби одночасно і можуть зіткнутися на спільних даних. Докладно потоки розібрано в частині <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/01_concurrency_intro/">«Конкурентність»</a>; тут — лише те, як <code>with</code> допомагає з ними.</p>
 <p>У багатопотоковому середовищі керування м’ютексами (<code>lock</code>) є критично чутливим.
 Неправильна робота з блокуваннями може призвести до <strong>deadlock (взаємного блокування)</strong> — стану, коли потоки <strong>назавжди очікують один одного</strong>, і система фактично перестає виконуватись.</p>
 <hr/>
@@ -11287,6 +11321,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="7-">Частина 7: Патерн очищення — резервування товарів в інтернет-магазині<a class="anchor-link headerlink" href="#7-">¶</a></h2>
+<p>🧭 На схемі: сценарій <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_04_program_with.html#order">«Замовлення Ірини»</a> — <code>create_grocery_list</code> знімає резерв, а <code>dangerous_managed_file</code> без <code>try/finally</code> лишає файл відкритим.</p>
 <hr/>
 </div>
 </div>
@@ -11298,7 +11333,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="cleanup">Пояснення: патерн очищення (cleanup) — запобігання помилкам через пропущене очищення<a class="anchor-link headerlink" href="#cleanup">¶</a></h3>
-<p>Уяви систему, де замовлення <strong>резервує товари на складі</strong>.
+<p>Повернімося до замовлення Ірини з початку розділу. Замовлення <strong>резервує товари на складі</strong>.
 Якщо оплата картою не пройде — ми <strong>зобов’язані скасувати резервування</strong>, інакше система залишиться в неконсистентному стані.</p>
 <hr/>
 <h3 id="_35">❗ Проблема без контекстного менеджера<a class="anchor-link headerlink" href="#_35">¶</a></h3>
@@ -11538,6 +11573,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_41">Пояснення: Булевий перемикач — «пропустити» чи «придушити»<a class="anchor-link headerlink" href="#_41">¶</a></h3>
+<p>Максим питає: «<code>__exit__</code> отримує виняток. А чи може він вирішити, що це не біда і програма має йти далі?»</p>
 <p>Коли всередині блоку <code>with</code> виникає виняток, Python <strong>не піднімає його одразу</strong>.
 Спочатку він викликає <code>__exit__</code>, передаючи інформацію про помилку:</p>
 <blockquote>
@@ -11710,6 +11746,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="9-contextlibsuppress">Частина 9: <code>contextlib.suppress</code> — стандартна бібліотека в дії<a class="anchor-link headerlink" href="#9-contextlibsuppress">¶</a></h2>
+<p>🧭 На схемі: сценарій <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_04_program_with.html#suppress">«suppress»</a> — де саме <code>__exit__</code> повертає <code>True</code>.</p>
 <hr/>
 </div>
 </div>
@@ -11915,16 +11952,6 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c15b634d">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Схема виконання <code>with</code> — на сторінці <a href="https://nikoriak.dev/python-fundamentals/04_program/context_manager_scheme/">«Схема роботи контекстного менеджера»</a>, UML і послідовність викликів <code>ListTransaction</code> — у <a href="https://nikoriak.dev/python-fundamentals/04_program/context_manager_pattern/">«Патерн: контекстний менеджер»</a>.</p>
-</div>
-</div>
-</div>
-</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=73b6b1f9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -11935,7 +11962,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <li>Чому <code>with</code> надійніший за <code>try...finally</code>, хоча обидва гарантують <code>close()</code>?</li>
 <li>Чому <code>__exit__</code> не викликається, якщо виняток виник у <code>__enter__</code>?</li>
 <li>Чому в <code>@contextmanager</code> <code>yield</code> обгортають <code>try/finally</code>?</li>
-<li>Чому <code>ListTransaction</code> при помилці нічого не робить — і цього досить для відкату?</li>
+<li>Максим питає: чому <code>ListTransaction</code> при помилці нічого не робить — і цього досить для відкату?</li>
 <li>Чому <code>__exit__</code>, що завжди повертає <code>True</code>, — антипатерн «чорна діра»?</li>
 </ol>
 <details>
@@ -11975,6 +12002,18 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <li><a href="https://docs.python.org/3/reference/compound_stmts.html#the-with-statement">The <code>with</code> statement</a> — у який <code>try...finally</code> Python розгортає <code>with</code> і як працюють кілька менеджерів в одному <code>with</code>.</li>
 <li><a href="https://docs.python.org/3/library/threading.html#lock-objects"><code>threading.Lock</code></a> — <code>acquire</code> / <code>release</code> і використання замка в <code>with</code>.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c15b634d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_54">Далі<a class="anchor-link headerlink" href="#_54">¶</a></h2>
+<p>Звіти, файли й замовлення постачальнику тепер прибирають за собою самі. Наступне прохання Ірини — про текст: водії «Смачно + Таксі» ведуть журнал, клієнти пишуть повідомлення, і з цього тексту треба дістати номери замовлень, суми й побажання. Це розділ <a href="https://nikoriak.dev/python-fundamentals/04_program/08_regex/">«Пошук у тексті: модуль <code>re</code>»</a>.</p>
+<p>Схема виконання <code>with</code> — на сторінці <a href="https://nikoriak.dev/python-fundamentals/04_program/context_manager_scheme/">«Схема роботи контекстного менеджера»</a>, UML і послідовність викликів <code>ListTransaction</code> — у <a href="https://nikoriak.dev/python-fundamentals/04_program/context_manager_pattern/">«Патерн: контекстний менеджер»</a>.</p>
 </div>
 </div>
 </div>

@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -2511,6 +2511,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Документація Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
       </span>
     </span>
   </a>
@@ -7829,6 +7840,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8425,14 +8447,12 @@
 <h1 id="_1">Потокова обробка біржових транзакцій<a class="anchor-link headerlink" href="#_1">¶</a></h1>
 <p>Продовження глави <a href="https://nikoriak.dev/python-fundamentals/03_functions/07_iterators_generators/">«Ітератори й генератори»</a></p>
 <hr/>
+<p>Максим кілька років будував конвеєри даних у брокерській компанії: система щодня отримувала мільйони рядків з біржовими угодами українських компаній. У кафе таких обсягів немає, тож він дає Анні тренувальне завдання. Файл угод генеруємо самі, тут же, у розділі 6: назви компаній справжні, а ціни й обсяги вигадує генератор. Завдання — побудувати <strong>стрімінговий конвеєр</strong>, який обробляє ці дані, не завантажуючи весь файл у пам'ять. Наш файл невеликий, але той самий код має працювати і на файлі в п'ять гігабайтів.</p>
 <blockquote>
-<p><strong>Сценарій:</strong> ти — старший інженер даних у брокерській компанії.
-Система щодня отримує мільйони рядків із біржовими угодами українських компаній.
-Твоє завдання — побудувати <strong>стрімінговий конвеєр</strong>, який обробляє ці дані в реальному часі,
-не завантажуючи весь файл у пам'ять.</p>
+<p><strong>Головне питання розділу:</strong> як порахувати середньозважену ціну угод кожної компанії у файлі, що не влазить у пам'ять, — і скільки пам'яті на це насправді треба?</p>
 </blockquote>
 <blockquote>
-<p><strong>Головне питання глави:</strong> як порахувати середньозважену ціну угод кожної компанії у файлі, що не влазить у пам'ять, — і скільки пам'яті на це насправді треба?</p>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_generator_pipeline.html">Як подія тече крізь конвеєр генераторів</a> — стадії-генератори на журналі кур'єрів: ① як <code>next()</code> тягне подію крізь стадії, ② куди дівається битий рядок, ④ списки між стадіями проти конвеєра на 400 000 подій.</p>
 </blockquote>
 <hr/>
 </div>
@@ -8446,7 +8466,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="0">0. Проблема п'ятигігабайтного файлу<a class="anchor-link headerlink" href="#0">¶</a></h2>
 <hr/>
-<p>Уяви: твій колега пише такий код:</p>
+<p>Максим розповідає історію зі своєї роботи. Колега написав такий код:</p>
 <div class="highlight"><pre><span></span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'transactions.ndjson'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>   <span class="c1"># 💥 5 GB у RAM одразу</span>
 </pre></div>
@@ -9067,11 +9087,12 @@ iter() повернув: &lt;class 'list_iterator'&gt;
 <hr/>
 <p>Будуємо Data Pipeline з трьох незалежних генераторів.
 Кожен крок ізольований, тестований, і не знає нічого про сусідів.</p>
-<p>Питання, яке варто тримати в голові: коли саме відкриється файл — у рядку, де ми складаємо конвеєр з функцій, чи пізніше? (Підказка: кожна стадія — генератор.)</p>
+<p>Максим питає: коли саме відкриється файл — у рядку, де ми складаємо конвеєр з функцій, чи пізніше? (Підказка: кожна стадія — генератор.)</p>
 <pre><code>read_ndjson() → filter_by_price() → extract_value() → aggregate()
      ↓                 ↓                  ↓                ↓
   Source            Filter              Map              Sink
 </code></pre>
+<p>Такий самий конвеєр, крок за кроком, на журналі кур'єрів: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_generator_pipeline.html#pair">інтерактивна схема</a> (сценарій ②: битий рядок).</p>
 </div>
 </div>
 </div>
@@ -9468,6 +9489,7 @@ any(price &gt; 200): False  |  all(volume &gt; 0): True
                             └── Результат (один dict)
 </code></pre>
 <p><strong>RAM у будь-який момент часу:</strong> лише 1 транзакція + поточний стан агрегатора.</p>
+<p>Що лежить у пам'яті, коли між стадіями списки, а що — коли генератори: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_generator_pipeline.html#memory">сценарій ④ схеми</a>.</p>
 </div>
 </div>
 </div>
@@ -9660,7 +9682,7 @@ python<span class="w"> </span>app.py
 <h2 id="14">14. Відкладене питання: пауза, щоб не чекати<a class="anchor-link headerlink" href="#14">¶</a></h2>
 <hr/>
 <p>Головне вміння цієї глави — <strong>поставити функцію на паузу</strong>: генератор зупиняється на <code>yield</code>, пам'ятає всі змінні й місце в коді і продовжує з того самого рядка після <code>next()</code>.</p>
-<p>Нова задача брокера: спитати ціну акції в трьох біржах. Кожна відповідає мережею приблизно за секунду. Якщо питати по черзі, програма три секунди <strong>нічого не робить</strong> — лише чекає.</p>
+<p>Максим підкидає ще одну задачу з брокерського життя: спитати ціну акції на трьох біржах. Кожна відповідає мережею приблизно за секунду. Якщо питати по черзі, програма три секунди <strong>нічого не робить</strong> — лише чекає.</p>
 <p>Пауза вже дає змогу чергувати задачі. Кожен генератор нижче — запит до біржі, а кожен <code>yield</code> — момент «чекаю відповідь»: тут генератор віддає керування, і поки він чекає, працює інший.</p>
 <p><strong>Прогноз:</strong> запит до Біржі А надсилається першим, і вона чекає 2 «секунди», а Біржа Б — одну. Яка біржа першою отримає ціну?</p>
 </div>
@@ -9783,7 +9805,7 @@ python<span class="w"> </span>app.py
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_3">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_3">¶</a></h2>
-<p><strong>1.</strong> Чому <code>f.readlines()</code> на файлі в 5 ГБ може покласти сервер, а <code>for line in f</code> — ні?</p>
+<p><strong>1.</strong> Максим питає: чому <code>f.readlines()</code> на файлі в 5 ГБ може покласти сервер, а <code>for line in f</code> — ні?</p>
 <details><summary>Відповідь</summary><code>readlines()</code> будує список з усіх рядків одразу — весь файл (і ще більше) опиняється в пам'яті. Файловий об'єкт сам є ітератором: <code>for line in f</code> читає по одному рядку, і попередній рядок можна забути.</details>
 <p><strong>2.</strong> Чому рядок, що складає конвеєр <code>enrich_with_total(filter_by_price(filter_by_company(read_ndjson(...))))</code>, не читає з файлу жодного байта?</p>
 <details><summary>Відповідь</summary>Кожна стадія — генераторна функція: виклик лише створює об'єкт-генератор. Читання починається, коли споживач (<code>aggregate</code>, <code>for</code>, <code>list</code>) попросить перший елемент, і тоді один рядок проходить крізь усі стадії.</details>
@@ -9822,6 +9844,17 @@ python<span class="w"> </span>app.py
 <li><a href="https://docs.python.org/3/library/json.html"><code>json</code></a> — <code>json.loads</code> і <code>json.dumps</code>, параметр <code>ensure_ascii</code> для кирилиці.</li>
 <li><a href="https://docs.python.org/3/library/csv.html"><code>csv</code></a> — <code>DictReader</code> і <code>DictWriter</code>, чому файл відкривають з <code>newline=''</code>.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=06dbf4a1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_5">Далі<a class="anchor-link headerlink" href="#_5">¶</a></h2>
+<p>Тренування скінчилося: Анна бачила, як конвеєр з генераторів проходить файл, у кожен момент тримаючи в пам'яті один рядок. Тепер вона повертається до доставки. Кур'єри «Смачно + Таксі» надсилають у диспетчерську події <code>picked</code> і <code>delivered</code>, серед них трапляються биті рядки, а Ірина питає: «Хто з кур'єрів возить найшвидше?» Як зібрати такий звіт із брудного потоку подій і перевірити кожен крок окремо — у розділі <a href="https://nikoriak.dev/python-fundamentals/03_functions/09_iterators_advanced/">«Ітератори й генератори: поглиблено»</a>.</p>
 </div>
 </div>
 </div>

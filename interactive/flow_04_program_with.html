@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Життя блоку with</title>
+<meta name="description" content="Інтерактивна схема: що Python робить з with — __enter__, as, тіло блоку, __exit__(exc_type, exc, tb), придушення або передача винятку; ListTransaction, contextlib.suppress і резерв на складі.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Code and outputs in this flow come from a real run (Python 3.12) of the code from
+   04_program/07_context_managers.
+   ===================================================================== */
+const DATA = {
+  title: `Життя блоку <span class="hl">with</span>`,
+  subtitle: `Що Python робить з <code>with вираз as змінна:</code> — від <code>__enter__</code> до <code>__exit__</code> і далі: транзакція, <code>suppress</code> і замовлення Ірини · <a href="https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/">розділ «Контекстні менеджери»</a>`,
+  canvas: {w: 960, h: 1020},
+  kinds: {
+    you:  {fill: "#fff2e7", stroke: "#f08a45"},
+    step: {fill: "#e9f1ff", stroke: "#4b86f0"},
+    cm:   {fill: "#f2ecff", stroke: "#8b5cf6"},
+    gen:  {fill: "#e3f6f2", stroke: "#14a38b"},
+    res:  {fill: "#fdf4d6", stroke: "#d4ad2e"},
+    ok:   {fill: "#e6f8ee", stroke: "#1f9d55"},
+    err:  {fill: "#ffebee", stroke: "#e5484d"},
+    dec:  {fill: "#fff8db", stroke: "#e0b000"},
+  },
+  colors: {flow: "#2f6df0", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Порядок, у якому Python виконує with"], ["ok", false, "Без винятку або виняток придушено"], ["bad", false, "Виняток"],
+           ["rel", true, "Що менеджер робить з ресурсом; звідки беруться __enter__ і __exit__ у @contextmanager"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Що відбувається між with і наступним рядком?",
+    html: `<p>Замовлення Ірини зарезервувало на складі товари, а оплата впала посередині. Резерв ніхто не зняв. Максим питає Анну: «<code>with</code> закрив файл навіть після винятку. А хто зніме резерв?»</p><p>Натисни на <b>будь-який блок</b>, щоб побачити, що Python робить на цьому кроці і який код за ним стоїть.</p><p>Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі).</p>`,
+    example: `Класи <code>ListTransaction</code>, <code>GroceryList</code>, функції <code>create_grocery_list</code> і <code>dangerous_managed_file</code> — з розділу «Контекстні менеджери». Усі виводи — зі справжнього запуску (Python 3.12).`,
+  },
+  nodes: {
+  code:    {x: 340, y: 16,  w: 240, h: 62, kind: "you",  emoji: "🧑‍💻", title: "Код Анни", sub: "with вираз as змінна:"},
+  expr:    {x: 340, y: 118, w: 240, h: 62, kind: "step", emoji: "🧮", title: "Обчислити вираз", sub: "результат — менеджер контексту"},
+  gen:     {x: 20,  y: 220, w: 230, h: 62, kind: "gen",  emoji: "🔀", title: "@contextmanager", sub: "генератор: до yield і після yield"},
+  enter:   {x: 340, y: 220, w: 240, h: 62, kind: "cm",   emoji: "🚪", title: "__enter__()", sub: "бере ресурс і віддає значення"},
+  res:     {x: 690, y: 220, w: 230, h: 62, kind: "res",  emoji: "📦", title: "Ресурс або стан", sub: "файл, копія списку, резерв"},
+  as:      {x: 340, y: 322, w: 240, h: 62, kind: "step", emoji: "🏷️", title: "as змінна", sub: "= те, що повернув __enter__"},
+  body:    {x: 340, y: 424, w: 240, h: 62, kind: "you",  emoji: "⚙️", title: "Тіло блоку", sub: "твій код з відступом під with"},
+  exc:     {x: 345, y: 526, w: 230, h: 92, kind: "dec",  emoji: "❓", title: "Виняток у тілі?", sub: "блок дійшов до кінця?", diamond: true},
+  exitok:  {x: 20,  y: 660, w: 230, h: 62, kind: "cm",   emoji: "🚪", title: "__exit__ без винятку", sub: "(None, None, None)"},
+  exiterr: {x: 690, y: 660, w: 230, h: 62, kind: "cm",   emoji: "🚪", title: "__exit__ з винятком", sub: "(exc_type, exc, tb)"},
+  ret:     {x: 705, y: 770, w: 200, h: 96, kind: "dec",  emoji: "❓", title: "__exit__ дав True?", sub: "придушити виняток?", diamond: true},
+  after:   {x: 340, y: 936, w: 240, h: 62, kind: "ok",   emoji: "✅", title: "Код після with", sub: "програма йде далі"},
+  prop:    {x: 690, y: 936, w: 230, h: 62, kind: "err",  emoji: "💥", title: "Виняток летить далі", sub: "до зовнішнього except"},
+  },
+  edges: {
+  code_expr:    {from: "code.b", to: "expr.t", kind: "flow"},
+  expr_enter:   {from: "expr.b", to: "enter.t", kind: "flow"},
+  enter_res:    {from: "enter.r", to: "res.l", kind: "rel", label: "захоплює"},
+  gen_enter:    {from: "gen.r", to: "enter.l", kind: "rel", label: "до yield"},
+  gen_exit:     {from: "gen.b", to: "exitok.t", kind: "rel", label: "після yield", lx: 135, ly: 470},
+  enter_as:     {from: "enter.b", to: "as.t", kind: "flow", label: "повертає"},
+  as_body:      {from: "as.b", to: "body.t", kind: "flow"},
+  body_exc:     {from: "body.b", to: "exc.t", kind: "flow"},
+  exc_ok:       {from: "exc.l", to: "exitok.r", kind: "ok", label: "ні", lx: 297, ly: 600},
+  exc_err:      {from: "exc.r", to: "exiterr.l", kind: "bad", label: "так", lx: 632, ly: 600},
+  exiterr_res:  {from: "exiterr.t", to: "res.b", kind: "rel", label: "звільняє", lx: 805, ly: 470},
+  exitok_after: {from: "exitok.b", to: "after.l", kind: "ok", label: "далі"},
+  exiterr_ret:  {from: "exiterr.b", to: "ret.t", kind: "flow"},
+  ret_after:    {from: "ret.l", to: "after.t", kind: "ok", label: "True: придушено"},
+  ret_prop:     {from: "ret.b", to: "prop.t", kind: "bad", label: "False / None"},
+  },
+  info: {
+  code: {badge: "Інструкція with", text: `<p><code>with</code> — інструкція, яка «бере» ресурс на час блоку і гарантовано «віддає» його після. Ресурс — усе, що треба повернути або прибрати: відкритий файл, замок, резерв на складі, тимчасова зміна.</p><p>Об'єкт після <code>with</code> називають <b>менеджером контексту</b>: він знає, як узяти й як віддати.</p>`,
+    code: `with вираз as змінна:\n    тіло блоку\nкод після with`,
+    tip: `<code>as змінна</code> можна не писати, якщо значення з <code>__enter__</code> не потрібне.`},
+  expr: {badge: "Вираз", text: `<p>Спершу Python обчислює вираз після <code>with</code> — наприклад, створює об'єкт <code>ListTransaction(items)</code> або викликає <code>contextlib.suppress(FileNotFoundError)</code>. Результат — менеджер контексту.</p><p>Python не питає, якого він класу (це <b>duck typing</b>): достатньо, щоб у нього були методи <code>__enter__</code> і <code>__exit__</code>.</p>`,
+    code: `cm = create_grocery_list('#42', ['яблука'])\nprint(type(cm).__name__, hasattr(cm, "__enter__"), hasattr(cm, "__exit__"))\n<span class="out">_GeneratorContextManager True True</span>`,
+    tip: `Методи з двома підкресленнями з обох боків (<b>dunder</b>) ти лише визначаєш, а викликає їх Python сам.`},
+  gen: {badge: "Генератор як менеджер", text: `<p>Декоратор <code>@contextmanager</code> з модуля <code>contextlib</code> робить менеджер з функції-генератора:</p><ul><li>код <b>до</b> <code>yield</code> — це <code>__enter__</code>;</li><li>значення з <code>yield</code> — те, що отримає <code>as</code>;</li><li>код <b>після</b> <code>yield</code> — це <code>__exit__</code>.</li></ul><p>Якщо в тілі <code>with</code> стався виняток, Python повертає його в генератор <b>у точку <code>yield</code></b>. Тому <code>yield</code> обгортають <code>try/finally</code>.</p>`,
+    code: `@contextmanager\ndef create_grocery_list(order_id, items):\n    grocery_list = GroceryList(order_id, items)   <span class="cm"># до yield: резерв</span>\n    try:\n        yield grocery_list                        <span class="cm"># → as order</span>\n    finally:\n        if grocery_list.has_reserved_items():     <span class="cm"># після yield: завжди</span>\n            grocery_list.unreserve_items()`,
+    tip: `Без <code>try/finally</code> код після <code>yield</code> при винятку не виконається — так ламається <code>dangerous_managed_file</code> (сценарій ④, останній крок).`},
+  enter: {badge: "Вхід", text: `<p>Python викликає <code>__enter__()</code> менеджера. Тут захоплюють ресурс: відкривають файл, роблять копію списку, резервують товари. Те, що <code>__enter__</code> поверне, отримає змінна після <code>as</code>.</p>`,
+    code: `def __enter__(self):\n    self.workingcopy = list(self.thelist)   <span class="cm"># ListTransaction: робоча копія</span>\n    return self.workingcopy`,
+    tip: `Якщо виняток стався в самому <code>__enter__</code>, <code>__exit__</code> <b>не викличеться</b>: ресурс ще не захоплено, звільняти нічого.`},
+  res: {badge: "Ресурс", text: `<p>Те, про що дбає менеджер. Він бере ресурс у <code>__enter__</code> і повертає (закриває, відкочує, знімає резерв) у <code>__exit__</code>. Твоєму коду в тілі блоку про це пам'ятати не треба.</p>`,
+    code: `<span class="cm"># що бере і що віддає менеджер</span>\nopen(...)               <span class="cm"># відкрити файл      → close()</span>\nListTransaction(items)  <span class="cm"># копія списку       → commit або нічого</span>\ncreate_grocery_list()   <span class="cm"># резерв на складі   → unreserve_items()</span>`,
+    tip: `Наївний код без менеджера тримає прибирання окремим рядком — і виняток може до нього не дійти.`},
+  as: {badge: "as", text: `<p>Значення, яке повернув <code>__enter__</code>, присвоюється змінній після <code>as</code>. Це не обов'язково сам менеджер: <code>ListTransaction</code> віддає копію списку, <code>open</code> — файл, <code>suppress</code> — <code>None</code>.</p>`,
+    code: `with ListTransaction(items) as working:\n    print(working is items)\n<span class="out">False</span>`,
+    tip: `<code>working</code> — копія: тіло блоку змінює її, а не оригінал.`},
+  body: {badge: "Тіло блоку", text: `<p>Виконується твій код з відступом під <code>with</code>. Блок закінчується одним з двох способів: дійшов до кінця (або <code>return</code>, <code>break</code>) — або стався виняток, і решта рядків тіла пропускається.</p>`,
+    code: `with ListTransaction(items) as working:\n    working.append(4)\n    working.append(5)`,
+    tip: `Так чи інакше, на виході з блоку Python викличе <code>__exit__</code>.`},
+  exc: {badge: "Розвилка", text: `<p>Як закінчилося тіло блоку? Від цього залежить, з якими аргументами Python викличе <code>__exit__</code>.</p><ul><li><b>Без винятку</b> — <code>__exit__(None, None, None)</code>.</li><li><b>З винятком</b> — <code>__exit__(exc_type, exc, tb)</code>: клас винятку, сам виняток і трасування.</li></ul>`,
+    code: `<span class="cm"># Python розгортає with приблизно в</span>\ntry:\n    тіло блоку\nexcept:\n    if not cm.__exit__(*sys.exc_info()):\n        raise\nelse:\n    cm.__exit__(None, None, None)`,
+    tip: `<code>__exit__</code> викликається <b>завжди</b>, якщо <code>__enter__</code> завершився успішно.`},
+  exitok: {badge: "Вихід", text: `<p>Винятку не було: усі три аргументи — <code>None</code>. Тут менеджер фіксує результат або просто прибирає: закриває файл, переносить зміни в оригінал (commit).</p><p>Значення, яке <code>__exit__</code> поверне в цьому випадку, Python ігнорує.</p>`,
+    code: `def __exit__(self, exc_type, exc_val, exc_tb):\n    if exc_type is None:\n        self.thelist[:] = self.workingcopy   <span class="cm"># commit: змінити оригінал на місці</span>\n        print('COMMIT: зміни зафіксовано')\n    ...`,
+    tip: `<code>thelist[:] = ...</code> змінює той самий список, на який дивиться код зовні, а не створює новий.`},
+  exiterr: {badge: "Вихід з винятком", text: `<p>Стався виняток. Python <b>ще не</b> передає його далі: спершу викликає <code>__exit__</code> і дає йому все про виняток:</p><ul><li><code>exc_type</code> — клас винятку;</li><li><code>exc</code> (<code>exc_val</code>) — сам виняток з повідомленням;</li><li><code>tb</code> (<code>exc_tb</code>) — трасування, «де саме впало».</li></ul><p>Тут менеджер прибирає: відкочує зміни, знімає резерв, закриває файл.</p>`,
+    lbl: "аргументи __exit__ у ListTransaction з помилкою (справжній вивід)",
+    code: `<span class="out">exc_type = &lt;class 'RuntimeError'&gt;\nexc_val  = RuntimeError('Раптова помилка мережі!')\nexc_tb   = traceback</span>`,
+    tip: `Імена параметрів можуть бути будь-які — важливий порядок: тип, виняток, трасування.`},
+  ret: {badge: "Рішення __exit__", text: `<p>Те, що повертає <code>__exit__</code>, вирішує долю винятку:</p><ul><li><code>True</code> — виняток <b>придушено</b>, програма йде далі з рядка після <code>with</code>;</li><li><code>False</code> або <code>None</code> (нічого не повернув) — виняток <b>летить далі</b>.</li></ul>`,
+    lbl: "ErrorSuppressor з розділу: придушує лише свій тип", code: `def __exit__(self, exc_type, exc_val, exc_tb):\n    if exc_type is None:\n        return False\n    if issubclass(exc_type, self.target):\n        return True    <span class="cm"># ← виняток знищено тут</span>\n    return False       <span class="cm"># інші — летять далі</span>`,
+    tip: `<code>__exit__</code>, що завжди повертає <code>True</code>, — антипатерн «чорна діра»: він ковтає і друкарські помилки, і <code>KeyboardInterrupt</code>.`},
+  after: {badge: "Далі", text: `<p>Python продовжує з першого рядка після блоку <code>with</code>. Ресурс уже звільнено.</p>`,
+    code: `print(f'Після: {items}')\n<span class="out">Після: [1, 2, 3, 4, 5]</span>`,
+    tip: `Сюди веде і шлях без винятку, і шлях, де <code>__exit__</code> придушив виняток.`},
+  prop: {badge: "Виняток іде вище", text: `<p><code>__exit__</code> не придушив виняток — він летить далі по ланцюжку викликів, як будь-який виняток: до найближчого зовнішнього <code>except</code> або, якщо такого немає, зупиняє програму з трасуванням.</p><p>Але ресурс уже звільнено: <code>__exit__</code> відпрацював <b>до</b> того, як виняток вийшов з блоку.</p>`,
+    code: `try:\n    with ListTransaction(items) as working:\n        working.append(4)\n        raise RuntimeError('Раптова помилка мережі!')\nexcept RuntimeError as e:\n    print("зовні:", repr(e))\n<span class="out">ROLLBACK: помилка RuntimeError — оригінал збережено\nзовні: RuntimeError('Раптова помилка мережі!')</span>`,
+    tip: `Спершу друкується <code>ROLLBACK</code> з <code>__exit__</code>, лише потім спрацьовує зовнішній <code>except</code>.`},
+  },
+  scenarios: {
+  commit: {button: "① Транзакція: commit ✅", tone: "ok", name: "ListTransaction без помилки", steps: [
+    {node: "code", title: "Змінити список «все або нічого»", text: `<p>Анна хоче змінювати список так, щоб або застосувались усі зміни, або жодна. Максим питає: «<code>__exit__</code> бачить, чи був виняток. Що корисного можна з цим зробити?»</p>`, code: `items = [1, 2, 3]\nprint(f'До: {items}')\nwith ListTransaction(items) as working:\n    working.append(4)\n    working.append(5)\nprint(f'Після: {items}')`, tip: `<b>Транзакція</b> — зміни, які застосовуються тільки разом.`},
+    {node: "expr", edge: "code_expr", title: "ListTransaction(items)", text: `<p>Python обчислює вираз: створює об'єкт. <code>__init__</code> лише запам'ятовує оригінальний список. Копії ще немає.</p>`, code: `def __init__(self, thelist):\n    self.thelist = thelist   <span class="cm"># оригінал — під захистом</span>`, tip: "@expr"},
+    {node: "enter", edge: ["expr_enter", "enter_res"], also: ["res"], title: "__enter__ робить копію", text: `<p>Ресурс тут — <b>робоча копія</b> списку. Усі зміни підуть у неї, оригінал не чіпаємо.</p>`, code: "@enter", tip: "@enter"},
+    {node: "as", edge: "enter_as", title: "working — це копія", text: `<p><code>__enter__</code> повернув копію, і вона стала змінною <code>working</code>.</p>`, code: "@as", tip: "@as"},
+    {node: "body", edge: "as_body", title: "Тіло змінює копію", text: `<p>Анна додає 4 і 5. Справжній вивід зсередини блоку: копія вже змінилася, оригінал — ні.</p>`, code: `<span class="out">всередині: working = [1, 2, 3, 4, 5] items = [1, 2, 3]</span>`, tip: `Якщо тут щось упаде, оригінал лишиться цілим — це сценарій ②.`},
+    {node: "exc", edge: "body_exc", title: "Винятку немає", text: `<p>Тіло дійшло до кінця. Python викликає <code>__exit__(None, None, None)</code>.</p>`, code: `exc_type, exc_val, exc_tb = None, None, None`, tip: "@exc"},
+    {node: "exitok", edge: "exc_ok", title: "__exit__: COMMIT", text: `<p><code>exc_type is None</code> — значить, усе вдалося. Менеджер переносить зміни з копії в оригінал. Справжній вивід (з друком аргументів):</p>`, code: `<span class="out">exc_type = None\nexc_val  = None\nexc_tb   = None\nCOMMIT: зміни зафіксовано\nповертає False</span>`, tip: `<code>False</code> тут нічого не означає: винятку не було, тож Python це значення ігнорує.`},
+    {node: "after", edge: "exitok_after", title: "Список змінено повністю", text: `<p>Python іде далі. Справжній вивід усього прикладу:</p>`, code: `<span class="out">До: [1, 2, 3]\nCOMMIT: зміни зафіксовано\nПісля: [1, 2, 3, 4, 5]</span>`, tip: `Обидві зміни застосовано разом.`},
+  ]},
+  rollback: {button: "② Транзакція: rollback ❌", tone: "err", name: "ListTransaction з помилкою", steps: [
+    {node: "code", title: "Помилка посередині змін", text: `<p>Той самий код, але після двох <code>append</code> мережа «падає». Зовнішній <code>try</code> — лише щоб потім подивитися на список.</p>`, code: `items = [1, 2, 3]\ntry:\n    with ListTransaction(items) as working:\n        working.append(4)\n        working.append(5)\n        raise RuntimeError('Раптова помилка мережі!')\nexcept RuntimeError as e:\n    print("зовні:", repr(e))\nprint(f'Після: {items}')`, tip: `<code>raise</code> тут імітує збій — так задумано.`},
+    {node: "enter", edge: ["code_expr", "expr_enter", "enter_res"], also: ["expr", "res"], title: "__enter__: робоча копія", text: `<p>Як і в сценарії ①: об'єкт створено, <code>__enter__</code> зробив копію <code>[1, 2, 3]</code>.</p>`, code: "@enter", tip: `Оригінал <code>items</code> поки не змінювався і не зміниться.`},
+    {node: "body", edge: ["enter_as", "as_body"], also: ["as"], title: "append, append, raise", text: `<p>Копія стала <code>[1, 2, 3, 4, 5]</code>, а потім <code>raise RuntimeError</code> перериває тіло блоку.</p>`, code: `working.append(4)\nworking.append(5)\nraise RuntimeError('Раптова помилка мережі!')   <span class="cm">← виняток</span>`, tip: `Рядки тіла після <code>raise</code>, якби вони були, не виконались би.`},
+    {node: "exc", edge: "body_exc", color: "bad", title: "Виняток!", text: `<p>Python не передає виняток одразу назовні. Спершу — <code>__exit__</code> з інформацією про нього.</p>`, code: "@exc", tip: "@exc"},
+    {node: "exiterr", edge: "exc_err", title: "__exit__ отримує виняток", text: `<p>Справжні аргументи і вивід:</p>`, code: `<span class="out">exc_type = &lt;class 'RuntimeError'&gt;\nexc_val  = RuntimeError('Раптова помилка мережі!')\nexc_tb   = traceback\nROLLBACK: помилка RuntimeError — оригінал збережено\nповертає False</span>`, tip: `<code>exc_type.__name__</code> — ім'я класу винятку рядком.`},
+    {node: "res", edge: "exiterr_res", title: "Відкат — це «нічого не робити»", text: `<p>Усі зміни були в копії. Щоб відкотити їх, достатньо <b>не</b> переносити копію в оригінал — вона просто зникне.</p>`, code: `else:\n    print(f'ROLLBACK: помилка {exc_type.__name__} — оригінал збережено')\nreturn False`, tip: `Так само працюють транзакції в базах даних: <code>commit</code> або <code>rollback</code>.`},
+    {node: "ret", edge: "exiterr_ret", title: "Повернув False", text: `<p><code>__exit__</code> повернув <code>False</code>: «прибрав, але виняток не мій — хай летить далі». Збій мережі має побачити той, хто викликав код.</p>`, code: `return False   <span class="cm"># не придушувати</span>`, tip: "@ret"},
+    {node: "prop", edge: "ret_prop", title: "Виняток — назовні, список цілий", text: `<p>Зовнішній <code>except</code> ловить виняток. Справжній вивід:</p>`, code: `<span class="out">ROLLBACK: помилка RuntimeError — оригінал збережено\nзовні: RuntimeError('Раптова помилка мережі!')\nПісля: [1, 2, 3]</span>`, tip: `Без зовнішнього <code>try</code> програма зупинилася б з <code>RuntimeError: Раптова помилка мережі!</code> — але список однаково лишився б <code>[1, 2, 3]</code>.`},
+  ]},
+  suppress: {button: "③ suppress ✅", tone: "ok", name: "contextlib.suppress(FileNotFoundError)", steps: [
+    {node: "code", title: "Видалити файл, якого може не бути", text: `<p>Анна прибирає тимчасовий файл. Його може й не бути — і це нормально. Раніше вона писала <code>try</code> / <code>except FileNotFoundError: pass</code>. Стандартна бібліотека має для цього готовий менеджер.</p>`, code: `import contextlib, os, tempfile\n\nmissing = os.path.join(tempfile.gettempdir(), 'nonexistent_file.txt')\nwith contextlib.suppress(FileNotFoundError):\n    os.remove(missing)\nprint('Файл видалено (або його й не було — нам байдуже)')`, tip: `<code>suppress</code> — «придушити».`},
+    {node: "expr", edge: "code_expr", title: "suppress(FileNotFoundError)", text: `<p>Вираз створює об'єкт класу <code>suppress</code>, який запам'ятовує, <b>які</b> винятки придушувати.</p>`, code: `print(type(contextlib.suppress(FileNotFoundError)).__name__)\n<span class="out">suppress</span>`, tip: `Можна передати кілька типів: <code>suppress(FileNotFoundError, PermissionError)</code>.`},
+    {node: "enter", edge: "expr_enter", title: "__enter__ нічого не захоплює", text: `<p>Ресурсу тут немає: менеджер потрібен лише заради <code>__exit__</code>. <code>__enter__</code> повертає <code>None</code>.</p>`, code: `with contextlib.suppress(FileNotFoundError) as value:\n    print("as ->", value)\n<span class="out">as -> None</span>`, tip: `Тому <code>as</code> з <code>suppress</code> зазвичай не пишуть.`},
+    {node: "body", edge: ["enter_as", "as_body"], also: ["as"], title: "os.remove кидає FileNotFoundError", text: `<p>Файлу немає — <code>os.remove</code> кидає виняток. Без <code>suppress</code> програма зупинилася б:</p>`, code: `<span class="out">без suppress: FileNotFoundError No such file or directory</span>`, tip: `Рядок після <code>os.remove</code> усередині блоку не виконається.`},
+    {node: "exc", edge: "body_exc", color: "bad", title: "Виняток у тілі", text: `<p>Python викликає <code>__exit__</code> з <code>FileNotFoundError</code>.</p>`, code: "@exc", tip: "@exc"},
+    {node: "exiterr", edge: "exc_err", title: "__exit__ перевіряє тип", text: `<p><code>suppress.__exit__</code> перевіряє: чи цей виняток — один з тих, що передали в дужках (або їхній нащадок)? Так.</p>`, code: `<span class="cm"># виклик __exit__ вручну — справжній результат</span>\n<span class="out">__exit__ повертає: True</span>`, tip: `Для іншого типу, наприклад <code>ValueError</code>, справжній результат — <code>False</code>.`},
+    {node: "ret", edge: "exiterr_ret", title: "True — придушено", text: `<p><code>__exit__</code> повернув <code>True</code>: виняток зникає тут, далі не летить.</p>`, code: `return True   <span class="cm"># виняток оброблено</span>`, tip: `Інший виняток в такому блоці пролетить: <code>int("сорок")</code> усередині <code>suppress(FileNotFoundError)</code> дав <code>ValueError пролетів: invalid literal for int() with base 10: 'сорок'</code>.`},
+    {node: "after", edge: "ret_after", title: "Програма йде далі", text: `<p>Виконання продовжується з рядка після <code>with</code>. Справжній вивід:</p>`, code: `<span class="out">Файл видалено (або його й не було — нам байдуже)</span>`, tip: `<code>suppress(Exception)</code> працює, але це та сама «чорна діра»: вказуй лише очікувані типи.`},
+  ]},
+  order: {button: "④ Замовлення Ірини ❌", tone: "err", name: "Резерв на складі: create_grocery_list проти забутого finally", steps: [
+    {node: "code", title: "Резерв, що завис", text: `<p>Спершу — наївний код з трьох викликів. Оплата впала, і до <code>unreserve_items</code> виконання не дійшло. Справжній вивід:</p>`, code: `try:\n    reserve_items('#41', ['яблука', 'молоко', 'хліб'])\n    charge_credit_card('#41')\n    unreserve_items('#41')        <span class="cm"># до цього рядка виконання не дійде</span>\nexcept ConnectionError as e:\n    print(f'  [ПОМИЛКА] {e}')\n<span class="out">  [СКЛАД] Зарезервовано для #41: ['яблука', 'молоко', 'хліб']\n  [ПОМИЛКА] Платіжний шлюз недоступний!\nПісля збою на складі досі зарезервовано: ['яблука', 'молоко', 'хліб']</span>`, tip: `Максим питає: «Як прив'язати зняття резерву до <b>виходу з блоку</b>, а не до того, чи дійде виконання до рядка?»`},
+    {node: "expr", edge: "code_expr", title: "create_grocery_list(...)", text: `<p>Тепер замовлення #42 іде через менеджер. Виклик функції з <code>@contextmanager</code> лише створює менеджер — генератор ще не запущено, нічого не зарезервовано (у справжньому запуску жодного рядка <code>[СКЛАД]</code> на цьому кроці).</p>`, code: `with create_grocery_list('#42', ['яблука', 'молоко', 'хліб']) as order:\n    print('  [ОПЛАТА] Спроба оплати...')\n    raise ConnectionError('Платіжний шлюз недоступний!')`, tip: "@expr"},
+    {node: "enter", edge: ["expr_enter", "gen_enter"], also: ["gen"], title: "__enter__ = код до yield", text: `<p><code>__enter__</code> запускає генератор до <code>yield</code>. <code>GroceryList</code> резервує товари:</p>`, code: `<span class="out">Обробка замовлення #42...\n  [СКЛАД] Зарезервовано: яблука\n  [СКЛАД] Зарезервовано: молоко\n  [СКЛАД] Зарезервовано: хліб</span>`, tip: "@gen"},
+    {node: "res", edge: "enter_res", title: "Товари зайняті", text: `<p>Ресурс — резерв на складі. Поки він висить, ці товари не може купити ніхто інший.</p>`, code: `self._reserved = ['яблука', 'молоко', 'хліб']`, tip: `Це те, що треба гарантовано звільнити, якщо замовлення не відбудеться.`},
+    {node: "as", edge: "enter_as", title: "order = grocery_list", text: `<p>Значення з <code>yield grocery_list</code> стає змінною <code>order</code>.</p>`, code: `<span class="out">  order: GroceryList ['яблука', 'молоко', 'хліб']</span>`, tip: `Генератор «заморожений» у точці <code>yield</code> і чекає кінця блоку.`},
+    {node: "body", edge: "as_body", title: "Оплата падає", text: `<p>Тіло блоку пробує оплатити — і шлюз недоступний.</p>`, code: `<span class="out">  [ОПЛАТА] Спроба оплати...</span>\nraise ConnectionError('Платіжний шлюз недоступний!')   <span class="cm">← виняток</span>`, tip: `Та сама поломка, що й у наївному коді.`},
+    {node: "exc", edge: "body_exc", color: "bad", title: "Виняток у тілі", text: `<p>Python викликає <code>__exit__</code> менеджера з <code>ConnectionError</code>.</p>`, code: "@exc", tip: "@exc"},
+    {node: "exiterr", edge: "exc_err", also: ["gen"], title: "Виняток — назад у yield", text: `<p><code>__exit__</code> від <code>@contextmanager</code> повертає виняток у генератор, у точку <code>yield</code>. Звідти він проходить через <code>finally</code> — і код прибирання виконується:</p>`, code: `<span class="out">  [СКЛАД] Знімаємо резерв для замовлення #42</span>`, tip: `<code>finally</code> виконується за будь-якого виходу з <code>try</code> — і після винятку теж.`},
+    {node: "res", edge: "exiterr_res", color: "ok", title: "Резерв знято", text: `<p>Склад вільний ще до того, як виняток вийшов з блоку.</p>`, code: `print('  резерв після with:', order._reserved)\n<span class="out">  резерв після with: []</span>`, tip: `Порівняй з першим кроком: там резерв лишився.`},
+    {node: "ret", edge: "exiterr_ret", title: "Генератор не ковтає виняток", text: `<p>У генераторі немає <code>except</code>, тож виняток виходить з нього, і <code>__exit__</code> повертає <code>False</code> — перевірено викликом вручну:</p>`, code: `<span class="out">finally після yield\n__exit__ повертає: False</span>`, tip: `Менеджер прибрав, але про збій оплати мають дізнатися вище.`},
+    {node: "prop", edge: "ret_prop", title: "Ірина дізнається про збій", text: `<p>Зовнішній <code>except</code> ловить виняток. Справжній вивід усього прикладу:</p>`, code: `<span class="out">Обробка замовлення #42...\n  [СКЛАД] Зарезервовано: яблука\n  [СКЛАД] Зарезервовано: молоко\n  [СКЛАД] Зарезервовано: хліб\n  [ОПЛАТА] Спроба оплати...\n  [СКЛАД] Знімаємо резерв для замовлення #42\n  [ПОМИЛКА] Платіжний шлюз недоступний!\nРезервування скасовано автоматично — склад вільний!</span>`, tip: `Зняття резерву надруковано <b>перед</b> <code>[ПОМИЛКА]</code>: прибирання сталося раніше, ніж виняток дійшов до <code>except</code>.`},
+    {node: "gen", edge: "gen_exit", color: "bad", title: "А якщо забути try/finally?", text: `<p><code>dangerous_managed_file</code> — той самий шаблон, але <code>yield</code> без <code>try/finally</code>. Виняток повертається в точку <code>yield</code> і одразу летить далі: <code>f.close()</code> після <code>yield</code> не виконується. Справжній вивід:</p>`, code: `@contextmanager\ndef dangerous_managed_file(name):\n    f = open(name, 'w', encoding='utf-8')\n    yield f\n    f.close()          <span class="cm"># при винятку не виконається</span>\n\n<span class="out">Помилка: Симуляція збою диска!\nФайл закрито? False</span>`, tip: `<code>with</code> гарантує лише виклик <code>__exit__</code>. Що він зробить, вирішує автор менеджера — тому в <code>@contextmanager</code> завжди <code>try/finally</code>.`},
+  ]},
+  },
+};
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const dot = spec.indexOf("."), id = spec.slice(0, dot), rest = spec.slice(dot + 1);   // "node.side@.3": split at the first dot only
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>
+<!-- postbuild_links -->

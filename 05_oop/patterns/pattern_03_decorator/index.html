@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -7974,6 +7974,7 @@
 <p><strong>Рівень:</strong> Beginner → Intermediate
 <strong>Розділ:</strong> <a href="../../../03_functions/04_first_class_functions/">Функції як об'єкти першого класу</a> · <strong>Інтерактивна версія:</strong> <a href="../../../interactive/pattern_03_decorator.html">pattern_03_decorator.html</a></p>
 </blockquote>
+<p>У сервісі «Смачно + Таксі» скасувати замовлення може лише адміністратор. Анна дописувала перевірку прав на початок кожної функції, поки Максим не показав, як обгорнути функцію ззовні. Приклад нижче — абстрактна система з ролями, щоб видно було саму ідею декоратора.</p>
 <hr />
 <blockquote>
 <p>🧭 <strong>Цей файл — не визначення. Це подорож.</strong>
@@ -8228,15 +8229,20 @@
 <hr />
 <h2 id="-діаграма-структура-декоратора">📐 Діаграма: Структура декоратора<a class="headerlink" href="#-діаграма-структура-декоратора" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
-    Call["📞 delete_user()"] --&gt; Wrapper["🔲 wrapper()\n@requires_admin"]
-    Wrapper --&gt;|"role == admin ✅"| Original["🎯 Оригінальна функція\ndelete_user()"]
+    Call["📞 delete_user()"] --&gt; Wrapper["🔲 wrapper()&lt;br&gt;@requires_admin"]
+    Wrapper --&gt;|"role == admin ✅"| Original["🎯 Оригінальна функція&lt;br&gt;delete_user()"]
     Wrapper --&gt;|"role != admin ❌"| Error["🚫 PermissionError"]
     Original --&gt; Result["📤 Результат"]
 
-    style Wrapper fill:#2c3e50,color:#fff
-    style Original fill:#e74c3c,color:#fff
-    style Error fill:#c0392b,color:#fff
-    style Result fill:#27ae60,color:#fff</code></pre>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Wrapper step
+    class Original warning
+    class Error error
+    class Result success</code></pre>
 <hr />
 <h2 id="-діаграма--як-скорочення">📐 Діаграма: <code>@</code> як скорочення<a class="headerlink" href="#-діаграма--як-скорочення" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
@@ -8247,7 +8253,7 @@
     end
 
     subgraph "З @ (те саме!)"
-        B1["@requires_admin\ndef delete_user(): ..."]
+        B1["@requires_admin&lt;br&gt;def delete_user(): ..."]
     end
 
     A2 -.-&gt;|"еквівалентно"| B1</code></pre>
@@ -8255,19 +8261,22 @@
 <h2 id="-діаграма-стек-декораторів--middleware">📐 Діаграма: Стек декораторів — middleware<a class="headerlink" href="#-діаграма-стек-декораторів--middleware" title="Permanent link">&para;</a></h2>
 <p>Декоратори можна <strong>ставити один на одного</strong>. Запит проходить через усі шари:</p>
 <pre class="mermaid"><code>flowchart TD
-    Input["📨 Виклик"] --&gt; D3["🔲 @log_action\n(3-й шар — зовнішній)"]
-    D3 --&gt; D2["🔲 @requires_admin\n(2-й шар)"]
-    D2 --&gt; D1["🔲 @validate_type\n(1-й шар)"]
-    D1 --&gt; Core["🎯 process_payment()\n(бізнес-логіка — чиста!)"]
+    Input["📨 Виклик"] --&gt; D3["🔲 @log_action&lt;br&gt;(3-й шар — зовнішній)"]
+    D3 --&gt; D2["🔲 @requires_admin&lt;br&gt;(2-й шар)"]
+    D2 --&gt; D1["🔲 @validate_type&lt;br&gt;(1-й шар)"]
+    D1 --&gt; Core["🎯 process_payment()&lt;br&gt;(бізнес-логіка — чиста!)"]
     Core --&gt; D1b["↩ validate_type"]
     D1b --&gt; D2b["↩ requires_admin"]
     D2b --&gt; D3b["↩ log_action"]
     D3b --&gt; Output["📤 Результат"]
 
-    style Core fill:#e74c3c,color:#fff
-    style D1 fill:#2c3e50,color:#fff
-    style D2 fill:#34495e,color:#fff
-    style D3 fill:#4a6278,color:#fff</code></pre>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Core warning
+    class D1,D2,D3 step</code></pre>
 <blockquote>
 <p>Декоратори застосовуються <strong>знизу вгору</strong>: спочатку <code>@validate_type</code>, потім <code>@requires_admin</code>, потім <code>@log_action</code>.</p>
 </blockquote>

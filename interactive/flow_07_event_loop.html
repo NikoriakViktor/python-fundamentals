@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Акція о дев'ятій: цикл подій</title>
+<meta name="description" content="Інтерактивна схема asyncio: корутина, Task, черга готових, цикл подій, таймери, epoll, to_thread і пул процесів; gather, time.sleep, Semaphore і run_in_executor крок за кроком.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Outputs in this flow come from the saved outputs of the chapters 01_concurrency_intro and 06_asyncio and from
+   fresh runs of the same functions (Linux, Python 3.12, asyncio.run); the traces of time.sleep, Semaphore(2)
+   and run_in_executor were made for this flow. Local paths in Task reprs are shortened to «…».
+   ===================================================================== */
+const DATA = {
+  title: `Акція о дев'ятій: <span class="hl">цикл подій</span>`,
+  subtitle: `Анна, asyncio і тисяча клієнтів: корутини, Task, черга готових, таймери, epoll, to_thread і пул процесів · <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/06_asyncio/">розділ у книзі «Основи Python»</a>`,
+  canvas: {w: 960, h: 700},
+  kinds: {
+    you:   {fill: "#fff2e7", stroke: "#f08a45"},
+    task:  {fill: "#e9f1ff", stroke: "#4b86f0"},
+    queue: {fill: "#eceeff", stroke: "#5b63d6"},
+    loop:  {fill: "#f2ecff", stroke: "#8b5cf6"},
+    os:    {fill: "#e4f6fb", stroke: "#1f9fbf"},
+    pool:  {fill: "#e3f6f2", stroke: "#14a38b"},
+    out:   {fill: "#e6f8ee", stroke: "#1f9d55"},
+    err:   {fill: "#ffebee", stroke: "#e5484d"},
+  },
+  colors: {flow: "#2f6df0", wait: "#d97706", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Цикл подій веде задачу"], ["wait", false, "Задача чекає — цикл вільний"], ["ok", false, "Задача знову готова / результат"],
+           ["bad", false, "Блокування: цикл стоїть"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Як один потік обслужить тисячу клієнтів?",
+    html: `<p>Ірина запускає акцію «Кава за пів ціни до обіду». О дев'ятій тисяча клієнтів одночасно відкривають застосунок, і запит кожного пів секунди чекає на базу чи мережу. Процесор майже нічого не робить.</p><p>Тут видно, як <b>цикл подій</b> asyncio в одному потоці перемикається між задачами. Натисни на <b>будь-який блок</b>, щоб дізнатися, що це таке.</p><p>Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі).</p>`,
+    example: `Корутини з розділу: <code>check_restaurant_async</code>, <code>check_traced</code>, <code>check_limited</code>, <code>district_stats_async</code>. Час — зі збережених виводів розділів і з повторних запусків того самого коду (Linux, Python 3.12). У тебе числа будуть трохи іншими.`,
+  },
+  nodes: {
+  coro:   {x: 320, y: 16,  w: 280, h: 62, kind: "you",   emoji: "🧑‍💻", title: "Корутина", sub: "async def … await …"},
+  task:   {x: 320, y: 130, w: 280, h: 62, kind: "task",  emoji: "📌", title: "Task", sub: "корутина під керуванням циклу"},
+  ready:  {x: 320, y: 250, w: 280, h: 62, kind: "queue", emoji: "📥", title: "Черга готових", sub: "задачі, які можна продовжити"},
+  loop:   {x: 295, y: 370, w: 330, h: 70, kind: "loop",  emoji: "🔁", title: "Цикл подій (event loop)", sub: "один потік: бере задачу<br>і веде її до наступного await"},
+  timer:  {x: 30,  y: 370, w: 250, h: 62, kind: "os",    emoji: "⏰", title: "Таймери", sub: "asyncio.sleep: «розбуди о 0,30 с»"},
+  sel:    {x: 30,  y: 500, w: 250, h: 62, kind: "os",    emoji: "📡", title: "Селектор (epoll)", sub: "ОС: які з'єднання готові?"},
+  thr:    {x: 690, y: 370, w: 240, h: 62, kind: "pool",  emoji: "🧵", title: "asyncio.to_thread", sub: "пул потоків для блокуючого коду"},
+  proc:   {x: 690, y: 500, w: 240, h: 62, kind: "pool",  emoji: "🏭", title: "Пул процесів", sub: "run_in_executor: інші ядра"},
+  result: {x: 360, y: 620, w: 200, h: 62, kind: "out",   emoji: "📋", title: "Результат gather", sub: "у порядку аргументів"},
+  block:  {x: 690, y: 620, w: 240, h: 62, kind: "err",   emoji: "🧊", title: "Потік заблоковано", sub: "time.sleep / обчислення без await"},
+  },
+  edges: {
+  coro_task:   {from: "coro.b",    to: "task.t",   kind: "flow", label: "gather / create_task"},
+  task_ready:  {from: "task.b",    to: "ready.t",  kind: "flow", label: "запланувати"},
+  ready_loop:  {from: "ready.b",   to: "loop.t",   kind: "flow", label: "бере наступну"},
+  loop_timer:  {from: "loop.l@.3", to: "timer.r@.339", kind: "wait", label: "await sleep", lx: 288, ly: 360},
+  timer_ready: {from: "timer.t",   to: "ready.l@.75", kind: "ok", label: "час вийшов", lx: 165, ly: 335},
+  loop_sel:    {from: "loop.b@.2", to: "sel.r",    kind: "wait", label: "await мережа", lx: 330, ly: 531},
+  sel_ready:   {from: "sel.l",     to: "ready.l@.25", kind: "ok", via: [[14, 531], [14, 265.5]], label: "дані прийшли", lx: 175, ly: 265.5},
+  loop_thr:    {from: "loop.r@.3", to: "thr.l@.339", kind: "wait", label: "to_thread", lx: 657, ly: 360},
+  thr_ready:   {from: "thr.t",     to: "ready.r@.75", kind: "ok", label: "готово", lx: 810, ly: 335},
+  loop_proc:   {from: "loop.r@.8", to: "proc.l",   kind: "wait", label: "run_in_executor", lx: 672, ly: 485},
+  proc_ready:  {from: "proc.r",    to: "ready.r@.25", kind: "ok", via: [[946, 531], [946, 265.5]], label: "результат", lx: 780, ly: 265.5},
+  loop_res:    {from: "loop.b",    to: "result.t@.5", kind: "ok", label: "усі готові", lx: 460, ly: 585},
+  loop_block:  {from: "loop.b@.85", to: "block.l", kind: "bad", label: "без await", lx: 576, ly: 600},
+  },
+  info: {
+  coro: {badge: "Код Анни", text: `<p><code>async def</code> створює <b>корутину</b> — функцію, яка вміє ставати на паузу. Виклик не виконує тіло, а повертає об'єкт, як генераторна функція.</p><p>У тілі <code>await</code> означає: «тут я чекаю — цикле, займися поки іншими». Після очікування корутина продовжує рівно з того рядка.</p>`,
+    lbl: "приклад 4.1 розділу — збережений вивід",
+    code: `async def check_restaurant_async(name):\n    await asyncio.sleep(0.5)      <span class="cm"># чекаємо, але не блокуємо інших</span>\n    return f"{name}: відкрито"\n\ncoro = check_restaurant_async("Борщ і Ко")\nprint(type(coro).__name__)\n<span class="out">coroutine</span>`,
+    tip: `У Jupyter цикл подій уже працює — пиши <code>await main()</code>. У <code>.py</code>-файлі — <code>asyncio.run(main())</code>.`},
+  task: {badge: "Задача", text: `<p><b>Task</b> — корутина, яку взяв під керування цикл подій. <code>asyncio.gather</code> загортає кожну корутину в Task; <code>asyncio.create_task</code> робить це явно й одразу повертає задачу.</p><p>Task пам'ятає, де корутина зупинилась і на що чекає. Коли очікування скінчилось, вона знову стає в чергу готових.</p>`,
+    lbl: "справжній запуск: одна задача до і після першого await (шлях скорочено)",
+    code: `task = asyncio.create_task(check("Борщ і Ко"))\n<span class="out">&lt;Task pending name='Task-2' coro=&lt;…check() running at …:6&gt;&gt;</span>\nawait asyncio.sleep(0)\n<span class="out">&lt;Task pending … wait_for=&lt;Future pending cb=[Task.task_wakeup()]&gt;&gt;</span>\nprint(await task)\n<span class="out">Борщ і Ко: відкрито</span>`,
+    tip: `Корутина без <code>await</code>, <code>gather</code> чи <code>create_task</code> так і не виконається — Python попередить <code>RuntimeWarning: coroutine … was never awaited</code>.`},
+  ready: {badge: "Черга", text: `<p><b>Черга готових</b> — список задач, які можна продовжити просто зараз: щойно створені або ті, чиє очікування скінчилось.</p><p>Цикл подій бере їх по одній. Задача, яка чекає (таймер, мережа, семафор), у цій черзі <b>не стоїть</b> — вона «запаркована» і процесора не займає.</p>`,
+    code: `<span class="cm"># псевдокод циклу подій</span>\nwhile True:\n    for task in ready_queue:\n        task.step()                <span class="cm"># виконати до await</span>\n    ready = selector.select(timeout=next_timer)\n    <span class="cm"># готові сокети і таймери → знову в ready_queue</span>`,
+    tip: `Тому тисяча задач, що чекають, нічого не коштує: черга порожня, цикл спить в ОС.`},
+  loop: {badge: "Диспетчер", text: `<p><b>Цикл подій</b> (event loop) — диспетчер, що працює в <b>одному потоці</b>. Він бере задачу з черги готових і виконує її <b>до найближчого <code>await</code></b>. Там задача сама віддає керування — і цикл бере наступну.</p><p>Це <b>кооперативна</b> багатозадачність: перемикання лише там, де написано <code>await</code>. Ніхто не перериває задачу силоміць.</p>`,
+    lbl: "справжній запуск на Linux",
+    code: `loop = asyncio.get_running_loop()\nprint(type(loop).__name__, type(loop._selector).__name__)\n<span class="out">_UnixSelectorEventLoop EpollSelector</span>\nprint(threading.current_thread().name)\n<span class="out">MainThread</span>`,
+    tip: `Звідси головне правило asyncio: усередині <code>async def</code> не можна довго працювати без <code>await</code> — увесь цикл стоятиме.`},
+  timer: {badge: "Таймери", text: `<p><code>await asyncio.sleep(0.3)</code> не спить. Він ставить <b>таймер</b> «розбуди цю задачу через 0,3 с» і віддає керування циклу.</p><p>Коли час вийшов, цикл кладе задачу назад у чергу готових.</p>`,
+    code: `await asyncio.sleep(0.3)   <span class="cm"># ✅ паркує задачу, цикл вільний</span>\ntime.sleep(0.3)            <span class="cm"># ❌ зупиняє весь потік</span>`,
+    tip: `Найближчий таймер підказує циклу, скільки можна спати в ОС, якщо інших подій немає.`},
+  sel: {badge: "ОС", text: `<p>Справжні запити (до бази, API ресторану) — це <b>з'єднання</b> (сокети). Цикл реєструє їх у <b>селекторі</b> ОС — на Linux це <code>epoll</code>, на macOS <code>kqueue</code>, на Windows — IOCP.</p><p>Коли готових задач немає, цикл робить один системний виклик: «розбуди мене, коли в будь-якому з цих з'єднань будуть дані або спрацює таймер». ОС повертає <b>лише готові</b> з'єднання.</p>`,
+    code: `<span class="cm">1. виконати всі готові задачі до await\n2. epoll_wait(…, timeout=до найближчого таймера)\n3. ОС повертає готові сокети\n4. їхні задачі → у чергу готових</span>`,
+    tip: `Поки цикл у <code>epoll_wait</code>, процесор вільний. Тисяча з'єднань, що чекають, — це тисяча рядків у таблиці ОС, а не тисяча потоків.`},
+  thr: {badge: "Пул потоків", text: `<p>Буває, що блокуючу функцію переписати не можна: стара бібліотека, <code>requests.get</code>, синхронний драйвер бази. <code>await asyncio.to_thread(f, …)</code> виконує її в <b>окремому потоці</b>, а корутина чекає результат, не блокуючи цикл.</p>`,
+    lbl: "приклад 5.1 розділу і справжній запуск",
+    code: `async def check_all_blocking(names):\n    return await asyncio.gather(*(asyncio.to_thread(check_restaurant, n) for n in names))\n<span class="out">Борщ і Ко: відкрито | 0.5 с</span>\n\nawait asyncio.to_thread(lambda: threading.current_thread().name)\n<span class="out">asyncio_0</span>`,
+    tip: `Типовий розмір цього пулу — <code>min(32, ядра + 4)</code>. І це потоки: на обчисленнях вони впираються в той самий GIL.`},
+  proc: {badge: "Пул процесів", text: `<p>Для <b>обчислень</b> на чистому Python ні <code>await</code>, ні <code>to_thread</code> не допоможуть. Їх відправляють у <b>пул процесів</b> через <code>loop.run_in_executor(pool, f, …)</code>: він повертає очікуваний об'єкт, і корутина чекає його, як мережу.</p><p>Процеси рахують на інших ядрах, кожен зі своїм GIL, а цикл подій тим часом обслуговує клієнтів.</p>`,
+    lbl: "приклад 5.2 розділу",
+    code: `async def district_stats_async(limits):\n    loop = asyncio.get_running_loop()\n    with ProcessPoolExecutor(max_workers=4) as pool:\n        jobs = [loop.run_in_executor(pool, district_stats.count_primes, n) for n in limits]\n        return await asyncio.gather(*jobs)`,
+    tip: `Аргументи й результати їдуть через <code>pickle</code> — як у схемі «Чекає чи рахує».`},
+  result: {badge: "Результат", text: `<p><code>await asyncio.gather(…)</code> чекає, поки скінчаться <b>всі</b> задачі, і повертає результати <b>в порядку аргументів</b> — як <code>pool.map</code>. Загальний час — найдовше очікування, а не сума.</p>`,
+    lbl: "приклад 4.4 розділу — збережений вивід",
+    code: `statuses = await check_all_async(RESTAURANTS)\n<span class="out">['Борщ і Ко: відкрито', 'Піца Поділ: відкрито', 'Суші Оболонь: відкрито', 'Вареники 24/7: відкрито', 'Шаурма Центр: відкрито']\n0.5 с</span>`,
+    tip: `Перша версія Анни з <code>await</code> у циклі <code>for</code> і без <code>gather</code> займала 2,5 с: кожен <code>await</code> чекав свій ресторан до кінця.`},
+  block: {badge: "Помилка", text: `<p>Якщо корутина робить щось довге <b>без <code>await</code></b> — <code>time.sleep</code>, синхронний запит, важкий цикл, — потік зайнятий нею. А потік у циклу подій один: таймери не спрацьовують, нові клієнти не обслуговуються, готові задачі стоять у черзі.</p>`,
+    lbl: "приклад 4.6 розділу — збережений вивід",
+    code: `async def check_blocking_inside(name):\n    time.sleep(0.5)   <span class="cm"># ❌ блокує цикл подій</span>\n    return f"{name}: відкрито"\n<span class="out">check_blocking_inside  2.5 с\ncheck_fixed            0.5 с</span>`,
+    tip: `Помилки немає — лише тиша й повільність. Режим налагодження <code>asyncio.run(main(), debug=True)</code> попереджає про задачі, що надовго тримають цикл.`},
+  },
+  scenarios: {
+  gather: {button: "① gather трьох ресторанів ✅", tone: "ok", name: "gather: три ресторани в одному потоці", steps: [
+    {node: "coro", title: "Корутина з журналом", text: `<p>Анна хоче побачити, де саме цикл перемикається. Кожен ресторан друкує час «пішов чекати» (→) і «відповів» (←). Затримки різні: Борщ — 0,3 с, Піца — 0,1 с, Суші — 0,2 с.</p>`, code: `async def check_traced(name, delay, start):\n    print(f"{time.perf_counter() - start:.2f} с  → {name} чекає {delay} с")\n    await asyncio.sleep(delay)\n    print(f"{time.perf_counter() - start:.2f} с  ← {name} відповів")\n    return name`, tip: `🤔 Як думаєш: у якому порядку прийдуть відповіді і що поверне <code>gather</code>?`},
+    {node: "task", edge: "coro_task", title: "gather робить три Task", text: `<p><code>gather</code> загортає три корутини в задачі й ставить їх у розклад. Тіла ще не виконувались.</p>`, code: `order = await asyncio.gather(\n    check_traced("Борщ і Ко", 0.3, start),\n    check_traced("Піца Поділ", 0.1, start),\n    check_traced("Суші Оболонь", 0.2, start),\n)`, tip: `Сама корутина, що викликала <code>gather</code>, теж стає на паузу — до кінця всіх трьох.`},
+    {node: "ready", edge: "task_ready", title: "Три задачі в черзі готових", text: `<p>Черга: Борщ, Піца, Суші — у порядку аргументів.</p>`, code: `<span class="cm">ready_queue: [Борщ і Ко, Піца Поділ, Суші Оболонь]</span>`, tip: `Задачі в черзі ще не почали працювати — вони лише готові.`},
+    {node: "loop", edge: "ready_loop", title: "Борщ: до першого await", text: `<p>Цикл бере Борщ і виконує його рядки: друкує «→» і доходить до <code>await asyncio.sleep(0.3)</code>.</p>`, code: `<span class="out">0.00 с  → Борщ і Ко чекає 0.3 с</span>`, tip: `Тут немає паралелізму: у кожну мить працює лише одна задача.`},
+    {node: "timer", edge: "loop_timer", title: "Паркуємо на таймері", text: `<p><code>await asyncio.sleep</code> ставить таймер і віддає керування. Цикл бере Піцу, потім Суші — і ті так само паркуються. Усе за частки мілісекунди.</p>`, lbl: "справжній запуск", code: `<span class="out">0.00 с  → Борщ і Ко чекає 0.3 с\n0.00 с  → Піца Поділ чекає 0.1 с\n0.00 с  → Суші Оболонь чекає 0.2 с</span>`, tip: `Таймери: Піца о 0,10, Суші о 0,20, Борщ о 0,30.`},
+    {node: "sel", title: "Готових немає — цикл спить в ОС", text: `<p>Черга порожня. Цикл робить системний виклик <code>epoll_wait</code> з тайм-аутом до найближчого таймера — 0,10 с. Процесор вільний.</p>`, code: "@sel", tip: `Справжні мережеві з'єднання розбудили б цикл через цей самий виклик.`},
+    {node: "ready", edge: "timer_ready", title: "0,10 с: Піца знову готова", text: `<p>Таймер Піци спрацював — задача повертається в чергу готових.</p>`, code: `<span class="cm">ready_queue: [Піца Поділ]</span>`, tip: `Порядок пробудження — за часом очікування, а не за порядком запуску.`},
+    {node: "loop", edge: "ready_loop", title: "Продовжуємо з місця паузи", text: `<p>Цикл відновлює Піцу <b>одразу після</b> її <code>await</code>: друк «←» і <code>return</code>. Далі так само Суші о 0,20 і Борщ о 0,30.</p>`, lbl: "справжній запуск, продовження", code: `<span class="out">0.10 с  ← Піца Поділ відповів\n0.20 с  ← Суші Оболонь відповів\n0.30 с  ← Борщ і Ко відповів</span>`, tip: `Усі змінні корутини (<code>name</code>, <code>delay</code>, <code>start</code>) пережили паузу — Task зберігає її кадр.`},
+    {node: "result", edge: "loop_res", title: "0,3 с, а не 0,6 с", text: `<p>Загальний час — найдовше очікування (0,3 с), а не сума (0,6 с). <code>gather</code> повертає результати в порядку аргументів.</p>`, lbl: "приклад 4.3 розділу — збережений вивід", code: `print("gather повернув у порядку запуску:", order)\n<span class="out">gather повернув у порядку запуску: ['Борщ і Ко', 'Піца Поділ', 'Суші Оболонь']</span>`, tip: `Відповідь Ірині: тисяча клієнтів, що чекають, займе приблизно одне очікування — в одному потоці.`},
+  ]},
+  frozen: {button: "② time.sleep у корутині ❌", tone: "err", name: "time.sleep заморожує цикл", steps: [
+    {node: "coro", title: "Один рядок інакше", text: `<p>Анна поспішає й пише в корутині звичний <code>time.sleep</code> замість <code>await asyncio.sleep</code>. Помилки Python не покаже.</p>`, code: `async def check_traced_blocking(name, delay, start):\n    print(f"… → {name} спить {delay} с (time.sleep)")\n    time.sleep(delay)          <span class="cm"># ❌ без await</span>\n    print(f"… ← {name} відповів")\n    return name`, tip: `🤔 Як думаєш: скільки займе <code>gather</code> тих самих трьох ресторанів (0,3 + 0,1 + 0,2)?`},
+    {node: "ready", edge: ["coro_task", "task_ready"], also: ["task"], title: "Три задачі в черзі — як і раніше", text: `<p><code>gather</code> робить три Task і ставить їх у чергу. Поки що все так само, як у сценарії ①.</p>`, code: `<span class="cm">ready_queue: [Борщ і Ко, Піца Поділ, Суші Оболонь]</span>`, tip: `<code>gather</code> нічого не розпаралелює: він лише дає задачам по черзі працювати між <code>await</code>.`},
+    {node: "loop", edge: "ready_loop", title: "Борщ: time.sleep(0.3)", text: `<p>Цикл бере Борщ. Той доходить до <code>time.sleep</code> — і це не <code>await</code>: керування циклу ніхто не повертає.</p>`, code: `<span class="out">0.00 с  → Борщ і Ко спить 0.3 с (time.sleep)</span>`, tip: `<code>time.sleep</code> зупиняє <b>потік</b>, а не лише задачу. А потік у циклу один.`},
+    {node: "block", edge: "loop_block", title: "Цикл стоїть 0,3 с", text: `<p>Потік заблоковано в ОС. Цикл подій не може ні взяти наступну задачу, ні перевірити таймери, ні відповісти новим клієнтам.</p>`, code: "@block", tip: `На сервері це означає: поки один запит «спить», тисяча інших клієнтів бачать завислий застосунок.`},
+    {node: "ready", title: "Піца і Суші стоять у черзі", text: `<p>Піца й Суші готові почати, але їх нікому взяти: цикл зайнятий Борщем. Вони не чекають мережу — вони чекають на цикл.</p>`, code: `<span class="cm">ready_queue: [Піца Поділ, Суші Оболонь]   ← ніхто не бере</span>`, tip: `Це головна різниця між «задача чекає» (цикл вільний) і «задача блокує» (цикл стоїть).`},
+    {node: "loop", edge: "ready_loop", color: "bad", title: "По черзі: 0,6 с замість 0,3", text: `<p>Справжній вивід: кожна наступна починає лише після того, як скінчилась попередня. Разом — сума затримок.</p>`, lbl: "справжній запуск", code: `<span class="out">0.00 с  → Борщ і Ко спить 0.3 с (time.sleep)\n0.30 с  ← Борщ і Ко відповів\n0.30 с  → Піца Поділ спить 0.1 с (time.sleep)\n0.40 с  ← Піца Поділ відповів\n0.40 с  → Суші Оболонь спить 0.2 с (time.sleep)\n0.60 с  ← Суші Оболонь відповів\nразом: 0.60 с</span>`, tip: `На п'яти ресторанах по 0,5 с розділ показує 2,5 с проти 0,5 с.`},
+    {node: "block", edge: "loop_block", title: "Ping мовчить", text: `<p>У розділі «asyncio» те саме видно на фоновій перевірці <code>health_ping</code>: поки <code>background_task</code> спить через <code>time.sleep(1.5)</code>, жодного «Ping» немає — усі чотири виходять потім поспіль.</p>`, lbl: "приклад 2 розділу «asyncio» — збережений вивід", code: `<span class="out">Запускаємо gather()...\n[TASK] Started\n[TASK] Finished\n[PING] Ping #1!\n[PING] Ping #2!\n[PING] Ping #3!\n[PING] Ping #4!\nЗавершено</span>`, tip: `З <code>await asyncio.sleep(1.5)</code> «Ping» і «Task» перемежовуються.`},
+    {node: "thr", edge: "loop_thr", color: "ok", title: "Як виправити", text: `<p>Якщо можна — заміни на <code>await</code>-версію: <code>asyncio.sleep</code>, <code>httpx.AsyncClient</code>, асинхронний драйвер бази. Якщо блокуючу функцію переписати не можна — віддай її в потік через <code>asyncio.to_thread</code>.</p>`, lbl: "@thr", code: "@thr", tip: `Правило: в <code>async def</code> — лише очікування через <code>await</code>.`},
+  ]},
+  sem: {button: "③ Semaphore(2): три хвилі", tone: "ok", name: "Semaphore(2): не більше двох запитів", steps: [
+    {node: "coro", title: "Не завалити сервер ресторану", text: `<p>Максим питає: «А сервер ресторану витримає, якщо ти постукаєш до нього п'ять тисяч разів за мить?» <code>gather</code> запускає все одразу. <b>Семафор</b> — лічильник місць: <code>async with semaphore:</code> пускає всередину не більше <code>limit</code> задач.</p>`, code: `async def check_limited(names, limit):\n    semaphore = asyncio.Semaphore(limit)\n\n    async def one(name):\n        async with semaphore:                <span class="cm"># чекаємо вільне місце</span>\n            return await check_counted(name)\n\n    return await asyncio.gather(*(one(n) for n in names))`, tip: `🤔 Як думаєш: 5 ресторанів по 0,5 с, межа — 2. Скільки часу?`},
+    {node: "ready", edge: ["coro_task", "task_ready"], also: ["task"], title: "П'ять задач у черзі", text: `<p><code>gather</code> ставить у чергу п'ять задач <code>one(name)</code>. Семафор: 2 вільні місця.</p>`, code: `<span class="cm">ready_queue: [Борщ, Піца, Суші, Вареники, Шаурма]\nsemaphore: 2 місця</span>`, tip: `Семафор — не потік і не пул. Це просто лічильник, який вміє змусити задачу почекати.`},
+    {node: "loop", edge: "ready_loop", title: "Борщ і Піца заходять", text: `<p>Борщ займає місце (лишається 1), доходить до <code>await asyncio.sleep(0.5)</code>. Піца займає останнє місце (лишається 0).</p>`, lbl: "справжній запуск", code: `<span class="out">0.00 с  увійшов Борщ і Ко\n0.00 с  увійшов Піца Поділ</span>`, tip: `Вхід у <code>async with</code> без вільного місця — теж <code>await</code>: задача паркується.`},
+    {node: "timer", edge: "loop_timer", title: "Двоє на таймерах", text: `<p>Борщ і Піца чекають свої 0,5 с. Суші, Вареники й Шаурма доходять до <code>async with</code>, бачать 0 місць і паркуються на семафорі — не в черзі готових.</p>`, code: `<span class="cm">таймери: Борщ, Піца → 0,50 с\nчекають на семафорі: Суші, Вареники, Шаурма</span>`, tip: `Задачі, що чекають на семафор, теж нічого не коштують: цикл про них згадає лише тоді, коли місце звільниться.`},
+    {node: "ready", edge: "timer_ready", title: "0,50: місця звільняються", text: `<p>Таймери Борщу й Піци спрацювали. Виходячи з <code>async with</code>, кожна повертає місце — і семафор будить двох наступних: Суші й Вареники.</p>`, lbl: "справжній запуск", code: `<span class="out">0.50 с  увійшов Суші Оболонь\n0.50 с  увійшов Вареники 24/7</span>`, tip: `Друга хвиля почалась рівно тоді, коли закінчилась перша.`},
+    {node: "loop", edge: "ready_loop", title: "1,00: третя хвиля", text: `<p>Суші й Вареники відповіли — звільнилось місце для Шаурми. Хвилі: 2 + 2 + 1.</p>`, code: `<span class="out">1.00 с  увійшов Шаурма Центр\n1.50 с  усі відповіли</span>`, tip: `Те саме робить <code>max_workers=2</code> у пулі потоків — тільки без потоків.`},
+    {node: "result", edge: "loop_res", title: "1,5 с і не більше двох одночасно", text: `<p>Лічильник «у польоті» з розділу підтверджує: одночасно — рівно два запити. Без семафора було б п'ять.</p>`, lbl: "приклад 6.2 розділу — збережений вивід", code: `<span class="out">одночасно щонайбільше: 2 | 1.5 с\nсемафор тримає межу: дві корутини в польоті, три хвилі запитів</span>`, tip: `Семафор обмежує, скільки запитів <b>одночасно</b>, а не скільки <b>за секунду</b>. Ліміт частоти — окрема річ.`},
+  ]},
+  heavy: {button: "④ Обчислення в пулі процесів", tone: "ok", name: "run_in_executor: цикл вільний", steps: [
+    {node: "coro", title: "Важка статистика посеред акції", text: `<p>Поки йде акція, Ірина просить статистику 4 районів — <code>count_primes(150_000)</code> кожен. Це обчислення: <code>await</code> у ньому немає. А клієнти мають отримувати відповіді весь цей час.</p><p>Щоб це перевірити, Анна запускає поруч задачу-«клієнта», що друкує рядок кожні 0,05 с.</p>`, code: `async def ping(start, stop):\n    while not stop.is_set():\n        print(f"{time.perf_counter() - start:.2f} с  клієнт обслужено")\n        await asyncio.sleep(0.05)`, tip: `🤔 Як думаєш: що буде з клієнтами, якщо рахувати просто в корутині?`},
+    {node: "block", edge: "loop_block", title: "Наївно: рахувати в циклі", text: `<p>Спершу Анна рахує прямо в корутині. Клієнт обслужений о 0,00 і 0,05 — і далі тиша, доки обчислення не скінчиться.</p>`, lbl: "справжній запуск", code: `<span class="out">0.00 с  клієнт обслужено\n0.05 с  клієнт обслужено\n0.37 с  порахував у циклі подій: [13848, 13848, 13848, 13848]</span>`, tip: `Обчислення без <code>await</code> блокує цикл так само, як <code>time.sleep</code>. <code>to_thread</code> тут не врятує: на обчисленнях потоки впираються в GIL.`},
+    {node: "loop", edge: "ready_loop", title: "Краще: віддати процесам", text: `<p>Анна переписує: корутина доходить до <code>run_in_executor</code> і одразу отримує чотири очікувані об'єкти — по одному на район.</p>`, code: "@proc", tip: `<code>run_in_executor</code> повертає Future: корутина чекає його через <code>await</code>, як мережу.`},
+    {node: "proc", edge: "loop_proc", title: "4 процеси рахують на інших ядрах", text: `<p>Пул пакує аргументи (pickle), чотири процеси рахують — кожен зі своїм GIL. Головний потік із циклом подій від цього не залежить.</p>`, lbl: "справжній запуск", code: `<span class="out">0.00 с  4 райони віддано пулу процесів</span>`, tip: `Докладно про процеси, GIL і pickle — у схемі «Чекає чи рахує: куди йде час», сценарій ③.`},
+    {node: "loop", edge: "ready_loop", title: "Тим часом — клієнти", text: `<p>Корутина статистики запаркована. Цикл вільний і продовжує обслуговувати клієнтів за розкладом.</p>`, lbl: "справжній запуск", code: `<span class="out">0.00 с  клієнт обслужено\n0.05 с  клієнт обслужено</span>`, tip: `Порівняй з наївним варіантом: там після 0,05 була тиша до кінця обчислень.`},
+    {node: "ready", edge: "proc_ready", title: "Результати повернулись", text: `<p>Процеси закінчили, результати приїхали назад через pickle. Future отримали значення — корутина статистики знову в черзі готових.</p>`, lbl: "справжній запуск", code: `<span class="out">0.09 с  результати: [13848, 13848, 13848, 13848]</span>`, tip: `У розділі цей самий виклик займає приблизно 0,2 с — разом зі стартом пулу.`},
+    {node: "result", edge: "loop_res", title: "Статистика готова, клієнти не чекали", text: `<p>Справжній вивід прикладу 5.2 розділу. Обчислення пішли в процеси, а цикл подій увесь цей час був вільний.</p>`, lbl: "приклад 5.2 розділу — збережений вивід", code: `print(await district_stats_async(DISTRICTS))\n<span class="out">[13848, 13848, 13848, 13848]\n0.2 с — цикл подій тим часом був вільний</span>`, tip: `Підсумок частини: чекає — <code>await</code> або <code>to_thread</code>; рахує — пул процесів; блокує без <code>await</code> — ніколи в корутині.`},
+  ]},
+  },
+};
+
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const dot = spec.indexOf("."), id = spec.slice(0, dot), rest = spec.slice(dot + 1);   // "node.side@f": split at the first dot only, f may be ".3"
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>
+<!-- postbuild_links -->

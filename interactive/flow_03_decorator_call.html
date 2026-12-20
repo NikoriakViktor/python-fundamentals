@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Що відбувається, коли викликаєш задекоровану функцію</title>
+<meta name="description" content="Інтерактивна схема: момент def і момент виклику задекорованої функції — фабрика require_role, wrapper, перевірка ролі, порядок @log_call і @require_role, маршрутизатор @get і словник ROUTES.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Outputs in this flow come from a real run of the chapters' code (05_decorators, 06_decorators_architecture) on Python 3.12.
+   ===================================================================== */
+const DATA = {
+  title: `Що відбувається, коли викликаєш <span class="hl">задекоровану</span> функцію`,
+  subtitle: `Анна, блог кафе «Смачно», <code>@require_role</code>, <code>@log_call</code> і маршрутизатор <code>@get</code>: що відбувається в момент <code>def</code> і що — під час виклику · розділи <a href="https://nikoriak.dev/python-fundamentals/03_functions/05_decorators/">«Декоратори»</a> і <a href="https://nikoriak.dev/python-fundamentals/03_functions/06_decorators_architecture/">«Декоратори як архітектурний інструмент»</a>`,
+  canvas: {w: 960, h: 680},
+  kinds: {
+    def:   {fill: "#f2ecff", stroke: "#8b5cf6"},
+    name:  {fill: "#fff2e7", stroke: "#f08a45"},
+    you:   {fill: "#fff2e7", stroke: "#f08a45"},
+    wrap:  {fill: "#e9f1ff", stroke: "#4b86f0"},
+    log:   {fill: "#e4f6fb", stroke: "#1f9fbf"},
+    func:  {fill: "#e6f8ee", stroke: "#27a564"},
+    out:   {fill: "#e6f8ee", stroke: "#1f9d55"},
+    err:   {fill: "#ffebee", stroke: "#e5484d"},
+    dec:   {fill: "#fff8db", stroke: "#e0b000"},
+    reg:   {fill: "#e3f6f2", stroke: "#14a38b"},
+  },
+  colors: {flow: "#2f6df0", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Хто кого викликає"], ["ok", false, "Доступ дозволено, результат"], ["bad", false, "Доступ заборонено"],
+           ["back", true, "Значення повертається викликачеві"], ["rel", true, "Ім'я вказує на об'єкт"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Два моменти життя декоратора",
+    html: `<p>Ірина хоче, щоб видаляти пости в блозі кафе могла лише вона. Анна ставить над функцією один рядок <code>@require_role("admin")</code>, і жодна функція всередині не змінюється. Як це працює?</p><p>У декоратора <b>два моменти</b>: ліва колонка — що робить Python, коли читає <code>def</code> (один раз), права — що відбувається при <b>кожному</b> виклику.</p><p>Натисни на <b>будь-який блок</b>, щоб дізнатися, що він робить. Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі).</p>`,
+    example: `Код — з розділів «Декоратори» (етапи 5 і 6) і «Декоратори як архітектурний інструмент» (розділи 6 і 11). Усі виводи — зі справжнього запуску на Python 3.12.`,
+  },
+  nodes: {
+  def:     {x: 20,  y: 20,  w: 290, h: 62, kind: "def",  emoji: "📝", title: "def + рядки @", sub: "Python читає функцію один раз"},
+  factory: {x: 20,  y: 130, w: 290, h: 62, kind: "def",  emoji: "🏭", title: "require_role(\"admin\")", sub: "фабрика: запам'ятовує ролі"},
+  deco:    {x: 20,  y: 240, w: 290, h: 62, kind: "def",  emoji: "🎁", title: "decorator(func)", sub: "будує wrapper і повертає його"},
+  name:    {x: 20,  y: 350, w: 290, h: 62, kind: "name", emoji: "🏷️", title: "Ім'я функції", sub: "тепер вказує на wrapper"},
+  get:     {x: 20,  y: 480, w: 290, h: 62, kind: "reg",  emoji: "🛣️", title: "get(\"/payments\") → register", sub: "записує функцію, не загортає"},
+  routes:  {x: 20,  y: 590, w: 290, h: 62, kind: "reg",  emoji: "🗂️", title: "ROUTES", sub: "словник «шлях → функція»"},
+  caller:  {x: 370, y: 20,  w: 270, h: 62, kind: "you",  emoji: "🧑‍💻", title: "Виклик функції", sub: "delete_post(42) та інші"},
+  logw:    {x: 690, y: 130, w: 250, h: 62, kind: "log",  emoji: "📞", title: "log_call.wrapper", sub: "пише в журнал, кличе далі"},
+  rolew:   {x: 370, y: 240, w: 270, h: 62, kind: "wrap", emoji: "🔐", title: "require_role…wrapper", sub: "друкує 📞, перевіряє роль"},
+  check:   {x: 390, y: 340, w: 230, h: 96, kind: "dec",  emoji: "❓", title: "Роль дозволена?", sub: "role in allowed_roles", diamond: true},
+  deny:    {x: 690, y: 357, w: 250, h: 62, kind: "err",  emoji: "❌", title: "Доступ заборонено", sub: "return — тобто None"},
+  func:    {x: 370, y: 480, w: 270, h: 62, kind: "func", emoji: "🎯", title: "Справжня функція", sub: "тіло, яке написала Анна"},
+  result:  {x: 690, y: 480, w: 250, h: 62, kind: "out",  emoji: "↩️", title: "return result", sub: "значення йде нагору"},
+  handle:  {x: 690, y: 590, w: 250, h: 62, kind: "reg",  emoji: "📨", title: "handle(path)", sub: "шукає в ROUTES і викликає"},
+  },
+  edges: {
+  def_fac:    {from: "def.b", to: "factory.t", kind: "flow", label: "@require_role(…)"},
+  fac_deco:   {from: "factory.b", to: "deco.t", kind: "flow", label: "повертає decorator"},
+  deco_name:  {from: "deco.b", to: "name.t", kind: "flow", label: "повертає wrapper"},
+  name_role:  {from: "name.r", to: "rolew.l@.5", kind: "rel", via: [[340, 381], [340, 271]], label: "вказує", lx: 340, ly: 330},
+  def_get:    {from: "def.l", to: "get.l", kind: "flow", via: [[8, 51], [8, 511]]},
+  get_name:   {from: "get.t", to: "name.b", kind: "flow", label: "return func — без змін"},
+  get_routes: {from: "get.b", to: "routes.t", kind: "flow", label: "ROUTES[path] = func"},
+  routes_handle: {from: "routes.r", to: "handle.l", kind: "flow", label: "ROUTES.get(path)", lx: 500, ly: 621},
+  handle_res: {from: "handle.t", to: "result.b", kind: "ok", label: "handler()"},
+  caller_role:{from: "caller.b", to: "rolew.t", kind: "flow", label: "wrapper(*args, **kwargs)"},
+  caller_log: {from: "caller.r@.6", to: "logw.t", kind: "flow"},
+  log_role:   {from: "logw.b@.5", to: "rolew.r", kind: "flow", label: "func(*args)", lx: 815, ly: 236},
+  role_check: {from: "rolew.b", to: "check.t", kind: "flow"},
+  check_func: {from: "check.b", to: "func.t", kind: "ok", label: "так"},
+  check_deny: {from: "check.r", to: "deny.l", kind: "bad", label: "ні"},
+  deny_log:   {from: "deny.t@.8", to: "logw.b@.8", kind: "back", label: "None", lx: 890, ly: 300},
+  log_caller: {from: "logw.t@.2", to: "caller.r@.9", kind: "back"},
+  func_res:   {from: "func.r", to: "result.l", kind: "ok"},
+  deny_res:   {from: "deny.b", to: "result.t", kind: "bad", label: "None"},
+  res_caller: {from: "result.r", to: "caller.r@.25", kind: "back", via: [[952, 511], [952, 35.5]], label: "у викликача", lx: 952, ly: 300},
+  },
+  info: {
+  def: {badge: "Момент def", text: `<p>Коли Python читає <code>def</code>, він <b>створює об'єкт-функцію</b> і прив'язує до нього ім'я. Тіло функції при цьому <b>не виконується</b>.</p><p>Рядок <code>@щось</code> над <code>def</code> — скорочення: «створи функцію, передай її в <code>щось</code>, а ім'я прив'яжи до того, що воно поверне». Це відбувається <b>один раз</b>, ще до першого виклику.</p>`,
+    code: `@require_role("admin")\ndef delete_post(post_id):\n    print(f"🗑️  {current_user['name']} видаляє пост #{post_id}")\n\n<span class="cm"># те саме без @:</span>\n<span class="cm"># delete_post = require_role("admin")(delete_post)</span>`,
+    tip: `Кілька рядків <code>@</code> застосовуються <b>знизу вгору</b>: найближчий до <code>def</code> — першим.`},
+  factory: {badge: "Фабрика декораторів", text: `<p><code>require_role</code> — <b>фабрика</b>: функція, яка приймає налаштування (ролі) і повертає <b>справжній декоратор</b>. Ролі вона не перевіряє — лише запам'ятовує.</p><p>Запам'ятовування працює через <b>замикання</b> (closure): внутрішня функція бачить змінні зовнішньої навіть після того, як зовнішня завершилась.</p>`,
+    code: `def require_role(*allowed_roles):\n    '''Декоратор-фабрика: приймає ролі, повертає готовий декоратор.'''\n    def decorator(func):\n        ...\n    return decorator\n\nprint(require_role("admin").__qualname__)\n<span class="out">require_role.&lt;locals&gt;.decorator</span>`,
+    tip: `Дужки в <code>@require_role("admin")</code> — це виклик фабрики. Без дужок (<code>@log_call</code>) декоратор отримує функцію одразу.`},
+  deco: {badge: "Декоратор", text: `<p><code>decorator(func)</code> отримує функцію Анни, <b>будує нову функцію</b> <code>wrapper</code> і повертає її. Оригінал не змінюється: <code>wrapper</code> просто тримає на нього посилання.</p><p><code>@functools.wraps(func)</code> копіює в <code>wrapper</code> ім'я й документацію оригіналу, тож <code>__name__</code> лишається <code>delete_post</code>.</p>`,
+    code: `    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            print(f"📞 виклик {func.__name__}")\n            if current_user["role"] not in allowed_roles:\n                print(f"❌ Доступ заборонено! Потрібна роль: {' або '.join(allowed_roles)}")\n                return\n            return func(*args, **kwargs)\n        return wrapper`,
+    tip: `<code>wrapper</code> пам'ятає дві змінні із замикання. Справжній вивід <code>delete_post.__code__.co_freevars</code>: <code>('allowed_roles', 'func')</code>.`},
+  name: {badge: "Ім'я", text: `<p>Ім'я <code>delete_post</code> тепер вказує <b>не</b> на функцію, яку написала Анна, а на <code>wrapper</code>. Кожен, хто напише <code>delete_post(42)</code>, потрапить спершу у <code>wrapper</code>.</p><p><code>__name__</code> про це не скаже (його підмінив <code>wraps</code>), а от код об'єкта — скаже:</p>`,
+    code: `print(delete_post.__name__)\n<span class="out">delete_post</span>\nprint(delete_post.__code__.co_qualname)\n<span class="out">require_role.&lt;locals&gt;.decorator.&lt;locals&gt;.wrapper</span>\nprint(delete_post.__wrapped__.__qualname__)\n<span class="out">delete_post</span>`,
+    tip: `<code>__wrapped__</code> додає <code>functools.wraps</code>: так можна дістатися оригіналу, наприклад у тестах.`},
+  get: {badge: "Реєстрація", text: `<p>Маршрутизатор у стилі FastAPI з розділу «Декоратори як архітектурний інструмент». <code>get(path)</code> — теж фабрика, але її декоратор <code>register</code> <b>нічого не загортає</b>: записує функцію в словник і повертає її <b>ту саму</b>.</p>`,
+    code: `ROUTES = {}\n\n\ndef get(path):\n    """Фабрика декораторів: реєструє функцію як обробник шляху."""\n    def register(func):\n        ROUTES[path] = func\n        return func          <span class="cm"># саму функцію не змінюємо — лише записуємо</span>\n    return register`,
+    tip: `Декоратор не зобов'язаний повертати обгортку. Головне — що він виконується в момент <code>def</code>.`},
+  routes: {badge: "Реєстр", text: `<p><code>ROUTES</code> — звичайний словник: ключ — шлях, значення — функція-обробник. Він заповнюється <b>під час читання <code>def</code></b>, ще до першого запиту.</p>`,
+    code: `print("Маршрути після def:", list(ROUTES))\n<span class="out">Маршрути після def: ['/payments', '/health']</span>`,
+    tip: `Так у справжніх фреймворках з'являється «таблиця маршрутів»: <code>@app.get</code> лише записує, а сервер потім шукає в записаному.`},
+  handle: {badge: "Обробка запиту", text: `<p><code>handle(path)</code> — мініатюрний «сервер»: шукає в <code>ROUTES</code> функцію для шляху й викликає її. Немає такої — <code>404</code>.</p>`,
+    code: `def handle(path):\n    handler = ROUTES.get(path)\n    if handler is None:\n        return 404, "Not Found"\n    return 200, handler()`,
+    tip: `Новий шлях — це новий рядок <code>@get(…)</code> над новою функцією. <code>handle</code> при цьому не змінюється.`},
+  caller: {badge: "Викликач", text: `<p>Код, який викликає функцію: кнопка «Видалити» на сайті, інша функція або клітинка ноутбука. Він пише <code>delete_post(42)</code> і не знає, що за цим ім'ям стоїть обгортка.</p>`,
+    code: `current_user = {"name": "Адмін Всесильний", "role": "admin"}\nresult = delete_post(42)`,
+    tip: `Для викликача нічого не змінилось: те саме ім'я, ті самі аргументи. У цьому сила декоратора.`},
+  logw: {badge: "Журнал", text: `<p><code>log_call</code> — декоратор без налаштувань: друкує виклик з аргументами, викликає те, що отримав, і друкує «завершено». Своєї перевірки в нього немає.</p>`,
+    code: `def log_call(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        print(f"📞 виклик {func.__name__}{args}")\n        result = func(*args, **kwargs)\n        print(f"↩️  {func.__name__} завершено")\n        return result\n    return wrapper`,
+    tip: `Що для <code>log_call</code> «func», залежить від порядку <code>@</code>: це може бути справжня функція, а може бути інша обгортка.`},
+  rolew: {badge: "Обгортка", text: `<p><code>wrapper(*args, **kwargs)</code> — те, що реально виконується замість функції. <code>*args</code> збирає позиційні аргументи в кортеж, <code>**kwargs</code> — іменовані в словник, щоб передати їх далі без змін.</p><p>Цей <code>wrapper</code> сам друкує рядок <code>📞 виклик …</code> (без аргументів) і перевіряє роль.</p>`,
+    code: `def wrapper(*args, **kwargs):\n    print(f"📞 виклик {func.__name__}")\n    if current_user["role"] not in allowed_roles:\n        print(f"❌ Доступ заборонено! Потрібна роль: {' або '.join(allowed_roles)}")\n        return\n    return func(*args, **kwargs)`,
+    tip: `Одна обгортка на кожну задекоровану функцію: у кожної свої <code>func</code> і <code>allowed_roles</code> у замиканні.`},
+  check: {badge: "Перевірка", text: `<p>Роль поточного користувача шукається в кортежі <code>allowed_roles</code>, який фабрика запам'ятала в момент <code>def</code>.</p>`,
+    code: `if current_user["role"] not in allowed_roles:`,
+    tip: `<code>current_user</code> читається <b>під час виклику</b>, а <code>allowed_roles</code> — уже записані. Тому той самий виклик для гостя й для адміна поводиться по-різному.`},
+  deny: {badge: "Відмова", text: `<p>Порожній <code>return</code> повертає <code>None</code>. Справжня функція <b>не викликається</b>: пост не видалено, коментар не модеровано.</p>`,
+    code: `print(f"❌ Доступ заборонено! Потрібна роль: {' або '.join(allowed_roles)}")\nreturn\n<span class="er">❌ Доступ заборонено! Потрібна роль: admin</span>`,
+    tip: `Викликач отримує <code>None</code>, а не виняток. У справжньому застосунку тут часто піднімають <code>PermissionError</code>.`},
+  func: {badge: "Оригінал", text: `<p>Функція, яку написала Анна. Про ролі й журнал вона нічого не знає — у ній лише бізнес-логіка.</p>`,
+    code: `def delete_post(post_id):\n    print(f"🗑️  {current_user['name']} видаляє пост #{post_id}")`,
+    tip: `Оригінал викликається <b>зсередини</b> обгортки: <code>return func(*args, **kwargs)</code>.`},
+  result: {badge: "Повернення", text: `<p>Те, що поверне найглибша функція, піднімається крізь усі обгортки назад до викликача. Кожна обгортка може щось зробити з результатом — або просто передати його.</p>`,
+    code: `result = delete_post(42)\nprint("result:", result)\n<span class="out">result: None</span>`,
+    tip: `<code>delete_post</code> лише друкує, тож повертає <code>None</code>. Якби вона повертала значення, <code>wrapper</code> передав би його як є.`},
+  },
+  scenarios: {
+  admin: {button: "① Ірина видаляє пост ✅", tone: "ok", name: "адмін видаляє пост: def і виклик", steps: [
+    {node: "def", title: "Python читає def", text: `<p>Анна оголошує функцію видалення поста і ставить над нею <code>@require_role("admin")</code>. Python читає цей фрагмент <b>один раз</b>, коли виконується клітинка, а не коли хтось тисне «Видалити».</p>`, code: "@def", tip: `Максим питає: «Коли саме виконається рядок з <code>@</code> — під час виклику чи зараз?» Відповідь — зараз.`},
+    {node: "factory", edge: "def_fac", title: "Спершу — виклик фабрики", text: `<p>Вираз після <code>@</code> обчислюється першим: <code>require_role("admin")</code> запам'ятовує <code>allowed_roles = ('admin',)</code> і повертає функцію <code>decorator</code>.</p>`, code: "@factory", tip: "@factory"},
+    {node: "deco", edge: "fac_deco", title: "decorator(delete_post)", text: `<p>Python передає щойно створену функцію в <code>decorator</code>. Той будує <code>wrapper</code> і повертає його. Ось що <code>wrapper</code> запам'ятав:</p>`, code: `print(delete_post.__code__.co_freevars)\n<span class="out">('allowed_roles', 'func')</span>`, tip: `<code>func</code> — це оригінальна <code>delete_post</code>, <code>allowed_roles</code> — <code>('admin',)</code>.`},
+    {node: "name", edge: "deco_name", title: "Ім'я перев'язано", text: `<p>Ім'я <code>delete_post</code> тепер вказує на <code>wrapper</code>. Оригінал живе далі, але дістатися до нього можна лише крізь обгортку.</p>`, code: "@name", tip: "@name"},
+    {node: "caller", title: "Ірина тисне «Видалити»", text: `<p>Минув час. Ірина увійшла як адміністраторка й видаляє пост №42. Код викликає <code>delete_post(42)</code> — те саме ім'я, що й завжди.</p>`, code: "@caller", tip: "@caller"},
+    {node: "rolew", edge: ["caller_role", "name_role"], also: ["name"], title: "Насправді виконується wrapper", text: `<p>Ім'я веде у <code>wrapper</code>. Аргумент <code>42</code> потрапляє в <code>args = (42,)</code>, <code>kwargs</code> порожній. Перший рядок обгортки друкує:</p>`, code: `<span class="out">📞 виклик delete_post</span>`, tip: `<code>func.__name__</code> тут — ім'я оригіналу із замикання.`},
+    {node: "check", edge: "role_check", title: "'admin' у ('admin',)?", text: `<p>Роль Ірини — <code>"admin"</code>. Вона є в <code>allowed_roles</code>, тож умова <code>not in</code> хибна, і обгортка йде далі.</p>`, code: "@check", tip: "@check"},
+    {node: "func", edge: "check_func", title: "Викликається оригінал", text: `<p><code>return func(*args, **kwargs)</code> — обгортка викликає справжню <code>delete_post(42)</code>. Вона друкує:</p>`, code: `<span class="out">🗑️  Адмін Всесильний видаляє пост #42</span>`, tip: `Аргументи дійшли без змін: <code>*args</code> розпаковує кортеж <code>(42,)</code> назад у <code>42</code>.`},
+    {node: "result", edge: "func_res", title: "Результат іде нагору", text: `<p><code>delete_post</code> нічого не повертає явно — отже, <code>None</code>. <code>wrapper</code> повертає те саме.</p>`, code: "@result", tip: "@result"},
+    {node: "caller", edge: "res_caller", title: "Справжній вивід виклику", text: `<p>Ось що побачила Ірина в журналі, повністю:</p>`, code: `<span class="out">📞 виклик delete_post\n🗑️  Адмін Всесильний видаляє пост #42\nresult: None</span>`, tip: `Тіло <code>delete_post</code> не знає про ролі. Нова роль — нове слово в <code>@require_role(…)</code>, а не правка функції.`},
+  ]},
+  guestA: {button: "② @log_call зверху ❌", tone: "err", name: "гість: @log_call над @require_role", steps: [
+    {node: "def", title: "Два декоратори", text: `<p>Анна додає журнал викликів. Перший варіант — <code>@log_call</code> зверху. Python застосовує їх <b>знизу вгору</b>: спершу <code>require_role("admin")</code>, потім <code>log_call</code> огортає вже обгортку.</p>`, code: `@log_call\n@require_role("admin")\ndef moderate_comment_a(comment_id):\n    print(f"🛡️  Модеровано коментар #{comment_id}")\n\n<span class="cm"># те саме без @:</span>\n<span class="cm"># moderate_comment_a = log_call(require_role("admin")(moderate_comment_a))</span>`, tip: `🤔 Як думаєш: якщо гостю заборонено, чи з'явиться в журналі рядок про виклик?`},
+    {node: "name", edge: ["def_fac", "fac_deco", "deco_name"], also: ["factory", "deco"], title: "Три шари", text: `<p>Ім'я тепер вказує на зовнішню обгортку. Справжній ланцюжок шарів (через <code>__wrapped__</code>):</p>`, code: `<span class="out">log_call.&lt;locals&gt;.wrapper\n  -> require_role.&lt;locals&gt;.decorator.&lt;locals&gt;.wrapper\n    -> moderate_comment_a</span>`, tip: `Зовнішній шар — той, що написаний <b>найвище</b>. Він і спрацює першим.`},
+    {node: "caller", title: "Гість натискає «Модерувати»", text: `<p>На сайт зайшов гість і викликав модерацію коментаря №2.</p>`, code: `current_user = {"name": "Гість", "role": "guest"}\nmoderate_comment_a(2)`, tip: `Гостю модерувати не можна. Питання лише в тому, що встигне статися до відмови.`},
+    {node: "logw", edge: "caller_log", title: "Першим працює log_call", text: `<p>Зовнішній шар — <code>log_call.wrapper</code>. Він не перевіряє ролей: одразу пише в журнал і викликає свій <code>func</code> — а це обгортка <code>require_role</code>.</p>`, code: `<span class="out">📞 виклик moderate_comment_a(2,)</span>`, tip: `<code>(2,)</code> — це <code>args</code>: кортеж з одного аргументу.`},
+    {node: "rolew", edge: "log_role", title: "Тепер require_role", text: `<p>Внутрішній шар друкує свій рядок і переходить до перевірки.</p>`, code: `<span class="out">📞 виклик moderate_comment_a</span>`, tip: `Два рядки «📞» — від двох різних обгорток: з аргументами пише <code>log_call</code>, без — <code>require_role</code>.`},
+    {node: "check", edge: "role_check", title: "'guest' у ('admin',)?", text: `<p>Ні: роль гостя — <code>"guest"</code>, а фабрика запам'ятала лише <code>('admin',)</code>. Умова <code>not in</code> істинна.</p>`, code: "@check", tip: "@check"},
+    {node: "deny", edge: "check_deny", title: "Доступ заборонено", text: `<p>Обгортка друкує відмову й робить порожній <code>return</code>. Справжня функція не викликана.</p>`, code: `<span class="er">❌ Доступ заборонено! Потрібна роль: admin</span>`, tip: "@deny"},
+    {node: "logw", edge: "deny_log", title: "None повертається в log_call", text: `<p><code>log_call.wrapper</code> отримує <code>result = None</code> і, як завжди, друкує «завершено». Для нього це звичайний виклик, що щось повернув.</p>`, code: `<span class="out">↩️  moderate_comment_a завершено</span>`, tip: `<code>log_call</code> не знає, що доступ було заборонено: він бачить лише <code>None</code>.`},
+    {node: "caller", edge: "log_caller", color: "bad", title: "Журнал зафіксував спробу", text: `<p>Справжній вивід виклику гостя, повністю:</p>`, code: `<span class="out">📞 виклик moderate_comment_a(2,)\n📞 виклик moderate_comment_a\n</span><span class="er">❌ Доступ заборонено! Потрібна роль: admin</span><span class="out">\n↩️  moderate_comment_a завершено</span>`, tip: `Добре це чи погано, залежить від мети: для журналу безпеки спроби якраз треба записувати. Тепер переглянь сценарій ③ — порядок навпаки.`},
+  ]},
+  guestB: {button: "③ @require_role зверху", name: "гість: @require_role над @log_call", steps: [
+    {node: "def", title: "Порядок навпаки", text: `<p>Те саме, але <code>@require_role("admin")</code> написано вище. Тепер він — зовнішній шар.</p>`, code: `@require_role("admin")\n@log_call\ndef moderate_comment_b(comment_id):\n    print(f"🛡️  Модеровано коментар #{comment_id}")`, tip: `Максим питає: «Хто тепер перший побачить виклик?»`},
+    {node: "name", edge: ["def_fac", "fac_deco", "deco_name"], also: ["factory", "deco"], title: "Шари помінялись", text: `<p>Справжній ланцюжок шарів:</p>`, code: `<span class="out">require_role.&lt;locals&gt;.decorator.&lt;locals&gt;.wrapper\n  -> log_call.&lt;locals&gt;.wrapper\n    -> moderate_comment_b</span>`, tip: `Тепер <code>log_call</code> стоїть <b>усередині</b>, між перевіркою і справжньою функцією.`},
+    {node: "caller", title: "Той самий гість", text: `<p>Гість викликає модерацію коментаря №2.</p>`, code: `current_user = {"name": "Гість", "role": "guest"}\nmoderate_comment_b(2)`, tip: `Роль та сама — <code>"guest"</code>.`},
+    {node: "rolew", edge: ["caller_role", "name_role"], also: ["name"], title: "Першою — перевірка", text: `<p>Зовнішній шар — обгортка <code>require_role</code>. Вона друкує <b>свій</b> рядок (без аргументів) і перевіряє роль.</p>`, code: `<span class="out">📞 виклик moderate_comment_b</span>`, tip: `Чесно: цей рядок усе ж з'являється — його друкує сама <code>require_role</code>. А от журнал <code>log_call</code> з аргументами — ні.`},
+    {node: "check", edge: "role_check", title: "'guest' у ('admin',)?", text: `<p>Ні: роль гостя — <code>"guest"</code>, а фабрика запам'ятала лише <code>('admin',)</code>. Умова <code>not in</code> істинна.</p>`, code: "@check", tip: `Якби відповідь була «так», наступним викликався б <code>log_call.wrapper</code>, а вже він — справжню функцію.`},
+    {node: "deny", edge: "check_deny", title: "Відмова до журналу", text: `<p>Обгортка повертає <code>None</code>. До <code>log_call.wrapper</code> черга не дійшла: блок журналу на схемі так і лишився сірим.</p>`, code: `<span class="er">❌ Доступ заборонено! Потрібна роль: admin</span>`, tip: `Ні рядка <code>📞 виклик moderate_comment_b(2,)</code>, ні «завершено».`},
+    {node: "result", edge: "deny_res", title: "None нагору", text: `<p>Повертати більше нічого: <code>None</code> одразу йде викликачеві.</p>`, code: `r = moderate_comment_b(2)\nprint("result:", r)\n<span class="out">result: None</span>`, tip: `Результат той самий, що в сценарії ②. Різниця лише в побічних діях — у тому, що надруковано.`},
+    {node: "caller", edge: "res_caller", title: "Порівняй з ②", text: `<p>Справжній вивід виклику гостя, повністю — два рядки замість чотирьох:</p>`, code: `<span class="out">📞 виклик moderate_comment_b\n</span><span class="er">❌ Доступ заборонено! Потрібна роль: admin</span>`, tip: `Порядок рядків <code>@</code> — це порядок шарів. Так само працюють middleware у вебфреймворках: CORS → Auth → Validation → обробник.`},
+  ]},
+  router: {button: "④ Маршрутизатор @get", name: "@get: декоратор, що лише записує", steps: [
+    {node: "def", title: "Анна будує свій @app.get", text: `<p>Платіжній частині доставки потрібні адреси: <code>/payments</code>, <code>/health</code>. Максим питає: «Декоратор виконується в момент <code>def</code>. Чи може він не загортати функцію, а просто записати її кудись?»</p>`, code: `ROUTES = {}\nprint(ROUTES)\n<span class="out">{}</span>\n\n@get("/payments")\ndef list_payments():\n    return ["#101: 100.5 UAH", "#102: 50.0 UAH"]`, tip: `Словник порожній, поки Python не дійшов до <code>@get</code>.`},
+    {node: "get", edge: "def_get", title: "get(\"/payments\") → register", text: `<p>Фабрика <code>get</code> запам'ятовує шлях і повертає <code>register</code>. Python одразу викликає <code>register(list_payments)</code>.</p>`, code: "@get", tip: "@get"},
+    {node: "routes", edge: "get_routes", title: "Запис у ROUTES", text: `<p><code>register</code> кладе функцію в словник. Функцію ще ніхто не викликав, а маршрут уже є:</p>`, code: `print(list(ROUTES))\n<span class="out">['/payments']</span>`, tip: `Після другого <code>@get("/health")</code> там буде два записи.`},
+    {node: "name", edge: "get_name", title: "Ім'я — на оригінал", text: `<p><code>register</code> повертає <code>func</code> без змін. На відміну від <code>require_role</code>, ім'я вказує на <b>ту саму</b> функцію — обгортки немає.</p>`, code: `print(ROUTES["/payments"] is list_payments)\n<span class="out">True</span>\nprint(list_payments.__code__.co_qualname)\n<span class="out">list_payments</span>`, tip: `Порівняй з <code>delete_post</code>: там <code>co_qualname</code> був <code>…wrapper</code>.`},
+    {node: "routes", title: "Обидва маршрути зареєстровано", text: `<p>Після <code>@get("/health")</code> над <code>def health()</code>:</p>`, code: "@routes", tip: `🤔 Чому словник заповнений, хоча жодну функцію ще не викликали? Бо <code>@</code> виконується під час <code>def</code>.`},
+    {node: "handle", edge: "routes_handle", title: "Приходить запит", text: `<p>Тепер «сервер» отримує шлях, шукає його в <code>ROUTES</code> і викликає знайдену функцію.</p>`, code: "@handle", tip: "@handle"},
+    {node: "result", edge: "handle_res", title: "Справжні відповіді", text: `<p>Три запити: два зареєстровані шляхи й один, якого ніхто не реєстрував:</p>`, code: `for path in ["/health", "/payments", "/refunds"]:\n    print(f"{path:10} → {handle(path)}")\n<span class="out">/health    → (200, {'status': 'ok'})\n/payments  → (200, ['#101: 100.5 UAH', '#102: 50.0 UAH'])\n/refunds   → (404, 'Not Found')</span>`, tip: `Ось і весь секрет <code>@app.get</code> у FastAPI: фабрика декораторів і словник. Справжній фреймворк ще розбирає параметри й перетворює відповідь на JSON.`},
+  ]},
+  },
+};
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const dot = spec.indexOf("."), id = spec.slice(0, dot), rest = spec.slice(dot + 1);   // split at the first dot only: "node.side@.3"
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>
+<!-- postbuild_links -->

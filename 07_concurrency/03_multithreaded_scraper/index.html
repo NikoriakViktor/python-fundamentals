@@ -841,7 +841,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -6840,6 +6840,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_32" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -8763,6 +8774,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_32" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -9351,23 +9373,23 @@
 <h1 id="_1">Багатопотоковий скрапер новин<a class="anchor-link headerlink" href="#_1">¶</a></h1>
 <p>Переписуємо послідовний скрапер на <code>ThreadPoolExecutor</code>.</p>
 <h2 id="_2">Про що цей розділ<a class="anchor-link headerlink" href="#_2">¶</a></h2>
-<p>Щоранку тобі треба зібрати свіжі новини з восьми рубрик rbc.ua, а потім ще й прочитати тексти статей. Скрапер у тебе вже є, але він ходить сторінками по черзі: поки одна сторінка вантажиться, решта сім просто чекають своєї черги.</p>
+<p>Ірина веде сторінки кафе «Смачно» в соцмережах і щоранку хоче знати, про що сьогодні говорить країна: щоб пост до ранкової кави не вийшов недоречним у важкий день і щоб вчасно підхопити добру новину. Вона просить Анну збирати їй огляд: свіжі новини з восьми рубрик rbc.ua, а потім ще й тексти статей. Перша версія в Анни проста — <strong>скрапер</strong> (програма, яка сама відкриває вебсторінки й витягує з них потрібне, тут — заголовки новин), що ходить сторінками по черзі: поки одна сторінка вантажиться, решта сім просто чекають своєї черги.</p>
 <blockquote>
 <p><strong>Головне питання розділу:</strong> як зібрати вісім рубрик за час, який іде на одну найповільнішу, — і не отримати при цьому дублікатів?</p>
 </blockquote>
-<p>Звичайний скрапер завантажує новини з rbc.ua <strong>послідовно</strong>:</p>
+<p>Перша, послідовна версія Анни виглядає так:</p>
 <div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">url</span> <span class="ow">in</span> <span class="n">PAGES_TO_SCRAPE</span><span class="p">:</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>   <span class="c1"># програма стоїть тут ~1–3 с</span>
     <span class="n">news</span> <span class="o">=</span> <span class="n">parse_rbc_news</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
 </pre></div>
 <p><strong>Проблема:</strong> якщо кожна сторінка відповідає, скажімо, 2 с, то 8 сторінок — це <code>8 × 2 с = 16 с</code> очікування. Поки чекає відповіді TCP, Python <strong>нічого не робить</strong>.</p>
-<p><strong>Рішення:</strong> <code>ThreadPoolExecutor</code> — усі 8 запитів відправляємо <strong>одночасно</strong>. Реальний час ≈ найдовша відповідь, <strong>~2–3 с</strong>, незалежно від кількості сторінок.</p>
+<p><strong>Рішення</strong> Анна вже знає з <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/02_threading/">попереднього розділу</a>: <code>ThreadPoolExecutor</code> — усі 8 запитів відправляємо <strong>одночасно</strong>. Реальний час ≈ найдовша відповідь, <strong>~2–3 с</strong>, незалежно від кількості сторінок.</p>
 <blockquote>
 <p>Розділ звертається до справжнього сайту rbc.ua. Зверни увагу на особливість сайту: україномовні рубрики мають у шляху <code>/rus/…</code>, а шлях <code>/ukr/…</code> віддає російськомовну версію — перевір атрибут <code>lang</code> у <code>&lt;html&gt;</code>, якщо сайт це колись виправить. Ще розділ завантажує допоміжні дані з GitHub. Тому числа у твоєму запуску будуть іншими, а якщо сайт недоступний чи змінив верстку, ноутбук підставить невеликий тестовий набір новин (розділ 10), щоб решта конвеєра все одно працювала. Вправи до цієї теми — у практиці, вони працюють без мережі.</p>
 </blockquote>
 <hr/>
 <h2 id="_3">Чому тут ідеально підходять потоки<a class="anchor-link headerlink" href="#_3">¶</a></h2>
-<p>Скрапінг вебсторінок — <strong>задача, що чекає</strong> (I/O-bound):</p>
+<p>Перше питання Максима — те саме, що й завжди: «Скрапінг чекає чи рахує?» Скрапінг вебсторінок — <strong>задача, що чекає</strong> (I/O-bound):</p>
 <ul>
 <li>процесор зайнятий &lt; 1 % часу (сформувати запит і розібрати HTML);</li>
 <li>99 % часу — очікування відповіді сервера.</li>
@@ -9411,6 +9433,7 @@
 </tr>
 </tbody>
 </table>
+<p>Дорогою трапляться дві бібліотеки, яких у книзі ще не було: <strong>BeautifulSoup</strong> розбирає HTML-сторінку на теги, щоб у ній можна було знайти заголовок чи посилання, а <strong>pandas</strong> складає результати в таблицю <code>DataFrame</code> (рядки — новини, колонки — заголовок, посилання, дата). Тут вони лише інструменти: головне в розділі — потоки.</p>
 </div>
 </div>
 </div>
@@ -10186,7 +10209,7 @@ flowchart LR
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="4">4. Чисті функції розбору<a class="anchor-link headerlink" href="#4">¶</a></h2>
 <h3 id="_13">Принцип єдиної відповідальності<a class="anchor-link headerlink" href="#_13">¶</a></h3>
-<p>У послідовному скрапері весь розбір був однією великою функцією <code>parse_rbc_news()</code>. Тут кожна функція робить <strong>одну операцію</strong>:</p>
+<p>Максим дивиться на розбір і питає: «Як ти перевіриш, що він правильний, якщо це одна функція на сто рядків?» У послідовному скрапері весь розбір був однією великою функцією <code>parse_rbc_news()</code>. Тут кожна функція робить <strong>одну операцію</strong>:</p>
 <pre><code>find_news_containers()  → знаходить контейнери &lt;div class='newsline__item'&gt;
 extract_title_tag()     → знаходить тег із заголовком
 extract_title()         → витягує текст
@@ -10488,6 +10511,7 @@ sequenceDiagram
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="6-requestssession">6. <code>requests.Session</code>: повторне використання з'єднань<a class="anchor-link headerlink" href="#6-requestssession">¶</a></h2>
+<p>Максим питає: «Навіщо щоразу заново "вітатися" з тим самим сервером?»</p>
 <h3 id="session-get">Чому <code>Session</code> краща за окремі <code>get()</code><a class="anchor-link headerlink" href="#session-get">¶</a></h3>
 <table>
 <thead>
@@ -10610,7 +10634,7 @@ sequenceDiagram
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="7">7. Базовий замір: послідовно<a class="anchor-link headerlink" href="#7">¶</a></h2>
-<p>Спершу завантажуємо сторінки <strong>послідовно</strong> й отримуємо <code>time_sequential</code>. Потім порівняємо з потоками. Без базового заміру порівняння не має сенсу.</p>
+<p>Як і в ранковому звіті, Максим вимагає спершу вимір. Анна завантажує сторінки <strong>послідовно</strong> й отримує <code>time_sequential</code>. Потім порівняємо з потоками. Без базового заміру порівняння не має сенсу.</p>
 </div>
 </div>
 </div>
@@ -11007,6 +11031,7 @@ sequenceDiagram
 </tr>
 </tbody>
 </table>
+<p>Перш ніж запускати, Анна пробує вгадати — вгадуй і ти.</p>
 <p>🤔 <strong>Як думаєш:</strong> послідовна версія вище зайняла <code>time_sequential</code> секунд — подивись на її вивід. Скільки займе версія з 8 потоками, по потоку на сторінку?</p>
 <ul>
 <li><strong>А)</strong> приблизно стільки ж — сайт той самий</li>
@@ -11410,7 +11435,7 @@ sequenceDiagram
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>🤔 Порівняй останні рядки двох замірів: «Новин» у послідовній версії більше, ніж у конкурентній. Потоки загубили новини?</p>
+<p>🤔 Анна порівнює останні рядки двох замірів і лякається: «Новин» у послідовній версії більше, ніж у конкурентній. Потоки загубили новини?</p>
 <details>
 <summary>Перевір себе</summary>
 <p>Ні. Послідовна версія просто додає кількість новин кожної сторінки, а та сама новина часто стоїть і на головній, і в рубриці — тому вона рахується двічі. Конкурентна версія відсіює повтори між сторінками через спільну множину <code>global_seen_urls</code> під замком. Тому в журналі конкурентної версії «нових» у сторінки буває менше, ніж новин на ній: частину вже принесла інша сторінка. Різниця між двома числами — це і є кількість дублікатів. (Якщо сайт не відповів, обидва числа нульові, і далі ноутбук бере тестовий набір.)</p>
@@ -11536,7 +11561,7 @@ sequenceDiagram
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="10-dataframe">10. Результати: DataFrame і аналіз<a class="anchor-link headerlink" href="#10-dataframe">¶</a></h2>
-<p>Стрічка новин rbc.ua у списку зазвичай не показує рубрику й вступний абзац, тому колонки <code>category</code> і <code>description</code> можуть лишитися порожніми, а графік рубрик — показати один стовпчик «Без категорії». Текст, автора й дату ми заберемо зі сторінок самих статей у розділі 12.</p>
+<p>Ірина питає: «Добре, новини є. А про що пишуть найбільше?» Щоб відповісти, Анна складає новини в таблицю. Стрічка новин rbc.ua у списку зазвичай не показує рубрику й вступний абзац, тому колонки <code>category</code> і <code>description</code> можуть лишитися порожніми, а графік рубрик — показати один стовпчик «Без категорії». Текст, автора й дату ми заберемо зі сторінок самих статей у розділі 12.</p>
 </div>
 </div>
 </div>
@@ -11948,7 +11973,7 @@ future.result() у try/except → тихі збої стають видимим�
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="12-2">12. Фаза 2: повний текст статей<a class="anchor-link headerlink" href="#12-2">¶</a></h2>
 <h3 id="_24">Чому тут без потоків не обійтися<a class="anchor-link headerlink" href="#_24">¶</a></h3>
-<p>На попередньому кроці ми зібрали список новин — лише заголовки й посилання. Тепер треба <strong>зайти на кожну статтю</strong> і забрати повний вміст:</p>
+<p>Ірині мало заголовків: щоб написати доречний пост, їй потрібен зміст. На попередньому кроці Анна зібрала список новин — лише заголовки й посилання. Тепер треба <strong>зайти на кожну статтю</strong> і забрати повний вміст:</p>
 <pre><code>df['url'][0] → https://www.rbc.ua/rus/news/...
 df['url'][1] → https://www.rbc.ua/rus/news/...
 ...           сотні посилань
@@ -13428,7 +13453,7 @@ flowchart TD
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="13-3">13. Фаза 3: аналіз текстів<a class="anchor-link headerlink" href="#13-3">¶</a></h2>
 <h3 id="_26">Що аналізуємо<a class="anchor-link headerlink" href="#_26">¶</a></h3>
-<p>Маємо <code>df_enriched</code> — новини із заголовками й текстом статей. Запустимо на них <strong>конвеєр обробки тексту (NLP)</strong>:</p>
+<p>Маємо <code>df_enriched</code> — новини із заголовками й текстом статей. Останнє питання Ірини — «який сьогодні настрій новин?». Щоб відповісти, Анна запускає на них <strong>конвеєр обробки тексту (NLP)</strong>. Ці бібліотеки — вже територія аналізу текстів, і розбиратися в кожній зараз не обов'язково; важливо побачити, що конвеєр на потоках дав їм дані за секунди:</p>
 <pre><code>df_enriched['title'] + df_enriched['body']
          ↓
   [1] Підготовка     → токенізація, стоп-слова, лематизація (pymorphy3)
@@ -14525,6 +14550,7 @@ N = 8     (кількість потоків)
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_30">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_30">¶</a></h2>
+<p>Огляд для Ірини готовий. Максим перевіряє, чи Анна розуміє, <em>чому</em> він вийшов швидким:</p>
 <ol>
 <li>Чому GIL не заважає потокам пришвидшувати скрапінг, хоча заважає пришвидшувати обчислення?</li>
 <li>Чому конкурентний час близький до часу найповільнішої сторінки, а не до суми всіх?</li>
@@ -14568,6 +14594,17 @@ N = 8     (кількість потоків)
 <li><a href="https://docs.python.org/3/library/threading.html"><code>threading</code></a> — <code>Lock</code> і розділ «Lock Objects»: що означає «перевірити й додати під замком».</li>
 <li><a href="https://docs.python.org/3/library/re.html"><code>re</code></a> — <code>re.findall</code> і класи символів, якими тут токенізуємо заголовки й тексти.</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3e1edf65">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_32">Далі<a class="anchor-link headerlink" href="#_32">¶</a></h2>
+<p>Огляд новин тепер збирається за час однієї найповільнішої сторінки. Але наступна задача диспетчерської — не про очікування: вночі вона перераховує статистику поїздок, і процесор зайнятий на 100 %. Потоки тут не допоможуть — у розділі <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/04_multiprocessing/">«Multiprocessing»</a> Анна з'ясовує чому і що допоможе.</p>
 </div>
 </div>
 </div>

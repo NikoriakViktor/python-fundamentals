@@ -846,7 +846,7 @@
   <span class="md-ellipsis">
     
   
-  Python Mental Model
+  Ментальна модель Python: що саме запускає твій код
 
     
   </span>
@@ -1115,6 +1115,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Типові проблеми
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#-перевір-розуміння" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Перевір розуміння
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#далі" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
       </span>
     </span>
   </a>
@@ -7594,6 +7616,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#-перевір-розуміння" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Перевір розуміння
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#далі" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#джерела" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -7710,14 +7754,27 @@
 
 
 <h1 id="jupyter-на-своєму-компютері-notebook-і-jupyterlab">Jupyter на своєму комп'ютері: Notebook і JupyterLab<a class="headerlink" href="#jupyter-на-своєму-компютері-notebook-і-jupyterlab" title="Permanent link">&para;</a></h1>
+<p>Тиждень у Colab навчив Анну двох речей: ноутбуки зручні, а віртуальна машина Google може відключитися посеред роботи й забрати всі змінні. До того ж Ірина передала їй файли з каси кафе, і вантажити їх у хмару щоразу незручно. Анна вирішує запускати ноутбуки на своєму комп'ютері. Максим питає: «Добре. А хто тоді виконуватиме код — браузер?»</p>
+<blockquote>
+<p><strong>Головне питання розділу:</strong> що саме виконує код у ноутбуці на твоєму комп'ютері — і чому <code>pip install</code> іноді «не допомагає»?</p>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/python_mental_model.html#jup">Що саме запускає твій код</a> — сценарій «④ Клітинка Jupyter»: браузер → Jupyter Server → kernelspec → кернел, Restart і підключення свого venv як кернела.</p>
+</blockquote>
 <p>Google Colab (див. <a href="../colab/">Ноутбуки в Google Colab</a>) — це Jupyter у хмарі Google. Той самий ноутбук <code>.ipynb</code> можна відкрити й <strong>на своєму комп'ютері</strong>: без ліміту часу, з доступом до своїх файлів і з тим самим середовищем, що й у твоїх <code>.py</code>-проєктах.</p>
 <p>Ця сторінка — покрокова інструкція: що таке сервер і кернел, як встановити й запустити Jupyter, як підключити віртуальне середовище, як ставити бібліотеки, як працювати з терміналом і клавіатурою.</p>
 <div class="admonition note">
 <p class="admonition-title">Перед початком</p>
-<p>Потрібен встановлений Python 3.10+ і вміння створювати та активувати venv — див. <a href="../environment_setup/">Налаштування середовища</a>.</p>
+<p>Потрібен встановлений Python 3.10+ і вміння створювати та активувати venv — див. <a href="../environment_setup/">Налаштування середовища</a>. Якщо Python ще не встановлено, спершу пройди ту сторінку, а потім повертайся сюди.</p>
 </div>
+<p>Кілька слів, які трапляться нижче:</p>
+<ul>
+<li><strong>термінал</strong> — вікно, де команди вводять текстом (на Windows — PowerShell, на macOS — Terminal);</li>
+<li><strong>інтерпретатор</strong> — програма <code>python</code>, яка читає твій код і виконує його;</li>
+<li><strong>venv</strong> (віртуальне середовище) — папка <code>.venv</code> у проєкті з окремим Python і окремим набором бібліотек для цього проєкту;</li>
+<li><strong>кернел</strong> — процес Python, який виконує клітинки ноутбука (докладно — нижче).</li>
+</ul>
+<p>Як ці частини з'єднуються, показує <a href="../python_mental_model/">ментальна модель Python</a>.</p>
 <h2 id="як-це-влаштовано-браузер-сервер-кернел">Як це влаштовано: браузер, сервер, кернел<a class="headerlink" href="#як-це-влаштовано-браузер-сервер-кернел" title="Permanent link">&para;</a></h2>
-<p>Jupyter складається з трьох частин. Розуміти їх корисно: більшість «загадкових» помилок — це плутанина між ними.</p>
+<p>Відповідь на питання Максима — ні, браузер код не виконує. Jupyter складається з трьох частин. Розуміти їх корисно: більшість «загадкових» помилок — це плутанина між ними.</p>
 <pre class="mermaid"><code>flowchart LR
     classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
     classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
@@ -7860,6 +7917,7 @@
 <li><strong>Контекстне меню</strong> — правий клік на клітинці, файлі чи вкладці. Звичайне меню браузера — <strong>Shift</strong> + правий клік.</li>
 </ul>
 <h2 id="кернели-як-підключити-venv">Кернели: як підключити venv<a class="headerlink" href="#кернели-як-підключити-venv" title="Permanent link">&para;</a></h2>
+<p>Максим ускладнює задачу: «У тебе два проєкти, у кожного свій venv. Звідки Jupyter знає, який із двох Python запустити для ноутбука?»</p>
 <p>Коли Jupyter встановлено <strong>в той самий venv</strong>, у списку кернелів є кернел <code>Python 3</code> — це Python цього venv. Для більшості задач цього досить.</p>
 <p>Але буває інакше: Jupyter встановлено один раз (наприклад, глобально), а проєктів із різними venv кілька. Тоді кожен venv треба <strong>зареєструвати як кернел</strong>. Частина ноутбуків книги розрахована на кернел з ім'ям <code>python-course</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># у терміналі з АКТИВОВАНИМ venv проєкту</span>
@@ -7886,6 +7944,7 @@
 </code></pre></div>
 <p>Шлях має вести в <code>.venv</code> твого проєкту.</p>
 <h2 id="встановлення-бібліотек-з-ноутбука-pip">Встановлення бібліотек з ноутбука: <code>%pip</code><a class="headerlink" href="#встановлення-бібліотек-з-ноутбука-pip" title="Permanent link">&para;</a></h2>
+<p>Анна ставить <code>pandas</code> у терміналі, переходить у ноутбук — і отримує <code>ModuleNotFoundError</code>. Максим: «Ти впевнена, що <code>pip</code> у терміналі й Python у кернелі — одна й та сама програма?»</p>
 <p>Бібліотеки можна ставити в терміналі з активованим venv (<code>pip install pandas</code>) — або прямо з клітинки ноутбука:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="n">pandas</span>
 </code></pre></div>
@@ -7898,7 +7957,9 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">r</span> <span class="n">requirements</span><span class="o">.</span><span class="n">txt</span>
 </code></pre></div>
 <h2 id="порядок-виконання-і-перезапуск">Порядок виконання і перезапуск<a class="headerlink" href="#порядок-виконання-і-перезапуск" title="Permanent link">&para;</a></h2>
+<p>🤔 <strong>Як думаєш:</strong> Анна змінила клітинку вгорі (поставила іншу ціну), виконала тільки її, а клітинку з підсумком унизу не чіпала. Що показує підсумок — нову ціну чи стару?</p>
 <p>Кернел виконує клітинки <strong>в тому порядку, в якому ти їх запускаєш</strong>, а не згори донизу. Число в дужках зліва, <code>[5]</code>, — порядковий номер запуску. Якщо ти змінив клітинку вгорі й не перезапустив ті, що нижче, результати внизу — від старого коду.</p>
+<p>Отже, підсумок унизу показує <strong>стару</strong> ціну — доки ти не виконаєш і ту клітинку.</p>
 <p>Перед тим як зберегти фінальну версію ноутбука і коли «щось дивне» — <strong>Kernel → Restart Kernel and Run All Cells…</strong>: кернел почне з чистої пам'яті й виконає все згори донизу. Якщо ноутбук після цього працює — він справді працює.</p>
 <h2 id="режими-й-гарячі-клавіші">Режими й гарячі клавіші<a class="headerlink" href="#режими-й-гарячі-клавіші" title="Permanent link">&para;</a></h2>
 <p>У ноутбука два режими:</p>
@@ -8081,6 +8142,33 @@
 </tr>
 </tbody>
 </table>
+<h2 id="-перевір-розуміння">🧭 Перевір розуміння<a class="headerlink" href="#-перевір-розуміння" title="Permanent link">&para;</a></h2>
+<p><strong>1. Максим питає: «Ти закрила вкладку з ноутбуком і відкрила знову. Чому змінні зникли, а код лишився?»</strong></p>
+<details>
+<summary>Відповідь</summary>
+
+Код зберігається у файлі `.ipynb`, а змінні живуть у пам'яті кернела — окремого процесу Python. Закриття вкладки чи перезапуск кернела цей процес зупиняє, тож змінні треба створити заново, виконавши клітинки.
+
+</details>
+
+<p><strong>2. Чому <code>%pip install</code> надійніший за <code>pip install</code> у терміналі, коли бібліотеку не бачить ноутбук?</strong></p>
+<details>
+<summary>Відповідь</summary>
+
+`%pip` ставить пакет саме в той Python, на якому працює кернел. Команда `pip` у терміналі належить тому Python, який першим знайшовся в `PATH` цього терміналу, — і це може бути зовсім інший Python, ніж у кернела.
+
+</details>
+
+<p><strong>3. Навіщо реєструвати venv як кернел, якщо Jupyter уже встановлено?</strong></p>
+<details>
+<summary>Відповідь</summary>
+
+Кернел вирішує, який Python виконує клітинки. Якщо Jupyter стоїть в одному місці, а бібліотеки проєкту — у його venv, без реєстрації Jupyter про цей venv не знає й запускає свій Python, у якому бібліотек проєкту немає.
+
+</details>
+
+<h2 id="далі">Далі<a class="headerlink" href="#далі" title="Permanent link">&para;</a></h2>
+<p>Анна знову й знову чує слово «venv»: Jupyter треба ставити в нього, кернел — реєструвати з нього. Максим пропонує нарешті розібратися, що це за папка і навіщо вона: <a href="../environment_setup/">Налаштування середовища Python (venv)</a>.</p>
 <h2 id="джерела">Джерела<a class="headerlink" href="#джерела" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://github.com/jupyterlab/jupyterlab">JupyterLab на GitHub</a> — README: встановлення (pip, conda, mamba), запуск, <code>PATH</code>, підтримувані браузери</li>

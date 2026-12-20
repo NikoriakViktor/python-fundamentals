@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Що робить Python при obj.attr</title>
+<meta name="description" content="Інтерактивна схема: як Python шукає атрибут obj.attr — data-дескриптор, словник екземпляра, метод, атрибут класу за MRO, __getattr__ і AttributeError — на класах Order, Delivery, Pickup і Tariff.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Classes and outputs in this flow come from the book's chapters 05_oop/01, 03 and 07,
+   run on Linux with Python 3.12; object addresses (0x…) differ on every run.
+   ===================================================================== */
+const DATA = {
+  title: `Що робить Python при <span class="hl">obj.attr</span>`,
+  subtitle: `Анна, «Смачно + Таксі»: звідки береться <code>order.bill</code>, <code>second.FEES</code>, <code>pickup.describe()</code> і чому <code>day.per_km = -5</code> не проходить · розділи <a href="https://nikoriak.dev/python-fundamentals/05_oop/01_classes/">Класи</a>, <a href="https://nikoriak.dev/python-fundamentals/05_oop/03_inheritance_polymorphism/">Наслідування</a>, <a href="https://nikoriak.dev/python-fundamentals/05_oop/07_property_dunder/">@property, dunder</a>`,
+  canvas: {w: 960, h: 910},
+  kinds: {
+    you:   {fill: "#fff2e7", stroke: "#f08a45"},
+    dec:   {fill: "#fff8db", stroke: "#e0b000"},
+    eng:   {fill: "#f2ecff", stroke: "#8b5cf6"},
+    store: {fill: "#e3f6f2", stroke: "#14a38b"},
+    out:   {fill: "#e6f8ee", stroke: "#1f9d55"},
+    err:   {fill: "#ffebee", stroke: "#e5484d"},
+  },
+  colors: {flow: "#2f6df0", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Наступне питання: «ні» на попередньому"], ["ok", false, "Знайдено: Python віддає значення"], ["bad", false, "Помилка"],
+           ["back", true, "Метод звертається до self — новий пошук"], ["rel", true, "Звідки питання бере дані"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Звідки береться obj.attr?",
+    html: `<p>Анна вже бачила три відповіді на питання «звідки береться <code>obj.attr</code>»: зі словника екземпляра, з класу і з дескриптора <code>Positive</code>. Насправді це <b>один алгоритм</b>: Python ставить п'ять питань по черзі, і перше «так» вирішує, звідки прийде значення.</p><p>Натисни на <b>будь-який блок</b>, щоб дізнатися, що він означає, з кодом із книги.</p><p>Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі).</p>`,
+    example: `Класи <code>Order</code>, <code>Delivery</code>, <code>Pickup</code> і <code>Tariff</code> — дослівно з розділів книги. Усі виводи — зі справжнього запуску на Python 3.12; адреси об'єктів у пам'яті (<code>0x…</code>) у тебе будуть інші.`,
+  },
+  nodes: {
+  assign: {x: 20,  y: 16,  w: 250, h: 62, kind: "you",   emoji: "✍️", title: "obj.attr = значення", sub: "присвоєння атрибута"},
+  expr:   {x: 340, y: 16,  w: 240, h: 62, kind: "you",   emoji: "🧑‍💻", title: "Анна · obj.attr", sub: "читання атрибута через крапку"},
+  verr:   {x: 670, y: 16,  w: 250, h: 62, kind: "err",   emoji: "❌", title: "ValueError", sub: "__set__ не пропустив значення"},
+  d1:     {x: 310, y: 120, w: 300, h: 100, kind: "dec",  emoji: "①", title: "data-дескриптор?", sub: "у класі, за MRO", diamond: true},
+  r1:     {x: 670, y: 139, w: 250, h: 62, kind: "eng",   emoji: "⚙️", title: "__get__ / __set__", sub: "property, Positive вирішують самі"},
+  dict:   {x: 20,  y: 279, w: 250, h: 62, kind: "store", emoji: "🗃️", title: "obj.__dict__", sub: "дані цього екземпляра"},
+  d2:     {x: 310, y: 260, w: 300, h: 100, kind: "dec",  emoji: "②", title: "є в obj.__dict__?", sub: "словник екземпляра", diamond: true},
+  r2:     {x: 670, y: 279, w: 250, h: 62, kind: "out",   emoji: "✅", title: "Значення екземпляра", sub: "order.bill → 540.0"},
+  mro:    {x: 20,  y: 419, w: 250, h: 62, kind: "store", emoji: "🪜", title: "type(obj).__mro__", sub: "Pickup → Delivery → object"},
+  d3:     {x: 310, y: 400, w: 300, h: 100, kind: "dec",  emoji: "③", title: "non-data дескриптор?", sub: "метод — функція в класі", diamond: true},
+  r3:     {x: 670, y: 419, w: 250, h: 62, kind: "out",   emoji: "🔗", title: "Зв'язаний метод", sub: "self = obj, далі виклик ()"},
+  d4:     {x: 310, y: 540, w: 300, h: 100, kind: "dec",  emoji: "④", title: "атрибут класу?", sub: "перший збіг у MRO", diamond: true},
+  r4:     {x: 670, y: 559, w: 250, h: 62, kind: "out",   emoji: "🏷️", title: "Атрибут класу", sub: "один на всі екземпляри"},
+  d5:     {x: 310, y: 680, w: 300, h: 100, kind: "dec",  emoji: "⑤", title: "є __getattr__?", sub: "останній шанс", diamond: true},
+  r5:     {x: 670, y: 699, w: 250, h: 62, kind: "eng",   emoji: "🛟", title: "__getattr__(name)", sub: "повертає запасне значення"},
+  err:    {x: 340, y: 830, w: 240, h: 62, kind: "err",   emoji: "❌", title: "AttributeError", sub: "атрибута немає ніде"},
+  },
+  edges: {
+  expr_d1:    {from: "expr.b", to: "d1.t", kind: "flow"},
+  assign_d1:  {from: "assign.b@.8", to: "d1.l", kind: "flow", label: "присвоєння", lx: 220, ly: 118},
+  assign_dict:{from: "assign.b@.2", to: "dict.t@.2", kind: "flow", label: "запис", lx: 70, ly: 180},
+  d1_r1:      {from: "d1.r", to: "r1.l", kind: "ok", label: "так"},
+  r1_verr:    {from: "r1.t", to: "verr.b", kind: "bad", label: "value ≤ 0"},
+  d1_d2:      {from: "d1.b", to: "d2.t", kind: "flow", label: "ні"},
+  dict_d2:    {from: "dict.r", to: "d2.l", kind: "rel"},
+  d2_r2:      {from: "d2.r", to: "r2.l", kind: "ok", label: "так"},
+  d2_d3:      {from: "d2.b", to: "d3.t", kind: "flow", label: "ні"},
+  mro_d3:     {from: "mro.r", to: "d3.l", kind: "rel"},
+  d3_r3:      {from: "d3.r", to: "r3.l", kind: "ok", label: "так"},
+  d3_d4:      {from: "d3.b", to: "d4.t", kind: "flow", label: "ні"},
+  mro_d4:     {from: "mro.b", to: "d4.l", kind: "rel"},
+  d4_r4:      {from: "d4.r", to: "r4.l", kind: "ok", label: "так"},
+  d4_d5:      {from: "d4.b", to: "d5.t", kind: "flow", label: "ні"},
+  d5_r5:      {from: "d5.r", to: "r5.l", kind: "ok", label: "так"},
+  d5_err:     {from: "d5.b", to: "err.t", kind: "bad", label: "ні"},
+  r3_back:    {from: "r3.r", to: "expr.b@.9", kind: "back", via: [[946, 450], [946, 100], [556, 100]], label: "self.fare(): новий пошук", lx: 946, ly: 330},
+  },
+  info: {
+  expr: {badge: "Звернення", text: `<p>Щоразу, коли Анна пише крапку — <code>order.bill</code>, <code>first.fare()</code>, <code>pickup.describe()</code>, — Python виконує той самий алгоритм пошуку. Його веде спеціальний метод <code>__getattribute__</code>, який є в кожного об'єкта.</p><p>Алгоритм — п'ять питань по черзі (блоки ①–⑤). Перше «так» зупиняє пошук і вирішує, звідки прийде значення.</p>`,
+    code: `order = Order(1, datetime(2024, 7, 19, 18, 30), 540.0, 50.0, 2)\nprint(order.bill, order.total(), order.per_guest())\n<span class="out">540.0 590.0 270.0</span>`,
+    tip: `Виклик методу <code>order.total()</code> — це теж пошук атрибута <code>total</code>, а вже потім виклик <code>()</code> того, що знайшлося.`},
+  assign: {badge: "Присвоєння", text: `<p>Присвоєння <code>obj.attr = значення</code> йде коротшим шляхом, ніж читання. Python ставить лише <b>перше</b> питання: чи лежить у класі <b>data-дескриптор</b> з таким ім'ям?</p><ul><li>так — значення передається його методу <code>__set__</code>, і той вирішує, що робити;</li><li>ні — значення просто записується в <code>obj.__dict__</code>, навіть якщо в класі є однойменний атрибут.</li></ul>`,
+    code: `second.FEES = {"Поділ": 0}     <span class="cm"># FEES у класі — звичайний словник → запис в екземпляр</span>\nday.per_km = -5               <span class="cm"># per_km у класі — Positive з __set__ → перевірка</span>`,
+    tip: `Тому присвоєння через екземпляр <b>ніколи не змінює атрибут класу</b>: воно створює власний атрибут екземпляра.`},
+  d1: {badge: "Питання ①", text: `<p><b>Дескриптор</b> — об'єкт, що лежить у <b>класі</b> й має метод <code>__get__</code> (а часто ще <code>__set__</code>). Python не віддає такий об'єкт «як є», а викликає його методи.</p><p><b>Data-дескриптор</b> має <code>__set__</code> (або <code>__delete__</code>): так влаштовані <code>property</code> і <code>Positive</code> з розділу про дескриптори. Він перевіряється <b>першим</b>, раніше за словник екземпляра, — тому його не обійти записом у <code>__dict__</code>.</p>`,
+    lbl: "які методи мають дескриптори (приклад 5.3)",
+    code: `<span class="out">Positive         __get__: True  __set__: True\nproperty         __get__: True  __set__: True\ncached_property  __get__: True  __set__: False</span>`,
+    tip: `Шукає Python в усіх класах ланцюжка MRO (блок 🪜), а не лише в класі самого об'єкта.`},
+  r1: {badge: "Дескриптор", text: `<p>Якщо в класі знайшовся data-дескриптор, рішення ухвалює він:</p><ul><li>читання <code>day.per_km</code> → <code>Positive.__get__(дескриптор, day, Tariff)</code>;</li><li>присвоєння <code>day.per_km = 12</code> → <code>Positive.__set__(дескриптор, day, 12)</code>.</li></ul><p><code>Positive</code> перевіряє, що значення більше за 0, і зберігає його в екземплярі під іменем <code>_per_km</code>.</p>`,
+    code: `class Positive:\n    def __set_name__(self, owner, name):\n        self.name = "_" + name\n\n    def __get__(self, obj, objtype=None):\n        if obj is None:\n            return self\n        return getattr(obj, self.name)\n\n    def __set__(self, obj, value):\n        if value &lt;= 0:\n            raise ValueError(f"{self.name[1:]} має бути більшим за 0, а маємо {value}")\n        setattr(obj, self.name, value)`,
+    tip: `<code>@property</code> — теж data-дескриптор. Властивість без сеттера на присвоєння відповідає <code>AttributeError</code>: так <code>SafeOrder</code> не дає переписати <code>bill</code>.`},
+  verr: {badge: "Помилка", text: `<p><code>__set__</code> дескриптора <code>Positive</code> підняв <code>ValueError</code>. Запис не відбувся: у <code>vars(day)</code> лишилось старе значення <code>_per_km</code>.</p>`,
+    code: `<span class="er">per_km має бути більшим за 0, а маємо -5</span>\n<span class="out">{'_base': 40, '_per_km': 12, '_min_fare': 80}</span>`,
+    tip: `Одне правило — три поля тарифу. Новий клас з додатними полями — ще один рядок <code>поле = Positive()</code>.`},
+  d2: {badge: "Питання ②", text: `<p>Якщо data-дескриптора немає, Python дивиться в <b>словник екземпляра</b> <code>obj.__dict__</code>: там лежить усе, що записали через <code>self.x = …</code> в <code>__init__</code> чи пізніше.</p><p>Знайшов — віддає значення, і далі не шукає. Тому атрибут екземпляра <b>затінює</b> однойменний атрибут класу.</p>`,
+    code: `print(lunch.__dict__)\n<span class="out">{'id': 2, 'time': datetime.datetime(2024, 7, 19, 12, 10), 'bill': 320.0, 'tip': 30.0, 'guests': 1}</span>`,
+    tip: `<code>vars(obj)</code> — те саме, що <code>obj.__dict__</code>.`},
+  dict: {badge: "Стан екземпляра", text: `<p><code>obj.__dict__</code> — звичайний словник, у кожного екземпляра свій. Методів у ньому немає: вони одні на всіх і живуть у класі.</p>`,
+    code: `print(first.__dict__)\nprint("FEES" in Delivery.__dict__, "FEES" in first.__dict__)\nprint("fare" in Delivery.__dict__, "fare" in first.__dict__)\n<span class="out">{'order_id': 1, 'district': 'Оболонь', 'driver': 'D-3'}\nTrue False\nTrue False</span>`,
+    tip: `У <code>first</code> немає ні <code>FEES</code>, ні <code>fare</code>, але <code>first.FEES</code> і <code>first.fare()</code> працюють — їх знаходять питання ③ і ④.`},
+  r2: {badge: "Знайдено", text: `<p>Значення взято прямо зі словника екземпляра — без жодних викликів.</p>`,
+    code: `print(order.bill)\n<span class="out">540.0</span>`,
+    tip: `Звичайні дані об'єкта майже завжди знаходяться тут, на другому питанні.`},
+  mro: {badge: "Ланцюжок класів", text: `<p><b>MRO</b> (method resolution order) — список класів, у яких Python шукає атрибут, по порядку: клас об'єкта, його батьки, у кінці — <code>object</code>. Питання ①, ③ і ④ шукають саме в цих класах, перший збіг виграє.</p>`,
+    code: `print([cls.__name__ for cls in Pickup.mro()])\n<span class="out">['Pickup', 'Delivery', 'object']</span>`,
+    tip: `Ланцюжок завжди починається з <code>type(obj)</code> — класу <b>конкретного</b> об'єкта, навіть якщо код, що звертається, написаний у батьківському класі.`},
+  d3: {badge: "Питання ③", text: `<p><b>Non-data дескриптор</b> має лише <code>__get__</code>. Найчастіший — звичайна функція в класі, тобто <b>метод</b>. Його <code>__get__</code> прив'язує функцію до екземпляра: виходить <b>зв'язаний метод</b>, у якого <code>self</code> уже підставлено.</p><p>Він стоїть <b>після</b> словника екземпляра, тому функцію в <code>obj.__dict__</code> можна перекрити (приклад 5.4).</p>`,
+    code: `print(type(Order.__dict__["total"]).__name__, hasattr(Order.__dict__["total"], "__set__"))\n<span class="out">function False</span>`,
+    tip: `<code>cached_property</code> — теж non-data: записавши результат у <code>__dict__</code>, він більше не викликається.`},
+  r3: {badge: "Метод", text: `<p>Пошук повернув <b>зв'язаний метод</b>: функцію з класу, до якої вже прикріплено об'єкт. Дужки <code>()</code> її викликають, і об'єкт стає першим аргументом <code>self</code>.</p>`,
+    code: `print(order.total)\nprint(order.total())\n<span class="out">&lt;bound method Order.total of &lt;__main__.Order object at 0x7fd28f3b1400&gt;&gt;\n590.0</span>`,
+    tip: `<code>order.total()</code> і <code>Order.total(order)</code> — одне й те саме.`},
+  d4: {badge: "Питання ④", text: `<p>Звичайний <b>атрибут класу</b> — значення в тілі класу поза методами, наприклад тариф <code>FEES</code>. Він один на всі екземпляри. Python бере перший збіг у MRO.</p>`,
+    code: `class Delivery:\n    FEES = {"Поділ": 60, "Оболонь": 80, "Печерськ": 90}\n    ...\n    def fare(self):\n        return self.FEES[self.district]`,
+    tip: `Словник <code>FEES</code> не має <code>__get__</code>, тож він не дескриптор — тому до нього черга доходить лише на четвертому питанні.`},
+  r4: {badge: "Атрибут класу", text: `<p>Значення взято з класу. Екземпляри не тримають копію: вони щоразу шукають його в класі, тому заміна <code>Delivery.FEES = …</code> діє на всіх одразу.</p>`,
+    code: `print(first.fare(), second.fare())\nprint(first.FEES is second.FEES is Delivery.FEES)\n<span class="out">80 60\nTrue</span>`,
+    tip: `Змінюваний атрибут класу (список, словник) спільний для всіх — пастка «спільного кошика» з прикладу 3.7.`},
+  d5: {badge: "Питання ⑤", text: `<p>Якщо всі чотири відповіді «ні», Python піднімає <code>AttributeError</code>. Але якщо в класі визначено <code>__getattr__(self, name)</code>, він отримує останній шанс: Python викликає його з назвою атрибута.</p><p><code>__getattr__</code> викликається <b>лише</b> тоді, коли звичайний пошук нічого не знайшов.</p>`,
+    code: `class A:\n    def __getattr__(self, name):\n        return "not found"\n\na = A()\nprint(a.anything)\n<span class="out">not found</span>`,
+    tip: `У класах книги <code>__getattr__</code> немає, тож для них шлях ⑤ завжди веде в <code>AttributeError</code>.`},
+  r5: {badge: "Запасний шлях", text: `<p><code>__getattr__</code> повертає будь-яке значення або сам піднімає <code>AttributeError</code>. Так роблять обгортки й проксі, які передають звернення іншому об'єкту.</p>`,
+    code: `print(a.anything)\n<span class="out">not found</span>`,
+    tip: `Не плутай: <code>__getattribute__</code> — увесь алгоритм на цій схемі, <code>__getattr__</code> — лише його останній крок.`},
+  err: {badge: "Помилка", text: `<p><code>AttributeError</code>: атрибута немає ні в дескрипторах, ні в екземплярі, ні в класах MRO, і <code>__getattr__</code> немає. Найчастіша причина — одруківка.</p>`,
+    code: `print(order.tips)                     <span class="cm"># одруківка: tips замість tip</span>\n<span class="er">AttributeError: 'Order' object has no attribute 'tips'</span>`,
+    tip: `А от <b>присвоєння</b> з одруківкою (<code>order.tips = 100</code>) мовчки створило б новий атрибут у <code>__dict__</code>.`},
+  },
+  scenarios: {
+  inst: {button: "① order.bill", tone: "ok", name: "order.bill, order.total(), order.tips", steps: [
+    {node: "expr", title: "Анна читає order.bill", text: `<p>Перше замовлення кафе «Смачно» з розділу «Класи». Що робить Python, коли бачить <code>order.bill</code>?</p>`, code: `class Order:\n    """Замовлення кафе."""\n\n    def __init__(self, order_id, time, bill, tip, guests):\n        self.id = order_id\n        self.time = time\n        self.bill = bill\n        self.tip = tip\n        self.guests = guests\n\n    def total(self):\n        """Чек разом з чайовими."""\n        return self.bill + self.tip\n\n    def per_guest(self):\n        return round(self.bill / self.guests, 2)\n\norder = Order(1, datetime(2024, 7, 19, 18, 30), 540.0, 50.0, 2)`, tip: `Метод <code>__init__</code> записав п'ять атрибутів у словник цього екземпляра.`},
+    {node: "d1", edge: "expr_d1", also: ["mro"], title: "① Data-дескриптор bill у класах?", text: `<p>Спершу Python перевіряє класи з MRO: чи немає там <code>bill</code>, що керує доступом сам. У <code>Order</code> і <code>object</code> імені <code>bill</code> немає взагалі.</p>`, code: `print([c.__name__ for c in type(order).__mro__])\nprint([("bill" in c.__dict__) for c in type(order).__mro__])\n<span class="out">['Order', 'object']\n[False, False]</span>`, tip: `Відповідь «ні» — переходимо до словника екземпляра.`},
+    {node: "d2", edge: "d1_d2", title: "② bill є в order.__dict__?", text: `<p>Так: <code>self.bill = bill</code> в <code>__init__</code> поклав його саме сюди.</p>`, code: `print(order.__dict__)\n<span class="out">{'id': 1, 'time': datetime.datetime(2024, 7, 19, 18, 30), 'bill': 540.0, 'tip': 50.0, 'guests': 2}</span>`, tip: `<code>bill</code> є в словнику — пошук закінчено.`},
+    {node: "r2", edge: "d2_r2", also: ["dict"], title: "540.0 — зі словника екземпляра", text: `<p>Python віддає значення як є, без жодних викликів.</p>`, code: `print(order.bill)\n<span class="out">540.0</span>`, tip: `Більшість звернень до даних об'єкта закінчуються тут.`},
+    {node: "d3", edge: ["expr_d1", "d1_d2", "d2_d3"], title: "А order.total? ① і ② — ні", text: `<p>Тепер Анна викликає <code>order.total()</code>. Спершу — пошук імені <code>total</code>. Це функція з класу: <code>__set__</code> у неї немає, тож на ① «ні»; у <code>order.__dict__</code> її теж немає — ② «ні». Третє питання: функція має <code>__get__</code>, тобто це non-data дескриптор.</p>`, code: `print(type(Order.__dict__["total"]).__name__, hasattr(Order.__dict__["total"], "__set__"))\n<span class="out">function False</span>`, tip: `Кожна функція в Python має <code>__get__</code> — саме так метод дізнається свій <code>self</code>.`},
+    {node: "r3", edge: "d3_r3", title: "Зв'язаний метод → виклик", text: `<p><code>__get__</code> функції повертає <b>зв'язаний метод</b>: <code>self</code> уже підставлено. Дужки викликають його: 540 + 50.</p>`, code: "@r3", tip: "@r3"},
+    {node: "d4", edge: "d3_d4", title: "А order.tips? ①②③ — ні", text: `<p>Одруківка: <code>tips</code> замість <code>tip</code>. Такого імені немає ні серед дескрипторів, ні в екземплярі. Четверте питання — атрибут класу з таким ім'ям? Теж ні.</p>`, code: `print("tips" in Order.__dict__, "tips" in order.__dict__)\n<span class="out">False False</span>`, tip: `Кожне «ні» — це ще один перевірений словник.`},
+    {node: "d5", edge: "d4_d5", title: "⑤ __getattr__ є?", text: `<p>Останній шанс: <code>__getattr__</code>. У класі <code>Order</code> його немає.</p>`, code: "@d5", tip: `Без <code>__getattr__</code> відповідь одна — помилка.`},
+    {node: "err", edge: "d5_err", title: "AttributeError", text: `<p>Справжній вивід прикладу 2.5:</p>`, code: "@err", tip: "@err"},
+  ]},
+  shadow: {button: "② FEES: затінення", tone: "ok", name: "second.FEES: атрибут класу й затінення", steps: [
+    {node: "expr", title: "Тариф — атрибут класу", text: `<p>У розділі «Класи» Максим питає: «Де тримати ціни доставки — у кожній доставці чи в одному місці?» Анна кладе <code>FEES</code> у клас <code>Delivery</code>. Метод <code>fare()</code> читає <code>self.FEES</code>.</p>`, code: `class Delivery:\n    FEES = {"Поділ": 60, "Оболонь": 80, "Печерськ": 90}\n\n    def __init__(self, order_id, district, driver):\n        self.order_id = order_id\n        self.district = district\n        self.driver = driver\n\n    def fare(self):\n        return self.FEES[self.district]\n\nfirst = Delivery(1, "Оболонь", "D-3")\nsecond = Delivery(2, "Поділ", "D-1")`, tip: `Усередині <code>second.fare()</code> вираз <code>self.FEES</code> — це <code>second.FEES</code>.`},
+    {node: "d1", edge: "expr_d1", title: "① FEES — дескриптор?", text: `<p><code>FEES</code> лежить у <code>Delivery.__dict__</code>, але це звичайний словник: методу <code>__get__</code> у нього немає.</p>`, code: `print("FEES" in Delivery.__dict__, "FEES" in second.__dict__, hasattr(Delivery.__dict__["FEES"], "__get__"))\n<span class="out">True False False</span>`, tip: `Не дескриптор — отже, питання ① і ③ його не стосуються.`},
+    {node: "d2", edge: "d1_d2", also: ["dict"], title: "② FEES у second.__dict__?", text: `<p>Ні: <code>__init__</code> записав лише три атрибути.</p>`, code: `print(second.__dict__)\n<span class="out">{'order_id': 2, 'district': 'Поділ', 'driver': 'D-1'}</span>`, tip: `Поки в екземплярі немає <code>FEES</code>, пошук іде далі — до класу.`},
+    {node: "d4", edge: ["d2_d3", "d3_d4"], also: ["d3", "mro"], title: "④ FEES у класі — так", text: `<p>③ «ні» (не дескриптор), ④ — так: перший клас у MRO, де є <code>FEES</code>, — <code>Delivery</code>.</p>`, code: `<span class="cm"># MRO: Delivery → object</span>\nprint("FEES" in Delivery.__dict__)\n<span class="out">True</span>`, tip: `Обидві доставки знаходять той самий словник.`},
+    {node: "r4", edge: "d4_r4", title: "80 і 60 — з класу", text: `<p>Оболонь — 80, Поділ — 60. Словник один на всіх.</p>`, code: "@r4", tip: "@r4"},
+    {node: "dict", edge: "assign_dict", also: ["assign"], title: "Акція: second.FEES = {\"Поділ\": 0}", text: `<p>Доставка №2 безкоштовна. Присвоєння ставить лише питання ①: data-дескриптора <code>FEES</code> немає — отже, значення записується <b>в екземпляр</b>. Клас не змінюється.</p>`, code: `second.FEES = {"Поділ": 0}\nprint(second.__dict__)\n<span class="out">{'order_id': 2, 'district': 'Поділ', 'driver': 'D-1', 'FEES': {'Поділ': 0}}</span>`, tip: `Присвоєння через екземпляр <b>завжди</b> пише в екземпляр.`},
+    {node: "r2", edge: "d2_r2", title: "Затінення: second бачить свій FEES", text: `<p>Тепер на питанні ② відповідь «так»: <code>second.FEES</code> знаходиться в екземплярі, і до класу пошук уже не доходить. Атрибут екземпляра <b>затінює</b> атрибут класу. У <code>first</code> власного <code>FEES</code> немає — його ціна не змінилась.</p>`, code: `print("акція:      ", first.fare(), second.fare(), "| FEES у second:", "FEES" in second.__dict__)\n<span class="out">акція:       80 0 | FEES у second: True</span>`, tip: `Затінення не змінює клас: <code>Delivery.FEES</code> лишився з Поділом за 60.`},
+    {node: "r4", edge: ["d2_d3", "d3_d4", "d4_r4"], title: "del second.FEES — знову клас", text: `<p>Після <code>del</code> власного атрибута немає, ② знову «ні», і пошук доходить до класу.</p>`, code: `del second.FEES\nprint("після акції:", first.fare(), second.fare(), "| FEES у second:", "FEES" in second.__dict__)\n<span class="out">після акції: 80 60 | FEES у second: False</span>`, tip: `Пастка з прикладу 3.5: <code>self.trips += 1</code> читає з класу, а записує в екземпляр — це те саме затінення.`},
+  ]},
+  mro: {button: "③ pickup.describe()", tone: "ok", name: "pickup.describe(): пошук по MRO", steps: [
+    {node: "expr", title: "pickup.describe()", text: `<p>Розділ «Наслідування»: самовивіз — нащадок доставки. <code>describe()</code> написаний один раз у <code>Delivery</code>, а <code>fare()</code> і <code>eta()</code> кожен нащадок визначає свої.</p>`, code: `class Delivery:\n    kind = "Доставка"\n    ...\n    def fare(self):\n        raise NotImplementedError(f"{type(self).__name__} має визначити fare()")\n\n    def eta(self):\n        return 30\n\n    def describe(self):\n        return f"{self.kind} №{self.order_id}: {self.district}, {self.fare()} грн, ~{self.eta()} хв"\n\nclass Pickup(Delivery):\n    kind = "Самовивіз"\n\n    def fare(self):\n        return 0\n\n    def eta(self):\n        return 15\n\npickup = Pickup(3, "кафе")`, tip: `У <code>Pickup</code> немає ні <code>__init__</code>, ні <code>describe</code> — вони успадковані.`},
+    {node: "mro", also: ["d1"], edge: "expr_d1", title: "MRO: Pickup → Delivery → object", text: `<p>Перше питання шукає <code>describe</code> серед data-дескрипторів у класах MRO. <code>describe</code> — звичайна функція, <code>__set__</code> немає: «ні».</p>`, code: "@mro", tip: "@mro"},
+    {node: "d2", edge: "d1_d2", also: ["dict"], title: "② describe в екземплярі?", text: `<p>У словнику самовивозу — лише дані.</p>`, code: `print(pickup.__dict__)\n<span class="out">{'order_id': 3, 'district': 'кафе'}</span>`, tip: `Методи в екземплярі не лежать.`},
+    {node: "d3", edge: ["d2_d3", "mro_d3"], title: "③ функція describe — в Delivery", text: `<p>Python іде по MRO: у <code>Pickup.__dict__</code> імені <code>describe</code> немає, у <code>Delivery.__dict__</code> — є. Це функція, тобто non-data дескриптор.</p>`, code: `print("describe" in Pickup.__dict__, "describe" in Delivery.__dict__)\n<span class="out">False True</span>`, tip: `Пошук зупиняється на першому класі, де ім'я знайшлося.`},
+    {node: "r3", edge: "d3_r3", title: "Метод Delivery, self = pickup", text: `<p>Зв'язаний метод — функція з <code>Delivery</code>, але прив'язана до <code>pickup</code>.</p>`, code: `print(pickup.describe)\n<span class="out">&lt;bound method Delivery.describe of &lt;__main__.Pickup object at 0x7fd28f3b2240&gt;&gt;</span>`, tip: `«Delivery.describe of Pickup object» — функція з батька, об'єкт — нащадок.`},
+    {node: "expr", edge: "r3_back", title: "Усередині: self.fare() — пошук знову", text: `<p>Тіло <code>describe</code> звертається до <code>self.kind</code>, <code>self.fare()</code> і <code>self.eta()</code>. Кожне з цих звернень — <b>новий пошук</b> з самого початку, і MRO береться з <code>type(self)</code>, тобто з <code>Pickup</code>, а не з <code>Delivery</code>, де написано код.</p>`, code: `<span class="cm"># усередині Delivery.describe(pickup):</span>\nself.fare()   <span class="cm"># self — це pickup → шукаємо з Pickup</span>`, tip: `Саме тому базовий клас може задати «сценарій», а нащадки — підставити деталі.`},
+    {node: "d3", edge: ["expr_d1", "d1_d2", "d2_d3"], title: "fare знайдено вже в Pickup", text: `<p>Той самий шлях ①→②→③, але тепер перший клас у MRO — <code>Pickup</code>, і <code>fare</code> у ньому є. До <code>Delivery.fare</code> з <code>NotImplementedError</code> черга не доходить. Функція <code>where()</code> з прикладу 1.4 проходить MRO руками:</p>`, code: `for name in ["order_id", "kind", "fare", "eta", "describe", "__init__", "__repr__", "driver"]:\n    print(f"{name:9} → {where(pickup, name)}")\n<span class="out">order_id  → екземпляр\nkind      → Pickup\nfare      → Pickup\neta       → Pickup\ndescribe  → Delivery\n__init__  → Delivery\n__repr__  → object\ndriver    → ніде</span>`, tip: `<code>kind</code> — атрибут класу (④), теж знайдений у <code>Pickup</code>.`},
+    {node: "r3", edge: "d3_r3", title: "Результат describe()", text: `<p>Сценарій із <code>Delivery</code>, деталі з <code>Pickup</code>:</p>`, code: `print(pickup.describe())\nprint(pickup.describe() == Delivery.describe(pickup))\n<span class="out">Самовивіз №3: кафе, 0 грн, ~15 хв\nTrue</span>`, tip: `Нащадок, що забув визначити <code>fare()</code> (приклад 1.5), дійде до <code>Delivery.fare</code> і впаде з <code>NotImplementedError</code>.`},
+    {node: "err", edge: ["d3_d4", "d4_d5", "d5_err"], also: ["d4", "d5"], title: "pickup.driver — ніде", text: `<p>У самовивозу водія немає: ні в екземплярі, ні в <code>Pickup</code>, <code>Delivery</code> чи <code>object</code>, і <code>__getattr__</code> немає.</p>`, code: `<span class="er">AttributeError: 'Pickup' object has no attribute 'driver'</span>`, tip: `<code>where(pickup, "driver")</code> з прикладу 1.4 сказав те саме: «ніде».`},
+  ]},
+  setdesc: {button: "④ day.per_km = -5 ❌", tone: "err", name: "day.per_km = -5: data-дескриптор Positive", steps: [
+    {node: "assign", title: "Анна пише day.per_km = -5", text: `<p>Розділ «@property, dunder»: тариф таксі з трьома полями, кожне має бути більшим за 0. Максим питав: «Що тут повторюється?» — і правило винесено в дескриптор <code>Positive</code>.</p>`, code: `class Tariff:\n    base = Positive()\n    per_km = Positive()\n    min_fare = Positive()\n\n    def __init__(self, base, per_km, min_fare):\n        self.base = base\n        self.per_km = per_km\n        self.min_fare = min_fare\n\n    def fare(self, km):\n        return max(self.min_fare, self.base + self.per_km * km)\n\nday = Tariff(40, 12, 80)\nprint(day.fare(2), day.fare(10))\n<span class="out">80 160</span>`, tip: `Навіть рядки <code>self.per_km = per_km</code> в <code>__init__</code> проходять через дескриптор.`},
+    {node: "d1", edge: "assign_d1", title: "① per_km у класі — data-дескриптор", text: `<p>У <code>Tariff.__dict__</code> під іменем <code>per_km</code> лежить об'єкт <code>Positive</code>, і в нього є <code>__set__</code>. Отже, записувати в <code>day.__dict__</code> Python не буде.</p>`, code: `per_km = vars(Tariff)["per_km"]\nprint(type(per_km).__name__, hasattr(per_km, "__set__"), per_km.name)\n<span class="out">Positive True _per_km</span>`, tip: `<code>name</code> = <code>"_per_km"</code> дескриптор дізнався в <code>__set_name__</code>, коли Python створював клас.`},
+    {node: "r1", edge: "d1_r1", title: "Positive.__set__(дескриптор, day, -5)", text: `<p>Замість запису Python викликає <code>__set__</code>. Перша ж перевірка: <code>-5 &lt;= 0</code>.</p>`, code: "@r1", tip: `Значення зберігається в <b>екземплярі</b> (<code>_per_km</code>), а не в дескрипторі: дескриптор один на всі тарифи.`},
+    {node: "verr", edge: "r1_verr", color: "bad", title: "ValueError — запис не відбувся", text: `<p>Справжній вивід прикладу 5.1:</p>`, code: `try:\n    day.per_km = -5\nexcept ValueError as error:\n    print(error)\nprint(vars(day))\n<span class="out">per_km має бути більшим за 0, а маємо -5\n{'_base': 40, '_per_km': 12, '_min_fare': 80}</span>`, tip: `Ірина не побачить тарифу з від'ємною ціною кілометра: неправильне значення просто не потрапляє в об'єкт.`},
+    {node: "dict", title: "Де насправді лежать значення", text: `<p>У словнику екземпляра — <code>_base</code>, <code>_per_km</code>, <code>_min_fare</code>, з підкресленням. Імені <code>per_km</code> там немає: ним керує дескриптор у класі.</p>`, code: `print(vars(day))\n<span class="out">{'_base': 40, '_per_km': 12, '_min_fare': 80}</span>`, tip: `Підкреслення — домовленість «внутрішнє, не чіпай»; читати й писати треба через <code>per_km</code>.`},
+    {node: "r1", edge: ["expr_d1", "d1_r1"], also: ["expr"], title: "Читання day.per_km → __get__", text: `<p>Читання проходить той самий перший крок: data-дескриптор знайдено, і Python викликає <code>Positive.__get__</code>, а той — <code>getattr(day, "_per_km")</code>.</p>`, code: `print(day.per_km)\n<span class="out">12</span>`, tip: `Через клас (<code>Tariff.per_km</code>) <code>__get__</code> отримує <code>obj=None</code> і повертає сам дескриптор.`},
+    {node: "d1", also: ["dict", "r1"], title: "Обійти через __dict__? Не вийде", text: `<p>Приклад 5.4: кладемо значення напряму в словник екземпляра під іменем <code>per_km</code>. Але питання ① стоїть <b>раніше</b> за ②: data-дескриптор виграє, і словник навіть не перевіряється.</p>`, code: `day = Tariff(40, 12, 80)\nvars(day)["per_km"] = 999                  <span class="cm"># data-дескриптор: крок 1 раніше за крок 2</span>\nprint("per_km:", day.per_km, "| у словнику:", vars(day)["per_km"])\n<span class="out">per_km: 12 | у словнику: 999</span>`, tip: `З методом (non-data, ③) навпаки: <code>day.fare = lambda km: 0</code> перекриває його, доки не зробиш <code>del day.fare</code>.`},
+  ]},
+  },
+};
+
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const dot = spec.indexOf("."), id = spec.slice(0, dot), rest = spec.slice(dot + 1);   // "node.side@.8": split at the first dot only
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>
+<!-- postbuild_links -->
