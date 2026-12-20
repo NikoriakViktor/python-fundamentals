@@ -3,6 +3,8 @@
 > **Рівень:** Beginner → Intermediate
 > **Розділ:** [Функції як об'єкти першого класу](../../03_functions/04_first_class_functions.ipynb) · **Інтерактивна версія:** [pattern_02_factory.html](../../interactive/pattern_02_factory.html)
 
+Ірині знадобилось кілька схожих знижок — 10 %, 20 %, 50 %, — і Анна тричі скопіювала ту саму функцію, змінивши одне число. Максим показав, що функція може **створювати** інші функції. Приклад нижче навмисно абстрактний (множення на число), щоб видно було саму ідею; у кафе так само створюються знижки.
+
 ---
 
 > 🧭 **Цей файл — не визначення. Це подорож.**
@@ -306,9 +308,9 @@ double = make_multiplier(2)() # ❌ double — це вже результат (�
 ```mermaid
 flowchart TD
     Factory["🏭 make_multiplier(n)"]
-    FA["⚙️ double\n(n = 2 у пам'яті)"]
-    FB["⚙️ triple\n(n = 3 у пам'яті)"]
-    FC["⚙️ times_ten\n(n = 10 у пам'яті)"]
+    FA["⚙️ double<br>(n = 2 у пам'яті)"]
+    FB["⚙️ triple<br>(n = 3 у пам'яті)"]
+    FC["⚙️ times_ten<br>(n = 10 у пам'яті)"]
     Data["📦 x = 5"]
     RA["📊 10"]
     RB["📊 15"]
@@ -321,10 +323,13 @@ flowchart TD
     Data --> FB --> RB
     Data --> FC --> RC
 
-    style Factory fill:#8e44ad,color:#fff
-    style FA fill:#e67e22,color:#fff
-    style FB fill:#e67e22,color:#fff
-    style FC fill:#e67e22,color:#fff
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Factory decision
+    class FA,FB,FC warning
 ```
 
 ---
@@ -334,7 +339,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     Call["make_multiplier(3)"]
-    Closure["🔒 Об'єкт у пам'яті\n────────────────\nlogic: multiply(x)\nfrozen: n = 3"]
+    Closure["🔒 Об'єкт у пам'яті<br>────────────────<br>logic: multiply(x)<br>frozen: n = 3"]
     Var["triple = <той самий об'єкт>"]
     Invoke["triple(5)"]
     Calc["5 * 3 = ?"]
@@ -345,8 +350,13 @@ flowchart TD
     Var -->|"виклик"| Invoke
     Invoke --> Calc --> Result
 
-    style Closure fill:#2c3e50,color:#fff
-    style Result fill:#27ae60,color:#fff
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Closure step
+    class Result success
 ```
 
 ---
@@ -363,7 +373,7 @@ flowchart LR
     end
 
     subgraph "✅ З фабрикою"
-        F["def make_multiplier(n):\n  def multiply(x): return x * n\n  return multiply"]
+        F["def make_multiplier(n):<br>  def multiply(x): return x * n<br>  return multiply"]
         D2["double = make_multiplier(2)"]
         T2["triple = make_multiplier(3)"]
         TEN2["times_ten = make_multiplier(10)"]
@@ -431,24 +441,33 @@ error_log("З'єднання втрачено") # [ERROR] З'єднання вт
 
 ---
 
-## 🧩 Фінальне завдання
+## 🧩 Приклад: фабрика степенів
 
-Напиши фабрику `make_power(n)`, яка повертає функцію для піднесення до степеня `n`:
+Фабрика `make_power(n)` повертає функцію для піднесення до степеня `n`, а створену функцію можна одразу передати як callback у `map`:
 
 ```python
 def make_power(n):
-    # TODO
+    def power(x):
+        return x ** n
+    return power
 
 square = make_power(2)
 cube   = make_power(3)
 
-print(square(4))  # 16
-print(cube(3))    # 27
+print(square(4))
+print(cube(3))
 
-# Бонус: використай make_power як callback у map
 numbers = [1, 2, 3, 4, 5]
-# squares = list(map(???, numbers))  # [1, 4, 9, 16, 25]
+print(list(map(square, numbers)))
 ```
+
+```text
+16
+27
+[1, 4, 9, 16, 25]
+```
+
+Чому працює: кожен виклик `make_power` створює нову функцію `power`, яка пам'ятає своє `n` у замиканні, а `map` викликає її для кожного числа.
 
 ---
 

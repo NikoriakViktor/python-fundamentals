@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Від чеків до чайових кожного офіціанта</title>
+<meta name="description" content="Інтерактивна схема: як каса кафе «Смачно» рахує чайові кожного офіціанта — список чеків, цикл for, поля NamedTuple, dict.get, запис за ключем, max з key і звіт; пастки KeyError і max без key.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Every output in this flow comes from a real run (Python 3.12) of Anna's code from part 02; file paths are shortened to «…».
+   ===================================================================== */
+const DATA = {
+  title: `Від чеків до чайових <span class="hl">кожного офіціанта</span>`,
+  subtitle: `Анна, каса кафе «Смачно»: список чеків → цикл → словник «ім'я → сума» → лідер → звіт · <a href="https://nikoriak.dev/python-fundamentals/02_basics/10_dicts_and_comprehensions/">розділ «Словники, for, comprehensions»</a>`,
+  canvas: {w: 960, h: 880},
+  kinds: {
+    you:   {fill: "#fff2e7", stroke: "#f08a45"},
+    tool:  {fill: "#e9f1ff", stroke: "#4b86f0"},
+    py:    {fill: "#e6f8ee", stroke: "#27a564"},
+    eng:   {fill: "#f2ecff", stroke: "#8b5cf6"},
+    lib:   {fill: "#e3f6f2", stroke: "#14a38b"},
+    out:   {fill: "#e6f8ee", stroke: "#1f9d55"},
+    err:   {fill: "#ffebee", stroke: "#e5484d"},
+    dec:   {fill: "#fff8db", stroke: "#e0b000"},
+  },
+  colors: {flow: "#2f6df0", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Як іде виконання програми"], ["ok", false, "Правильний шлях, результат"], ["bad", false, "Помилка або хибний результат"],
+           ["back", true, "Наступний чек"], ["rel", true, "Наївна версія або дані для іншого блоку"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Як із чеків вийти на чайові кожного?",
+    html: `<p>Ірина питає: «Скільки чайових заробив <b>кожен</b> офіціант окремо — і хто лідер?» Одне число <code>tips</code> на всіх не годиться. Анна складає суми в <b>словник</b>: ім'я офіціанта — це ключ, а сума його чайових — значення.</p><p>Натисни на <b>будь-який блок</b>, щоб побачити, що він робить, з кодом і справжнім виводом.</p><p>Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі). ② ③ ④ — три пастки на шляху до словника.</p>`,
+    example: `Сценарії ①–③ — п'ять чеків зміни з розділу <a href="https://nikoriak.dev/python-fundamentals/02_basics/09_collections_cafe_story/">«Зміна в кафе»</a> і пари <code>shift</code> з розділу <a href="https://nikoriak.dev/python-fundamentals/02_basics/10_dicts_and_comprehensions/">«Словники»</a>, де на зміну вперше виходить нова офіціантка Софія. Сценарій ④ — дванадцять чеків тераси з проєкту <a href="https://nikoriak.dev/python-fundamentals/02_basics/projects/restaurant_tips/">«Чайові ресторану»</a>. Усі виводи — зі справжнього запуску (Python 3.12).`,
+  },
+  nodes: {
+  orders: {x: 340, y: 16,  w: 240, h: 62, kind: "lib",  emoji: "🧾", title: "orders — чеки зміни", sub: "список записів Order"},
+  loop:   {x: 345, y: 110, w: 230, h: 92, kind: "dec",  emoji: "🔁", title: "for order in orders", sub: "ще є чек?", diamond: true},
+  field:  {x: 340, y: 240, w: 240, h: 62, kind: "py",   emoji: "🏷️", title: "order.waiter, order.tip", sub: "поля чека за іменем"},
+  get:    {x: 340, y: 340, w: 240, h: 62, kind: "eng",  emoji: "🔎", title: "tips.get(waiter, 0)", sub: "скільки вже є, або 0"},
+  set:    {x: 340, y: 440, w: 240, h: 62, kind: "eng",  emoji: "✍️", title: "tips[waiter] = … + tip", sub: "записати суму за ключем"},
+  dict:   {x: 340, y: 540, w: 240, h: 62, kind: "lib",  emoji: "📒", title: "tips_by_waiter", sub: "словник: ім'я → сума"},
+  vars:   {x: 660, y: 240, w: 250, h: 62, kind: "tool", emoji: "🧮", title: "tips_taras, tips_maria…", sub: "змінна на кожного + if/elif"},
+  lost:   {x: 660, y: 340, w: 250, h: 62, kind: "err",  emoji: "💸", title: "Чайові загубились", sub: "270.0 з 310.0"},
+  keyerr: {x: 660, y: 440, w: 250, h: 62, kind: "err",  emoji: "❌", title: "KeyError", sub: "tips[w] += tip, ключа ще немає"},
+  max:    {x: 335, y: 690, w: 250, h: 62, kind: "eng",  emoji: "🏆", title: "max(tips, key=tips.get)", sub: "лідер за сумою"},
+  maxbad: {x: 660, y: 690, w: 250, h: 62, kind: "err",  emoji: "🔤", title: "max(tips)", sub: "лідер за алфавітом"},
+  report: {x: 340, y: 800, w: 240, h: 62, kind: "out",  emoji: "🖨️", title: "Звіт для Ірини", sub: "for waiter, s in tips.items()"},
+  },
+  edges: {
+  orders_loop: {from: "orders.b", to: "loop.t",  kind: "flow"},
+  loop_field:  {from: "loop.b",   to: "field.t", kind: "flow", label: "так"},
+  field_get:   {from: "field.b",  to: "get.t",   kind: "flow"},
+  get_set:     {from: "get.b",    to: "set.t",   kind: "flow"},
+  set_dict:    {from: "set.b",    to: "dict.t",  kind: "flow"},
+  dict_loop:   {from: "dict.r",   to: "loop.r",  kind: "back", via: [[945, 571], [945, 156]], label: "наступний чек", lx: 945, ly: 600},
+  field_vars:  {from: "field.r",  to: "vars.l",  kind: "rel", label: "if/elif"},
+  vars_lost:   {from: "vars.b",   to: "lost.t",  kind: "bad"},
+  get_key:     {from: "get.r",    to: "keyerr.l", kind: "bad", label: "без .get", lx: 620, ly: 421},
+  loop_max:    {from: "loop.l",   to: "max.t@.25", kind: "flow", via: [[145, 156], [145, 660], [397.5, 660]], label: "ні", lx: 145, ly: 420},
+  dict_max:    {from: "dict.b@.75", to: "max.t@.74", kind: "rel", label: "словник", lx: 520, ly: 646},
+  max_bad:     {from: "max.r",    to: "maxbad.l", kind: "bad", label: "без key"},
+  max_report:  {from: "max.b",    to: "report.t", kind: "ok"},
+  },
+  info: {
+  orders: {badge: "Дані", text: `<p>Чеки зміни — <b>список</b>, бо він росте протягом вечора. Кожен чек — <code>Order</code>: <b>іменований кортеж</b> (<code>NamedTuple</code>), тобто незмінний запис, поля якого мають імена.</p>`,
+    code: `orders = [\n    Order("Тарас",   540.0,  50.0, "пт", "вечеря", 2),\n    Order("Марія",   320.0,  30.0, "пт", "обід",   1),\n    Order("Тарас",   980.0, 120.0, "сб", "вечеря", 4),\n    Order("Олексій", 760.0,  70.0, "сб", "вечеря", 3),\n    Order("Марія",   450.0,   0.0, "нд", "обід",   5),\n]`,
+    tip: `Ті самі п'ять чеків, на яких закінчився розділ <a href="https://nikoriak.dev/python-fundamentals/02_basics/09_collections_cafe_story/">«Зміна в кафе»</a>: там вийшло <code>tips = 270.0</code> — одне число на всіх.`},
+  loop: {badge: "Цикл for", text: `<p><code>for order in orders:</code> сам бере чеки по одному й кладе поточний у змінну <code>order</code>. Лічильник <code>i</code>, умова <code>i &lt; len(orders)</code> і <code>i += 1</code>, як у циклі <code>while</code>, тут не потрібні.</p><p>Коли чеки закінчились, цикл завершується, і програма йде до пошуку лідера.</p>`,
+    code: `for order in orders:\n    ...\n\nprint(orders[0])\n<span class="out">Order(waiter='Тарас', total_bill=540.0, tip=50.0, day='пт', time='вечеря', size=2)</span>`,
+    tip: `Пари <code>(ім'я, чайові)</code> розпаковуються прямо в рядку циклу: <code>for waiter, tip in shift:</code>.`},
+  field: {badge: "Поля запису", text: `<p>З чека потрібні два поля: хто обслуговував і скільки лишили. У <code>NamedTuple</code> їх читають за іменем — <code>order.waiter</code>, <code>order.tip</code> — а не за номером <code>order[0]</code>, <code>order[2]</code>.</p>`,
+    code: `order = orders[0]\nprint(order.waiter, order.tip)\n<span class="out">Тарас 50.0</span>`,
+    tip: `Ім'я офіціанта — це <b>дані</b>. Наступні блоки використовують його як ключ, а не як назву змінної.`},
+  get: {badge: "Читання з запасом", text: `<p><b>Словник</b> (<code>dict</code>) зберігає пари «ключ → значення» і знаходить значення за ключем. <code>tips.get(waiter, 0)</code> повертає поточну суму офіціанта, а якщо його ще немає в словнику — запасне значення <code>0</code>.</p>`,
+    code: `tips_by_waiter = {}\nprint(tips_by_waiter.get("Тарас", 0))\nprint(tips_by_waiter.get("Тарас"))\n<span class="out">0\nNone</span>`,
+    tip: `Без другого аргументу <code>.get()</code> повертає <code>None</code>, і <code>None + 50.0</code> впало б із <code>TypeError</code>. Тому <code>0</code> обов'язковий.`},
+  set: {badge: "Запис за ключем", text: `<p><code>tips_by_waiter[waiter] = … + tip</code> записує нову суму. Якщо ключ уже є, значення замінюється; якщо ні — словник <b>створює</b> новий ключ.</p>`,
+    code: `tips_by_waiter[order.waiter] = tips_by_waiter.get(order.waiter, 0) + order.tip`,
+    tip: `Один рядок і для першої появи офіціанта, і для наступних. Тому новий офіціант не потребує нового коду.`},
+  dict: {badge: "Словник", text: `<p>Після циклу в словнику — по одному ключу на кожного офіціанта, який трапився в чеках. Порядок ключів — порядок першої появи.</p>`,
+    lbl: "справжній вивід після п'яти чеків",
+    code: `print(tips_by_waiter)\n<span class="out">{'Тарас': 170.0, 'Марія': 30.0, 'Олексій': 70.0}</span>`,
+    tip: `Доступ за ключем: <code>tips_by_waiter["Тарас"]</code> → <code>170.0</code>. Скільки офіціантів: <code>len(tips_by_waiter)</code> → <code>3</code>.`},
+  vars: {badge: "Наївна версія", text: `<p>Перша думка Анни: по змінній на кожного офіціанта і <code>if/elif</code>, щоб розкласти чайові.</p>`,
+    code: `tips_taras = 0\ntips_maria = 0\ntips_oleksii = 0\nfor waiter, tip in shift:\n    if waiter == "Тарас":\n        tips_taras += tip\n    elif waiter == "Марія":\n        tips_maria += tip\n    elif waiter == "Олексій":\n        tips_oleksii += tip`,
+    tip: `Імена офіціантів тут зашиті в <b>код</b> — у назви змінних і умови. Код знає лише тих, кого Анна знала, коли його писала.`},
+  lost: {badge: "Тиха помилка", text: `<p>Софія вийшла на першу зміну. Для неї немає ні змінної, ні гілки <code>elif</code>, тому жодна гілка не спрацювала, і її 40 грн просто ніде не записались.</p>`,
+    lbl: "справжній вивід наївної версії",
+    code: `<span class="out">Тарас: 170.0  Марія: 30.0  Олексій: 70.0\nРозкладено: 270.0 з 310.0</span>`,
+    tip: `Жодної помилки. Помітити втрату допоміг лише контрольний рядок: сума розкладеного проти суми всіх чайових.`},
+  keyerr: {badge: "Помилка", text: `<p><code>tips[w] += tip</code> означає «прочитай <code>tips[w]</code> і додай <code>tip</code>». Але на першому чеку читати нічого: ключа <code>'Тарас'</code> ще немає. Квадратні дужки для відсутнього ключа дають <code>KeyError</code>.</p>`,
+    lbl: "справжній вивід",
+    code: `<span class="er">Traceback (most recent call last):\n  File "…/tips.py", line 5, in &lt;module&gt;\n    tips[w] += tip\n    ~~~~^^^\nKeyError: 'Тарас'</span>`,
+    tip: `У проєкті <a href="https://nikoriak.dev/python-fundamentals/02_basics/projects/restaurant_tips/">«Чайові ресторану»</a> та сама помилка — на Олексієві: <code>KeyError: 'Олексій'</code>.`},
+  max: {badge: "Лідер", text: `<p><code>max()</code> по словнику перебирає <b>ключі</b>. Параметр <code>key=</code> — функція, яку <code>max()</code> викликає для кожного ключа й порівнює її результати. <code>key=tips.get</code>: для імені — його сума.</p>`,
+    code: `leader = max(tips_by_waiter, key=tips_by_waiter.get)\nprint("Лідер:", leader, tips_by_waiter[leader])\n<span class="out">Лідер: Тарас 170.0</span>`,
+    tip: `<code>tips.get</code> без дужок — це сама функція, а не її виклик. Викликає її <code>max()</code>, по разу на ключ.`},
+  maxbad: {badge: "Тиха помилка", text: `<p>Без <code>key</code> <code>max()</code> порівнює самі ключі — імена. Рядки порівнюються за кодами літер (<code>ord()</code>), тож «найбільший» — той, чиє ім'я далі за абеткою Unicode.</p>`,
+    lbl: "чеки тераси з проєкту «Чайові ресторану»",
+    code: `print("max(tips_by_waiter) =", max(tips_by_waiter))\nprint({name: ord(name[0]) for name in tips_by_waiter})\n<span class="out">max(tips_by_waiter) = Олексій\n{'Олексій': 1054, 'Марія': 1052, 'Іван': 1030, 'Катерина': 1050}</span>`,
+    tip: `На п'яти чеках зміни <code>max(tips)</code> випадково вгадує: «Тарас» і за абеткою, і за сумою перший. Тому пастку легко не помітити.`},
+  report: {badge: "Результат", text: `<p><code>.items()</code> віддає пари «ключ, значення», і цикл розпаковує їх у дві змінні. f-рядок вирівнює колонки.</p>`,
+    lbl: "справжній вивід для п'яти чеків зміни",
+    code: `for waiter, tip_sum in tips_by_waiter.items():\n    print(f"{waiter:8}: {tip_sum:7.2f} грн")\nprint(f"Разом:    {sum(tips_by_waiter.values()):7.2f} грн")\n<span class="out">Тарас   :  170.00 грн\nМарія   :   30.00 грн\nОлексій :   70.00 грн\nРазом:     270.00 грн</span>`,
+    tip: `«Разом» збігається з <code>tips = 270.0</code> з розділу «Зміна в кафе»: жодна гривня не загубилась.`},
+  },
+  scenarios: {
+  three: {button: "① Три офіціанти", tone: "ok", name: "Три офіціанти, п'ять чеків", steps: [
+    {node: "orders", title: "П'ять чеків зміни", text: `<p>Зміна закінчилась. Тарас, Марія й Олексій закрили п'ять чеків. Ірина питає, скільки чайових у кожного.</p>`, code: "@orders", tip: `До циклу Анна створює порожній словник: <code>tips_by_waiter = {}</code>.`},
+    {node: "loop", edge: "orders_loop", title: "Перший чек", text: `<p><code>for</code> кладе в <code>order</code> перший чек.</p>`, code: `<span class="out">Order(waiter='Тарас', total_bill=540.0, tip=50.0, day='пт', time='вечеря', size=2)</span>`, tip: `Ні індексу, ні <code>i += 1</code>: <code>for</code> веде облік сам.`},
+    {node: "field", edge: "loop_field", title: "Хто і скільки", text: `<p>З чека беремо два поля за іменем.</p>`, code: "@field", tip: "@field"},
+    {node: "get", edge: "field_get", title: "Тараса ще немає → 0", text: `<p>Словник порожній, тому <code>.get("Тарас", 0)</code> повертає запасне <code>0</code>.</p>`, code: `print(tips_by_waiter.get(order.waiter, 0))\n<span class="out">0</span>`, tip: `Ніякої перевірки «чи є ключ» писати не треба — її робить <code>.get()</code>.`},
+    {node: "set", edge: "get_set", title: "Новий ключ «Тарас»", text: `<p><code>0 + 50.0</code> записується за ключем <code>"Тарас"</code>. Ключа не було — словник його створив.</p>`, lbl: "справжній вивід (Анна тимчасово додала print у цикл)", code: `<span class="out">Тарас    get →      0  +  50.0 → {'Тарас': 50.0}</span>`, tip: "@set"},
+    {node: "dict", edge: "set_dict", title: "Словник після першого чека", text: `<p>Один ключ, одне значення.</p>`, code: `<span class="out">{'Тарас': 50.0}</span>`, tip: `Тіло циклу скінчилося — Python повертається до <code>for</code> по наступний чек.`},
+    {node: "loop", edge: "dict_loop", title: "Марія — новий ключ", text: `<p>Другий чек — Марія, 30 грн. Її в словнику ще немає: <code>.get</code> дає <code>0</code>, і з'являється другий ключ.</p>`, code: `<span class="out">Марія    get →      0  +  30.0 → {'Тарас': 50.0, 'Марія': 30.0}</span>`, tip: `Ключі зберігають порядок першої появи.`},
+    {node: "get", edge: ["loop_field", "field_get"], also: ["field"], title: "Тарас удруге → 50.0", text: `<p>Третій чек — знову Тарас, 120 грн. Тепер ключ є, і <code>.get</code> повертає його поточну суму <code>50.0</code>. Нова сума — <code>170.0</code>.</p>`, code: `<span class="out">Тарас    get →   50.0  + 120.0 → {'Тарас': 170.0, 'Марія': 30.0}</span>`, tip: `Той самий рядок коду: для нового офіціанта <code>.get</code> дає 0, для відомого — його суму.`},
+    {node: "dict", edge: ["get_set", "set_dict"], also: ["set"], title: "Після п'яти чеків", text: `<p>Ще два проходи: Олексій (новий ключ, 70 грн) і Марія (0 грн, сума не змінилась).</p>`, lbl: "справжній вивід останніх двох проходів", code: `<span class="out">Олексій  get →      0  +  70.0 → {'Тарас': 170.0, 'Марія': 30.0, 'Олексій': 70.0}\nМарія    get →   30.0  +   0.0 → {'Тарас': 170.0, 'Марія': 30.0, 'Олексій': 70.0}</span>`, tip: `Чеків п'ять, а ключів три — по одному на офіціанта.`},
+    {node: "max", edge: ["loop_max", "dict_max"], title: "Хто лідер?", text: `<p>Чеки закінчились. <code>max()</code> перебирає імена й порівнює їхні суми.</p>`, code: "@max", tip: "@max"},
+    {node: "report", edge: "max_report", title: "Звіт для Ірини", text: `<p>Кожен офіціант — окремий рядок, а «Разом» збігається із загальними чайовими.</p>`, lbl: "@report", code: "@report", tip: "@report"},
+  ]},
+  sofia: {button: "② Прийшла Софія", tone: "err", name: "Нова офіціантка Софія", steps: [
+    {node: "orders", title: "Шість пар, одна нова людина", text: `<p>Наступного вечора на першу зміну вийшла нова офіціантка Софія. Анна бере короткий список пар <code>(офіціант, чайові)</code>.</p>`, code: `shift = [("Тарас", 50.0), ("Марія", 30.0), ("Тарас", 120.0),\n         ("Олексій", 70.0), ("Марія", 0.0), ("Софія", 40.0)]`, tip: `Усього чайових: <code>sum(tip for _, tip in shift)</code> → <code>310.0</code>.`},
+    {node: "loop", edge: "orders_loop", title: "Цикл по парах", text: `<p>Кожну пару цикл розпаковує в дві змінні.</p>`, code: `for waiter, tip in shift:`, tip: `Розпакування — та сама ідея, що <code>a, b = (1, 2)</code>.`},
+    {node: "field", edge: "loop_field", title: "Хто і скільки", text: `<p>На останньому проході <code>waiter = "Софія"</code>, <code>tip = 40.0</code>.</p>`, code: `waiter, tip = ("Софія", 40.0)`, tip: `Що з цим іменем зробить код, залежить від того, як він написаний.`},
+    {node: "vars", edge: "field_vars", color: "bad", title: "Перша версія: змінні й if/elif", text: `<p>Перша версія Анни знає трьох офіціантів. Для Софії жодна умова не правдива.</p>`, code: "@vars", tip: "@vars"},
+    {node: "lost", edge: "vars_lost", title: "40 грн Софії зникли", text: `<p>Справжній вивід. Розкладено 270 з 310 грн.</p>`, code: "@lost", tip: `Щоб це виправити, довелося б дописувати змінну і гілку <b>щоразу</b>, коли змінюється персонал. Максим питає: «Що, як саме ім'я стане адресою, за якою лежить число?»`},
+    {node: "get", edge: "field_get", color: "ok", title: "Словник: .get(\"Софія\", 0)", text: `<p>Ім'я стає <b>ключем</b>. Для Софії ключа ще немає — <code>.get</code> повертає <code>0</code>.</p>`, code: `tips_by_waiter = {}\nfor waiter, tip in shift:\n    tips_by_waiter[waiter] = tips_by_waiter.get(waiter, 0) + tip`, tip: `Три рядки замість десяти, і жодного імені в коді.`},
+    {node: "dict", edge: ["get_set", "set_dict"], also: ["set"], color: "ok", title: "Новий ключ — сам", text: `<p>Справжній вивід після останньої пари:</p>`, code: `<span class="out">{'Тарас': 170.0, 'Марія': 30.0, 'Олексій': 70.0, 'Софія': 40.0}</span>`, tip: `Новий офіціант — нова адреса в словнику, а не новий рядок коду.`},
+    {node: "report", edge: ["loop_max", "dict_max", "max_report"], also: ["max"], color: "ok", title: "Розкладено все", text: `<p>Контрольний рядок тепер сходиться:</p>`, code: `print("Розкладено:", sum(tips_by_waiter.values()), "з", sum(tip for _, tip in shift))\n<span class="out">Розкладено: 310.0 з 310.0</span>`, tip: `Код більше не знає, як звуть офіціантів, — і тому не ламається, коли вони змінюються.`},
+  ]},
+  keyerr: {button: "③ tips[w] += tip ❌", tone: "err", name: "tips[w] += tip — KeyError", steps: [
+    {node: "orders", title: "Ті самі шість пар", text: `<p>Анна вже знає про словник і пише найкоротше, що спадає на думку: «додай чайові до суми офіціанта».</p>`, code: `tips = {}\nfor w, tip in shift:\n    tips[w] += tip`, tip: `Виглядає як накопичувач <code>total += tip</code>, тільки за ключем.`},
+    {node: "loop", edge: "orders_loop", title: "Перша пара", text: `<p><code>w = "Тарас"</code>, <code>tip = 50.0</code>. Словник поки порожній.</p>`, code: `w, tip = ("Тарас", 50.0)\nprint(tips)\n<span class="out">{}</span>`, tip: `Для накопичувача <code>total</code> Анна завжди пише <code>total = 0</code> перед циклом. А де «нуль» для кожного ключа?`},
+    {node: "field", edge: "loop_field", title: "tips[w] += tip", text: `<p><code>+=</code> спершу <b>читає</b> <code>tips["Тарас"]</code>, а вже потім додає і записує.</p>`, code: `tips[w] += tip      <span class="cm"># те саме, що tips[w] = tips[w] + tip</span>`, tip: `Квадратні дужки при читанні вимагають, щоб ключ уже існував.`},
+    {node: "keyerr", edge: ["field_get", "get_key"], also: ["get"], color: "bad", title: "KeyError: 'Тарас'", text: `<p>Справжній вивід. Програма впала на першій же парі.</p>`, lbl: "@keyerr", code: "@keyerr", tip: "@keyerr"},
+    {node: "get", edge: "field_get", color: "ok", title: "Виправлення: .get(w, 0)", text: `<p>Замість читання квадратними дужками — <code>.get</code> із запасним нулем. Для нового ключа він і є той «нуль перед циклом».</p>`, code: `tips[w] = tips.get(w, 0) + tip`, tip: `Інші способи — <code>if w not in tips: tips[w] = 0</code> (проєкт «Чайові ресторану») або <code>defaultdict</code> (розділ «Словники»).`},
+    {node: "dict", edge: ["get_set", "set_dict"], also: ["set"], color: "ok", title: "Шість пар — без помилок", text: `<p>Справжній вивід виправленої версії:</p>`, code: `<span class="out">{'Тарас': 170.0, 'Марія': 30.0, 'Олексій': 70.0, 'Софія': 40.0}</span>`, tip: `<code>d[key]</code> — коли ключ точно є; <code>d.get(key, default)</code> — коли його може не бути.`},
+  ]},
+  maxkey: {button: "④ max(tips) проти key=", tone: "err", name: "max(tips) проти max(tips, key=tips.get)", steps: [
+    {node: "orders", title: "Тераса: 12 чеків", text: `<p>Влітку Ірина відкрила терасу. Олексій, Марія і двоє сезонних офіціантів, Іван і Катерина, здали дванадцять чеків — кортежі <code>(офіціант, сума, чайові)</code>.</p>`, code: `orders = [\n    ('Олексій',  450,  90),\n    ('Марія',    820, 150),\n    ('Олексій',  310,  60),\n    ...                     <span class="cm"># ще 9 чеків</span>\n]`, tip: `Повний список — у проєкті <a href="https://nikoriak.dev/python-fundamentals/02_basics/projects/restaurant_tips/">«Чайові ресторану»</a>.`},
+    {node: "dict", edge: ["orders_loop", "loop_field", "field_get", "get_set", "set_dict"], also: ["loop", "field", "get", "set"], title: "Словник тераси", text: `<p>Той самий цикл з <code>.get(waiter, 0)</code>. Справжній вивід:</p>`, code: `<span class="out">{'Олексій': 380, 'Марія': 450, 'Іван': 140, 'Катерина': 250}</span>`, tip: `Найбільше в Марії — 450 грн.`},
+    {node: "max", edge: ["loop_max", "dict_max"], title: "Лідер в один рядок?", text: `<p>Анна згадує, що <code>max()</code> приймає будь-яку колекцію, і пише найкоротше: <code>max(tips_by_waiter)</code>.</p>`, code: `max(tips_by_waiter)`, tip: `Що перебирає цикл по словнику — ключі чи значення?`},
+    {node: "maxbad", edge: "max_bad", title: "Олексій?!", text: `<p>Справжній вивід. Жодної помилки — просто не той лідер: <code>max()</code> порівнював імена.</p>`, lbl: "@maxbad", code: "@maxbad", tip: `«О» (1054) — далі за «М» (1052), «К» (1050) і «І» (1030). У Олексія 380 грн, а не 450.`},
+    {node: "max", color: "ok", title: "key=tips_by_waiter.get", text: `<p>Анна каже <code>max()</code>, <b>за чим</b> порівнювати: для кожного імені — його суму.</p>`, code: `print(max(tips_by_waiter, key=tips_by_waiter.get))\n<span class="out">Марія</span>`, tip: `<code>max()</code> повертає ключ (ім'я), а порівнює результати <code>key</code> (суми).`},
+    {node: "report", edge: "max_report", title: "Лідер вечора", text: `<p>Справжній вивід звіту для тераси:</p>`, code: `leader = max(tips_by_waiter, key=tips_by_waiter.get)\nprint(f"Лідер вечора: {leader} — {tips_by_waiter[leader]} грн")\nprint(f"Усього чайових: {sum(tips_by_waiter.values())} грн")\n<span class="out">Лідер вечора: Марія — 450 грн\nУсього чайових: 1220 грн</span>`, tip: `Той самий прийом шукає найприбутковіший день у розділі «Словники»: <code>max(revenue_by_day, key=revenue_by_day.get)</code>.`},
+  ]},
+  },
+};
+
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const k = spec.indexOf("."), id = spec.slice(0, k), rest = spec.slice(k + 1);   // "node.side@.25"
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>

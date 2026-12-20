@@ -1,15 +1,19 @@
 # Діаграми: дерева та алгоритми дерев
 
+Схеми до розділу [«Дерева та алгоритми дерев»](../12_trees.ipynb) і до [лабораторії з задачами на дерева](../13_trees_lab.ipynb). Тут видно, як BST відповідає на питання Ірини про діапазон номерів замовлень і чому відсортовані номери перетворюють дерево на довгий ланцюжок.
+
+
 ---
 
 ## 1. Бінарне дерево: термінологія та структура
 
 ```mermaid
 graph TD
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     R["4<br>Корінь · Глибина 0"]
     L["2<br>Внутрішній · Глибина 1"]
@@ -41,10 +45,11 @@ graph TD
 
 ```mermaid
 graph TD
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph VALID["Валідне BST"]
         V10["10"] --> V5["5"] & V15["15"]
@@ -70,10 +75,11 @@ graph TD
 
 ```mermaid
 graph TD
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph TREE["Дерево [4, 2, 6, 1, 3, 5, 7]"]
         R2["4"] --> L2["2"] & RI2["6"]
@@ -99,10 +105,11 @@ graph TD
 
 ```mermaid
 graph LR
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     CHOICE["Яка стратегія?"]
 
@@ -134,10 +141,11 @@ graph LR
 
 ```mermaid
 flowchart TD
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     S0["Queue = [4]"]
     S1["Дістаємо 4 → додаємо 2, 6<br>Queue = [2, 6]"]
@@ -164,9 +172,11 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     D0["Stack = [4]"]
     D1["pop 4 → push right=6, left=2<br>Stack = [6, 2]  — 2 на вершині!"]
@@ -192,10 +202,11 @@ flowchart TD
 
 ```mermaid
 graph LR
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph RECURSIVE["Рекурсія"]
         RC1["Стан → Call Stack системи"]
@@ -225,10 +236,11 @@ graph LR
 
 ```mermaid
 graph TD
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph BALANCED["Збалансоване BST — випадкова вставка"]
         B5["5"] --> B3["3"] & B7["7"]
@@ -257,11 +269,11 @@ graph TD
 
 ```mermaid
 graph TD
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef error fill:#4e1f1f,stroke:#f44336,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph HASH["dict / set — Хеш-таблиця"]
         H1["Точний пошук: O(1)"]
@@ -294,10 +306,11 @@ graph TD
 
 ```mermaid
 flowchart TD
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     Q1{"Яка задача?"}
 
@@ -328,10 +341,11 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph ORIG["Оригінальне дерево"]
         T4["4"] --> T2["2"] & T6["6"]
@@ -365,10 +379,11 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    classDef step fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef success fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     ROOT["Дерева у реальному світі"]
 

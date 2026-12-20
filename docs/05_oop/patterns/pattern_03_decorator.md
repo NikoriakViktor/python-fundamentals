@@ -3,6 +3,8 @@
 > **Рівень:** Beginner → Intermediate
 > **Розділ:** [Функції як об'єкти першого класу](../../03_functions/04_first_class_functions.ipynb) · **Інтерактивна версія:** [pattern_03_decorator.html](../../interactive/pattern_03_decorator.html)
 
+У сервісі «Смачно + Таксі» скасувати замовлення може лише адміністратор. Анна дописувала перевірку прав на початок кожної функції, поки Максим не показав, як обгорнути функцію ззовні. Приклад нижче — абстрактна система з ролями, щоб видно було саму ідею декоратора.
+
 ---
 
 > 🧭 **Цей файл — не визначення. Це подорож.**
@@ -339,15 +341,20 @@ create_user("Alice")   # Користувача 'Alice' створено!
 
 ```mermaid
 flowchart TD
-    Call["📞 delete_user()"] --> Wrapper["🔲 wrapper()\n@requires_admin"]
-    Wrapper -->|"role == admin ✅"| Original["🎯 Оригінальна функція\ndelete_user()"]
+    Call["📞 delete_user()"] --> Wrapper["🔲 wrapper()<br>@requires_admin"]
+    Wrapper -->|"role == admin ✅"| Original["🎯 Оригінальна функція<br>delete_user()"]
     Wrapper -->|"role != admin ❌"| Error["🚫 PermissionError"]
     Original --> Result["📤 Результат"]
 
-    style Wrapper fill:#2c3e50,color:#fff
-    style Original fill:#e74c3c,color:#fff
-    style Error fill:#c0392b,color:#fff
-    style Result fill:#27ae60,color:#fff
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Wrapper step
+    class Original warning
+    class Error error
+    class Result success
 ```
 
 ---
@@ -363,7 +370,7 @@ flowchart LR
     end
 
     subgraph "З @ (те саме!)"
-        B1["@requires_admin\ndef delete_user(): ..."]
+        B1["@requires_admin<br>def delete_user(): ..."]
     end
 
     A2 -.->|"еквівалентно"| B1
@@ -377,19 +384,22 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Input["📨 Виклик"] --> D3["🔲 @log_action\n(3-й шар — зовнішній)"]
-    D3 --> D2["🔲 @requires_admin\n(2-й шар)"]
-    D2 --> D1["🔲 @validate_type\n(1-й шар)"]
-    D1 --> Core["🎯 process_payment()\n(бізнес-логіка — чиста!)"]
+    Input["📨 Виклик"] --> D3["🔲 @log_action<br>(3-й шар — зовнішній)"]
+    D3 --> D2["🔲 @requires_admin<br>(2-й шар)"]
+    D2 --> D1["🔲 @validate_type<br>(1-й шар)"]
+    D1 --> Core["🎯 process_payment()<br>(бізнес-логіка — чиста!)"]
     Core --> D1b["↩ validate_type"]
     D1b --> D2b["↩ requires_admin"]
     D2b --> D3b["↩ log_action"]
     D3b --> Output["📤 Результат"]
 
-    style Core fill:#e74c3c,color:#fff
-    style D1 fill:#2c3e50,color:#fff
-    style D2 fill:#34495e,color:#fff
-    style D3 fill:#4a6278,color:#fff
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Core warning
+    class D1,D2,D3 step
 ```
 
 > Декоратори застосовуються **знизу вгору**: спочатку `@validate_type`, потім `@requires_admin`, потім `@log_action`.

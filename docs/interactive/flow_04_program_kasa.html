@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Від рядка каси до звіту</title>
+<meta name="description" content="Інтерактивна схема: як рядок з файлу каси проходить read_kasa, parse_line, load_orders і build_report і потрапляє у звіт JSON, файл помилок або журнал; що робить ValueError, raise і FileNotFoundError.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Code and outputs in this flow come from a real run (Python 3.12) of the code from
+   04_program/03_exceptions and 04_program/05_files_json.
+   ===================================================================== */
+const DATA = {
+  title: `Від рядка каси до <span class="hl">звіту</span>`,
+  subtitle: `Анна, Ірина і файл каси за липень: <code>read_kasa</code> → <code>parse_line</code> → <code>load_orders</code> → <code>build_report</code> → файли · розділи <a href="https://nikoriak.dev/python-fundamentals/04_program/03_exceptions/">«Винятки»</a> і <a href="https://nikoriak.dev/python-fundamentals/04_program/05_files_json/">«Файли та JSON»</a>`,
+  canvas: {w: 960, h: 1100},
+  kinds: {
+    you:  {fill: "#fff2e7", stroke: "#f08a45"},
+    file: {fill: "#fdf4d6", stroke: "#d4ad2e"},
+    fn:   {fill: "#e9f1ff", stroke: "#4b86f0"},
+    ok:   {fill: "#e6f8ee", stroke: "#27a564"},
+    out:  {fill: "#e6f8ee", stroke: "#1f9d55"},
+    err:  {fill: "#ffebee", stroke: "#e5484d"},
+    dec:  {fill: "#fff8db", stroke: "#e0b000"},
+  },
+  colors: {flow: "#2f6df0", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Виклик функції, дані йдуть далі"], ["ok", false, "Рядок прийнято, звіт записано"], ["bad", false, "Виняток або зіпсований рядок"],
+           ["back", true, "Повернення: наступний рядок або відповідь Ірині"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Куди йде кожен рядок каси?",
+    html: `<p>Каса кафе «Смачно» вивантажила за липень файл з дев'яти рядків, і п'ять із них зіпсовані. Ірина хоче звіт, який не зникне разом з програмою, а касир — список рядків, які каса записала криво.</p><p>Натисни на <b>будь-який блок</b>, щоб побачити, що це за функція чи файл і який код за ним стоїть.</p><p>Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі): правильний рядок, кома замість крапки, від'ємна сума, файл за серпень, якого ще немає.</p>`,
+    example: `Файл <code>kasa_2024_07.txt</code>, налаштування <code>cafe_config.json</code> і функції — ті самі, що в розділах «Винятки» та «Файли та JSON». Усі виводи — зі справжнього запуску (Python 3.12).`,
+  },
+  nodes: {
+  irina:  {x: 340, y: 16,   w: 240, h: 62, kind: "you",  emoji: "👩‍🍳", title: "Ірина · main(2024, 7)", sub: "просить звіт за місяць"},
+  config: {x: 40,  y: 118,  w: 230, h: 62, kind: "file", emoji: "⚙️", title: "cafe_config.json", sub: "назва кафе, шаблони імен"},
+  month:  {x: 340, y: 118,  w: 240, h: 62, kind: "fn",   emoji: "🧭", title: "month_report", sub: "складає імена, кличе інших"},
+  kasa:   {x: 40,  y: 230,  w: 230, h: 62, kind: "file", emoji: "🧾", title: "kasa_2024_07.txt", sub: "9 рядків від каси, 5 зіпсовані"},
+  read:   {x: 340, y: 230,  w: 240, h: 62, kind: "fn",   emoji: "📖", title: "read_kasa", sub: "with open → список рядків"},
+  fnf:    {x: 670, y: 230,  w: 230, h: 62, kind: "err",  emoji: "❌", title: "FileNotFoundError", sub: "файлу каси немає на диску"},
+  load:   {x: 340, y: 340,  w: 240, h: 62, kind: "fn",   emoji: "🔁", title: "load_orders", sub: "для кожного рядка: try / except"},
+  parse:  {x: 340, y: 440,  w: 240, h: 62, kind: "fn",   emoji: "🔍", title: "parse_line", sub: "рядок → RawOrder або raise"},
+  exc:    {x: 345, y: 540,  w: 230, h: 92, kind: "dec",  emoji: "❓", title: "ValueError?", sub: "except у load_orders", diamond: true},
+  orders: {x: 40,  y: 680,  w: 230, h: 62, kind: "ok",   emoji: "✅", title: "orders", sub: "прийняті чеки RawOrder"},
+  errors: {x: 670, y: 680,  w: 230, h: 62, kind: "err",  emoji: "📝", title: "errors", sub: "«рядок N: що не так»"},
+  build:  {x: 340, y: 790,  w: 240, h: 62, kind: "fn",   emoji: "🧮", title: "build_report", sub: "лише рахує: словник для JSON"},
+  report: {x: 40,  y: 910,  w: 230, h: 62, kind: "out",  emoji: "📄", title: "report_2024_07.json", sub: "json.dump · режим \"w\""},
+  runs:   {x: 340, y: 910,  w: 240, h: 62, kind: "file", emoji: "📒", title: "runs.log", sub: "log_run · режим \"a\""},
+  errtxt: {x: 670, y: 910,  w: 230, h: 62, kind: "file", emoji: "🗒️", title: "errors_2024_07.txt", sub: "для касира · режим \"w\""},
+  answer: {x: 340, y: 1020, w: 240, h: 62, kind: "you",  emoji: "💬", title: "Відповідь Ірині", sub: "main друкує, куди збережено"},
+  },
+  edges: {
+  irina_config: {from: "irina.l", to: "config.t", kind: "flow", label: "json.load"},
+  irina_month:  {from: "irina.b", to: "month.t", kind: "flow"},
+  month_read:   {from: "month.b", to: "read.t", kind: "flow"},
+  kasa_read:    {from: "kasa.r", to: "read.l", kind: "flow", label: "open"},
+  read_fnf:     {from: "read.r", to: "fnf.l", kind: "bad", label: "немає"},
+  fnf_irina:    {from: "fnf.t", to: "irina.r", kind: "back", via: [[785, 47]], label: "except у main", lx: 785, ly: 150},
+  read_load:    {from: "read.b", to: "load.t", kind: "flow", label: "9 рядків"},
+  load_parse:   {from: "load.b", to: "parse.t", kind: "flow"},
+  parse_exc:    {from: "parse.b", to: "exc.t", kind: "flow"},
+  exc_orders:   {from: "exc.l", to: "orders.t", kind: "ok", label: "ні"},
+  exc_errors:   {from: "exc.r", to: "errors.t", kind: "bad", label: "так"},
+  orders_load:  {from: "orders.l", to: "load.l", kind: "back", via: [[20, 711], [20, 371]], label: "наступний рядок", lx: 20, ly: 520},
+  errors_load:  {from: "errors.r", to: "load.r", kind: "back", via: [[940, 711], [940, 371]], label: "наступний рядок", lx: 940, ly: 520},
+  orders_build: {from: "orders.b", to: "build.l", kind: "ok", label: "4 чеки"},
+  errors_build: {from: "errors.l", to: "build.r", kind: "flow", label: "5 пояснень"},
+  errors_errtxt:{from: "errors.b", to: "errtxt.t", kind: "bad", label: "\"w\""},
+  build_report: {from: "build.b", to: "report.t", kind: "ok", label: "json.dump"},
+  build_runs:   {from: "build.b", to: "runs.t", kind: "flow", label: "\"a\"", lx: 460, ly: 897},
+  runs_answer:  {from: "runs.b", to: "answer.t", kind: "ok"},
+  },
+  info: {
+  irina: {badge: "Замовниця", text: `<p>Ірина, власниця кафе «Смачно», запускає програму Анни і вказує місяць. <code>main</code> — функція, що «розмовляє з людиною»: вона викликає роботу і перекладає результат або помилку на зрозумілі слова.</p><p>Сама <code>main</code> нічого не рахує й не розбирає — це роблять функції нижче.</p>`,
+    code: `def main(year, month):\n    with open("cafe_config.json", encoding="utf-8") as file:\n        config = json.load(file)\n    try:\n        report_file = month_report(config, year, month)\n    except FileNotFoundError as error:\n        print("Немає файлу каси:", error.filename)\n        return 1\n    print("Звіт збережено:", report_file)\n    return 0`,
+    tip: `<code>try</code> стоїть саме в <code>main</code>: лише вона знає, що сказати Ірині, коли файлу каси немає.`},
+  config: {badge: "Файл налаштувань", text: `<p><b>JSON</b> — текстовий формат для словників і списків, який читають і Python, і інші програми. <code>json.load(file)</code> перетворює вміст файлу на словник Python.</p><p>Тут лежать назва кафе й <b>шаблони</b> імен файлів: <code>str.format</code> підставляє в них рік і місяць.</p>`,
+    code: `{\n  "cafe": "Кафе «Смачно»",\n  "currency": "грн",\n  "kasa_file": "kasa_{year}_{month:02d}.txt",\n  "report_file": "report_{year}_{month:02d}.json",\n  "errors_file": "errors_{year}_{month:02d}.txt",\n  "log_file": "runs.log"\n}`,
+    tip: `<code>{month:02d}</code> — місяць двома цифрами: 7 → <code>07</code>. Змінити назви файлів можна без зміни коду.`},
+  month: {badge: "Диригент", text: `<p><code>month_report</code> складає імена файлів за шаблонами і по черзі викликає інші функції: прочитати → розібрати → порахувати → записати. Сама вона нічого не розбирає і не рахує.</p>`,
+    code: `def month_report(config, year, month):\n    names = {key: config[key].format(year=year, month=month)\n             for key in ("kasa_file", "report_file", "errors_file")}\n    orders, errors = load_orders(read_kasa(names["kasa_file"]))\n    report = build_report(config, f"{year}-{month:02d}", orders, errors)\n    <span class="cm"># далі — запис трьох файлів (див. блоки внизу)</span>`,
+    tip: `У <code>month_report</code> немає <code>try</code>: якщо файлу каси немає, вона не знає, що з цим робити, тож виняток просто летить вище — до <code>main</code>.`},
+  kasa: {badge: "Файл від каси", text: `<p>Каса кафе вивантажує чеки текстовим файлом: один чек — один рядок, поля розділені <code>;</code> — час, сума, чайові, кількість гостей.</p><p>Частина рядків зіпсована: кома замість крапки, обрізаний рядок, 30 лютого, від'ємна сума, 0 гостей.</p>`,
+    code: `2024-07-19 18:30;540.00;50;2\n2024-07-19 12:10;320.00;30;1\n2024-07-19 19:05;540,00;40;3     <span class="cm">← кома</span>\n2024-07-20 20:15;980.00;120;4\n2024-07-20 13:40;760.00          <span class="cm">← обрізаний</span>\n2024-02-30 19:00;450.00;0;5      <span class="cm">← 30 лютого</span>\n2024-07-21 18:00;-120.00;0;2     <span class="cm">← від'ємна сума</span>\n2024-07-21 14:20;610.00;60;0     <span class="cm">← 0 гостей</span>\n2024-07-21 21:30;1200.00;150;6`,
+    tip: `Відносне ім'я <code>kasa_2024_07.txt</code> Python шукає в <b>поточній теці</b> — там, звідки запущено програму (<code>Path.cwd()</code>).`},
+  read: {badge: "Читання файлу", text: `<p><code>with open(...) as file:</code> відкриває файл і <b>гарантовано</b> закриває його після блоку — навіть якщо всередині стався виняток.</p><p>Цикл <code>for line in file</code> бере рядки по одному, тож у пам'яті щоразу лише один рядок. <code>strip()</code> прибирає символ нового рядка <code>\\n</code> у кінці, порожні рядки пропускаються.</p>`,
+    code: `def read_kasa(path):\n    lines = []\n    with open(path, encoding="utf-8") as file:\n        for line in file:\n            line = line.strip()\n            if line:\n                lines.append(line)\n    return lines\n\nlines = read_kasa("kasa_2024_07.txt")\nprint(len(lines), lines[0])\n<span class="out">9 2024-07-19 18:30;540.00;50;2</span>`,
+    tip: `<code>read_kasa</code> не перевіряє вміст рядків. Її справа — дістати текст з файлу. Перевіряти буде <code>parse_line</code>.`},
+  fnf: {badge: "Виняток", text: `<p><b>Виняток</b> — об'єкт-повідомлення «далі виконувати не можу», який Python «кидає» вгору по ланцюжку викликів, доки хтось його не зловить (<code>except</code>) або програма не зупиниться з трасуванням.</p><p><code>FileNotFoundError</code> кидає <code>open</code> у режимі читання, коли файлу немає. У ньому є <code>error.filename</code> — ім'я файлу, якого не знайшли.</p>`,
+    lbl: "read_kasa(\"kasa_2024_08.txt\") без try — справжній кінець трасування",
+    code: `<span class="er">    with open(path, encoding="utf-8") as file:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'kasa_2024_08.txt'</span>`,
+    tip: `Режим <code>"w"</code> чи <code>"a"</code> файл створив би. <code>FileNotFoundError</code> — лише для читання.`},
+  load: {badge: "Цикл з try", text: `<p><code>load_orders</code> проходить усі рядки. <code>enumerate(lines, start=1)</code> дає номер рядка, щоб пояснення було точним.</p><p><code>try</code> — «спробуй»; <code>except ValueError as error</code> — «якщо впало саме з <code>ValueError</code>, запиши пояснення й іди до наступного рядка». Один зіпсований рядок більше не зупиняє весь розбір.</p>`,
+    code: `def load_orders(lines):\n    orders = []\n    errors = []\n    for number, line in enumerate(lines, start=1):\n        try:\n            orders.append(parse_line(line))\n        except ValueError as error:\n            errors.append(f"рядок {number}: {error}")\n    return orders, errors`,
+    tip: `Максим питає: «Котра з функцій знає, що робити з поганим рядком?» <code>parse_line</code> бачить лише один рядок, а <code>load_orders</code> знає номер і може пропустити рядок. Тому <code>try</code> — тут.`},
+  parse: {badge: "Розбір рядка", text: `<p><code>parse_line</code> ділить рядок за <code>;</code>, перетворює текст на дату й числа і перевіряє правила кафе. Якщо щось не так — <b>кидає</b> <code>ValueError</code> з поясненням (<code>raise</code>) і нічого не повертає.</p><p><code>RawOrder</code> — іменований кортеж (<code>NamedTuple</code>): чек з полями <code>total_bill</code>, <code>tip</code>, <code>size</code>, <code>timestamp</code>.</p>`,
+    code: `def parse_line(line):\n    fields = line.split(";")\n    if len(fields) != 4:\n        raise ValueError(f"очікували 4 поля, а маємо {len(fields)}")\n    time_text, bill_text, tip_text, size_text = fields\n    timestamp = datetime.strptime(time_text, "%Y-%m-%d %H:%M")\n    bill, tip, size = float(bill_text), float(tip_text), int(size_text)\n    if bill &lt;= 0:\n        raise ValueError(f"сума чека має бути більшою за 0, а маємо {bill}")\n    if tip &lt; 0:\n        raise ValueError(f"чайові не можуть бути від'ємними: {tip}")\n    if size &lt; 1:\n        raise ValueError(f"гостей має бути хоча б один, а маємо {size}")\n    return RawOrder(bill, tip, size, timestamp)`,
+    tip: `Про <code>try</code> ця функція нічого не знає — і не повинна. Вона лише чесно каже, що не так.`},
+  exc: {badge: "Розвилка", text: `<p>Python виконує рядок <code>orders.append(parse_line(line))</code> усередині <code>try</code>.</p><ul><li>Винятку немає — чек потрапляє в <code>orders</code>.</li><li><code>parse_line</code> кинула <code>ValueError</code> — решта <code>try</code> пропускається, виконується <code>except</code>: пояснення йде в <code>errors</code>.</li></ul><p>Обидва шляхи ведуть до наступного рядка циклу.</p>`,
+    code: `try:\n    orders.append(parse_line(line))     <span class="cm"># впало? append не виконається</span>\nexcept ValueError as error:\n    errors.append(f"рядок {number}: {error}")`,
+    tip: `<code>except ValueError</code> ловить і <code>ValueError</code> з <code>float()</code>, і наш власний <code>raise ValueError(...)</code>, і помилку дати з <code>strptime</code>. Інші винятки (наприклад, друкарську помилку <code>AttributeError</code>) він не сховає.`},
+  orders: {badge: "Прийняті чеки", text: `<p>Список <code>orders</code> — лише правильні чеки. Після всіх дев'яти рядків у ньому 4 чеки, а в <code>errors</code> — 5 пояснень.</p>`,
+    code: `orders, errors = load_orders(read_kasa("kasa_2024_07.txt"))\nprint(len(orders), len(errors))\n<span class="out">4 5</span>`,
+    tip: `Без <code>try</code> той самий файл давав <b>0</b> чеків і трасування на третьому рядку.`},
+  errors: {badge: "Пояснення", text: `<p><code>errors</code> — список рядків-пояснень: номер рядка каси і текст винятку. Помилки не зникають мовчки: кожна записана.</p>`,
+    code: `for message in errors:\n    print(message)\n<span class="out">рядок 3: could not convert string to float: '540,00'\nрядок 5: очікували 4 поля, а маємо 2\nрядок 6: day is out of range for month\nрядок 7: сума чека має бути більшою за 0, а маємо -120.0\nрядок 8: гостей має бути хоча б один, а маємо 0</span>`,
+    tip: `Рядки 5, 7 і 8 пояснює наш <code>raise</code>, рядки 3 і 6 — сам Python (<code>float</code> і <code>strptime</code>).`},
+  build: {badge: "Підрахунок", text: `<p><code>build_report</code> лише рахує: виторг, середній чек, обіди й вечері. Повертає словник, у якому тільки типи, що їх розуміє JSON: рядки, числа, словники. Дату перетворено на рядок ISO через <code>isoformat()</code> — <code>datetime</code> JSON не знає.</p>`,
+    code: `<span class="out">{'cafe': 'Кафе «Смачно»', 'currency': 'грн', 'period': '2024-07',\n 'orders': 4, 'skipped': 5, 'revenue': 3040.0, 'average': 760.0,\n 'by_time': {'вечеря': 3, 'обід': 1}, 'first_order': '2024-07-19T12:10:00'}</span>`,
+    tip: `Функція не читає й не пише файлів — тому її легко перевірити окремо.`},
+  report: {badge: "Звіт у JSON", text: `<p><code>json.dump(report, file, ensure_ascii=False, indent=2)</code> записує словник у файл. <code>ensure_ascii=False</code> лишає кирилицю літерами, <code>indent=2</code> робить відступи. Режим <code>"w"</code> стирає старий файл і пише з нуля.</p><p>Цей файл переживе програму: його відкриє бухгалтер або сайт кафе, а Python прочитає назад через <code>json.load</code>.</p>`,
+    code: `<span class="out">{\n  "cafe": "Кафе «Смачно»",\n  "currency": "грн",\n  "period": "2024-07",\n  "orders": 4,\n  "skipped": 5,\n  "revenue": 3040.0,\n  "average": 760.0,\n  "by_time": {\n    "вечеря": 3,\n    "обід": 1\n  },\n  "first_order": "2024-07-19T12:10:00"\n}</span>`,
+    tip: `<code>json.dump</code> — у файл, <code>json.dumps</code> — у рядок.`},
+  runs: {badge: "Журнал запусків", text: `<p><code>log_run</code> відкриває <code>runs.log</code> у режимі <code>"a"</code> (append, «дописати»): новий рядок іде в кінець, старі лишаються. <code>print(..., file=file)</code> сам додає <code>\\n</code>.</p>`,
+    code: `def log_run(message, path="runs.log"):\n    with open(path, "a", encoding="utf-8") as file:\n        print(message, file=file)\n\n<span class="cm"># runs.log після запуску за липень</span>\n<span class="out">2024-07: прийнято 4, пропущено 5</span>`,
+    tip: `З <code>"w"</code> у журналі завжди лишався б один, останній рядок.`},
+  errtxt: {badge: "Файл для касира", text: `<p>Пояснення з <code>errors</code> записуються у файл, по одному в рядку. Касир відкриє його і виправить рядки в касі. Режим <code>"w"</code>: щоразу свіжий перелік за місяць.</p>`,
+    code: `with open(names["errors_file"], "w", encoding="utf-8") as file:\n    for message in errors:\n        print(message, file=file)`,
+    tip: `<code>file.write(message)</code> без <code>+ "\\n"</code> склеїв би всі п'ять пояснень в один рядок.`},
+  answer: {badge: "Результат", text: `<p><code>month_report</code> повертає ім'я файлу звіту, і <code>main</code> друкує Ірині, куди він збережений, а програмі повертає код <code>0</code> — «усе гаразд».</p>`,
+    code: `main(2024, 7)\n<span class="out">Звіт збережено: report_2024_07.json</span>`,
+    tip: `Код повернення <code>1</code> у <code>main</code> означає «щось не так» — так програми повідомляють про помилку іншим програмам.`},
+  },
+  scenarios: {
+  line: {button: "① Правильний рядок ✅", tone: "ok", name: "Правильний рядок потрапляє у звіт", steps: [
+    {node: "irina", title: "Ірина просить звіт за липень", text: `<p>Кінець липня. Каса вивантажила файл, Ірина запускає програму Анни. Простежимо перший рядок файлу — правильний чек на 540 грн.</p>`, code: `main(2024, 7)`, tip: `Аргументи — рік і місяць числами.`},
+    {node: "config", edge: "irina_config", title: "Налаштування з JSON", text: `<p><code>main</code> читає <code>cafe_config.json</code>: тепер <code>config</code> — звичайний словник. Шаблон <code>kasa_file</code> перетворюється на ім'я файлу за липень.</p>`, code: `print(config["cafe"])\nprint(config["kasa_file"].format(year=2024, month=7))\n<span class="out">Кафе «Смачно»\nkasa_2024_07.txt</span>`, tip: "@config"},
+    {node: "month", edge: "irina_month", title: "month_report складає імена", text: `<p>Три імена файлів — з одного словника налаштувань.</p>`, code: `<span class="out">names: {'kasa_file': 'kasa_2024_07.txt',\n        'report_file': 'report_2024_07.json',\n        'errors_file': 'errors_2024_07.txt'}</span>`, tip: `Цей рядок надруковано для схеми; у розділі <code>month_report</code> імен не друкує.`},
+    {node: "read", edge: ["month_read", "kasa_read"], also: ["kasa"], title: "read_kasa читає файл", text: `<p><code>with open</code> відкриває <code>kasa_2024_07.txt</code>. Кожен рядок файлу закінчується символом <code>\\n</code>, <code>strip()</code> його прибирає. Після блоку <code>with</code> файл уже закритий.</p>`, code: `print(repr(file.readline()))     <span class="cm"># як рядок лежить у файлі</span>\n<span class="out">'2024-07-19 18:30;540.00;50;2\\n'</span>\n\nlines = read_kasa("kasa_2024_07.txt")\nprint(len(lines), lines[0])\n<span class="out">9 2024-07-19 18:30;540.00;50;2</span>`, tip: `Дев'ять рядків тексту — і поки що жодної перевірки.`},
+    {node: "load", edge: "read_load", title: "load_orders: рядок 1", text: `<p>Цикл бере перший рядок, <code>enumerate</code> дає йому номер 1. Виклик <code>parse_line</code> стоїть усередині <code>try</code>.</p>`, code: `for number, line in enumerate(lines, start=1):\n    try:\n        orders.append(parse_line(line))   <span class="cm">← виконується зараз</span>`, tip: `<code>number = 1</code>, <code>line = '2024-07-19 18:30;540.00;50;2'</code>.`},
+    {node: "parse", edge: "load_parse", title: "parse_line розбирає рядок", text: `<p><code>split(";")</code> дає чотири поля — перевірку кількості пройдено. Далі <code>strptime</code> робить з тексту дату, <code>float</code> і <code>int</code> — числа. Сума більша за 0, чайові не від'ємні, гостей 2 — жодне правило не порушене.</p>`, code: `print(line.split(";"))\n<span class="out">['2024-07-19 18:30', '540.00', '50', '2']</span>`, tip: `<code>strptime</code> — «string parse time»: розібрати рядок за шаблоном <code>"%Y-%m-%d %H:%M"</code>.`},
+    {node: "exc", edge: "parse_exc", title: "Винятку немає", text: `<p><code>parse_line</code> повернула чек, <code>except</code> не виконується.</p>`, code: `print(parse_line(lines[0]))\n<span class="out">RawOrder(total_bill=540.0, tip=50.0, size=2, timestamp=datetime.datetime(2024, 7, 19, 18, 30))</span>`, tip: `Коли винятку немає, <code>try</code> майже нічого не коштує.`},
+    {node: "orders", edge: "exc_orders", title: "Чек — в orders", text: `<p><code>append</code> кладе чек у список. Потім цикл бере наступний рядок, і так дев'ять разів. Наприкінці — 4 прийняті чеки і 5 пояснень.</p>`, code: "@orders", tip: `Фіолетова пунктирна стрілка — повернення до циклу за наступним рядком.`},
+    {node: "build", edge: ["orders_build", "errors_build"], also: ["errors"], title: "build_report рахує", text: `<p>З чотирьох чеків виходить виторг 3040 грн і середній чек 760 грн. Від <code>errors</code> у звіт іде лише кількість — <code>skipped: 5</code>.</p>`, code: "@build", tip: "@build"},
+    {node: "report", edge: "build_report", title: "Звіт — у файл JSON", text: `<p><code>month_report</code> відкриває <code>report_2024_07.json</code> у режимі <code>"w"</code> і записує словник. Справжній вміст файлу:</p>`, code: "@report", tip: `Перший рядок каси — серед цих <code>"orders": 4</code> і в <code>"revenue": 3040.0</code>.`},
+    {node: "runs", edge: "build_runs", title: "Рядок у журнал", text: `<p><code>log_run</code> дописує в <code>runs.log</code>, скільки рядків прийнято і скільки пропущено. Поруч записується й <code>errors_2024_07.txt</code> — його покаже сценарій ②.</p>`, code: `log_run(f"{report['period']}: прийнято {report['orders']}, пропущено {report['skipped']}",\n        config["log_file"])\n<span class="cm"># runs.log</span>\n<span class="out">2024-07: прийнято 4, пропущено 5</span>`, tip: "@runs"},
+    {node: "answer", edge: "runs_answer", title: "Ірина бачить відповідь", text: `<p>Програма завершилась, змінні зникли, а звіт лежить у файлі. Справжній вивід:</p>`, code: "@answer", tip: `Файли пережили програму — у цьому й було головне питання розділу «Файли та JSON».`},
+  ]},
+  comma: {button: "② Кома 540,00 ❌", tone: "err", name: "Кома замість крапки: рядок 3", steps: [
+    {node: "kasa", title: "Третій рядок зіпсований", text: `<p>У третьому рядку каса записала суму з комою: <code>540,00</code>. Для людини це те саме число, а для Python — ні.</p>`, code: `2024-07-19 19:05;540,00;40;3`, tip: `Кома — звичний десятковий роздільник в Україні, але <code>float</code> розуміє лише крапку.`},
+    {node: "read", edge: "kasa_read", title: "read_kasa бере рядок як є", text: `<p><code>read_kasa</code> не дивиться, що всередині рядка: зіпсований рядок потрапляє в <code>lines</code> так само, як правильний.</p>`, code: `print(lines[2])\n<span class="out">2024-07-19 19:05;540,00;40;3</span>`, tip: `Кожна функція робить одну справу: ця — читає.`},
+    {node: "load", edge: "read_load", title: "load_orders: рядок 3", text: `<p>Рядки 1 і 2 вже прийнято. Цикл дає <code>parse_line</code> третій рядок — усередині <code>try</code>.</p>`, code: `number = 3\norders.append(parse_line(line))   <span class="cm">← виконується зараз</span>`, tip: `Що станеться, якщо рядок не розбереться? Подивись наступний крок.`},
+    {node: "parse", edge: "load_parse", title: "float(\"540,00\") падає", text: `<p>Полів чотири, дата правильна. Але <code>float("540,00")</code> кидає <code>ValueError</code>. <code>parse_line</code> переривається на цьому рядку і нічого не повертає.</p><p>У першій спробі Анни <code>try</code> не було, і весь розбір зупинився тут — з нуля прийнятих чеків. Справжній кінець трасування:</p>`, code: `print(line.split(";"))\n<span class="out">['2024-07-19 19:05', '540,00', '40', '3']</span>\n\n<span class="er">    return RawOrder(float(bill_text), float(tip_text), int(size_text), timestamp)\n                    ^^^^^^^^^^^^^^^^\nValueError: could not convert string to float: '540,00'</span>`, tip: `Трасування читай знизу вгору: тип і повідомлення → рядок, що впав → хто його викликав.`},
+    {node: "exc", edge: "parse_exc", color: "bad", title: "except ValueError ловить", text: `<p>Виняток піднімається з <code>parse_line</code> у <code>load_orders</code> — і там його чекає <code>except ValueError as error</code>. <code>append</code> не виконався, програма не впала.</p>`, code: `try:\n    float("540,00")\nexcept ValueError as error:\n    print(repr(error))\n<span class="out">ValueError("could not convert string to float: '540,00'")</span>`, tip: `<code>as error</code> дає сам об'єкт винятку; <code>str(error)</code> — його повідомлення.`},
+    {node: "errors", edge: "exc_errors", title: "Пояснення — в errors", text: `<p><code>except</code> записує номер рядка і повідомлення Python.</p>`, code: `errors.append(f"рядок {number}: {error}")\n<span class="out">рядок 3: could not convert string to float: '540,00'</span>`, tip: `Повідомлення англійською — це текст самого Python. Анна не переписує його, а додає номер рядка.`},
+    {node: "load", edge: "errors_load", title: "Цикл іде далі", text: `<p>Після <code>except</code> цикл бере рядок 4 — правильний чек на 980 грн. Один поганий рядок більше не зупиняє решту.</p>`, code: "@orders", tip: `Порівняй: без <code>try</code> — 0 чеків і трасування, з <code>try</code> — 4 чеки і 5 пояснень.`},
+    {node: "errtxt", edge: "errors_errtxt", title: "Файл для касира", text: `<p>Наприкінці <code>month_report</code> записує всі пояснення в <code>errors_2024_07.txt</code>, по одному в рядку. Справжній вміст файлу:</p>`, code: `<span class="out">рядок 3: could not convert string to float: '540,00'\nрядок 5: очікували 4 поля, а маємо 2\nрядок 6: day is out of range for month\nрядок 7: сума чека має бути більшою за 0, а маємо -120.0\nрядок 8: гостей має бути хоча б один, а маємо 0</span>`, tip: `Касир знайде рядок 3 у касі й виправить кому.`},
+  ]},
+  negative: {button: "③ Сума −120 ❌", tone: "err", name: "Від'ємна сума: наш власний raise", steps: [
+    {node: "kasa", title: "Рядок 7: сума −120", text: `<p>Сьомий рядок записаний без помилок формату, але сума чека від'ємна. Ірина каже: «Таких чеків у кафе не буває».</p>`, code: `2024-07-21 18:00;-120.00;0;2`, tip: `Не кожна помилка в даних — помилка для Python.`},
+    {node: "load", edge: ["kasa_read", "read_load"], also: ["read"], title: "load_orders: рядок 7", text: `<p>Рядок прочитано, цикл дійшов до номера 7 і викликає <code>parse_line</code> усередині <code>try</code>.</p>`, code: `number = 7\norders.append(parse_line(line))   <span class="cm">← виконується зараз</span>`, tip: `До цього моменту в <code>errors</code> уже три пояснення: рядки 3, 5 і 6.`},
+    {node: "parse", edge: "load_parse", title: "Python не заперечує", text: `<p>Для Python <code>-120.00</code> — звичайне число. Перша, наївна версія <code>parse_line</code> без перевірок охоче повертає такий чек — і він зменшив би виторг у звіті.</p>`, lbl: "наївна parse_line з розділу «Винятки» — справжній вивід", code: `print(parse_line("2024-07-21 18:00;-120.00;0;2"))   <span class="cm"># перша версія, без перевірок</span>\n<span class="out">RawOrder(total_bill=-120.0, tip=0.0, size=2, timestamp=datetime.datetime(2024, 7, 21, 18, 0))</span>`, tip: `Максим питає: «Хто знає правила кафе — Python чи ти?»`},
+    {node: "exc", edge: "parse_exc", color: "bad", title: "raise: правило кафе", text: `<p>Правила кафе Анна перевіряє сама і повідомляє так само, як Python: <b>кидає</b> виняток інструкцією <code>raise</code>. Для <code>load_orders</code> немає різниці, хто кинув <code>ValueError</code> — <code>float</code> чи Анна.</p>`, code: `if bill &lt;= 0:\n    raise ValueError(f"сума чека має бути більшою за 0, а маємо {bill}")\n\n<span class="er">ValueError: сума чека має бути більшою за 0, а маємо -120.0</span>`, tip: `Повертати <code>None</code> замість винятку гірше: <code>None</code> легко не помітити, і він зламає звіт пізніше.`},
+    {node: "errors", edge: "exc_errors", title: "Пояснення — наше", text: `<p><code>except ValueError</code> ловить і наш виняток. У <code>errors</code> — пояснення зрозумілою мовою.</p>`, code: `<span class="out">рядок 7: сума чека має бути більшою за 0, а маємо -120.0</span>`, tip: `Так само працюють правила для обрізаного рядка (5) і 0 гостей (8).`},
+    {node: "build", edge: "errors_build", title: "Звіт без −120", text: `<p>Чек на −120 не потрапив у <code>orders</code>, тож виторг рахується лише з чотирьох правильних чеків: 540 + 320 + 980 + 1200.</p>`, code: `<span class="out">'orders': 4, 'skipped': 5, 'revenue': 3040.0, 'average': 760.0</span>`, tip: `Із наївною версією чек на −120 пройшов би й зменшив виторг.`},
+    {node: "errtxt", edge: "errors_errtxt", title: "Касир бачить рядок 7", text: `<p>Пояснення потрапляє у <code>errors_2024_07.txt</code> поруч із поясненнями самого Python.</p>`, code: `<span class="out">рядок 7: сума чека має бути більшою за 0, а маємо -120.0</span>`, tip: "@errtxt"},
+  ]},
+  august: {button: "④ Серпень: файлу немає ❌", tone: "err", name: "Файлу за серпень ще немає", steps: [
+    {node: "irina", title: "Ірина просить серпень", text: `<p>Ірина хоче звіт за серпень, а каса ще не вивантажила файл.</p>`, code: `main(2024, 8)`, tip: `Відсутній файл — звичайна ситуація, а не баг. Програма має пояснити її людині.`},
+    {node: "config", edge: "irina_config", title: "Шаблон дає ім'я за серпень", text: `<p>Той самий шаблон, інший місяць.</p>`, code: `print(config["kasa_file"].format(year=2024, month=8))\n<span class="out">kasa_2024_08.txt</span>`, tip: "@config"},
+    {node: "month", edge: "irina_month", title: "month_report", text: `<p>Імена файлів складено. Наступний крок — прочитати файл каси.</p>`, code: `<span class="out">names: {'kasa_file': 'kasa_2024_08.txt',\n        'report_file': 'report_2024_08.json',\n        'errors_file': 'errors_2024_08.txt'}</span>`, tip: "@month"},
+    {node: "read", edge: "month_read", color: "bad", title: "open не знаходить файл", text: `<p><code>open("kasa_2024_08.txt")</code> шукає файл у поточній теці — і не знаходить. Блок <code>with</code> навіть не починається.</p>`, code: `print(Path("kasa_2024_08.txt").exists())\n<span class="out">False</span>`, tip: `Перевіряти <code>exists()</code> заздалегідь не обов'язково: зручніше спробувати і зловити виняток (стиль EAFP).`},
+    {node: "fnf", edge: "read_fnf", title: "FileNotFoundError", text: `<p><code>open</code> кидає <code>FileNotFoundError</code>. Ні <code>read_kasa</code>, ні <code>month_report</code> його не ловлять — вони не знають, що сказати Ірині. Виняток летить вище.</p>`, lbl: "@fnf", code: "@fnf", tip: `Без жодного <code>try</code> Ірина побачила б саме це трасування англійською.`},
+    {node: "irina", edge: "fnf_irina", title: "main відповідає людською мовою", text: `<p>У <code>main</code> стоїть <code>except FileNotFoundError as error</code>. Він перехоплює виняток і друкує пояснення з іменем файлу, а програмі повертає код <code>1</code>.</p>`, code: `main(2024, 8)\n<span class="out">Немає файлу каси: kasa_2024_08.txt</span>\n<span class="cm"># повертає 1</span>`, tip: `<code>error.filename</code> — ім'я файлу, якого не знайшли. Не треба розбирати текст повідомлення.`},
+    {node: "runs", title: "Нічого не записано", text: `<p>Виняток перервав <code>month_report</code> ще до підрахунку, тож жодного файлу за серпень не з'явилося, і журнал не змінився. Справжній вміст теки після запуску:</p>`, code: `print(sorted(os.listdir(".")))\n<span class="out">['cafe_config.json', 'errors_2024_07.txt', 'kasa_2024_07.txt',\n 'report_2024_07.json', 'runs.log']</span>\n<span class="cm"># runs.log</span>\n<span class="out">2024-07: прийнято 4, пропущено 5</span>`, tip: `Звіт за липень не постраждав: режим <code>"w"</code> для серпня так і не відкрився.`},
+  ]},
+  },
+};
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const dot = spec.indexOf("."), id = spec.slice(0, dot), rest = spec.slice(dot + 1);   // "node.side@.3": split at the first dot only
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>

@@ -1,5 +1,8 @@
 # Діаграми: список як структура даних
 
+Схеми до розділу [«Список як структура даних»](../05_list_data_structure.ipynb) і до [лабораторії з чергою диспетчера таксі](../06_list_data_structure_lab.ipynb). Анна дивиться сюди, коли треба згадати, чому `list.pop(0)` у черзі дзвінків зсуває всі елементи, а вузли зв'язного списку лише перемикають вказівники. Вказівник — це посилання на місце в пам'яті, де лежить наступний елемент.
+
+
 ---
 
 ## 1. Архітектура пам'яті: Масив проти Зв'язного Списку
@@ -9,17 +12,24 @@ graph TD
     subgraph ARRAY["Python list (Динамічний масив)"]
         direction LR
         B0["ptr[0]→42"] --- B1["ptr[1]→'hi'"] --- B2["ptr[2]→True"] --- B3["ptr[3]→[...]"]
-        style ARRAY fill:#e8f4fd,stroke:#2196F3,color:#1a1a1a
     end
 
     subgraph LINKED["Зв'язний список (Вузли в RAM)"]
         direction LR
-        N1["Node\ndata=10\nnext→"] --> N2["Node\ndata=20\nnext→"] --> N3["Node\ndata=30\nnext=None"]
-        style LINKED fill:#fef3e2,stroke:#FF9800,color:#1a1a1a
+        N1["Node<br>data=10<br>next→"] --> N2["Node<br>data=20<br>next→"] --> N3["Node<br>data=30<br>next=None"]
     end
 
-    ARRAY --- |"O(1) доступ\nO(n) insert"| A_LABEL[" "]
-    LINKED --- |"O(n) доступ\nO(1) insert"| L_LABEL[" "]
+    ARRAY --- |"O(1) доступ<br>O(n) insert"| A_LABEL[" "]
+    LINKED --- |"O(n) доступ<br>O(1) insert"| L_LABEL[" "]
+
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class ARRAY decision
+    class LINKED warning
+    class N1,N2,N3,B0,B1,B2,B3 step
 ```
 
 **Де використовується:**
@@ -33,15 +43,21 @@ graph TD
 ```mermaid
 flowchart LR
     subgraph BEFORE["До вставки"]
-        A1["Node A\nnext→"] --> B1["Node B\nnext=None"]
+        A1["Node A<br>next→"] --> B1["Node B<br>next=None"]
     end
 
     subgraph AFTER["Після вставки X між A і B"]
-        A2["Node A\nnext→"] --> X2["Node X\nnext→"] --> B2["Node B\nnext=None"]
-        style X2 fill:#c8e6c9,stroke:#4CAF50,color:#1a1a1a
+        A2["Node A<br>next→"] --> X2["Node X<br>next→"] --> B2["Node B<br>next=None"]
     end
 
-    BEFORE -->|"1. new_node = Node(X)\n2. new_node.next = B\n3. A.next = new_node"| AFTER
+    BEFORE -->|"1. new_node = Node(X)<br>2. new_node.next = B<br>3. A.next = new_node"| AFTER
+
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class X2 success
 ```
 
 **Де використовується:**
@@ -56,16 +72,22 @@ flowchart LR
 ```mermaid
 flowchart TD
     subgraph BEFORE["До видалення вузла B"]
-        A1["Node A\nnext→"] --> B1["Node B ❌\nnext→"] --> C1["Node C\nnext=None"]
+        A1["Node A<br>next→"] --> B1["Node B ❌<br>next→"] --> C1["Node C<br>next=None"]
     end
 
     subgraph AFTER["Після видалення B"]
-        A2["Node A\nnext→"] --> C2["Node C\nnext=None"]
-        B2["Node B 🗑️\n(ізольований → GC)"]
-        style B2 fill:#ffcdd2,stroke:#f44336,color:#1a1a1a
+        A2["Node A<br>next→"] --> C2["Node C<br>next=None"]
+        B2["Node B 🗑️<br>(ізольований → GC)"]
     end
 
-    BEFORE -->|"A.next = C\n(обхідний шлях)"| AFTER
+    BEFORE -->|"A.next = C<br>(обхідний шлях)"| AFTER
+
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class B2 error
 ```
 
 **Де використовується:**
@@ -92,16 +114,22 @@ graph TB
     subgraph SECRET["🔐 Реалізація (Секрет)"]
         S1["_head: Node | None"]
         S2["_size: int"]
-        S3["class _Node:\n  data\n  next"]
-        S4["while current.next:\n  current = current.next"]
+        S3["class _Node:<br>  data<br>  next"]
+        S4["while current.next:<br>  current = current.next"]
     end
 
     CLIENT -->|"використовує"| CONTRACT
     CONTRACT -->|"делегує до"| SECRET
     CLIENT -.->|"❌ НЕ ЗНАЄ"| SECRET
 
-    style CONTRACT fill:#e8f5e9,stroke:#4CAF50,color:#1a1a1a
-    style SECRET fill:#ffebee,stroke:#f44336,color:#1a1a1a
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class CONTRACT success
+    class SECRET error
+    class S1,S2,S3,S4,I1,I2,I3,I4,I5 step
 ```
 
 **Принцип:** Змінити реалізацію (масив → дерево → хеш) — клієнтський код не зламається.
@@ -147,8 +175,7 @@ flowchart TD
 
     subgraph STACK_STATE["Стан стека після push(A), push(B), push(C)"]
         direction TB
-        TOP["⬆️ top"] --> NC["Node C\nnext→"] --> NB["Node B\nnext→"] --> NA["Node A\nnext=None"]
-        style NC fill:#c8e6c9,stroke:#4CAF50,color:#1a1a1a
+        TOP["⬆️ top"] --> NC["Node C<br>next→"] --> NB["Node B<br>next→"] --> NA["Node A<br>next=None"]
     end
 
     subgraph POP["pop() — O(1)"]
@@ -158,6 +185,13 @@ flowchart TD
         Q3["3. return data"]
         Q1 --> Q2 --> Q3
     end
+
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class NC success
 ```
 
 **Де використовується:** рекурсія, DFS, undo/redo, перевірка дужок, call stack
@@ -169,7 +203,7 @@ flowchart TD
 ```mermaid
 flowchart LR
     subgraph QUEUE_STATE["Стан черги: head → [A] → [B] → [C] ← tail"]
-        H["🔼 head"] --> QA["Node A\nnext→"] --> QB["Node B\nnext→"] --> QC["Node C\nnext=None"]
+        H["🔼 head"] --> QA["Node A<br>next→"] --> QB["Node B<br>next→"] --> QC["Node C<br>next=None"]
         T["🔽 tail"] --> QC
     end
 
@@ -196,11 +230,11 @@ flowchart LR
 
 ```mermaid
 graph LR
-    SH["🛡️ sentinel\n_head\n(dummy)"]
-    N1["Node A\nprev→SH\nnext→"]
-    N2["Node B\nprev→A\nnext→"]
-    N3["Node C\nprev→B\nnext→ST"]
-    ST["🛡️ sentinel\n_tail\n(dummy)"]
+    SH["🛡️ sentinel<br>_head<br>(dummy)"]
+    N1["Node A<br>prev→SH<br>next→"]
+    N2["Node B<br>prev→A<br>next→"]
+    N3["Node C<br>prev→B<br>next→ST"]
+    ST["🛡️ sentinel<br>_tail<br>(dummy)"]
 
     SH -->|next| N1
     N1 -->|next| N2
@@ -212,8 +246,12 @@ graph LR
     N2 -->|prev| N1
     N1 -->|prev| SH
 
-    style SH fill:#eeeeee,stroke:#9E9E9E,color:#1a1a1a
-    style ST fill:#eeeeee,stroke:#9E9E9E,color:#1a1a1a
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class SH,ST step
 ```
 
 **Sentinel (dummy) усуває граничні випадки:**
@@ -265,19 +303,25 @@ graph TB
     end
 
     subgraph VISITOR["Паттерн Відвідувач (Tree)"]
-        TREE["TreeNode\n(лише дані + зв'язки)"] -->|"accept"| VIS["NodeVisitor\n(бізнес-логіка)"]
+        TREE["TreeNode<br>(лише дані + зв'язки)"] -->|"accept"| VIS["NodeVisitor<br>(бізнес-логіка)"]
         VIS --> SV["SizeVisitor"]
         VIS --> PV["PrintVisitor"]
         VIS --> XV["XMLVisitor"]
     end
 
     subgraph ITERATOR["Паттерн Ітератор"]
-        STRUCT["Структура даних\n__iter__()"] -->|"yield data"| GEN["Генератор\n(приховує Node)"] -->|"next()"| CL["for x in obj"]
+        STRUCT["Структура даних<br>__iter__()"] -->|"yield data"| GEN["Генератор<br>(приховує Node)"] -->|"next()"| CL["for x in obj"]
     end
 
-    style ADAPTER fill:#e8f5e9,stroke:#4CAF50,color:#1a1a1a
-    style VISITOR fill:#e8eaf6,stroke:#3F51B5,color:#1a1a1a
-    style ITERATOR fill:#fff3e0,stroke:#FF9800,color:#1a1a1a
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class ADAPTER success
+    class VISITOR decision
+    class ITERATOR warning
+    class CLI1,ADAPT,LST,HIDDEN,STRUCT,GEN,CL,TREE,VIS,SV,PV,XV step
 ```
 
 ---
@@ -285,29 +329,34 @@ graph TB
 ## 11. Де Застосовуються Зв'язні Списки: Реальні Приклади
 
 ```mermaid
-mindmap
-  root((Linked List\nу реальному світі))
-    OS / Системи
-      Управління процесами ОС
-      Файлова система FAT
-      Управління пам'яттю heap
-    Python stdlib
-      collections.deque
-      queue.Queue
-      asyncio event loop
-    Алгоритми
-      LRU Cache
-      DFS via explicit stack
-      BFS via queue
-      Граф adjacency list
-    Веб / Бек
-      Черга HTTP-запитів
-      Celery task queue
-      Redis list
-    Апаратне забезпечення
-      Буфер клавіатури
-      DMA scatter-gather
-      Network packet queue
+flowchart TD
+    ROOT(("Linked List<br>у реальному світі"))
+
+    subgraph OS["OS / Системи"]
+        OS1["Управління процесами ОС"] ~~~ OS2["Файлова система FAT"] ~~~ OS3["Управління пам'яттю heap"]
+    end
+    subgraph STD["Python stdlib"]
+        STD1["collections.deque"] ~~~ STD2["queue.Queue"] ~~~ STD3["asyncio event loop"]
+    end
+    subgraph ALG["Алгоритми"]
+        ALG1["LRU Cache"] ~~~ ALG2["DFS via explicit stack"] ~~~ ALG3["BFS via queue"] ~~~ ALG4["Граф adjacency list"]
+    end
+    subgraph WEB["Веб / Бек"]
+        WEB1["Черга HTTP-запитів"] ~~~ WEB2["Celery task queue"] ~~~ WEB3["Redis list"]
+    end
+    subgraph HW["Апаратне забезпечення"]
+        HW1["Буфер клавіатури"] ~~~ HW2["DMA scatter-gather"] ~~~ HW3["Network packet queue"]
+    end
+
+    ROOT --> OS & STD & ALG & WEB & HW
+
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class ROOT decision
+    class OS1,OS2,OS3,STD1,STD2,STD3,ALG1,ALG2,ALG3,ALG4,WEB1,WEB2,WEB3,HW1,HW2,HW3 step
 ```
 
 ---
@@ -316,20 +365,25 @@ mindmap
 
 ```mermaid
 flowchart TD
-    NODE["🔷 Node\n(data + pointer)"]
+    NODE["🔷 Node<br>(data + pointer)"]
 
-    NODE -->|"+next"| SLL["Singly Linked List\n→→→"]
-    NODE -->|"+next +prev"| DLL["Doubly Linked List\n←→←→"]
-    NODE -->|"+left +right"| BST["Binary Search Tree\n(розділ «Дерева»)"]
+    NODE -->|"+next"| SLL["Singly Linked List<br>→→→"]
+    NODE -->|"+next +prev"| DLL["Doubly Linked List<br>←→←→"]
+    NODE -->|"+left +right"| BST["Binary Search Tree<br>(розділ «Дерева»)"]
     NODE -->|"+children[]"| TREE["N-арне Дерево"]
     NODE -->|"+neighbors{}"| GRAPH["Граф"]
 
-    SLL -->|"maxlen="| CIRC["Кільцевий буфер\ncollections.deque(maxlen=N)"]
+    SLL -->|"maxlen="| CIRC["Кільцевий буфер<br>collections.deque(maxlen=N)"]
     DLL -->|"optimized in C"| DEQUE["collections.deque"]
 
-    style NODE fill:#fff9c4,stroke:#FFC107,stroke-width:2px,color:#1a1a1a
-    style BST fill:#fce4ec,stroke:#E91E63,color:#1a1a1a
-    style DEQUE fill:#e8f5e9,stroke:#4CAF50,color:#1a1a1a
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class NODE warning
+    class BST decision
+    class DEQUE success
 ```
 
 **Головний інсайт:** Розуміння Node → розуміння будь-якої нелінійної структури даних.

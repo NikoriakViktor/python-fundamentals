@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чекає чи рахує: куди йде час</title>
+<meta name="description" content="Інтерактивна схема: куди йде час ранкового звіту диспетчерської — ThreadPoolExecutor, GIL, очікування ОС, ProcessPoolExecutor, pickle; чотири сценарії з реальними замірами.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Timings in this flow come from the saved outputs of the chapters 01_concurrency_intro and 04_multiprocessing
+   (Linux, Python 3.12, GIL on); a fresh run of the same code (16 cores) gave the same numbers, except the
+   tiny-task cost (98× instead of the book's 221×), which the text mentions.
+   ===================================================================== */
+const DATA = {
+  title: `Чекає чи рахує: куди йде <span class="hl">час</span>`,
+  subtitle: `Анна, ранковий звіт диспетчерської: ресторани в потоках, райони в процесах, GIL і pickle · <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/01_concurrency_intro/">розділ у книзі «Основи Python»</a>`,
+  canvas: {w: 960, h: 700},
+  kinds: {
+    you:  {fill: "#fff2e7", stroke: "#f08a45"},
+    tool: {fill: "#e9f1ff", stroke: "#4b86f0"},
+    lock: {fill: "#fff8db", stroke: "#e0b000"},
+    os:   {fill: "#e4f6fb", stroke: "#1f9fbf"},
+    eng:  {fill: "#f2ecff", stroke: "#8b5cf6"},
+    proc: {fill: "#e6f8ee", stroke: "#27a564"},
+    pk:   {fill: "#eceeff", stroke: "#5b63d6"},
+    out:  {fill: "#e6f8ee", stroke: "#1f9d55"},
+  },
+  colors: {flow: "#2f6df0", wait: "#d97706", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Задача йде до виконавця"], ["wait", false, "Потік чекає ОС — GIL вільний"], ["ok", false, "Результат повертається"],
+           ["back", true, "Інтерпретатор забирає GIL у потоку"], ["bad", false, "Де губиться час"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Куди йде час ранкового звіту?",
+    html: `<p>Щоранку диспетчерська Анни опитує 5 ресторанів (кожен — 0,5 с очікування мережі) і рахує статистику 4 районів (процесор зайнятий на 100 %). Ірина питає: «А коли ресторанів буде п'ятдесят?»</p><p>Ліворуч — шлях через <b>потоки</b>, праворуч — через <b>процеси</b>. Натисни на <b>будь-який блок</b>, щоб дізнатися, що це таке.</p><p>Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі). Порівняй сценарії ② і ③: та сама задача, різні виконавці.</p>`,
+    example: `Функції з розділу: <code>check_restaurant(name)</code> чекає 0,5 с, <code>district_stats.count_primes(150_000)</code> рахує прості числа. Час — зі збережених виводів розділів (Linux, Python 3.12, GIL увімкнено). У тебе числа будуть трохи іншими — важливе співвідношення.`,
+  },
+  nodes: {
+  main:    {x: 330, y: 16,  w: 300, h: 62, kind: "you",  emoji: "🧑‍💻", title: "Головна програма", sub: "диспетчерська Анни: timed(…)"},
+  tpool:   {x: 30,  y: 130, w: 270, h: 62, kind: "tool", emoji: "🧵", title: "ThreadPoolExecutor", sub: "пул потоків в одному процесі"},
+  ppool:   {x: 660, y: 130, w: 270, h: 62, kind: "tool", emoji: "🏭", title: "ProcessPoolExecutor", sub: "пул окремих процесів"},
+  gil:     {x: 30,  y: 250, w: 270, h: 70, kind: "lock", emoji: "🔒", title: "GIL", sub: "один замок на процес:<br>байткод виконує один потік"},
+  spawn:   {x: 660, y: 240, w: 270, h: 62, kind: "os",   emoji: "🚀", title: "Старт працівників", sub: "ОС запускає нові процеси python"},
+  pickle:  {x: 660, y: 345, w: 270, h: 62, kind: "pk",   emoji: "📦", title: "pickle і канал ОС", sub: "аргументи й результати — байтами"},
+  oswait:  {x: 30,  y: 410, w: 270, h: 62, kind: "os",   emoji: "⏳", title: "ОС: очікування", sub: "sleep, мережа, диск — без процесора"},
+  cpu:     {x: 345, y: 410, w: 270, h: 62, kind: "eng",  emoji: "⚙️", title: "Ядро рахує байткод", sub: "той потік, що тримає GIL"},
+  workers: {x: 660, y: 450, w: 270, h: 74, kind: "proc", emoji: "🧮", title: "Процеси-працівники", sub: "у кожного своя пам'ять,<br>свій GIL і своє ядро"},
+  result:  {x: 330, y: 600, w: 300, h: 62, kind: "out",  emoji: "📋", title: "Результат map", sub: "у порядку вхідного списку"},
+  },
+  edges: {
+  main_tp:  {from: "main.l",   to: "tpool.t",  kind: "flow", label: "pool.map"},
+  main_pp:  {from: "main.r",   to: "ppool.t",  kind: "flow", label: "pool.map"},
+  tp_gil:   {from: "tpool.b",  to: "gil.t",    kind: "flow", label: "потік бере GIL"},
+  gil_wait: {from: "gil.b",    to: "oswait.t", kind: "wait", label: "sleep: віддає GIL"},
+  gil_cpu:  {from: "gil.r@.75", to: "cpu.t@.35", kind: "flow", label: "рахує, тримає GIL", lx: 405, ly: 303},
+  cpu_gil:  {from: "cpu.t@.8", to: "gil.r@.25", kind: "back", via: [[561, 267]], label: "кожні 0,005 с", lx: 561, ly: 345},
+  wait_res: {from: "oswait.b", to: "result.l", kind: "ok", label: "прокинувся → return", lx: 165, ly: 560},
+  cpu_res:  {from: "cpu.b",    to: "result.t", kind: "ok", label: "return"},
+  pp_spawn: {from: "ppool.b",  to: "spawn.t",  kind: "flow", label: "старт"},
+  sp_pk:    {from: "spawn.b",  to: "pickle.t", kind: "flow", label: "задачі"},
+  pk_work:  {from: "pickle.b", to: "workers.t", kind: "flow", label: "байти через канал"},
+  work_res: {from: "workers.b", to: "result.r", kind: "ok", label: "pickle результату", lx: 795, ly: 575},
+  },
+  info: {
+  main: {badge: "Код Анни", text: `<p><b>Головна програма</b> — процес python, у якому живе диспетчерська. Анна спершу міряє, скільки звіт займає без жодних хитрощів: Максим каже, що без <b>виміру</b> не зрозуміти, чи щось пришвидшилось.</p><p>Задачі бувають двох видів. <b>Чекає</b> (I/O-bound) — процесор простоює, поки йде відповідь мережі чи диска. <b>Рахує</b> (CPU-bound) — процесор зайнятий на 100 %.</p>`,
+    lbl: "приклад 0.1 розділу — збережений вивід",
+    code: `timed("5 ресторанів послідовно", lambda: [check_restaurant(n) for n in RESTAURANTS])\nstats = timed("4 райони послідовно", lambda: [district_stats.count_primes(n) for n in DISTRICTS])\n<span class="out">5 ресторанів послідовно: 2.5 с\n4 райони послідовно: 0.3 с</span>`,
+    tip: `Головне питання до кожної задачі: <b>на що йде час — на очікування чи на обчислення?</b> Від відповіді залежить інструмент.`},
+  tpool: {badge: "Пул потоків", text: `<p><b>Потік</b> — окрема лінія виконання всередині <b>однієї</b> програми (процесу). Потоки ділять пам'ять: бачать ті самі змінні.</p><p><code>ThreadPoolExecutor</code> сам створює потоки, роздає їм задачі й збирає результати. На виході з <code>with</code> він дочекається всіх потоків. Без <code>max_workers</code> пул бере <code>min(32, ядра + 4)</code> потоків.</p>`,
+    code: `with ThreadPoolExecutor() as pool:\n    results = list(pool.map(check_restaurant, RESTAURANTS))`,
+    tip: `Потоки дешеві у створенні й не копіюють дані: передати їм аргумент — це просто передати посилання.`},
+  ppool: {badge: "Пул процесів", text: `<p><b>Процес</b> — запущена програма з <b>власною</b> пам'яттю. <code>ProcessPoolExecutor</code> запускає кілька окремих процесів python і роздає їм задачі.</p><p>Інтерфейс той самий, що в пулу потоків: <code>map</code>, <code>submit</code>, <code>with</code>. Різниця всередині: кожен працівник — окремий інтерпретатор.</p>`,
+    code: `with ProcessPoolExecutor(max_workers=4) as pool:\n    stats = list(pool.map(district_stats.count_primes, DISTRICTS))`,
+    tip: `Функція для процесів має лежати у <b>файлі</b> (тут — модуль <code>district_stats.py</code>): працівник імпортує її заново. Клітинку ноутбука чи lambda імпортувати не можна.`},
+  gil: {badge: "Замок інтерпретатора", text: `<p><b>GIL</b> (Global Interpreter Lock) — замок у звичайному CPython: у кожен момент байткод Python виконує <b>лише один потік</b> процесу. Потік, який хоче виконувати Python-код, мусить тримати GIL.</p><p>Коли потік <b>чекає</b> (<code>time.sleep</code>, мережа, диск), він відпускає GIL. Коли <b>рахує</b>, інтерпретатор сам забирає в нього GIL раз на <code>sys.getswitchinterval()</code> секунд і віддає іншому потоку.</p>`,
+    lbl: "приклад 3.1 розділу і справжній запуск",
+    code: `print(sys.version)\ngil_check = getattr(sys, "_is_gil_enabled", None)   <span class="cm"># є з Python 3.13</span>\nprint("GIL увімкнено:", gil_check() if gil_check else True)\n<span class="out">3.12.3 …\nGIL увімкнено: True</span>\nprint(sys.getswitchinterval())\n<span class="out">0.005</span>`,
+    tip: `З Python 3.14 є окрема збірка <b>без GIL</b> (free-threaded). Ця схема — про звичайну збірку з GIL.`},
+  spawn: {badge: "Операційна система", text: `<p>Щоб з'явився процес-працівник, Python просить <b>операційну систему</b> запустити ще один інтерпретатор. Це коштує часу: створити процес, завантажити python, імпортувати модуль з функцією.</p><p>Спосіб старту: на Windows і macOS — <code>spawn</code> (чистий інтерпретатор заново імпортує твій головний файл), на Linux — <code>fork</code> (до 3.14) або <code>forkserver</code> (з 3.14).</p>`,
+    lbl: "приклад 3.4 розділу — збережений вивід (Linux, Python 3.12)",
+    code: `import multiprocessing\nprint("Спосіб старту процесів тут:", multiprocessing.get_start_method())\n<span class="out">Спосіб старту процесів тут: fork</span>`,
+    tip: `Через <code>spawn</code> у <code>.py</code>-файлі код, що створює пул, стоїть під <code>if __name__ == "__main__":</code> — інакше кожен працівник, імпортуючи файл, створював би новий пул.`},
+  pickle: {badge: "Передача даних", text: `<p>У процесів окрема пам'ять, тож передати змінну «за посиланням» не можна. Python <b>пакує</b> аргументи модулем <code>pickle</code> у байти, пересилає їх <b>каналом ОС</b> (IPC — міжпроцесна взаємодія) і розпаковує на тому боці. Результат іде назад так само.</p><p>Тому функція має бути на верхньому рівні модуля, а відкритий файл чи з'єднання з базою не передаси — передавай шлях.</p>`,
+    lbl: "приклад 3.6 розділу — lambda не пакується",
+    code: `pool.map(lambda n: n * 2, [1, 2, 3])\n<span class="er">PicklingError — Can't pickle &lt;function &lt;lambda&gt; at 0x…&gt;: attribute lookup &lt;lambda&gt; on __main__ failed</span>`,
+    tip: `Правило: <b>передавай якомога менше</b>. Число 150 000 — це 17 байтів, а список зі 2000 чисел — уже кілометри роботи для каналу.`},
+  oswait: {badge: "Очікування", text: `<p>Коли потік викликає <code>time.sleep(0.5)</code> або чекає відповідь мережі, він передає справу <b>операційній системі</b>: «розбуди мене, коли мине час / прийдуть дані». Процесор тим часом вільний, а GIL — відпущений.</p><p>Тому п'ять потоків можуть <b>чекати разом</b>: очікування не займає ні процесора, ні GIL.</p>`,
+    code: `def check_restaurant(name):\n    time.sleep(0.5)            <span class="cm"># чекаємо відповідь мережі</span>\n    return f"{name}: відкрито"`,
+    tip: `Це <b>конкурентність</b>: кілька задач просуваються за той самий час, але не обов'язково в ту саму мить.`},
+  cpu: {badge: "Обчислення", text: `<p>Байткод (інструкції віртуальної машини Python) виконує ядро процесора. У процесі з GIL у кожну мить рахує <b>один</b> потік — той, що тримає замок. Решта потоків стоять у черзі за GIL, хоч би скільки ядер мав комп'ютер.</p><p><code>count_primes</code> — чистий Python без очікувань: він не відпускає GIL сам.</p>`,
+    code: `def count_primes(limit):\n    count = 0\n    for n in range(2, limit):\n        for d in range(2, int(n ** 0.5) + 1):\n            if n % d == 0:\n                break\n        else:\n            count += 1\n    return count`,
+    tip: `Бібліотеки на C (наприклад, NumPy) можуть відпускати GIL і під час обчислень. Тут — чистий Python, тож не відпускає.`},
+  workers: {badge: "Паралелізм", text: `<p>Кожен працівник — окремий процес python: <b>своя пам'ять, свій інтерпретатор і свій GIL</b>. Тому чотири процеси справді рахують одночасно, кожен на своєму ядрі. Це <b>паралелізм</b>.</p><p>Пам'ять окрема: працівник змінює <b>свою копію</b> модуля, і головна програма цього не бачить.</p>`,
+    lbl: "приклад 3.5 розділу — збережений вивід",
+    code: `district_stats.orders.clear()\nwith ProcessPoolExecutor(max_workers=1) as pool:\n    print("що бачив працівник:", list(pool.map(district_stats.add_order, ["А", "Б", "В"])))\nprint("orders у ноутбуці:", district_stats.orders)\n<span class="out">що бачив працівник: [1, 2, 3]\norders у ноутбуці: []</span>`,
+    tip: `Дані між процесами ходять лише <b>аргументами й результатами</b> — через pickle.`},
+  result: {badge: "Результат", text: `<p><code>pool.map</code> повертає результати <b>в порядку вхідного списку</b>, хоч би в якому порядку закінчились виконавці. Так поводяться обидва пули.</p><p>Якщо треба реагувати на перші готові відповіді, беруть <code>submit</code> + <code>as_completed</code>.</p>`,
+    code: `print(results)\n<span class="out">['Борщ і Ко: відкрито', 'Піца Поділ: відкрито', 'Суші Оболонь: відкрито', 'Вареники 24/7: відкрито', 'Шаурма Центр: відкрито']</span>`,
+    tip: `Порівнюй час з послідовним запуском: 2,5 с ресторанів і 0,3 с районів — точка відліку.`},
+  },
+  scenarios: {
+  io: {button: "① Ресторани в потоках ✅", tone: "ok", name: "5 ресторанів у потоках", steps: [
+    {node: "main", title: "2,5 с очікування", text: `<p>П'ять ресторанів по черзі: 5 × 0,5 = 2,5 с. Анна помічає, що весь цей час процесор майже нічого не робив — просто чекав мережу.</p><p>Максим питає: «Якщо процесор простоює, чому б не чекати п'ять відповідей одночасно?»</p>`, code: `timed("5 ресторанів послідовно", lambda: [check_restaurant(n) for n in RESTAURANTS])\n<span class="out">5 ресторанів послідовно: 2.5 с</span>`, tip: `Задача <b>чекає</b> — значить, допоможуть потоки або asyncio.`},
+    {node: "tpool", edge: "main_tp", title: "Пул роздає ресторани потокам", text: `<p><code>pool.map</code> дає кожному потоку по ресторану. Щоб бачити, хто що робить, Анна дає потокам імена й записує журнал.</p>`, code: `with ThreadPoolExecutor(max_workers=5, thread_name_prefix="диспетчер") as pool:\n    list(pool.map(check_logged, RESTAURANTS))`, tip: `<code>check_logged</code> — та сама <code>check_restaurant</code>, яка ще й пише в журнал час, ім'я потоку й дію.`},
+    {node: "gil", edge: "tp_gil", title: "диспетчер_0 бере GIL", text: `<p>Перший потік бере GIL і виконує Python-код: записує в журнал «почав», викликає <code>check_restaurant</code>… і доходить до <code>time.sleep(0.5)</code>.</p>`, code: `journal.append((…, "почав   ", name))\nresult = check_restaurant(name)   <span class="cm">← тут time.sleep</span>`, tip: `Поки потік виконує байткод, інші чекають на GIL. Але цей код займає мікросекунди.`},
+    {node: "oswait", edge: "gil_wait", title: "sleep відпускає GIL", text: `<p><code>time.sleep</code> передає очікування операційній системі й <b>відпускає GIL</b>. Потік спить, процесор і замок вільні.</p>`, code: "@oswait", tip: `Так само відпускають GIL читання файлу й мережевий запит (наприклад, <code>requests.get</code>).`},
+    {node: "gil", edge: "tp_gil", also: ["oswait"], title: "Інші потоки — по черзі туди ж", text: `<p>Вільний GIL бере диспетчер_1, доходить до sleep, відпускає. Потім диспетчер_2, 3, 4. На все це — частки мілісекунди: у журналі всі п'ять стартують о 0,00.</p>`, lbl: "справжній запуск, max_workers=5", code: `<span class="out">0.00 с  диспетчер_0  почав    Борщ і Ко\n0.00 с  диспетчер_1  почав    Піца Поділ\n0.00 с  диспетчер_2  почав    Суші Оболонь\n0.00 с  диспетчер_3  почав    Вареники 24/7\n0.00 с  диспетчер_4  почав    Шаурма Центр</span>`, tip: `Потоки не виконуються в одну й ту саму мікросекунду. Вони просто <b>віддають GIL</b>, коли змушені чекати.`},
+    {node: "oswait", edge: "gil_wait", title: "0,5 с — усі чекають разом", text: `<p>П'ять потоків сплять одночасно. Жоден не займає ні процесора, ні GIL. Минає пів секунди — одна на всіх.</p>`, code: `<span class="cm">… 0,5 с тиші: усі 5 потоків чекають одночасно …</span>`, tip: `Це і є <b>конкурентність</b>: не паралельна робота, а спільне очікування.`},
+    {node: "result", edge: "wait_res", title: "Прокинулись → GIL → return", text: `<p>ОС будить потоки. Кожен по черзі бере GIL, пише «закінчив» і повертає рядок.</p>`, lbl: "справжній запуск, продовження журналу", code: `<span class="out">0.50 с  диспетчер_0  закінчив Борщ і Ко\n0.50 с  диспетчер_1  закінчив Піца Поділ\n0.50 с  диспетчер_2  закінчив Суші Оболонь\n0.50 с  диспетчер_3  закінчив Вареники 24/7\n0.50 с  диспетчер_4  закінчив Шаурма Центр</span>`, tip: `З <code>max_workers=2</code> було б три хвилі (2 + 2 + 1) і 1,5 с — приклад 1.3 розділу.`},
+    {node: "result", edge: "wait_res", title: "0,5 с замість 2,5 с", text: `<p><code>pool.map</code> повертає результати в порядку <code>RESTAURANTS</code>. Відповідь Ірині: і для п'ятдесяти ресторанів час буде близький до одного очікування — поки потоків вистачає.</p>`, lbl: "приклад 1.1 розділу — збережений вивід", code: `<span class="out">5 ресторанів у потоках: 0.5 с\n['Борщ і Ко: відкрито', 'Піца Поділ: відкрито', 'Суші Оболонь: відкрито', 'Вареники 24/7: відкрито', 'Шаурма Центр: відкрито']</span>`, tip: `А якщо ресторанів п'ять тисяч? П'ять тисяч потоків — це пам'ять і перемикання ОС. Тоді беруть asyncio — дивись схему «Акція о дев'ятій».`},
+  ]},
+  cpu: {button: "② Райони в потоках ❌", tone: "err", name: "4 райони в потоках: GIL", steps: [
+    {node: "main", title: "Той самий трюк на районах?", text: `<p>Потоки пришвидшили ресторани в 5 разів. Анна хоче так само пришвидшити статистику 4 районів. Максим питає: «Чому ти певна, що допоможе і тут?»</p>`, code: `timed("послідовно", lambda: [district_stats.count_primes(n) for n in DISTRICTS])\n<span class="out">послідовно: 0.3 с</span>`, tip: `🤔 Як думаєш: скільки займуть 4 потоки на комп'ютері з кількома ядрами?`},
+    {node: "tpool", edge: "main_tp", title: "4 потоки, по району кожному", text: `<p>Пул із чотирьох потоків — по одному на район. На папері — чотири ядра працюють разом.</p>`, code: `with ThreadPoolExecutor(max_workers=4) as pool:\n    timed("4 потоки  ", lambda: list(pool.map(district_stats.count_primes, DISTRICTS)))`, tip: `Ядер у машини, де Анна запускала, більше ніж чотири. Проблема буде не в ядрах.`},
+    {node: "gil", edge: "tp_gil", title: "Потік 1 бере GIL", text: `<p>Перший потік бере замок і починає <code>count_primes(150_000)</code>. Три інші стоять у черзі за GIL.</p>`, code: "@gil", tip: `Один GIL на весь процес — а всі чотири потоки живуть в одному процесі.`},
+    {node: "cpu", edge: "gil_cpu", color: "bad", title: "Рахує — і GIL не відпускає", text: `<p>У <code>count_primes</code> немає жодного очікування: лише цикли й ділення. Потік сам ніколи не відпустить GIL.</p>`, code: "@cpu", tip: `Порівняй із ресторанами: там <code>time.sleep</code> віддавав GIL одразу.`},
+    {node: "gil", edge: "cpu_gil", title: "Кожні 0,005 с — передай іншому", text: `<p>Щоб інші потоки не чекали вічно, інтерпретатор раз на <code>sys.getswitchinterval()</code> забирає GIL у потоку, що рахує, і віддає наступному. Потоки рахують <b>по черзі</b>, шматочками по 5 мс.</p>`, code: `print("інтервал перемикання:", sys.getswitchinterval(), "с")\n<span class="out">інтервал перемикання: 0.005 с</span>`, tip: `Перемикання — теж робота. Тому потоки на обчисленнях бувають навіть <b>повільнішими</b> за послідовний код.`},
+    {node: "cpu", edge: "gil_cpu", color: "bad", title: "В кожну мить — одне ядро", text: `<p>Ядер багато, але байткод цього процесу виконується лише на одному за раз. Робота та сама — 4 × <code>count_primes</code> — і виконана вона фактично послідовно.</p>`, code: `<span class="cm">Ядро 1: [П1 ##][П2 ##][П3 ##][П4 ##][П1 ##]…\nЯдра 2…N: простоюють</span>`, tip: `Стан гонитви від цього не зникає: GIL робить неподільною лише одну інструкцію байткоду, а не <code>counter += 1</code>.`},
+    {node: "result", edge: "cpu_res", color: "bad", title: "0,3 с → 0,3 с: без виграшу", text: `<p>Справжній вивід прикладу 3.2: потоки рахували стільки ж, скільки послідовний код. У розділі «Multiprocessing» два потоки на <code>sum(i * i …)</code> вийшли навіть трохи повільнішими.</p>`, lbl: "збережені виводи розділів 01 і 04", code: `<span class="out">послідовно: 0.3 с\n4 потоки  : 0.3 с</span>\n\n<span class="out">Послідовно:        0.31s\nThreading:         0.34s  (швидкість x0.89)</span>`, tip: `Задача <b>рахує</b> — потоки не допоможуть, поки є GIL. Дивись сценарій ③: ті самі райони в процесах.`},
+  ]},
+  proc: {button: "③ Райони в процесах ✅", tone: "ok", name: "4 райони в процесах", steps: [
+    {node: "main", title: "Той самий код — інший пул", text: `<p>Анна міняє одне слово: <code>ThreadPoolExecutor</code> → <code>ProcessPoolExecutor</code>. Функція й дані ті самі.</p>`, code: `with ProcessPoolExecutor(max_workers=4) as pool:\n    timed("4 процеси ", lambda: list(pool.map(district_stats.count_primes, DISTRICTS)))`, tip: `Інтерфейс однаковий — тому перемикатися між пулами легко, а міряти обов'язково.`},
+    {node: "ppool", edge: "main_pp", title: "Пул процесів", text: `<p>Пул готує чотирьох працівників. Головна програма лишається своїм процесом і чекає результатів.</p>`, code: "@ppool", tip: "@ppool"},
+    {node: "spawn", edge: "pp_spawn", title: "ОС запускає 4 нові python", text: `<p>Операційна система створює чотири процеси. У кожного — свій номер (PID) і свій інтерпретатор.</p>`, lbl: "справжній запуск: PID головної програми й працівників", code: `<span class="out">процес програми: 1702272\n[(1702340, 13848), (1702341, 13848), (1702342, 13848), (1702343, 13848)]</span>`, tip: `Жоден PID працівника не збігається з PID головної програми — це справді інші процеси.`},
+    {node: "pickle", edge: "sp_pk", title: "pickle пакує аргумент", text: `<p>Кожному працівнику треба передати ім'я функції й аргумент <code>150_000</code>. Python пакує їх у байти й пересилає каналом ОС.</p>`, lbl: "справжній запуск", code: `pickle.dumps(150_000)\n<span class="out">b'\\x80\\x04\\x95\\x06\\x00\\x00\\x00\\x00\\x00\\x00\\x00J\\xf0I\\x02\\x00.'  — 17 байтів</span>`, tip: `Тут даних мало — пересилання майже нічого не коштує. Так і має бути.`},
+    {node: "workers", edge: "pk_work", title: "Свій GIL на кожному ядрі", text: `<p>Кожен працівник розпаковує аргумент і рахує <code>count_primes(150_000)</code>. У кожного <b>свій</b> GIL — ніхто ні в кого замок не забирає. Чотири ядра працюють одночасно.</p>`, code: `<span class="cm">Ядро 1: [Процес 1 ####]\nЯдро 2: [Процес 2 ####]\nЯдро 3: [Процес 3 ####]\nЯдро 4: [Процес 4 ####]</span>`, tip: `Це <b>паралелізм</b> — справжня одночасна робота, а не чергування.`},
+    {node: "workers", edge: "pk_work", title: "Пам'ять — окрема", text: `<p>Ціна паралелізму: працівники не бачать змінних головної програми, а вона — їхніх.</p>`, lbl: "@workers", code: "@workers", tip: "@workers"},
+    {node: "result", edge: "work_res", title: "Результат — назад через pickle", text: `<p>Кожен працівник пакує свою відповідь (<code>13848</code> — 15 байтів) і шле назад. Пул складає результати в порядку <code>DISTRICTS</code>.</p>`, lbl: "приклад 3.2 розділу — збережений вивід", code: `<span class="out">послідовно: 0.3 с\n4 потоки  : 0.3 с\n4 процеси : 0.1 с</span>`, tip: `Приблизно втричі швидше на тих самих районах. У розділі «Multiprocessing» два процеси дали x1,60 (0,31 → 0,19 с).`},
+  ]},
+  tiny: {button: "④ Дрібні задачі в процесах ❌", tone: "err", name: "Крихітні задачі: процеси не окупаються", steps: [
+    {node: "main", title: "Віддати процесам усе?", text: `<p>Процеси перемогли — і Анна хоче віддати їм усе. Максим питає: «Навіть зовсім дрібні задачі?» Перевіряють на <code>count_primes(100)</code> — чотири задачі по кілька мікросекунд.</p>`, code: `def in_processes(func, data):\n    with ProcessPoolExecutor(max_workers=4) as pool:   <span class="cm"># старт пулу теж рахуємо</span>\n        return list(pool.map(func, data))\n\ncompare_small_tasks([100] * 4)`, tip: `🤔 Як думаєш: що швидше — звичайний цикл чи 4 процеси разом зі стартом пулу?`},
+    {node: "ppool", edge: "main_pp", title: "Пул створюється", text: `<p>Той самий пул, що й у сценарії ③. Лише задачі тепер у тисячі разів менші.</p>`, code: `in_processes(district_stats.count_primes, [100] * 4)`, tip: `Сама робота: <code>count_primes(100)</code> = 25, рахується за мікросекунди.`},
+    {node: "spawn", edge: "pp_spawn", color: "bad", title: "Старт процесів — найдорожче", text: `<p>Операційна система запускає чотири інтерпретатори. Це мілісекунди — у сотні разів довше, ніж уся корисна робота.</p>`, code: "@spawn", tip: `На Windows і macOS (<code>spawn</code>) старт ще дорожчий: кожен працівник заново імпортує модулі.`},
+    {node: "pickle", edge: "sp_pk", color: "bad", title: "Пакування на кожну задачу", text: `<p>Кожну задачу треба запакувати, переслати, розпакувати — і результат назад так само. Для крихітної задачі це більше, ніж вона сама.</p>`, lbl: "розділ «Multiprocessing», розбір 3 — збережений вивід", code: `<span class="cm"># 200 шматків × 2000 чисел, sum кожного</span>\n<span class="out">ThreadPool:   0.026s\nProcessPool:  0.060s\nProcessPool був повільніший у 2.3x</span>`, tip: `Там задача «математична», але <code>sum</code> над 2000 чисел — мікросекунди, а список треба запакувати й переслати.`},
+    {node: "workers", edge: "pk_work", title: "Робота — мить", text: `<p>Працівники рахують по <code>count_primes(100)</code> і майже одразу закінчують. Ядра довше чекали на дані, ніж рахували.</p>`, code: `<span class="out">[25, 25, 25, 25]</span>`, tip: `Процеси окупаються, коли кожна задача рахує помітний час, а даних ходить мало.`},
+    {node: "result", edge: "work_res", color: "bad", title: "У сотні разів повільніше", text: `<p>Справжній вивід прикладу 3.7. Майже весь час пішов на старт працівників і пересилання даних.</p>`, lbl: "приклад 3.7 розділу — збережений вивід", code: `<span class="out">послідовно: 0.0001 с\nу процесах: 0.0122 с — у 221 разів повільніше</span>`, tip: `Повторний запуск на іншій машині дав «у 98 разів» — число плаває, висновок той самий.`},
+    {node: "main", title: "Правило: спершу виміряй", text: `<p>Відповідь Максимові: процеси — для задач, що <b>довго рахують</b> і мало передають. Дрібні задачі групуй у великі шматки або рахуй звичайним циклом. Великі дані не пересилай — передавай шлях до файлу, а працівник прочитає сам.</p>`, code: `<span class="cm"># погано: женемо дані через IPC</span>\nex.map(process, [huge_array] * 100)\n<span class="cm"># добре: передаємо лише шляхи</span>\nex.map(process_file, ["/data/chunk_01.bin", "/data/chunk_02.bin"])`, tip: `Змішана задача (завантажити й порахувати) — конвеєр: потоки для мережі, потім процеси для обчислень (приклад 3.8).`},
+  ]},
+  },
+};
+
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const dot = spec.indexOf("."), id = spec.slice(0, dot), rest = spec.slice(dot + 1);   // "node.side@f": split at the first dot only, f may be ".3"
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>

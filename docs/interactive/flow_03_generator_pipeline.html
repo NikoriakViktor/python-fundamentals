@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Як подія тече крізь конвеєр генераторів</title>
+<meta name="description" content="Інтерактивна схема: журнал кур'єрів проходить крізь генератори parse, in_shift, durations і report; next() тягне по одній події, битий рядок іде в rejected, а списки між стадіями займають у сто разів більше пам'яті.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Outputs in this flow come from a real run of the chapter's code (09_iterators_advanced, section 5) on Python 3.12.
+   ===================================================================== */
+const DATA = {
+  title: `Як подія тече крізь <span class="hl">конвеєр генераторів</span>`,
+  subtitle: `Анна, диспетчерська «Смачно + Таксі», журнал кур'єрів: <code>parse</code> → <code>in_shift</code> → <code>durations</code> → <code>report</code>, по одній події за раз · розділ <a href="https://nikoriak.dev/python-fundamentals/03_functions/09_iterators_advanced/">«Ітератори й генератори: поглиблено»</a>`,
+  canvas: {w: 960, h: 700},
+  kinds: {
+    src:   {fill: "#fff2e7", stroke: "#f08a45"},
+    gen:   {fill: "#e9f1ff", stroke: "#4b86f0"},
+    state: {fill: "#f2ecff", stroke: "#8b5cf6"},
+    out:   {fill: "#e6f8ee", stroke: "#1f9d55"},
+    err:   {fill: "#ffebee", stroke: "#e5484d"},
+    drop:  {fill: "#fff8db", stroke: "#e0b000"},
+    list:  {fill: "#eef1f7", stroke: "#98a2b3"},
+    mem:   {fill: "#e3f6f2", stroke: "#14a38b"},
+  },
+  colors: {flow: "#2f6df0", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Дані йдуть униз: рядок, подія, пара"], ["back", true, "next(): «дай наступне» — запит нагору"], ["bad", false, "Відкинуто: битий рядок, попередня зміна"],
+           ["ok", false, "Результат"], ["rel", true, "Стадія тримає стан / списки між стадіями"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Хто кого тягне?",
+    html: `<p>Ірина питає: «Хто з кур'єрів возить найшвидше?» Анна з'єднала чотири функції-стадії в один рядок: <code>report(durations(in_shift(parse(LOG, rejected), minutes("18:00"))))</code>.</p><p>Дані течуть <b>згори вниз</b>, але рушає їх <b>низ</b>: <code>report</code> просить наступну пару, <code>durations</code> — наступну подію, і так до журналу. Фіолетові пунктирні стрілки — ці запити <code>next()</code>.</p><p>Натисни на <b>будь-який блок</b> або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі).</p>`,
+    example: `Журнал <code>LOG</code> з 11 рядків з розділу «Ітератори й генератори: поглиблено» (розділ 5): події <code>picked</code> (кур'єр забрав замовлення) і <code>delivered</code> (доставив), один битий рядок і дві доставки попередньої зміни. Усі виводи — зі справжнього запуску на Python 3.12.`,
+  },
+  nodes: {
+  src:    {x: 340, y: 20,  w: 280, h: 62, kind: "src",   emoji: "📜", title: "LOG / файл", sub: "рядки журналу кур'єрів"},
+  parse:  {x: 340, y: 140, w: 280, h: 62, kind: "gen",   emoji: "🔍", title: "parse", sub: "рядок → подія-словник"},
+  shift:  {x: 340, y: 260, w: 280, h: 62, kind: "gen",   emoji: "⏱️", title: "in_shift", sub: "dropwhile: усе до 18:00 — геть"},
+  dur:    {x: 340, y: 380, w: 280, h: 62, kind: "gen",   emoji: "⏳", title: "durations", sub: "picked + delivered → хвилини"},
+  rep:    {x: 340, y: 500, w: 280, h: 62, kind: "gen",   emoji: "📊", title: "report", sub: "середнє по кур'єрах"},
+  out:    {x: 340, y: 620, w: 280, h: 62, kind: "out",   emoji: "✅", title: "Відповідь Ірині", sub: "{'D-1': 19.5, 'D-2': 24.0, …}"},
+  rej:    {x: 690, y: 140, w: 250, h: 62, kind: "err",   emoji: "🗑️", title: "rejected", sub: "биті рядки — окремим списком"},
+  drop:   {x: 690, y: 260, w: 250, h: 62, kind: "drop",  emoji: "🚫", title: "Попередня зміна", sub: "події до 18:00 не йдуть далі"},
+  picked: {x: 690, y: 380, w: 250, h: 62, kind: "state", emoji: "📒", title: "picked = {…}", sub: "лише відкриті замовлення"},
+  lines:  {x: 20,  y: 140, w: 250, h: 62, kind: "list",  emoji: "📋", title: "lines = list(…)", sub: "усі рядки журналу разом"},
+  events: {x: 20,  y: 260, w: 250, h: 62, kind: "list",  emoji: "📋", title: "events = list(…)", sub: "усі події-словники разом"},
+  pairs:  {x: 20,  y: 380, w: 250, h: 62, kind: "list",  emoji: "📋", title: "pairs = list(…)", sub: "усі пари разом"},
+  mem:    {x: 20,  y: 620, w: 250, h: 62, kind: "mem",   emoji: "🧠", title: "Пам'ять у піку", sub: "списки проти конвеєра"},
+  },
+  edges: {
+  src_parse:  {from: "src.b", to: "parse.t", kind: "flow", label: "рядок"},
+  parse_shift:{from: "parse.b", to: "shift.t", kind: "flow", label: "подія"},
+  shift_dur:  {from: "shift.b", to: "dur.t", kind: "flow", label: "подія ≥ 18:00"},
+  dur_rep:    {from: "dur.b", to: "rep.t", kind: "flow", label: "(кур'єр, хвилини)"},
+  rep_out:    {from: "rep.b", to: "out.t", kind: "ok", label: "dict"},
+  parse_rej:  {from: "parse.r", to: "rej.l", kind: "bad", label: "битий"},
+  shift_drop: {from: "shift.r", to: "drop.l", kind: "bad", label: "< 18:00"},
+  dur_picked: {from: "dur.r", to: "picked.l", kind: "rel", label: "тримає"},
+  next_rd:    {from: "rep.l@.3", to: "dur.l@.7", kind: "back", via: [[316, 518.6], [316, 423.4]], label: "next()", lx: 316, ly: 471},
+  next_ds:    {from: "dur.l@.3", to: "shift.l@.7", kind: "back", via: [[316, 398.6], [316, 303.4]], label: "next()", lx: 316, ly: 351},
+  next_sp:    {from: "shift.l@.3", to: "parse.l@.7", kind: "back", via: [[316, 278.6], [316, 183.4]], label: "next()", lx: 316, ly: 231},
+  next_ps:    {from: "parse.l@.3", to: "src.l@.7", kind: "back", via: [[316, 158.6], [316, 63.4]], label: "next()", lx: 316, ly: 111},
+  src_lines:  {from: "src.l@.3", to: "lines.t", kind: "rel", label: "list(synthetic_log(…))", lx: 175, ly: 38.6},
+  lines_events: {from: "lines.b", to: "events.t", kind: "rel", label: "list(parse(…))"},
+  events_pairs: {from: "events.b", to: "pairs.t", kind: "rel", label: "list(durations(…))"},
+  pairs_rep:  {from: "pairs.b", to: "rep.l@.7", kind: "rel", label: "report(pairs)", lx: 145, ly: 500},
+  },
+  info: {
+  src: {badge: "Джерело", text: `<p><code>LOG</code> — журнал подій від кур'єрів: час, кур'єр, номер замовлення, подія. У книзі це список з 11 рядків, у житті — файл або мережевий канал, що читається рядок за рядком.</p><p>Стадії приймають <b>будь-яке ітерабельне</b> — те, з чого <code>for</code> може брати елементи по одному: список, файл, генератор.</p>`,
+    code: `LOG = [\n    "17:52 D-2 98 delivered",\n    "17:58 D-1 97 delivered",\n    "18:03 D-1 101 picked",\n    "18:05 D-2 102 picked",\n    "18:07 D-3 103 picked",\n    "18:21 D-1 101 delivered",\n    "18:24 ?? зламаний рядок",\n    "18:29 D-2 102 delivered",\n    "18:31 D-1 104 picked",\n    "18:44 D-3 103 delivered",\n    "18:52 D-1 104 delivered",\n]`,
+    tip: `Відкритий файл теж ітерабельний: <code>for line in f</code> читає по рядку, а не весь файл одразу.`},
+  parse: {badge: "Генератор", text: `<p><b>Генератор</b> — функція з <code>yield</code>. Виклик <code>parse(LOG, rejected)</code> нічого не виконує: він лише створює об'єкт, який віддаватиме значення по одному, коли їх попросять через <code>next()</code>.</p><p><code>parse</code> ділить рядок на 4 частини і віддає подію-словник. Битий рядок кладе в <code>rejected</code> і йде до наступного.</p>`,
+    code: `def parse(lines, rejected):\n    for line in lines:\n        parts = line.split()\n        if len(parts) != 4 or not parts[2].isdigit():\n            rejected.append(line)\n            continue\n        time, courier, order, kind = parts\n        yield {"time": minutes(time), "courier": courier, "order": int(order), "kind": kind}`,
+    tip: `<code>yield</code> віддає значення і <b>ставить функцію на паузу</b> — до наступного <code>next()</code>. Локальні змінні при цьому зберігаються.`},
+  shift: {badge: "itertools", text: `<p><code>dropwhile(умова, потік)</code> з модуля <code>itertools</code> відкидає елементи, <b>поки</b> умова істинна. Щойно трапився перший елемент, для якого вона хибна, — пропускає його і <b>все, що після</b>, без перевірки.</p><p><code>minutes("18:00")</code> — це <code>1080</code>: хвилини від півночі.</p>`,
+    code: `def in_shift(events, start):\n    return dropwhile(lambda event: event["time"] &lt; start, events)`,
+    tip: `Спізніла подія після 18:00 пройде: <code>in_shift</code> для рядків <code>18:03…</code>, <code>17:59…</code> віддав обидва — з часом <code>1083</code> і <code>1079</code>.`},
+  dur: {badge: "Генератор зі станом", text: `<p><code>durations</code> чекає пару: <code>picked</code> записує час у словник, <code>delivered</code> дістає його через <code>pop</code> і віддає <code>(кур'єр, хвилини)</code>.</p><p>Доставку без <code>picked</code> (замовлення з попередньої зміни) пропускає мовчки.</p>`,
+    code: `def durations(events):\n    picked = {}\n    for event in events:\n        if event["kind"] == "picked":\n            picked[event["order"]] = event["time"]\n        elif event["kind"] == "delivered" and event["order"] in picked:\n            yield event["courier"], event["time"] - picked.pop(event["order"])`,
+    tip: `Для однієї пари їй треба кілька подій, тож вона може кілька разів попросити <code>next()</code> у попередньої стадії, перш ніж щось віддати.`},
+  rep: {badge: "Споживач", text: `<p><code>report</code> — <b>споживач</b>: саме його цикл <code>for</code> рушає весь конвеєр. Це єдине місце, де дані накопичуються: списки хвилин по кожному кур'єру.</p>`,
+    code: `def report(pairs):\n    by_courier = {}\n    for courier, spent in pairs:\n        by_courier.setdefault(courier, []).append(spent)\n    return {courier: round(sum(spent) / len(spent), 1) for courier, spent in sorted(by_courier.items())}`,
+    tip: `Модель «pull»: тягне споживач. Поки <code>report</code> не почав цикл, жоден рядок журналу не прочитано.`},
+  out: {badge: "Результат", text: `<p>Середній час доставки кожного кур'єра — відповідь на питання Ірини. Битий рядок не загубився мовчки: він у <code>rejected</code>.</p>`,
+    code: `rejected = []\npipeline = durations(in_shift(parse(LOG, rejected), minutes("18:00")))\nprint(report(pipeline))\nprint(rejected)\n<span class="out">{'D-1': 19.5, 'D-2': 24.0, 'D-3': 37.0}\n['18:24 ?? зламаний рядок']</span>`,
+    tip: `<code>D-1</code> доставив два замовлення: 101 за 18 хв і 104 за 21 хв — середнє 19.5.`},
+  rej: {badge: "Відкладене", text: `<p><code>rejected</code> — звичайний список, який передали в <code>parse</code> ззовні. Туди потрапляють рядки, які не вдалося розібрати, щоб потім показати їх людині.</p>`,
+    code: `print("18:24 ?? зламаний рядок".split())\n<span class="out">['18:24', '??', 'зламаний', 'рядок']</span>\n<span class="cm"># 4 частини є, але parts[2] — не число</span>`,
+    tip: `Мовчки викидати биті дані — погана звичка: Ірина ніколи не дізналася б, що каса пише сміття.`},
+  drop: {badge: "Відкинуто", text: `<p>Перші два рядки журналу — доставки 98 і 97 попередньої зміни (17:52 і 17:58). Їхній час менший за <code>1080</code>, тож <code>dropwhile</code> їх відкидає.</p>`,
+    code: `print(minutes("17:52"), minutes("17:58"))\n<span class="out">1072 1078</span>`,
+    tip: `Вони й так не дали б пари: їхні <code>picked</code> були ще до початку журналу.`},
+  picked: {badge: "Стан", text: `<p>Словник <code>picked</code> живе всередині генератора <code>durations</code> між викликами <code>next()</code>. Він тримає лише <b>незакриті</b> замовлення: доставлене виходить через <code>pop</code>.</p>`,
+    lbl: "стан після кожної пари (справжній запуск через gi_frame, вивід скорочено)",
+    code: `<span class="out">('D-1', 18)  picked: {102: 1085, 103: 1087}\n('D-2', 24)  picked: {103: 1087}\n('D-3', 37)  picked: {104: 1111}\n('D-1', 21)  picked: {}</span>`,
+    tip: `Тому пам'ять стадії не росте разом із журналом: вона залежить від того, скільки замовлень в дорозі одночасно.`},
+  lines: {badge: "Список", text: `<p>Інший спосіб: кожна стадія видає <b>весь</b> результат списком, і лише потім працює наступна. Для 200 000 замовлень — 400 000 рядків одночасно в пам'яті.</p>`,
+    code: `lines = list(synthetic_log(orders))`,
+    tip: `Справжній замір: близько 27.9 МіБ лише на цей список.`},
+  events: {badge: "Список", text: `<p>400 000 словників-подій. Словник — важкий об'єкт, тож це найбільший шматок пам'яті.</p>`,
+    code: `events = list(parse(lines, []))`,
+    tip: `Справжній замір: ще близько 131.5 МіБ, а <code>lines</code> досі в пам'яті.`},
+  pairs: {badge: "Список", text: `<p>200 000 пар <code>(кур'єр, хвилини)</code>, і лише тепер <code>report</code> може почати.</p>`,
+    code: `pairs = list(durations(events))\nreturn report(pairs)`,
+    tip: `Справжній замір: ще близько 12.1 МіБ.`},
+  mem: {badge: "Замір", text: `<p>Розділ вимірює пік пам'яті <code>tracemalloc</code> для обох варіантів на синтетичному журналі з 200 000 замовлень (400 000 рядків). Звіт однаковий, пам'ять — ні.</p>`,
+    code: `<span class="out">Звіт: {'D-1': 27.5, 'D-2': 28.5, 'D-3': 29.5, 'D-4': 30.5, 'D-5': 31.5}\nОднакові: True\nСписки між стадіями:  173.3 МіБ у піку\nКонвеєр генераторів:    1.7 МіБ у піку  (×103 менше)</span>`,
+    tip: `Числа залежать від машини й версії Python, тож кажемо «приблизно»: у сто разів менше. Повторний запуск дав ті самі 173.3 і 1.7 МіБ.`},
+  },
+  scenarios: {
+  pair: {button: "① Пара picked → delivered ✅", tone: "ok", name: "next() тягне першу пару крізь конвеєр", steps: [
+    {node: "rep", title: "З'єднали — і нічого не сталося", text: `<p>Анна з'єднує стадії в один рядок. Максим питає: «Скільки рядків журналу вже прочитано?» Перевіримо за списком <code>rejected</code>:</p>`, code: `rejected = []\npipeline = durations(in_shift(parse(LOG, rejected), minutes("18:00")))\nprint(type(pipeline).__name__, rejected)\n<span class="out">generator []</span>`, tip: `Жодного. Виклики генераторних функцій лише створили чотири «труби» без води.`},
+    {node: "dur", edge: "next_rd", title: "Споживач просить пару", text: `<p>Цикл у <code>report</code> (або просто <code>next(pipeline)</code>) просить у <code>durations</code> першу пару. У <code>durations</code> ще немає жодної події — вона просить свою.</p>`, code: `print(next(pipeline))`, tip: `Кожен <code>next()</code> будить генератор, і той працює до найближчого <code>yield</code>.`},
+    {node: "shift", edge: "next_ds", title: "durations → in_shift", text: `<p><code>durations</code> просить подію в <code>in_shift</code>.</p>`, code: "@shift", tip: `Запит іде нагору, поки не дійде до джерела.`},
+    {node: "parse", edge: "next_sp", title: "in_shift → parse", text: `<p><code>dropwhile</code> просить подію в <code>parse</code>, а <code>parse</code> — рядок у <code>LOG</code>.</p>`, code: "@parse", tip: "@parse"},
+    {node: "src", edge: "next_ps", title: "Журнал віддає рядки", text: `<p>Щоб видати першу пару, журнал віддав рівно шість рядків — справжній вивід з лічильником на вході:</p>`, code: `<span class="out">  LOG віддав: '17:52 D-2 98 delivered'\n  LOG віддав: '17:58 D-1 97 delivered'\n  LOG віддав: '18:03 D-1 101 picked'\n  LOG віддав: '18:05 D-2 102 picked'\n  LOG віддав: '18:07 D-3 103 picked'\n  LOG віддав: '18:21 D-1 101 delivered'</span>`, tip: `Перші два відкинув <code>in_shift</code> — це сценарій ③. Стежимо за третім.`},
+    {node: "parse", edge: "src_parse", title: "Рядок → подія", text: `<p><code>parse</code> ділить <code>"18:03 D-1 101 picked"</code> на 4 частини і віддає словник. <code>minutes("18:03")</code> — це <code>1083</code>.</p>`, code: `print(list(parse(["18:03 D-1 101 picked"], [])))\n<span class="out">[{'time': 1083, 'courier': 'D-1', 'order': 101, 'kind': 'picked'}]</span>`, tip: `Словник з іменованими полями читати легше, ніж <code>parts[2]</code>.`},
+    {node: "shift", edge: "parse_shift", title: "1083 ≥ 1080 — пропускаємо", text: `<p>Умова <code>1083 &lt; 1080</code> хибна: <code>dropwhile</code> віддає подію далі. Відтепер він пропускатиме все без перевірки.</p>`, code: `<span class="out">{'time': 1083, 'courier': 'D-1', 'order': 101, 'kind': 'picked'}</span>`, tip: `<code>dropwhile</code> перевіряє умову лише на початку потоку.`},
+    {node: "picked", edge: ["shift_dur", "dur_picked"], also: ["dur"], title: "picked: запам'ятати, але не віддати", text: `<p>Це <code>picked</code> — пари ще немає. <code>durations</code> записує час і <b>знову</b> просить подію. Так приходять 102 і 103. Справжній стан словника перед кожною подією:</p>`, lbl: "справжній запуск, вивід скорочено", code: `<span class="out">101 picked    picked до обробки: {}\n102 picked    picked до обробки: {101: 1083}\n103 picked    picked до обробки: {101: 1083, 102: 1085}\n101 delivered picked до обробки: {101: 1083, 102: 1085, 103: 1087}</span>`, tip: `Один <code>next()</code> зверху може означати кілька <code>next()</code> знизу.`},
+    {node: "dur", title: "delivered: пара готова", text: `<p><code>18:21 D-1 101 delivered</code>: замовлення 101 є в <code>picked</code>. <code>pop</code> дістає 1083 і видаляє запис; 1101 − 1083 = 18. <code>yield</code> віддає пару і ставить <code>durations</code> на паузу.</p>`, code: `<span class="out">('D-1', 18)</span>\n<span class="cm"># picked зараз: {102: 1085, 103: 1087}</span>`, tip: `Відкритими лишились 102 і 103 — саме те, що треба пам'ятати.`},
+    {node: "rep", edge: "dur_rep", title: "report отримав пару", text: `<p><code>report</code> кладе <code>18</code> у список <code>D-1</code> і просить наступну пару — усе повторюється.</p>`, code: `<span class="cm"># by_courier після першої пари</span>\n<span class="out">{'D-1': [18]}</span>`, tip: `Між стадіями весь час була <b>одна</b> подія, а не список.`},
+    {node: "out", edge: "rep_out", title: "Потік скінчився", text: `<p>Коли <code>LOG</code> закінчився, <code>StopIteration</code> пройшов униз крізь усі стадії, і цикл у <code>report</code> завершився. Справжній вивід:</p>`, code: "@out", tip: "@out"},
+  ]},
+  broken: {button: "② Битий рядок ❌", tone: "err", name: "битий рядок іде в rejected", steps: [
+    {node: "dur", title: "Друга пара", text: `<p>Перша пара вже віддана: <code>('D-1', 18)</code>, <code>rejected</code> порожній, у <code>picked</code> — 102 і 103. Споживач просить наступну пару.</p>`, code: `<span class="out">('D-1', 18) []</span>`, tip: `Битий рядок 18:24 ще попереду — його ніхто не читав.`},
+    {node: "parse", edge: ["next_rd", "next_ds", "next_sp"], also: ["rep", "shift"], title: "Запит доходить до parse", text: `<p>Ланцюжок <code>next()</code> іде нагору: <code>durations</code> → <code>in_shift</code> → <code>parse</code>.</p>`, code: "@parse", tip: "@parse"},
+    {node: "src", edge: "next_ps", title: "LOG віддає зіпсований рядок", text: `<p>Наступний рядок журналу — той, що каса записала з помилкою:</p>`, code: `<span class="out">  LOG віддав: '18:24 ?? зламаний рядок'</span>`, tip: `Максим питає: «Що станеться, якщо цей рядок зіпсований?»`},
+    {node: "parse", edge: "src_parse", title: "Перевірка не пройшла", text: `<p>Частин 4, але третя — <code>"зламаний"</code>, не номер замовлення. <code>isdigit()</code> повертає <code>False</code>.</p>`, code: "@rej", tip: `Без цієї перевірки <code>int("зламаний")</code> впав би з <code>ValueError</code> і зупинив увесь конвеєр.`},
+    {node: "rej", edge: "parse_rej", color: "bad", title: "Рядок — у rejected", text: `<p><code>rejected.append(line)</code>, потім <code>continue</code>: <code>parse</code> нічого не віддає і одразу бере наступний рядок. <code>in_shift</code>, <code>durations</code> і <code>report</code> про битий рядок не дізнались — вони все ще чекають.</p>`, code: `rejected.append(line)\ncontinue`, tip: `Нижні стадії на схемі не рухаються: жодної нової стрілки до них.`},
+    {node: "src", edge: "next_ps", title: "parse бере наступний рядок", text: `<p>У тому самому виклику <code>next()</code> <code>parse</code> читає ще один рядок — і він нормальний.</p>`, code: `<span class="out">  LOG віддав: '18:29 D-2 102 delivered'</span>`, tip: `Для споживача битий рядок непомітний — він лише отримує пару трохи «пізніше».`},
+    {node: "dur", edge: ["src_parse", "parse_shift", "shift_dur"], also: ["parse", "shift"], title: "Друга пара", text: `<p>102 є в <code>picked</code>: 1109 − 1085 = 24. Справжній вивід, а поруч — <code>rejected</code>:</p>`, code: `<span class="out">('D-2', 24) | picked зараз: {103: 1087} | rejected: ['18:24 ?? зламаний рядок']</span>`, tip: `Рядок потрапив у <code>rejected</code> саме тоді, коли конвеєр до нього дійшов, — не раніше.`},
+    {node: "out", edge: ["dur_rep", "rep_out"], also: ["rep"], title: "Звіт і список битих рядків", text: `<p>Наприкінці Анна показує Ірині і звіт, і зіпсовані рядки:</p>`, code: "@out", tip: `Звіт не зламався через один рядок, і рядок не загубився мовчки.`},
+  ]},
+  shift: {button: "③ Попередня зміна", name: "in_shift відкидає події до 18:00", steps: [
+    {node: "src", edge: "next_ps", also: ["rep", "dur", "shift", "parse"], title: "Перший рядок журналу", text: `<p>Журнал зміни починається з хвостів учорашньої: доставки 98 і 97 закрито до 18:00.</p>`, code: `<span class="out">  LOG віддав: '17:52 D-2 98 delivered'</span>`, tip: `Ірина рахує лише вечірню зміну, що почалась о 18:00.`},
+    {node: "parse", edge: "src_parse", title: "Рядок коректний", text: `<p>Цей рядок не битий, тож <code>parse</code> спокійно віддає подію:</p>`, code: `print(list(parse(LOG[:2], [])))\n<span class="out">[{'time': 1072, 'courier': 'D-2', 'order': 98, 'kind': 'delivered'},\n {'time': 1078, 'courier': 'D-1', 'order': 97, 'kind': 'delivered'}]</span>`, tip: `<code>parse</code> не знає про зміни — у кожної стадії одна задача.`},
+    {node: "shift", edge: "parse_shift", title: "1072 < 1080?", text: `<p>Так. Поки умова істинна, <code>dropwhile</code> відкидає подію і просить наступну.</p>`, code: "@shift", tip: `<code>lambda event: event["time"] &lt; start</code> — маленька функція без імені, яку <code>dropwhile</code> викликає для кожної події.`},
+    {node: "drop", edge: "shift_drop", color: "bad", title: "98 і 97 — відкинуто", text: `<p>Обидві доставки попередньої зміни зникають з потоку. <code>durations</code> і <code>report</code> їх не бачать.</p>`, code: "@drop", tip: "@drop"},
+    {node: "shift", edge: "parse_shift", title: "18:03 — межу пройдено", text: `<p><code>1083 &lt; 1080</code> хибне: перша подія зміни проходить. Відтепер <code>dropwhile</code> більше не перевіряє умову.</p>`, code: `print(list(in_shift(parse(LOG, []), minutes("18:00")))[:1])\n<span class="out">[{'time': 1083, 'courier': 'D-1', 'order': 101, 'kind': 'picked'}]</span>`, tip: `Ціна такої простоти — спізніла подія з часом до 18:00 посеред зміни пройде. Перевір у блоці «in_shift».`},
+    {node: "dur", edge: "shift_dur", title: "А якби не відкинули?", text: `<p>Максим питає: «А що зробила б з ними <code>durations</code>?» Нічого: для 98 і 97 немає <code>picked</code>.</p>`, code: `print(list(durations(parse(LOG[:2], []))))\n<span class="out">[]</span>`, tip: `<code>in_shift</code> потрібна не для коректності пар, а для чесної межі зміни: подія <code>picked</code> до 18:00 інакше відкрила б замовлення.`},
+    {node: "out", edge: ["dur_rep", "rep_out"], also: ["rep"], title: "У звіті — лише вечірня зміна", text: `<p>У <code>D-1</code> рахуються замовлення 101 і 104, але не 97:</p>`, code: "@out", tip: "@out"},
+  ]},
+  memory: {button: "④ Списки чи генератори: пам'ять", name: "що лежить у пам'яті: 400 000 подій", steps: [
+    {node: "src", title: "Справжня зміна", text: `<p>11 рядків — це іграшка. Розділ генерує синтетичний журнал: 200 000 замовлень, кожне — <code>picked</code> і <code>delivered</code>, тобто 400 000 рядків. <code>synthetic_log</code> — генератор, віддає рядки по одному, як мережевий канал.</p>`, code: `def synthetic_log(orders):\n    """Журнал великої зміни: для кожного замовлення — picked, потім delivered."""\n    for order in range(orders):\n        courier = f"D-{order % 5 + 1}"\n        picked_at = minutes("18:00") + order % 300\n        done_at = picked_at + 15 + order % 30\n        yield f"{picked_at // 60:02d}:{picked_at % 60:02d} {courier} {order} picked"\n        yield f"{done_at // 60:02d}:{done_at % 60:02d} {courier} {order} delivered"`, tip: `🤔 Як думаєш: у скільки разів відрізнятиметься пік пам'яті — удвічі, у десять чи більше?`},
+    {node: "lines", edge: "src_lines", title: "Наївно: list() після кожної стадії", text: `<p>Перший варіант Анни — <code>eager_report</code>: кожна стадія чекає, доки попередня видасть усе. Спершу весь журнал стає списком.</p>`, code: `def eager_report(orders):\n    """Списки між стадіями: кожна стадія чекає, доки попередня видасть усе."""\n    lines = list(synthetic_log(orders))\n    events = list(parse(lines, []))\n    pairs = list(durations(events))\n    return report(pairs)`, tip: `Справжній замір (<code>tracemalloc</code>, поточна пам'ять після рядка): <code>lines</code> — приблизно 27.9 МіБ.`},
+    {node: "events", edge: "lines_events", title: "400 000 словників", text: `<p>Тепер у пам'яті і всі рядки, і всі події-словники одночасно.</p>`, code: `<span class="out">400000 400000 200000   <span class="cm"># len(lines), len(events), len(pairs)</span></span>`, tip: `Ще приблизно 131.5 МіБ — словники займають найбільше.`},
+    {node: "pairs", edge: "events_pairs", title: "200 000 пар", text: `<p>Третій список — і лише тепер може почати <code>report</code>. До цієї миті <b>усе</b> попереднє досі в пам'яті.</p>`, code: "@pairs", tip: "@pairs"},
+    {node: "rep", edge: "pairs_rep", title: "Пік — у кінці", text: `<p><code>report</code> рахує середні. Пік пам'яті цього варіанта — коли всі три списки живі одночасно.</p>`, code: `<span class="out">Списки між стадіями:  173.3 МіБ у піку</span>`, tip: `Що більший журнал, то більші всі три списки.`},
+    {node: "parse", edge: ["next_rd", "next_ds", "next_sp", "next_ps", "src_parse"], also: ["dur", "shift", "src"], title: "Конвеєр: по одній події", text: `<p>Другий варіант — <code>lazy_report</code>: та сама відповідь, але між стадіями весь час одна подія.</p>`, code: `def lazy_report(orders):\n    """Конвеєр генераторів: по одній події крізь усі стадії."""\n    return report(durations(in_shift(parse(synthetic_log(orders), []), minutes("18:00"))))`, tip: `Рядок, перетворений на подію, після обробки вже нікому не потрібен — його пам'ять звільняється.`},
+    {node: "picked", edge: ["parse_shift", "shift_dur", "dur_picked"], also: ["shift", "dur"], title: "durations тримає лише відкриті", text: `<p>У синтетичному журналі за кожним <code>picked</code> одразу йде його <code>delivered</code>, тож у <code>picked</code> щоразу щонайбільше одне замовлення.</p>`, code: "@picked", tip: `На справжній зміні тут лежало б стільки замовлень, скільки кур'єри везуть одночасно, — десятки, а не 200 000.`},
+    {node: "rep", edge: "dur_rep", title: "Що ж займає 1.7 МіБ?", text: `<p>Майже все — списки хвилин у <code>report</code>: 200 000 чисел. Це єдине місце, де дані накопичуються.</p>`, code: "@rep", tip: `Якби <code>report</code> рахував суму й кількість замість списків, пам'ять конвеєра не залежала б від довжини зміни.`},
+    {node: "mem", title: "Приблизно в сто разів", text: `<p>Звіт той самий, а пам'ять — ні. Справжній вивід розділу (повторний запуск дав ті самі числа):</p>`, code: "@mem", tip: `Списки між стадіями — коли даних мало або треба кілька проходів. Конвеєр генераторів — для великих файлів і потоків, але пройти його можна лише <b>один раз</b>.`},
+  ]},
+  },
+};
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const dot = spec.indexOf("."), id = spec.slice(0, dot), rest = spec.slice(dot + 1);   // split at the first dot only: "node.side@.3"
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>

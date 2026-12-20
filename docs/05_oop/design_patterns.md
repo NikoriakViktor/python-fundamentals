@@ -3,7 +3,9 @@
 > **Для кого:** після розділів про класи, наслідування, інкапсуляцію, `@property` і dunder-методи, ітератори й тести.
 > **Що вмієш після розділу:** розкладати код на шари чистої архітектури; читати й малювати UML-діаграми класів, послідовності та станів; упізнавати 23 класичні патерни в чужому коді; рефакторити власний код патернами — або свідомо від них відмовлятися, бо в Python часто достатньо функції.
 
-Увесь розділ — одна система: сервіс доставки й таксі **«Смачно + Таксі»**. Ресторани («Борщ і Ко», «Піца Поділ», «Суші Оболонь») готують замовлення, водії й кур'єри (Тарас, Марія, Олексій) їх возять, диспетчерська все координує. Кожен патерн розв'язує одну реальну задачу цієї системи.
+Анна вже вміє писати класи, але її класи народжуються «як вийшло». Максим показує, як досвідчені розробники складають класи: для типових задач у них є готові форми з назвами — **патерни**. Анна впізнає в них власні рішення — `Order.from_line`, `DeliveryService`, `NightMixin` — і бачить, як назвати й поліпшити решту. Сторінка велика: це довідник, який не треба читати підряд, — порядок підказано під змістом.
+
+Увесь розділ — одна система: сервіс доставки й таксі **«Смачно + Таксі»**. Ресторани («Борщ і Ко», «Піца Поділ», «Суші Оболонь») готують замовлення, їх возять водії й кур'єри — у вільні години це знайомі офіціанти кафе Тарас, Марія й Олексій, диспетчерська все координує. Кожен патерн розв'язує одну реальну задачу цієї системи.
 
 Кожен приклад коду — самодостатній: скопіюй у файл чи клітинку, запусти, і отримаєш рівно той вивід, що наведено під ним.
 
@@ -46,11 +48,11 @@
 
 ```mermaid
 flowchart TD
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     GOF["23 патерни GoF"]
     C["Породжувальні<br>як створити об'єкт"]
@@ -167,11 +169,11 @@ SMS Олена: прийнято, 120 грн
 
 ```mermaid
 flowchart TD
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph FW ["4 · Фреймворки й драйвери: FastAPI, Django, SQLite, Telegram API"]
         subgraph IA ["3 · Адаптери інтерфейсів: контролери, репозиторії, презентери"]
@@ -199,11 +201,11 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     F["Фреймворки<br>FastAPI, sqlite3"] --> A["Адаптери<br>контролер, репозиторій"]
     A --> U["Сценарії<br>PlaceOrder"]
@@ -459,11 +461,11 @@ print("тести сценарію пройшли — без бази й без 
 
 ```mermaid
 flowchart TD
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     M["main.py<br>збирає все разом"]
     API["adapters/api.py<br>FastAPI-маршрути"]
@@ -869,11 +871,11 @@ stateDiagram-v2
 
 ```mermaid
 flowchart TD
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     S["нове замовлення"] --> Q1{"страви<br>є в наявності?"}
     Q1 -- ні --> X["скасувати<br>повідомити клієнта"]
@@ -1236,11 +1238,11 @@ TaxiDeliveryFixed → TaxiDeliveryFixed
 
 ```mermaid
 flowchart LR
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     B["Tariff.cost<br>Order → Money"]
     OK1["✅ object → Money<br>приймає більше"]
@@ -1448,11 +1450,11 @@ print(checkout(Cash(), 120), "|", checkout(Card(), 120), "|", cancel(Card(), 120
 
 ```mermaid
 flowchart LR
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph BEFORE ["без інверсії"]
         P1["PlaceOrder"] --> S1["SqliteRepository"]
@@ -2161,11 +2163,11 @@ print("копія:   ", today.items, today.day)
 
 ```mermaid
 flowchart TD
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph SH ["copy.copy — поверхнева"]
         direction LR
@@ -2513,11 +2515,11 @@ print(delivery_price(5, {"km": 20}))          # у тесті — без жод�
 
 ```mermaid
 flowchart LR
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph FM ["Factory Method — наслідування"]
         direction TB
@@ -2660,11 +2662,11 @@ print(calc.price("Поділ", "Оболонь"), calc.price("Поділ", "Це
 
 ```mermaid
 flowchart TD
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph BAD ["наслідування: 3 × 3 = 9 класів"]
         direction LR
@@ -2800,11 +2802,11 @@ classDiagram
 
 ```mermaid
 flowchart TD
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     M["menu : Category<br>Борщ і Ко"]
     F["first : Category<br>Перші страви"]
@@ -3159,11 +3161,11 @@ classDiagram
 
 ```mermaid
 flowchart LR
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     P1["point 1<br>50.46, 30.51"] --> T["taxi : MarkerType<br>🚕 жовтий"]
     P2["point 2<br>50.45, 30.52"] --> T
@@ -3327,11 +3329,11 @@ Adapter, Decorator, Proxy і Facade мають однакову форму — �
 
 ```mermaid
 flowchart TD
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     Q1{"обгортаєш<br>кілька класів?"}
     Q2{"інтерфейс<br>змінюється?"}
@@ -3390,11 +3392,11 @@ classDiagram
 
 ```mermaid
 flowchart LR
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     R["замовлення"] --> H1{"ресторан<br>відкритий?"}
     H1 -- так --> H2{"адреса<br>в зоні?"}
@@ -3661,11 +3663,11 @@ classDiagram
 
 ```mermaid
 flowchart TD
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     A["And"] --> N["Var ніч"]
     A --> O["Or"]
@@ -3840,11 +3842,11 @@ for driver in LazyDriverPool():
 
 ```mermaid
 flowchart LR
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph BEFORE ["без посередника"]
         K1["Клієнт"] <--> R1["Ресторан"]
@@ -4541,11 +4543,11 @@ classDiagram
 
 ```mermaid
 flowchart LR
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     R["run()<br>незмінний порядок"] --> L["load()<br>підклас"]
     L --> S["summarize()<br>підклас"]
@@ -4748,11 +4750,11 @@ print([label(i) for i in items])
 
 ```mermaid
 flowchart TD
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     A["Архітектурні патерни Python"]
     G1["1 · Стиль та ізоляція<br>порти й адаптери, FCIS"]
@@ -4968,11 +4970,11 @@ classDiagram
 
 ```mermaid
 flowchart LR
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     UI["клієнт"] -- "команда<br>PlaceOrder" --> W["сервіс → агрегат<br>→ UoW.commit"]
     W --> DB[("сховище")]
@@ -5257,11 +5259,11 @@ print(fake.sent)
 
 ```mermaid
 flowchart LR
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     T["1 · тест фіксує<br>поточну поведінку"] --> S["2 · знайти запах<br>і назвати біль"]
     S --> P["3 · обрати патерн<br>під цей біль"]
@@ -6252,11 +6254,11 @@ classDiagram
 
 ```mermaid
 flowchart TD
-    classDef step     fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef success  fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef error    fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef warning  fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     Q0{"є реальний біль<br>у коді?"}
     NO["не бери патерн<br>YAGNI"]

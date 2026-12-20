@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шлях рядка від .py до екрана</title>
+<meta name="description" content="Інтерактивна схема: як рядок коду проходить від файлу .py чи REPL через компілятор, байткод і віртуальну машину Python до print, stdout і термінала — чому скрипт мовчить, SyntaxError, sep і end, табуляція.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Code and outputs in this flow come from the chapter «Перші кроки та мінімальна робоча програма»
+   and from a real run of the same files with Python 3.12.3 on Linux (dis output is version-specific).
+   Terminal output with tabs is shown expanded to spaces, the way the terminal draws it.
+   ===================================================================== */
+const DATA = {
+  title: `Шлях рядка від <span class="hl">.py</span> до екрана`,
+  subtitle: `Анна, файл і REPL, компілятор, байткод, PVM, <code>print</code>, stdout і термінал · <a href="https://nikoriak.dev/python-fundamentals/01_start/01_first_program/">розділ у книзі «Основи Python»</a>`,
+  canvas: {w: 960, h: 870},
+  kinds: {
+    you:  {fill: "#fff2e7", stroke: "#f08a45"},
+    tool: {fill: "#e9f1ff", stroke: "#4b86f0"},
+    eng:  {fill: "#f2ecff", stroke: "#8b5cf6"},
+    py:   {fill: "#e6f8ee", stroke: "#27a564"},
+    out:  {fill: "#e6f8ee", stroke: "#1f9d55"},
+    mute: {fill: "#f1f3f7", stroke: "#98a2b3"},
+    err:  {fill: "#ffebee", stroke: "#e5484d"},
+  },
+  colors: {flow: "#2f6df0", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Шлях коду до виконання"], ["ok", false, "Текст іде на екран"], ["bad", false, "Помилка, нічого не виконано"],
+           ["back", true, "REPL чекає наступний рядок"], ["rel", true, "Значення нікуди не потрапляє"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Чому Python іноді мовчить, а іноді свариться ще до запуску?",
+    html: `<p>Анна написала у файл <code>2 + 2</code> і не побачила нічого. Потім зіпсувала лапку — і Python не виконав навіть перший рядок. Щоб зрозуміти чому, пройди шлях її рядка: від тексту у файлі до літер у терміналі.</p><p>Натисни на <b>будь-який блок</b>, щоб дізнатися, що він робить, — простими словами, з кодом і справжнім виводом.</p><p>Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі).</p>`,
+    example: `Файли Анни з розділу: <code>silent.py</code>, <code>loud.py</code>, зламаний файл, візитівка <code>business_card.py</code> і перший рахунок кафе <code>first_bill.py</code>. Усі виводи — зі справжнього запуску (Python 3.12.3, Linux); байткод <code>dis</code> трохи відрізняється в інших версіях Python.`,
+  },
+  nodes: {
+  you:    {x: 350, y: 16,  w: 260, h: 62, kind: "you",  emoji: "🧑‍💻", title: "Анна пише код", sub: "текст: файл .py або рядок у REPL"},
+  file:   {x: 40,  y: 120, w: 260, h: 62, kind: "tool", emoji: "📄", title: "Скрипт .py", sub: "python3 файл.py: увесь файл"},
+  repl:   {x: 650, y: 120, w: 260, h: 62, kind: "tool", emoji: "💬", title: "REPL: >>>", sub: "один рядок за раз"},
+  comp:   {x: 350, y: 218, w: 260, h: 74, kind: "eng",  emoji: "🔧", title: "Компілятор", sub: "спершу читає ВЕСЬ текст<br>і перекладає в байткод"},
+  err:    {x: 40,  y: 340, w: 240, h: 62, kind: "err",  emoji: "❌", title: "SyntaxError", sub: "не виконано жодного рядка"},
+  bc:     {x: 350, y: 340, w: 260, h: 62, kind: "eng",  emoji: "📜", title: "Байткод", sub: "LOAD_CONST · CALL · POP_TOP…"},
+  pvm:    {x: 350, y: 450, w: 260, h: 62, kind: "eng",  emoji: "🏭", title: "Віртуальна машина", sub: "PVM: виконує інструкції по одній"},
+  void:   {x: 40,  y: 560, w: 240, h: 62, kind: "mute", emoji: "🕳️", title: "Тиша", sub: "значення нікуди не виведено"},
+  print:  {x: 350, y: 560, w: 260, h: 62, kind: "py",   emoji: "🖨️", title: "print(…, sep, end)", sub: "збирає рядок тексту"},
+  echo:   {x: 650, y: 560, w: 260, h: 62, kind: "py",   emoji: "🔁", title: "Ехо REPL", sub: "сам показує значення виразу"},
+  stdout: {x: 350, y: 670, w: 260, h: 62, kind: "out",  emoji: "🚰", title: "stdout", sub: "стандартний вивід: потік тексту"},
+  term:   {x: 350, y: 780, w: 260, h: 62, kind: "out",  emoji: "🖥️", title: "Термінал", sub: "таб — до колонки 8, 16, 24…"},
+  },
+  edges: {
+  you_file:    {from: "you.l", to: "file.t", kind: "flow"},
+  you_repl:    {from: "you.r", to: "repl.t", kind: "flow"},
+  file_comp:   {from: "file.b", to: "comp.l@.3", kind: "flow", label: "весь файл", lx: 170, ly: 214},
+  repl_comp:   {from: "repl.b", to: "comp.r@.3", kind: "flow", label: "один рядок", lx: 780, ly: 214},
+  comp_err:    {from: "comp.l@.78", to: "err.t", kind: "bad", label: "текст не читається", lx: 250, ly: 276},
+  comp_bc:     {from: "comp.b", to: "bc.t", kind: "flow", label: "байткод"},
+  bc_pvm:      {from: "bc.b", to: "pvm.t", kind: "flow"},
+  pvm_void:    {from: "pvm.l", to: "void.t", kind: "rel", label: "результат викинуто", lx: 160, ly: 510},
+  pvm_print:   {from: "pvm.b", to: "print.t", kind: "flow", label: "CALL print"},
+  pvm_echo:    {from: "pvm.r", to: "echo.t", kind: "flow", label: "лише в REPL", lx: 780, ly: 510},
+  print_out:   {from: "print.b", to: "stdout.t", kind: "ok", label: "текст + end"},
+  echo_out:    {from: "echo.b", to: "stdout.r", kind: "ok", label: "repr значення"},
+  out_term:    {from: "stdout.b", to: "term.t", kind: "ok"},
+  err_term:    {from: "err.l", to: "term.l@.7", kind: "bad", via: [[20, 371], [20, 823]], label: "stderr", lx: 20, ly: 720},
+  term_repl:   {from: "term.r", to: "repl.r", kind: "back", via: [[940, 811], [940, 151]], label: "знову >>>", lx: 940, ly: 400},
+  },
+  info: {
+  you: {badge: "Код Анни", text: `<p>Анна вчиться програмувати й хоче, щоб комп'ютер надрукував її візитівку, а потім — рахунок для кафе «Смачно», де вона раніше працювала.</p><p>Код — це просто <b>текст</b>. Сам по собі він нічого не робить: його має прочитати й виконати <b>інтерпретатор Python</b>. Дійти до нього можна двома дорогами: зберегти текст у файл і запустити файл або ввести рядок у REPL.</p>`,
+    code: `<span class="cm"># silent.py — розминка Анни</span>\n2 + 2`,
+    tip: `Хто саме з багатьох python на комп'ютері виконає файл — про це схема «<a href="python_mental_model.html#run">Що саме запускає твій код</a>».`},
+  file: {badge: "Режим скрипта", text: `<p><b>Скрипт</b> — файл з розширенням <code>.py</code>. Команда <code>python3 silent.py</code> (на Windows — <code>py silent.py</code>) означає: «прочитай цей файл повністю і виконай згори донизу».</p><p>Скрипт <b>нічого не показує сам</b>. На екран потрапляє лише те, що ти явно передаєш у <code>print()</code>.</p>`,
+    code: `python3 silent.py   <span class="cm"># macOS / Linux</span>\npy silent.py        <span class="cm"># Windows</span>`,
+    tip: `Клітинка Jupyter теж компілюється вся одразу, як файл. Але значення <b>останнього</b> виразу ноутбук показує під клітинкою, як REPL.`},
+  repl: {badge: "Інтерактивний режим", text: `<p><b>REPL</b> — Read-Eval-Print Loop: «прочитай — обчисли — покажи — і знову». Відкривається командою <code>python3</code> (або <code>py</code>) без файлу. Запрошення <code>&gt;&gt;&gt;</code> означає «чекаю рядок».</p><p>Кожен рядок виконується одразу, і значення виразу REPL <b>показує сам</b>, без <code>print</code>.</p>`,
+    lbl: "справжній сеанс REPL",
+    code: `&gt;&gt;&gt; 2 + 2\n<span class="out">4</span>\n&gt;&gt;&gt; print(2 + 2)\n<span class="out">4</span>\n&gt;&gt;&gt; "hello"\n<span class="out">'hello'</span>`,
+    tip: `Вийти з REPL: <code>exit()</code>, або <code>Ctrl+D</code> (macOS/Linux), або <code>Ctrl+Z</code> і <code>Enter</code> (Windows).`},
+  comp: {badge: "Компілятор", text: `<p>Перш ніж виконати хоч щось, Python <b>читає весь текст</b> (файл, клітинку або рядок REPL) і перекладає його в <b>байткод</b> — прості інструкції для своєї віртуальної машини.</p><p>Компілятор не лише переписує: він уже трохи рахує. <code>60 * 60 * 24</code> (секунд у добі) він перемножує сам, ще до запуску.</p>`,
+    lbl: "dis.dis(compile(\"60 * 60 * 24\", \"&lt;рядок&gt;\", \"eval\"))",
+    code: `<span class="out">  0           0 RESUME                   0\n\n  1           2 RETURN_CONST             0 (86400)</span>`,
+    tip: `Множення в байткоді немає — є готове число <code>86400</code>. Якщо ж текст прочитати неможливо (незакрита лапка), байткоду не буде взагалі: це <code>SyntaxError</code>.`},
+  err: {badge: "Помилка читання", text: `<p><code>SyntaxError</code> означає: Python <b>не зміг прочитати</b> текст, не те що виконати. Компілятор зупиняється, байткоду немає, тож не виконується <b>жоден</b> рядок — навіть ті, що стоять вище за помилку.</p><p>Повідомлення показує файл, номер рядка і стрілку <code>^</code> біля місця, де Python заплутався.</p>`,
+    lbl: "python3 broken.py — справжній вивід (шлях до теки скорочено)",
+    code: `<span class="er">  File "…/broken.py", line 2\n    print("Незакритий рядок\n          ^\nSyntaxError: unterminated string literal (detected at line 2)</span>`,
+    tip: `Помилки Python пише в окремий потік <b>stderr</b>, а не в stdout. У терміналі ти бачиш обидва, тому вони виглядають однаково.`},
+  bc: {badge: "Байткод", text: `<p><b>Байткод</b> — інструкції для віртуальної машини Python: <code>LOAD_NAME</code> — знайти ім'я, <code>LOAD_CONST</code> — взяти готове значення, <code>CALL</code> — викликати функцію, <code>POP_TOP</code> — викинути результат.</p><p>Подивитися байткод можна модулем <code>dis</code>.</p>`,
+    lbl: "байткод файлу loud.py з рядком print(2 + 2)",
+    code: `<span class="out">  0           0 RESUME                   0\n\n  1           2 PUSH_NULL\n              4 LOAD_NAME                0 (print)\n              6 LOAD_CONST               0 (4)\n              8 CALL                     1\n             16 POP_TOP\n             18 RETURN_CONST             1 (None)</span>`,
+    tip: `Навіть тут <code>2 + 2</code> уже стало <code>4</code> під час компіляції. А <code>POP_TOP</code> викидає те, що повернув <code>print</code> (<code>None</code>).`},
+  pvm: {badge: "Виконавець", text: `<p><b>Віртуальна машина Python (PVM)</b> — цикл усередині процесу python: бере інструкцію байткоду, виконує, бере наступну. Згори донизу, як написано в коді.</p><p>Що буде з результатом виразу, вирішують інструкції: передати в <code>print</code>, показати (у REPL) або просто викинути.</p>`,
+    code: `<span class="cm"># інструкції business_card.py, рядок 1</span>\n<span class="out">LOAD_NAME  (print)\nLOAD_CONST ('Анна')\nLOAD_CONST ('Львів')\nLOAD_CONST ('Python')\nLOAD_CONST (' | ')\nKW_NAMES   (('sep',))\nCALL       4</span>`,
+    tip: `«Віртуальна машина» тут — не VirtualBox, а частина того самого процесу <code>python</code>.`},
+  void: {badge: "Нічого не виведено", text: `<p>Вираз обчислено (або навіть відкинуто ще компілятором), але <b>ніхто не попросив його показати</b>. Скрипт не має «ехо», як REPL. Тому <code>silent.py</code> не зламаний — він просто мовчить.</p>`,
+    lbl: "запуск silent.py і loud.py, repr(stdout)",
+    code: `<span class="out">silent.py → ''\nloud.py → '4\\n'</span>`,
+    tip: `Порожній рядок <code>''</code> означає «нічого не надруковано». Помилки теж немає — код завершився успішно.`},
+  print: {badge: "Функція print", text: `<p><code>print()</code> перетворює кожен аргумент на текст і склеює їх в один рядок:</p><ul><li><code>sep</code> — що ставити <b>між</b> аргументами (за замовчуванням пробіл);</li><li><code>end</code> — що дописати <b>в кінці</b> (за замовчуванням <code>\\n</code>, новий рядок).</li></ul><p>Усередині рядка <code>\\n</code> — новий рядок, <code>\\t</code> — табуляція.</p>`,
+    code: `print("one", "two", sep=", ", end="...\\n")\n<span class="out">one, two...</span>`,
+    tip: `Повна довідка — у самого Python: <code>help(print)</code>. Перший рядок: <code>print(*args, sep=' ', end='\\n', file=None, flush=False)</code>.`},
+  echo: {badge: "Ехо REPL", text: `<p>У REPL компілятор працює в особливому режимі: якщо рядок — це вираз, він додає інструкцію «покажи значення». Тому <code>2 + 2</code> дає <code>4</code> без жодного <code>print</code>.</p><p>REPL показує значення так, як воно записане в коді (<code>repr</code>): рядок — з лапками.</p>`,
+    lbl: "байткод 2 + 2 у режимі REPL (compile(..., \"single\"))",
+    code: `<span class="out">  1           2 LOAD_CONST               0 (4)\n              4 CALL_INTRINSIC_1         1 (INTRINSIC_PRINT)\n              6 POP_TOP\n              8 RETURN_CONST             1 (None)</span>`,
+    tip: `<code>"hello"</code> у REPL показується як <code>'hello'</code> з лапками, а <code>print("hello")</code> — як <code>hello</code> без лапок.`},
+  stdout: {badge: "Потік виводу", text: `<p><b>stdout</b> (standard output, стандартний вивід) — «труба», в яку процес python пише текст. Куди вона веде, вирішує той, хто запустив python: у термінал, у вікно Run редактора, під клітинку ноутбука або в іншу програму.</p><p>Розділ перехоплює stdout модулем <code>subprocess</code> і показує його через <code>repr()</code> — так видно навіть невидимі <code>\\t</code> і <code>\\n</code>.</p>`,
+    lbl: "stdout першого рахунку first_bill.py, repr()",
+    code: `<span class="out">'Кафе «Смачно», Львів\\n--------------------\\nКава\\t55 грн\\nСирник\\t70 грн\\n--------------------\\nРазом:\\t125 грн\\nДякуємо, що завітали!\\n'</span>`,
+    tip: `У stdout лежать символи, а не «колонки»: <code>\\t</code> — це один символ. Вирівнює його вже термінал.`},
+  term: {badge: "Екран", text: `<p><b>Термінал</b> показує символи зі stdout. Більшість символів займає одну колонку, але <code>\\t</code> — особливий: курсор <b>стрибає до наступної колонки, кратної 8</b> (8, 16, 24…), а не додає 4 пробіли.</p><p>Тому рядок <code>"#\\t#"</code> має 3 символи, а на екрані займає 9 колонок.</p>`,
+    code: `print(len("#\\t#"), "символи в рядку")\nprint(len("#\\t#".expandtabs()), "символів на екрані")\n<span class="out">3 символи в рядку\n9 символів на екрані</span>`,
+    tip: `<code>expandtabs()</code> замінює кожен таб пробілами до наступної позиції, кратної 8, — показує ширину, яку бачить термінал. У редакторі таб може виглядати як 4 пробіли: це лише налаштування відображення.`},
+  },
+  scenarios: {
+  silent: {button: "① 2 + 2: файл і REPL", tone: "ok", name: "Чому файл мовчить, а REPL — ні", steps: [
+    {node: "you", title: "Анна пише 2 + 2 у файл", text: `<p>Для розминки Анна зберігає у файл <code>silent.py</code> один рядок. Вона чекає на екрані <code>4</code>.</p>`, code: "@you", tip: `🤔 Як думаєш: що з'явиться в терміналі — <code>4</code>, помилка чи нічого?`},
+    {node: "file", edge: "you_file", title: "Запуск скрипта", text: `<p>Анна запускає файл у терміналі. Python отримує весь файл одразу.</p>`, code: `python3 silent.py`, tip: `Режим скрипта: усе, що побачиш, має пройти через <code>print()</code>.`},
+    {node: "comp", edge: "file_comp", title: "Компілятор читає весь файл", text: `<p>Компілятор читає текст і помічає: вираз <code>2 + 2</code> нікуди не передається й нічого не змінює. Результат нікому не потрібен.</p>`, code: `2 + 2   <span class="cm">← вираз без print і без змінної</span>`, tip: `Компілятор бачить увесь файл ще до виконання — тому може так «розумно» вирішувати.`},
+    {node: "bc", edge: "comp_bc", title: "Байткод майже порожній", text: `<p>Ось справжній байткод <code>silent.py</code>. Від рядка <code>2 + 2</code> не лишилося <b>жодної</b> інструкції: компілятор викинув вираз, бо його значення ніхто не використовує.</p>`, lbl: "dis.dis(compile(\"2 + 2\\n\", \"silent.py\", \"exec\"))", code: `<span class="out">  0           0 RESUME                   0\n\n  1           2 RETURN_CONST             0 (None)</span>`, tip: `<code>RETURN_CONST (None)</code> — «кінець програми». Більше нічого.`},
+    {node: "void", edge: ["bc_pvm", "pvm_void"], also: ["pvm"], title: "Тиша — і це не помилка", text: `<p>PVM виконує ці дві інструкції й завершується. Справжній результат запуску з розділу:</p>`, code: `<span class="out">silent.py → ''</span>`, tip: `Код не зламаний. Він обчислив (а точніше — навіть не став обчислювати) і нікому не показав.`},
+    {node: "print", edge: "pvm_print", also: ["file", "comp", "bc", "pvm"], title: "loud.py: print(2 + 2)", text: `<p>Анна дописує <code>print</code> і зберігає файл як <code>loud.py</code>. Тепер у байткоді є виклик функції <code>print</code> з готовою константою <code>4</code>.</p>`, lbl: "@bc", code: "@bc", tip: `<code>CALL 1</code> — виклик <code>print</code> з одним аргументом.`},
+    {node: "stdout", edge: "print_out", title: "print пише в stdout", text: `<p><code>print</code> перетворює <code>4</code> на текст <code>"4"</code>, дописує <code>end</code> (новий рядок) і пише в stdout.</p>`, code: `<span class="out">loud.py → '4\\n'</span>`, tip: `<code>'\\n'</code> в кінці — це <code>end</code> за замовчуванням.`},
+    {node: "term", edge: "out_term", title: "Четвірка на екрані", text: `<p>Термінал показує текст зі stdout.</p>`, code: `python3 loud.py\n<span class="out">4</span>`, tip: `Скрипт показує лише те, що ти явно передаєш у <code>print()</code>.`},
+    {node: "repl", edge: "you_repl", title: "А тепер REPL", text: `<p>Максим питає: «Ти вводила <code>2 + 2</code> туди ж, куди і я, коли в мене з'явилася четвірка?» Ні: він писав у REPL. Анна відкриває його командою <code>python3</code> без файлу.</p>`, code: `python3\n&gt;&gt;&gt; 2 + 2`, tip: `Той самий текст, інший режим.`},
+    {node: "echo", edge: ["repl_comp", "comp_bc", "bc_pvm", "pvm_echo"], also: ["comp", "bc", "pvm"], title: "REPL додає «покажи»", text: `<p>У REPL компілятор отримує один рядок у режимі <code>"single"</code> і, побачивши вираз, <b>сам додає</b> інструкцію показу. Порівняй із байткодом <code>silent.py</code>:</p>`, lbl: "@echo", code: "@echo", tip: `Обчислення однакове. Різниця лише в тому, чи є інструкція, яка показує значення.`},
+    {node: "term", edge: ["echo_out", "out_term"], also: ["stdout"], title: "4 — без print", text: `<p>Ехо REPL пише значення в той самий stdout. Справжній сеанс:</p>`, code: "@repl", tip: `Рядок <code>"hello"</code> REPL показав з лапками — це <code>repr</code>, запис значення так, як у коді.`},
+    {node: "repl", edge: "term_repl", title: "І знову >>>", text: `<p>Показавши значення, REPL повертається на початок циклу: виводить <code>&gt;&gt;&gt;</code> і чекає наступний рядок. Звідси й назва: Read-Eval-Print <b>Loop</b>.</p>`, code: `&gt;&gt;&gt; <span class="cm">← чекає</span>`, tip: `Змінні в REPL живуть, доки він відкритий. Закрив — пам'ять зникла.`},
+  ]},
+  syntax: {button: "② SyntaxError ❌", tone: "err", name: "Незакрита лапка: не виконано нічого", steps: [
+    {node: "you", title: "Два рядки, одна лапка", text: `<p>Анна дописує другий рядок і забуває закрити лапку. Перший рядок правильний.</p>`, code: `<span class="cm"># broken.py</span>\nprint("Перший рядок")\nprint("Незакритий рядок`, tip: `🤔 Як думаєш: Python надрукує «Перший рядок», а потім впаде — чи не надрукує нічого?`},
+    {node: "file", edge: "you_file", title: "Запуск", text: `<p>Анна запускає файл, як завжди.</p>`, code: `python3 broken.py`, tip: `Здається, що Python піде рядок за рядком. Подивимось.`},
+    {node: "comp", edge: "file_comp", title: "Компілятор читає весь текст", text: `<p>Перед виконанням компілятор читає <b>увесь</b> файл. Рядок 1 — гаразд. У рядку 2 рядок тексту починається лапкою <code>"</code> і не закінчується до кінця рядка.</p>`, code: `print("Незакритий рядок\n      ^ <span class="cm">де закривна лапка?</span>`, tip: `Без закривної лапки Python не знає, де закінчується текст і де знову починається код.`},
+    {node: "err", edge: "comp_err", color: "bad", title: "SyntaxError", text: `<p>Перекласти файл у байткод неможливо. Справжній вивід (шлях до тимчасової теки скорочено):</p>`, lbl: "@err", code: "@err", tip: `Читай знизу вгору: тип помилки → рядок 2 → стрілка під місцем, де Python заплутався.`},
+    {node: "pvm", title: "PVM навіть не стартувала", text: `<p>Байткоду немає — віртуальній машині нічого виконувати. Тому <b>перший рядок теж не виконався</b>, хоча він правильний.</p>`, code: `<span class="cm"># stdout цього запуску</span>\n<span class="out">''</span>\n<span class="cm"># код завершення процесу</span>\n<span class="out">1</span>`, tip: `Код завершення <code>1</code> означає «програма завершилася з помилкою»; <code>0</code> — успіх.`},
+    {node: "term", edge: "err_term", color: "bad", title: "У терміналі — лише помилка", text: `<p>Повідомлення йде потоком <b>stderr</b> прямо в термінал. «Перший рядок» так і не з'явився.</p>`, code: `python3 broken.py\n<span class="er">  File "…/broken.py", line 2\n    print("Незакритий рядок\n          ^\nSyntaxError: unterminated string literal (detected at line 2)</span>`, tip: `Те саме в ноутбуці: незакрита лапка зупиняє всю клітинку, навіть рядки над нею.`},
+    {node: "comp", edge: "file_comp", color: "ok", title: "Виправлення", text: `<p>Анна закриває лапку й запускає знову. Тепер компілятор читає весь файл без помилок, і PVM виконує обидва рядки по черзі.</p>`, code: `print("Перший рядок")\nprint("Незакритий рядок")\n<span class="out">Перший рядок\nНезакритий рядок</span>`, tip: `Правило: <code>SyntaxError</code> — помилка <b>читання</b>, її видно ще до запуску. Помилки, що трапляються під час виконання, з'являться в наступних частинах.`},
+  ]},
+  card: {button: "③ Візитівка: sep і end", tone: "ok", name: "Візитівка Анни: sep і end", steps: [
+    {node: "you", title: "Візитівка без змінних", text: `<p>Те, заради чого все починалося: візитівка. Лише <code>print()</code>, <code>sep</code>, <code>end</code>, <code>\\n</code> і <code>\\t</code>.</p>`, code: `<span class="cm"># business_card.py — візитівка</span>\nprint("Анна", "Львів", "Python", sep=" | ")\nprint("Місто:\\tЛьвів", end="\\n\\n")\nprint("Чому Python:", end=" ")\nprint("щоб автоматизувати звіти")\nprint("=" * 30)`, tip: `🤔 Як думаєш: скільки рядків буде на екрані — 5, 6 чи 4?`},
+    {node: "file", edge: "you_file", title: "Запуск", text: `<p>П'ять викликів <code>print</code> у файлі.</p>`, code: `python3 business_card.py`, tip: `Порядок виконання — згори донизу.`},
+    {node: "bc", edge: ["file_comp", "comp_bc"], also: ["comp"], title: "Байткод першого рядка", text: `<p>Компілятор перетворює перший рядок на інструкції: взяти функцію <code>print</code>, три аргументи, значення <code>" | "</code> і ім'я параметра <code>sep</code>.</p>`, lbl: "dis, рядок 1 business_card.py", code: `<span class="out">  1           2 PUSH_NULL\n              4 LOAD_NAME                0 (print)\n              6 LOAD_CONST               0 ('Анна')\n              8 LOAD_CONST               1 ('Львів')\n             10 LOAD_CONST               2 ('Python')\n             12 LOAD_CONST               3 (' | ')\n             14 KW_NAMES                 4 (('sep',))\n             16 CALL                     4</span>`, tip: `<code>KW_NAMES</code> каже: останнє значення передається <b>за ім'ям</b> — як <code>sep=</code>.`},
+    {node: "pvm", edge: "bc_pvm", title: "PVM викликає print", text: `<p>PVM доходить до <code>CALL 4</code>: викликає <code>print</code> з чотирма значеннями — три звичайні аргументи і <code>sep=" | "</code>.</p>`, code: "@pvm", tip: `Аргументи ставлять у рядок по черзі, а <code>sep</code> і <code>end</code> лише кажуть <code>print</code>, як їх склеїти.`},
+    {node: "print", edge: "pvm_print", title: "sep: що між аргументами", text: `<p><code>sep=" | "</code> замінює пробіл між аргументами. <code>end</code> лишився за замовчуванням — <code>\\n</code>.</p>`, code: `print("Анна", "Львів", "Python", sep=" | ")\n<span class="out">Анна | Львів | Python</span>`, tip: `Без <code>sep</code> вийшло б <code>Анна Львів Python</code>.`},
+    {node: "print", title: "end=\"\\n\\n\": порожній рядок", text: `<p>Другий виклик закінчується двома переходами на новий рядок замість одного — так між рядками з'являється порожній.</p>`, code: `print("Місто:\\tЛьвів", end="\\n\\n")\n<span class="out">Місто: Львів\n</span><span class="cm">(порожній рядок)</span>`, tip: `<code>\\t</code> після «Місто:» (6 символів) доводить курсор до колонки 8.`},
+    {node: "print", title: "end=\" \": два виклики — один рядок", text: `<p>Третій виклик закінчується пробілом, а не новим рядком. Тому четвертий <code>print</code> продовжує той самий рядок.</p>`, code: `print("Чому Python:", end=" ")\nprint("щоб автоматизувати звіти")\n<span class="out">Чому Python: щоб автоматизувати звіти</span>`, tip: `Це відповідь на 🤔: п'ять викликів дають п'ять рядків тексту, але один рядок порожній, а два виклики злилися в один.`},
+    {node: "stdout", edge: "print_out", title: "Що лежить у stdout", text: `<p>Увесь вивід візитівки — один потік символів. <code>repr()</code> показує невидимі <code>\\t</code> і <code>\\n</code>:</p>`, code: `<span class="out">'Анна | Львів | Python\\nМісто:\\tЛьвів\\n\\nЧому Python: щоб автоматизувати звіти\\n==============================\\n'</span>`, tip: `<code>"=" * 30</code> — рядок <code>=</code>, повторений 30 разів.`},
+    {node: "term", edge: "out_term", title: "Візитівка на екрані", text: `<p>Справжній вивід у терміналі:</p>`, code: `<span class="out">Анна | Львів | Python\nМісто:  Львів\n\nЧому Python: щоб автоматизувати звіти\n==============================</span>`, tip: `Спробуй пояснити, який параметр дав яку частину виводу, — це і є перевірка, що ти розумієш <code>print()</code>.`},
+  ]},
+  bill: {button: "④ Рахунок і «Капучино»", tone: "err", name: "Перший рахунок для Ірини і зсув табуляції", steps: [
+    {node: "you", title: "Ірина: «А рахунок так можеш?»", text: `<p>Власниця кафе «Смачно» Ірина хоче рахунок: назва кафе зверху, ціни рівним стовпчиком, подяка внизу. Гість замовив каву за 55 грн і сирник за 70 грн.</p>`, code: `<span class="cm"># first_bill.py — перший рахунок для кафе «Смачно»</span>\nprint("Кафе «Смачно»", "Львів", sep=", ")\nprint("-" * 20)\nprint("Кава\\t55 грн")\nprint("Сирник\\t70 грн")\nprint("-" * 20)\nprint("Разом:\\t125 грн")\nprint("Дякуємо, що завітали!")`, tip: `Максим питає лише одне: «Що з того, що ти вже знаєш, ставить текст рівним стовпчиком?»`},
+    {node: "pvm", edge: ["you_file", "file_comp", "comp_bc", "bc_pvm"], also: ["file", "comp", "bc"], title: "Сім викликів print", text: `<p><code>python3 first_bill.py</code>: компілятор читає весь файл, PVM виконує сім викликів <code>print</code> по черзі.</p>`, code: `python3 first_bill.py`, tip: `Суму <code>125</code> Анна написала вручну: Python її не рахував, лише надрукував текст.`},
+    {node: "print", edge: "pvm_print", title: "\\t — один символ", text: `<p>У рядку <code>"Кава\\t55 грн"</code> таб — це <b>один</b> символ, як літера. <code>print</code> нічого не вирівнює: просто кладе символи в stdout.</p>`, code: `print("Кава\\t55 грн")`, tip: `Вирівнювання робить не Python, а термінал, коли показує <code>\\t</code>.`},
+    {node: "stdout", edge: "print_out", title: "Символи в stdout", text: `<p>Справжній вміст stdout рахунку:</p>`, lbl: "@stdout", code: "@stdout", tip: `Таби стоять після «Кава», «Сирник» і «Разом:».`},
+    {node: "term", edge: "out_term", title: "Термінал вирівнює до колонки 8", text: `<p>«Кава» — 4 літери, «Сирник» і «Разом:» — по 6. Усі коротші за 8, тож таб доводить курсор до колонки 8, і ціни стоять рівно.</p>`, code: `<span class="cm">0       8</span>\n<span class="out">Кафе «Смачно», Львів\n--------------------\nКава    55 грн\nСирник  70 грн\n--------------------\nРазом:  125 грн\nДякуємо, що завітали!</span>`, tip: `Верхній рядок із цифрами — лише лінійка колонок для пояснення.`},
+    {node: "you", title: "«А якщо гість візьме капучино?»", text: `<p>Ірина питає, що буде, якщо в рахунку з'явиться «Капучино». Анна міняє рядок кави (ціну лишає ту саму, щоб бачити лише вирівнювання).</p>`, code: `print("Кава\\t55 грн")\nprint("Капучино\\t55 грн")\nprint("Сирник\\t70 грн")`, tip: `🤔 Як думаєш: у слові «Капучино» скільки літер — і куди стрибне таб?`},
+    {node: "print", edge: "pvm_print", color: "bad", title: "8 літер — курсор уже на 8", text: `<p>«Капучино» — рівно 8 літер. Після нього курсор <b>уже</b> стоїть у колонці 8, тож таб стрибає до наступної кратної 8 — до 16.</p>`, code: `for w in ["Кава", "Сирник", "Разом:", "Капучино"]:\n    print(repr(w), len(w), len((w + "\\t").expandtabs()))\n<span class="out">'Кава' 4 8\n'Сирник' 6 8\n'Разом:' 6 8\n'Капучино' 8 16</span>`, tip: `Третє число — колонка, з якої почнеться ціна.`},
+    {node: "term", edge: ["print_out", "out_term"], color: "bad", also: ["stdout"], title: "Ціна з'їхала праворуч", text: `<p>Справжній вивід (таби розгорнуто так, як їх показує термінал):</p>`, code: `<span class="cm">0       8       16</span>\n<span class="out">Кава    55 грн\nКапучино        55 грн\nСирник  70 грн</span>`, tip: `Таб вирівнює, лише поки всі назви коротші за 8 символів. Охайні таблиці з точною шириною колонок Анна зробить через форматування рядків у частині «Основи мови».`},
+  ]},
+  },
+};
+
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const dot = spec.indexOf("."), id = spec.slice(0, dot), rest = spec.slice(dot + 1);   // "node.side@.3": split at the first dot only
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>
