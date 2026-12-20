@@ -14,7 +14,7 @@ Jupyter і Colab уже мають запущений цикл подій, то�
 
     asyncio.run(main())
 
-Функції для пулу процесів (наприклад, heavy_sync_math) лежать тут, а не в
+Функції для пулу процесів (наприклад, count_promo_stats) лежать тут, а не в
 ноутбуці: процес-працівник мусить мати змогу їх імпортувати.
 """
 import asyncio
@@ -187,8 +187,8 @@ async def connection_pool_demo():
 
 # ── run_in_executor ───────────────────────────────────────────────────────────
 
-def heavy_sync_math(n: int = 3_000_000) -> int:
-    """CPU-bound синхронна функція."""
+def count_promo_stats(n: int = 3_000_000) -> int:
+    """Статистика акції «кава за пів ціни»: синхронна функція, що рахує (CPU-bound)."""
     return sum(i * i for i in range(n))
 
 
@@ -207,6 +207,6 @@ async def cpu_fixed_demo():
     t0 = time.perf_counter()
     loop = asyncio.get_running_loop()
     with concurrent.futures.ProcessPoolExecutor(max_workers=2) as pool:
-        result = await loop.run_in_executor(pool, heavy_sync_math, 3_000_000)
+        result = await loop.run_in_executor(pool, count_promo_stats, 3_000_000)
     print(f"[MATH] Done: {time.perf_counter()-t0:.2f}s — Event Loop був вільним!")
     return result

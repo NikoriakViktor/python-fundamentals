@@ -9343,10 +9343,10 @@
 <h2 id="1">🏗️ Частина 1: Навіщо існують модулі?<a class="anchor-link headerlink" href="#1">¶</a></h2>
 <h3 id="_3">Що таке модуль?<a class="anchor-link headerlink" href="#_3">¶</a></h3>
 <p><strong>Будь-який <code>.py</code> файл — це модуль.</strong> Ніякої магії.</p>
-<pre><code>my_project/
+<pre><code>cafe_report/
     main.py        ← модуль (можна імпортувати як 'main')
-    utils.py       ← модуль (можна імпортувати як 'utils')
-    math_tools.py  ← модуль (можна імпортувати як 'math_tools')
+    rules.py       ← модуль (можна імпортувати як 'rules')
+    bill_tools.py  ← модуль (можна імпортувати як 'bill_tools')
 </code></pre>
 <h3 id="_4">Три причини, чому модулі існують<a class="anchor-link headerlink" href="#_4">¶</a></h3>
 <table>
@@ -9378,20 +9378,20 @@
 <h3 id="namespaces">Найважливіше: Простори імен (Namespaces)<a class="anchor-link headerlink" href="#namespaces">¶</a></h3>
 <p>Простір імен — це ізольований «контейнер» для змінних і функцій.
 Кожен модуль — окремий простір імен.</p>
-<div class="highlight"><pre><span></span><span class="c1"># xml_reader.py</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>         <span class="c1"># ← цей parse() живе в xml_reader</span>
-    <span class="k">return</span> <span class="n">xml</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><span class="c1"># kasa_reader.py</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="n">line</span><span class="p">):</span>         <span class="c1"># ← цей parse() живе в kasa_reader: рядок каси</span>
+    <span class="k">return</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">";"</span><span class="p">)</span>
 
-<span class="c1"># json_reader.py</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>         <span class="c1"># ← цей parse() живе в json_reader</span>
-    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="c1"># menu_reader.py</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>         <span class="c1"># ← цей parse() живе в menu_reader: меню в JSON</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
 
 <span class="c1"># main.py</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">xml_reader</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json_reader</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">kasa_reader</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">menu_reader</span>
 
-<span class="n">xml_reader</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>    <span class="c1"># ← чітко: яка саме parse()</span>
-<span class="n">json_reader</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>   <span class="c1"># ← чітко: яка саме parse()</span>
+<span class="n">kasa_reader</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>   <span class="c1"># ← чітко: яка саме parse()</span>
+<span class="n">menu_reader</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>   <span class="c1"># ← чітко: яка саме parse()</span>
 <span class="c1"># Конфлікту НЕМАЄ — різні простори імен!</span>
 </pre></div>
 <blockquote>
@@ -9412,20 +9412,20 @@
 <h2 id="2-__name__-__main__">🔀 Частина 2: Скрипти і модулі (<code>__name__ == "__main__"</code>)<a class="anchor-link headerlink" href="#2-__name__-__main__">¶</a></h2>
 <h3 id="python_1">Ключове питання: як Python розрізняє «запускається напряму» і «імпортується»?<a class="anchor-link headerlink" href="#python_1">¶</a></h3>
 <p>Python автоматично встановлює спеціальну змінну <code>__name__</code>:</p>
-<pre><code>Запуск напряму:    python my_math.py    →  __name__ = '__main__'
-Імпорт:           import my_math        →  __name__ = 'my_math'
+<pre><code>Запуск напряму:    python bill_tools.py    →  __name__ = '__main__'
+Імпорт:           import bill_tools        →  __name__ = 'bill_tools'
 </code></pre>
 <h3 id="_5">Навіщо це потрібно?<a class="anchor-link headerlink" href="#_5">¶</a></h3>
-<div class="highlight"><pre><span></span><span class="c1"># my_math.py</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span> <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>
+<div class="highlight"><pre><span></span><span class="c1"># bill_tools.py</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_tip</span><span class="p">(</span><span class="n">bill</span><span class="p">,</span> <span class="n">tip</span><span class="p">):</span> <span class="k">return</span> <span class="n">bill</span> <span class="o">+</span> <span class="n">tip</span>
 
 <span class="c1"># ❌ БЕЗ перевірки __name__:</span>
-<span class="c1"># Тести запускаються навіть при import my_math → небажано!</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>    <span class="err">←</span> <span class="n">виконується</span> <span class="n">при</span> <span class="n">КОЖНОМУ</span> <span class="n">import</span><span class="err">!</span>
+<span class="c1"># Перевірка запускається навіть при import bill_tools → небажано!</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">add_tip</span><span class="p">(</span><span class="mi">540</span><span class="p">,</span> <span class="mi">50</span><span class="p">))</span>    <span class="err">←</span> <span class="n">виконується</span> <span class="n">при</span> <span class="n">КОЖНОМУ</span> <span class="n">import</span><span class="err">!</span>
 
 <span class="c1"># ✅ З перевіркою __name__:</span>
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>  <span class="err">←</span> <span class="n">виконується</span> <span class="n">ТІЛЬКИ</span> <span class="n">при</span> <span class="n">прямому</span> <span class="n">запуску</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">add_tip</span><span class="p">(</span><span class="mi">540</span><span class="p">,</span> <span class="mi">50</span><span class="p">))</span>  <span class="err">←</span> <span class="n">виконується</span> <span class="n">ТІЛЬКИ</span> <span class="n">при</span> <span class="n">прямому</span> <span class="n">запуску</span>
 </pre></div>
 <p>Це — стандартна конвенція Python. <strong>Завжди</strong> використовуй цей патерн
 для тестового коду, <code>main()</code> функцій та точок входу.</p>
@@ -9441,23 +9441,23 @@
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[1]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># my_math.py — демонстрація __name__</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># bill_tools.py — демонстрація __name__</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_tip</span><span class="p">(</span><span class="n">bill</span><span class="p">,</span> <span class="n">tip</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">bill</span> <span class="o">+</span> <span class="n">tip</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">multiply</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">a</span> <span class="o">*</span> <span class="n">b</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">split_bill</span><span class="p">(</span><span class="n">bill</span><span class="p">,</span> <span class="n">guests</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">bill</span> <span class="o">/</span> <span class="n">guests</span>
 
 <span class="c1"># Цей блок виконується ТІЛЬКИ при запуску напряму</span>
 <span class="c1"># При імпорті — ігнорується</span>
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Тестуємо функції: add(2,3) = </span><span class="si">{</span><span class="n">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Тестуємо функції: multiply(4,5) = </span><span class="si">{</span><span class="n">multiply</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Перевіряємо: add_tip(540, 50) = </span><span class="si">{</span><span class="n">add_tip</span><span class="p">(</span><span class="mi">540</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Перевіряємо: split_bill(540, 2) = </span><span class="si">{</span><span class="n">split_bill</span><span class="p">(</span><span class="mi">540</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Перевіримо значення __name__ у ноутбуці</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"__name__ = </span><span class="si">{</span><span class="vm">__name__</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 <span class="c1"># У ноутбуці виведе '__main__' — бо ми запускаємо напряму</span>
-<span class="c1"># При import my_math виведе 'my_math'</span>
+<span class="c1"># При import bill_tools виведе 'bill_tools'</span>
 </code></pre></div>
 </div>
 </div>
@@ -9470,8 +9470,8 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Тестуємо функції: add(2,3) = 5
-Тестуємо функції: multiply(4,5) = 20
+<pre>Перевіряємо: add_tip(540, 50) = 590
+Перевіряємо: split_bill(540, 2) = 270.0
 __name__ = '__main__'
 </pre>
 </div>
@@ -9535,12 +9535,13 @@ __name__ = '__main__'
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>  <span class="c1"># стандартна бібліотека</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>  <span class="c1"># стандартна бібліотека: каса округлює через нього суми</span>
 
 <span class="c1"># sys.modules — словник вже завантажених модулів</span>
 <span class="c1"># Перевіримо чи math там є</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'math' в sys.modules: </span><span class="si">{</span><span class="s1">'math'</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Де живе math: </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">[</span><span class="s1">'math'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Столиків на 13 гостей по 4: </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mi">13</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># Важливо: повторний import НЕ перезапускає файл</span>
@@ -9568,6 +9569,7 @@ __name__ = '__main__'
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>'math' в sys.modules: True
 Де живе math: &lt;module 'math' (built-in)&gt;
+Столиків на 13 гостей по 4: 4
 
 Повторний import math — файл не перечитується!
 Об'єкт той самий: True
@@ -9631,14 +9633,15 @@ my_project/
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">path</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'(поточна папка)'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">⚠️ КЛАСИЧНА ПОМИЛКА — затінення (shadowing):"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"  Якщо ти створиш файл 'random.py' у своїй папці,"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"  Python знайде ЙОГО, а не стандартний random!"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  Якщо поруч з програмою каси лежить файл 'random.py',"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  Python знайде ЙОГО, а не стандартний random,"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  і генератор чеків у orders.py зламається."</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"  Діагностика: перевір звідки завантажився модуль"</span><span class="p">)</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  random.__file__ = </span><span class="si">{</span><span class="n">random</span><span class="o">.</span><span class="vm">__file__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"  Якщо виводить твій проект — ти маєш файл з такою назвою!"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  Якщо виводить теку проєкту кафе — там лежить файл з такою назвою!"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9659,13 +9662,14 @@ my_project/
   5. &lt;prefix&gt;/lib/python3.12/site-packages
 
 ⚠️ КЛАСИЧНА ПОМИЛКА — затінення (shadowing):
-  Якщо ти створиш файл 'random.py' у своїй папці,
-  Python знайде ЙОГО, а не стандартний random!
+  Якщо поруч з програмою каси лежить файл 'random.py',
+  Python знайде ЙОГО, а не стандартний random,
+  і генератор чеків у orders.py зламається.
 
   Діагностика: перевір звідки завантажився модуль
   random.__file__ = /usr/lib/python3.12/random.py
 
-  Якщо виводить твій проект — ти маєш файл з такою назвою!
+  Якщо виводить теку проєкту кафе — там лежить файл з такою назвою!
 </pre>
 </div>
 </div>
@@ -9682,16 +9686,16 @@ my_project/
 <h3 id="_6">Що таке пакет?<a class="anchor-link headerlink" href="#_6">¶</a></h3>
 <p><strong>Пакет</strong> — директорія з файлом <code>__init__.py</code> всередині.
 Цей файл (може бути порожній) говорить Python: «це пакет, а не просто папка».</p>
-<pre><code>ecommerce/                ← пакет (є __init__.py)
+<pre><code>cafe/                     ← пакет (є __init__.py)
     __init__.py           ← робить папку пакетом
-    database.py           ← модуль ecommerce.database
+    orders.py             ← модуль cafe.orders
     payments/             ← вкладений пакет
         __init__.py
-        stripe.py         ← модуль ecommerce.payments.stripe
-        paypal.py         ← модуль ecommerce.payments.paypal
-    shipping/
+        card.py           ← модуль cafe.payments.card
+        cash.py           ← модуль cafe.payments.cash
+    delivery/
         __init__.py
-        nova_poshta.py
+        tariffs.py        ← модуль cafe.delivery.tariffs
 </code></pre>
 <h3 id="_7">Три стилі імпорту — порівняння<a class="anchor-link headerlink" href="#_7">¶</a></h3>
 <table>
@@ -9749,6 +9753,10 @@ my_project/
 
 <span class="c1"># Усі три способи дають той самий результат</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Все те саме значення: </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">pi</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">π</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># Піца в меню кафе: 30 см проти 40 см — у скільки разів більша?</span>
+<span class="n">pizza_30</span> <span class="o">=</span> <span class="n">π</span> <span class="o">*</span> <span class="p">(</span><span class="mi">30</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+<span class="n">pizza_40</span> <span class="o">=</span> <span class="n">π</span> <span class="o">*</span> <span class="p">(</span><span class="mi">40</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Піца 30 см: </span><span class="si">{</span><span class="n">pizza_30</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> см², 40 см: </span><span class="si">{</span><span class="n">pizza_40</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> см², більша в </span><span class="si">{</span><span class="n">pizza_40</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">pizza_30</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> раза"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># Перевіряємо атрибути модуля</span>
@@ -9774,6 +9782,7 @@ pi        = 3.141593
 sqrt(16)  = 4.0
 
 Все те саме значення: True
+Піца 30 см: 707 см², 40 см: 1257 см², більша в 1.78 раза
 
 math.__name__    = math
 math.__package__ = ''
@@ -9793,13 +9802,13 @@ math.__file__    = немає: math вбудований в інтерпрета
 <h2 id="6">⚖️ Частина 6: Абсолютні й відносні імпорти<a class="anchor-link headerlink" href="#6">¶</a></h2>
 <h3 id="_8">Абсолютні імпорти — рекомендований стиль<a class="anchor-link headerlink" href="#_8">¶</a></h3>
 <div class="highlight"><pre><span></span><span class="c1"># Абсолютний — повний шлях від кореня пакету</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ecommerce.payments</span><span class="w"> </span><span class="kn">import</span> <span class="n">stripe</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ecommerce.database</span><span class="w"> </span><span class="kn">import</span> <span class="n">connect</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cafe.payments</span><span class="w"> </span><span class="kn">import</span> <span class="n">card</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cafe.orders</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_order</span>
 </pre></div>
 <h3 id="_9">Відносні імпорти — тільки всередині пакету<a class="anchor-link headerlink" href="#_9">¶</a></h3>
 <div class="highlight"><pre><span></span><span class="c1"># Відносний — від поточного файлу</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">database</span>          <span class="c1"># той самий пакет</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..payments</span><span class="w"> </span><span class="kn">import</span> <span class="n">stripe</span>   <span class="c1"># батьківський пакет</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">orders</span>            <span class="c1"># той самий пакет</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..payments</span><span class="w"> </span><span class="kn">import</span> <span class="n">card</span>     <span class="c1"># батьківський пакет</span>
 </pre></div>
 <table>
 <thead>
@@ -9838,8 +9847,8 @@ math.__file__    = немає: math вбудований в інтерпрета
    print(pi)             ← звідки? Незрозуміло!
 
 ❌ ПОМИЛКА 2: Circular import
-   module_a.py: import module_b
-   module_b.py: import module_a  ← КРАХ!
+   orders.py: import report
+   report.py: import orders      ← КРАХ!
 
 ❌ ПОМИЛКА 3: Shadowing стандартних модулів
    Файл random.py → import random бере твій файл, не stdlib!
@@ -9864,25 +9873,26 @@ math.__file__    = немає: math вбудований в інтерпрета
 
 <span class="c1"># ✅ ПРАВИЛЬНО: явний імпорт</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">,</span> <span class="n">ceil</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Явний імпорт: pi=</span><span class="si">{</span><span class="n">pi</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, sqrt(9)=</span><span class="si">{</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span><span class="si">}</span><span class="s2">, ceil(3.2)=</span><span class="si">{</span><span class="n">ceil</span><span class="p">(</span><span class="mf">3.2</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">guests</span> <span class="o">=</span> <span class="mi">13</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Явний імпорт: pi=</span><span class="si">{</span><span class="n">pi</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, sqrt(9)=</span><span class="si">{</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span><span class="si">}</span><span class="s2">, столиків на </span><span class="si">{</span><span class="n">guests</span><span class="si">}</span><span class="s2"> гостей: ceil(</span><span class="si">{</span><span class="n">guests</span><span class="si">}</span><span class="s2">/4)=</span><span class="si">{</span><span class="n">ceil</span><span class="p">(</span><span class="n">guests</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># ❌ ПОМИЛКА 2: Кільцевий імпорт (Circular import)</span>
-<span class="c1"># module_a.py: import module_b</span>
-<span class="c1"># module_b.py: import module_a  ← КРАХ! module_a ще не завантажений до кінця</span>
+<span class="c1"># orders.py: import report</span>
+<span class="c1"># report.py: import orders  ← КРАХ! orders ще не завантажений до кінця</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Кільцевий імпорт — рішення:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"  1. Перенести спільну логіку в третій модуль module_c.py"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  1. Перенести спільну логіку в третій модуль (як rules.py для orders і report)"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"  2. Перемістити import всередину функції (lazy import)"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># ✅ Lazy import — імпорт всередині функції (уникає circular imports)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_json_data</span><span class="p">(</span><span class="n">filepath</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_menu</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>   <span class="c1"># ← імпортується тільки при виклику функції</span>
-    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filepath</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Lazy import: json імпортується лише тоді, коли функцію викличуть"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Lazy import: json імпортується лише тоді, коли load_menu викличуть"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'json' в sys.modules: </span><span class="si">{</span><span class="s1">'json'</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="c1"># True — у Jupyter json уже завантажило саме ядро; у маленькому скрипті було б False</span>
 </code></pre></div>
@@ -9897,13 +9907,13 @@ math.__file__    = немає: math вбудований в інтерпрета
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Явний імпорт: pi=3.1416, sqrt(9)=3.0, ceil(3.2)=4
+<pre>Явний імпорт: pi=3.1416, sqrt(9)=3.0, столиків на 13 гостей: ceil(13/4)=4
 
 Кільцевий імпорт — рішення:
-  1. Перенести спільну логіку в третій модуль module_c.py
+  1. Перенести спільну логіку в третій модуль (як rules.py для orders і report)
   2. Перемістити import всередину функції (lazy import)
 
-Lazy import: json імпортується лише тоді, коли функцію викличуть
+Lazy import: json імпортується лише тоді, коли load_menu викличуть
 'json' в sys.modules: True
 </pre>
 </div>
@@ -10050,15 +10060,15 @@ str f time → str F ormat time  → об'єкт datetime → рядок
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">date</span><span class="p">,</span> <span class="n">timedelta</span>
 
-<span class="c1"># Поточний момент</span>
-<span class="n">now</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
-<span class="n">today</span> <span class="o">=</span> <span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span>
+<span class="c1"># Поточний момент: каса ставить його на кожен чек</span>
+<span class="n">check_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+<span class="n">shift_day</span> <span class="o">=</span> <span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Зараз:    </span><span class="si">{</span><span class="n">now</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Сьогодні: </span><span class="si">{</span><span class="n">today</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Рік:  </span><span class="si">{</span><span class="n">now</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">, Місяць: </span><span class="si">{</span><span class="n">now</span><span class="o">.</span><span class="n">month</span><span class="si">}</span><span class="s2">, День: </span><span class="si">{</span><span class="n">now</span><span class="o">.</span><span class="n">day</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Год:  </span><span class="si">{</span><span class="n">now</span><span class="o">.</span><span class="n">hour</span><span class="si">}</span><span class="s2">, Хв:     </span><span class="si">{</span><span class="n">now</span><span class="o">.</span><span class="n">minute</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">now</span><span class="o">.</span><span class="n">weekday</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Чек пробито: </span><span class="si">{</span><span class="n">check_time</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Зміна:       </span><span class="si">{</span><span class="n">shift_day</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Рік:  </span><span class="si">{</span><span class="n">check_time</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2">, Місяць: </span><span class="si">{</span><span class="n">check_time</span><span class="o">.</span><span class="n">month</span><span class="si">}</span><span class="s2">, День: </span><span class="si">{</span><span class="n">check_time</span><span class="o">.</span><span class="n">day</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Год:  </span><span class="si">{</span><span class="n">check_time</span><span class="o">.</span><span class="n">hour</span><span class="si">}</span><span class="s2">, Хв:     </span><span class="si">{</span><span class="n">check_time</span><span class="o">.</span><span class="n">minute</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">check_time</span><span class="o">.</span><span class="n">weekday</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -10071,17 +10081,17 @@ str f time → str F ormat time  → об'єкт datetime → рядок
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Зараз:    2026-12-19 17:35:14.971867
-Сьогодні: 2026-12-19
-Рік:  2026, Місяць: 12, День: 19
-Год:  17, Хв:     35
+<pre>Чек пробито: 2026-12-20 13:04:36.438314
+Зміна:       2026-12-20
+Рік:  2026, Місяць: 12, День: 20
+Год:  13, Хв:     4
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"><span class="md-visually-hidden">Out </span>[6]</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>5</pre>
+<pre>6</pre>
 </div>
 </div>
 </div>
@@ -10097,25 +10107,25 @@ str f time → str F ormat time  → об'єкт datetime → рядок
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
 
-<span class="n">now</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+<span class="n">order_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
 
 <span class="c1"># Арифметика дат за допомогою timedelta</span>
-<span class="n">ten_days_later</span>  <span class="o">=</span> <span class="n">now</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
-<span class="n">two_weeks_ago</span>   <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">weeks</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">in_90_days</span>      <span class="o">=</span> <span class="n">now</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">90</span><span class="p">)</span>
-<span class="n">in_2_hours</span>      <span class="o">=</span> <span class="n">now</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">in_90_days</span><span class="p">))</span>                          <span class="c1"># datetime + timedelta -&gt; datetime</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">in_2_hours</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%H.%M.%S'</span><span class="p">)))</span>     <span class="c1"># strftime -&gt; str</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Зараз:           </span><span class="si">{</span><span class="n">now</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1">.%m.%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Через 10 днів:   </span><span class="si">{</span><span class="n">ten_days_later</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1">.%m.%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"2 тижні тому:    </span><span class="si">{</span><span class="n">two_weeks_ago</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1">.%m.%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Через 90 днів:   </span><span class="si">{</span><span class="n">in_90_days</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1">.%m.%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Через 2 години:   </span><span class="si">{</span><span class="n">in_2_hours</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%H.%M.%S'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">supplier_payment</span> <span class="o">=</span> <span class="n">order_time</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>    <span class="c1"># оплата постачальнику</span>
+<span class="n">two_weeks_ago</span>    <span class="o">=</span> <span class="n">order_time</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">weeks</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>    <span class="c1"># початок звіту за 2 тижні</span>
+<span class="n">best_before</span>      <span class="o">=</span> <span class="n">order_time</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">90</span><span class="p">)</span>    <span class="c1"># термін придатності кави</span>
+<span class="n">delivery_by</span>      <span class="o">=</span> <span class="n">order_time</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>    <span class="c1"># доставка не пізніше</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">best_before</span><span class="p">))</span>                               <span class="c1"># datetime + timedelta -&gt; datetime</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">delivery_by</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%H.%M.%S'</span><span class="p">)))</span>          <span class="c1"># strftime -&gt; str</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Замовлення:         </span><span class="si">{</span><span class="n">order_time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1">.%m.%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Оплата через 10 днів: </span><span class="si">{</span><span class="n">supplier_payment</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1">.%m.%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Звіт з (2 тижні тому): </span><span class="si">{</span><span class="n">two_weeks_ago</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1">.%m.%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Кава придатна до:   </span><span class="si">{</span><span class="n">best_before</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1">.%m.%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Доставка до:        </span><span class="si">{</span><span class="n">delivery_by</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%H.%M.%S'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 
 <span class="c1"># Різниця між датами</span>
 <span class="n">new_year</span> <span class="o">=</span> <span class="n">datetime</span><span class="p">(</span><span class="mi">2025</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<span class="n">diff</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">new_year</span>
+<span class="n">diff</span> <span class="o">=</span> <span class="n">order_time</span> <span class="o">-</span> <span class="n">new_year</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Днів з початку 2025: </span><span class="si">{</span><span class="n">diff</span><span class="o">.</span><span class="n">days</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -10131,13 +10141,13 @@ str f time → str F ormat time  → об'єкт datetime → рядок
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>&lt;class 'datetime.datetime'&gt;
 &lt;class 'str'&gt;
-Зараз:           19.12.2026
-Через 10 днів:   29.12.2026
-2 тижні тому:    05.12.2026
-Через 90 днів:   19.03.2027
-Через 2 години:   19.35.14
+Замовлення:         20.12.2026
+Оплата через 10 днів: 30.12.2026
+Звіт з (2 тижні тому): 06.12.2026
+Кава придатна до:   20.03.2027
+Доставка до:        15.04.36
 
-Днів з початку 2025: 717
+Днів з початку 2025: 718
 </pre>
 </div>
 </div>
@@ -10157,26 +10167,26 @@ str f time → str F ormat time  → об'єкт datetime → рядок
 <span class="c1"># strPtime — Parse (рядок → об'єкт)</span>
 <span class="c1"># strFtime — Format (об'єкт → рядок)</span>
 
-<span class="c1"># 1. Парсинг рядка у datetime</span>
-<span class="n">date_str</span> <span class="o">=</span> <span class="s2">"25.10.2023 14:30"</span>
-<span class="n">dt</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">date_str</span><span class="p">,</span> <span class="s2">"</span><span class="si">%d</span><span class="s2">.%m.%Y %H:%M"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Рядок:   </span><span class="si">{</span><span class="n">date_str</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Об'єкт:  </span><span class="si">{</span><span class="n">dt</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Тип:     </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># 1. Парсинг рядка у datetime: час із повідомлення гостя</span>
+<span class="n">booking_text</span> <span class="o">=</span> <span class="s2">"19.07.2024 18:30"</span>
+<span class="n">booking</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">booking_text</span><span class="p">,</span> <span class="s2">"</span><span class="si">%d</span><span class="s2">.%m.%Y %H:%M"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Рядок:   </span><span class="si">{</span><span class="n">booking_text</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Об'єкт:  </span><span class="si">{</span><span class="n">booking</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Тип:     </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">booking</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># 2. Форматування datetime у рядок</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dd/mm/YYYY:       </span><span class="si">{</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1">/%m/%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Тільки час:       </span><span class="si">{</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%H:%M'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Американський:    </span><span class="si">{</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%m-</span><span class="si">%d</span><span class="s1">-%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Повний:           </span><span class="si">{</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1"> %B %Y, %H:%M'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dd/mm/YYYY:       </span><span class="si">{</span><span class="n">booking</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1">/%m/%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Тільки час:       </span><span class="si">{</span><span class="n">booking</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%H:%M'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Американський:    </span><span class="si">{</span><span class="n">booking</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%m-</span><span class="si">%d</span><span class="s1">-%Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Повний:           </span><span class="si">{</span><span class="n">booking</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1"> %B %Y, %H:%M'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># 3. Повний цикл: рядок → об'єкт → +10 днів → рядок</span>
-<span class="n">input_str</span> <span class="o">=</span> <span class="s2">"2023-09-20"</span>
-<span class="n">dt_obj</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">input_str</span><span class="p">,</span> <span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">dt_obj</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Вхід: </span><span class="si">{</span><span class="n">input_str</span><span class="si">}</span><span class="s2">  →  +10 днів  →  Вихід: </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1"> %B %Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># 3. Повний цикл: дата рахунку постачальника → +10 днів → дата оплати</span>
+<span class="n">invoice_text</span> <span class="o">=</span> <span class="s2">"2024-07-20"</span>
+<span class="n">invoice_date</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">invoice_text</span><span class="p">,</span> <span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">pay_by</span> <span class="o">=</span> <span class="n">invoice_date</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Рахунок: </span><span class="si">{</span><span class="n">invoice_text</span><span class="si">}</span><span class="s2">  →  +10 днів  →  оплатити до: </span><span class="si">{</span><span class="n">pay_by</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1"> %B %Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10189,16 +10199,16 @@ str f time → str F ormat time  → об'єкт datetime → рядок
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Рядок:   '25.10.2023 14:30'
-Об'єкт:  2023-10-25 14:30:00
+<pre>Рядок:   '19.07.2024 18:30'
+Об'єкт:  2024-07-19 18:30:00
 Тип:     &lt;class 'datetime.datetime'&gt;
 
-dd/mm/YYYY:       25/10/2023
-Тільки час:       14:30
-Американський:    10-25-2023
-Повний:           25 October 2023, 14:30
+dd/mm/YYYY:       19/07/2024
+Тільки час:       18:30
+Американський:    07-19-2024
+Повний:           19 July 2024, 18:30
 
-Вхід: 2023-09-20  →  +10 днів  →  Вихід: 30 September 2023
+Рахунок: 2024-07-20  →  +10 днів  →  оплатити до: 30 July 2024
 </pre>
 </div>
 </div>
@@ -10215,24 +10225,24 @@ dd/mm/YYYY:       25/10/2023
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
 
-<span class="n">now</span> <span class="o">=</span> <span class="n">datetime</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">55</span><span class="p">)</span>
+<span class="n">receipt_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">55</span><span class="p">)</span>   <span class="c1"># час на чеку</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">now</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">receipt_time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">))</span>
 <span class="c1"># 2026-10-10</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">now</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2">.%m.%Y"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">receipt_time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2">.%m.%Y"</span><span class="p">))</span>
 <span class="c1"># 10.10.2026</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">now</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%H:%M:%S"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">receipt_time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%H:%M:%S"</span><span class="p">))</span>
 <span class="c1"># 14:30:55</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">now</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%I:%M %p"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">receipt_time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%I:%M %p"</span><span class="p">))</span>
 <span class="c1"># 02:30 PM</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">now</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%A, </span><span class="si">%d</span><span class="s2"> %B %Y"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">receipt_time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%A, </span><span class="si">%d</span><span class="s2"> %B %Y"</span><span class="p">))</span>
 <span class="c1"># Saturday, 10 October 2026</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">now</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2"> %H:%M:%S"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">receipt_time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2"> %H:%M:%S"</span><span class="p">))</span>
 <span class="c1"># 2026-10-10 14:30:55</span>
 </code></pre></div>
 </div>
@@ -10263,7 +10273,7 @@ Saturday, 10 October 2026
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Типова пастка з датами. Обидві функції нижче друкують час виклику (з мілісекундами), між викликами — пауза.</p>
+<p>Типова пастка з датами. Анна пише журнал прийнятих замовлень: обидві функції нижче друкують час виклику (з мілісекундами), між викликами — пауза.</p>
 </div>
 </div>
 </div>
@@ -10306,13 +10316,13 @@ Saturday, 10 October 2026
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">timestamp</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%H:%M:%S.</span><span class="si">%f</span><span class="s1">'</span><span class="p">)[:</span><span class="o">-</span><span class="mi">3</span><span class="p">]</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">msg</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="n">log_bad</span><span class="p">(</span><span class="s2">"Перший виклик"</span><span class="p">)</span>
+<span class="n">log_bad</span><span class="p">(</span><span class="s2">"Замовлення #1041 прийнято"</span><span class="p">)</span>
 <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
-<span class="n">log_bad</span><span class="p">(</span><span class="s2">"Другий виклик"</span><span class="p">)</span>
+<span class="n">log_bad</span><span class="p">(</span><span class="s2">"Замовлення #1042 прийнято"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
-<span class="n">log_good</span><span class="p">(</span><span class="s2">"Перший виклик"</span><span class="p">)</span>
+<span class="n">log_good</span><span class="p">(</span><span class="s2">"Замовлення #1041 прийнято"</span><span class="p">)</span>
 <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.2</span><span class="p">)</span>
-<span class="n">log_good</span><span class="p">(</span><span class="s2">"Другий виклик"</span><span class="p">)</span>
+<span class="n">log_good</span><span class="p">(</span><span class="s2">"Замовлення #1042 прийнято"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10325,17 +10335,17 @@ Saturday, 10 October 2026
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[17:35:14.992] Перший виклик
-[17:35:14.992] Другий виклик
+<pre>[13:04:36.456] Замовлення #1041 прийнято
+[13:04:36.456] Замовлення #1042 прийнято
 
-[17:35:15.092] Перший виклик
+[13:04:36.557] Замовлення #1041 прийнято
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[17:35:15.292] Другий виклик
+<pre>[13:04:36.757] Замовлення #1042 прийнято
 </pre>
 </div>
 </div>
@@ -10416,6 +10426,7 @@ Saturday, 10 October 2026
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 
 <span class="c1"># Поточна директорія та змінні середовища</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Поточна директорія: …/</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># повний шлях — os.getcwd()</span>
@@ -10423,13 +10434,22 @@ Saturday, 10 October 2026
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PATH існує: </span><span class="si">{</span><span class="s1">'PATH'</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
+<span class="c1"># Тека програми каси — створимо її в тимчасовій теці</span>
+<span class="n">cafe_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(),</span> <span class="s2">"cafe"</span><span class="p">)</span>
+<span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cafe_dir</span><span class="p">,</span> <span class="s2">"reports"</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"kasa_2024_07.txt"</span><span class="p">,</span> <span class="s2">"2024-07-19 18:30;540.00;50;2</span><span class="se">\n</span><span class="s2">2024-07-19 12:10;320.00;30;1</span><span class="se">\n</span><span class="s2">"</span><span class="p">),</span>
+                   <span class="p">(</span><span class="s2">"cafe_config.json"</span><span class="p">,</span> <span class="s1">'{"cafe": "Кафе «Смачно»", "currency": "грн"}</span><span class="se">\n</span><span class="s1">'</span><span class="p">)]:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cafe_dir</span><span class="p">,</span> <span class="n">name</span><span class="p">),</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+
 <span class="c1"># Робота з файлами</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Файли у поточній папці:"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="s1">'.'</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
-        <span class="n">size</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Файли в теці каси:"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">cafe_dir</span><span class="p">)):</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cafe_dir</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  📄 </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">size</span><span class="si">}</span><span class="s2"> байт"</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">elif</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  📁 </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">/"</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -10447,18 +10467,10 @@ Saturday, 10 October 2026
 HOME задано: True
 PATH існує: True
 
-Файли у поточній папці:
-  📄 09_pytest.ipynb: 132493 байт
-  📄 context_manager_scheme.md: 2407 байт
-  📄 05_files_json.ipynb: 71352 байт
-  📄 02_modules_summary.ipynb: 95365 байт
-  📄 context_manager_pattern.md: 4102 байт
-  📄 08_regex.ipynb: 109228 байт
-  📄 01_modules_stdlib.ipynb: 77230 байт
-  📄 07_context_managers.ipynb: 91905 байт
-  📄 03_exceptions.ipynb: 49290 байт
-  📄 06_files_json_summary.ipynb: 92424 байт
-  📄 04_exceptions_summary.ipynb: 56822 байт
+Файли в теці каси:
+  📄 cafe_config.json: 60 байт
+  📄 kasa_2024_07.txt: 58 байт
+  📁 reports/
 </pre>
 </div>
 </div>
@@ -10473,7 +10485,8 @@ PATH існує: True
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[12]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="c1"># pathlib — об'єктно-орієнтований підхід</span>
 <span class="c1"># Оператор / для з'єднання шляхів (замість os.path.join)</span>
@@ -10483,19 +10496,23 @@ PATH існує: True
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Домашня тека існує: </span><span class="si">{</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># Побудова шляху через оператор /</span>
-<span class="n">data_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'/tmp'</span><span class="p">)</span> <span class="o">/</span> <span class="s1">'my_project'</span> <span class="o">/</span> <span class="s1">'data.csv'</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Побудований шлях: </span><span class="si">{</span><span class="n">data_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Батьківська папка: </span><span class="si">{</span><span class="n">data_path</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ім'я файлу:        </span><span class="si">{</span><span class="n">data_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Розширення:        </span><span class="si">{</span><span class="n">data_path</span><span class="o">.</span><span class="n">suffix</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ім'я без розш.:    </span><span class="si">{</span><span class="n">data_path</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># Побудова шляху через оператор /: куди ляже звіт для Ірини</span>
+<span class="n">report_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'cafe'</span><span class="p">)</span> <span class="o">/</span> <span class="s1">'reports'</span> <span class="o">/</span> <span class="s1">'report_2024_07.json'</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Побудований шлях: </span><span class="si">{</span><span class="n">report_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Батьківська папка: </span><span class="si">{</span><span class="n">report_path</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ім'я файлу:        </span><span class="si">{</span><span class="n">report_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Розширення:        </span><span class="si">{</span><span class="n">report_path</span><span class="o">.</span><span class="n">suffix</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ім'я без розш.:    </span><span class="si">{</span><span class="n">report_path</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># Пошук файлів (glob)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"*.ipynb файли:"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">nb</span> <span class="ow">in</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s1">'*.ipynb'</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">nb</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># Пошук файлів (glob) у теці каси з попередньої клітинки</span>
+<span class="n">cafe</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cafe_dir</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Файли каси (kasa_*.txt):"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">kasa_file</span> <span class="ow">in</span> <span class="n">cafe</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s1">'kasa_*.txt'</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">kasa_file</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">kasa_file</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">())</span><span class="si">}</span><span class="s2"> чеки"</span><span class="p">)</span>
+
+<span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">cafe</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>                       <span class="c1"># прибираємо тимчасову теку</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Тимчасову теку прибрано: </span><span class="si">{</span><span class="ow">not</span><span class="w"> </span><span class="n">cafe</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10511,22 +10528,15 @@ PATH існує: True
 <pre>Поточна тека: 04_program
 Домашня тека існує: True
 
-Побудований шлях: /tmp/my_project/data.csv
-Батьківська папка: /tmp/my_project
-Ім'я файлу:        data.csv
-Розширення:        .csv
-Ім'я без розш.:    data
+Побудований шлях: cafe/reports/report_2024_07.json
+Батьківська папка: cafe/reports
+Ім'я файлу:        report_2024_07.json
+Розширення:        .json
+Ім'я без розш.:    report_2024_07
 
-*.ipynb файли:
-  09_pytest.ipynb
-  05_files_json.ipynb
-  02_modules_summary.ipynb
-  08_regex.ipynb
-  01_modules_stdlib.ipynb
-  07_context_managers.ipynb
-  03_exceptions.ipynb
-  06_files_json_summary.ipynb
-  04_exceptions_summary.ipynb
+Файли каси (kasa_*.txt):
+  kasa_2024_07.txt: 2 чеки
+Тимчасову теку прибрано: True
 </pre>
 </div>
 </div>
@@ -10573,16 +10583,17 @@ PATH існує: True
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"log(100,10): </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>    <span class="c1"># логарифм</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># Округлення</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ceil(4.1):   </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mf">4.1</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>       <span class="c1"># вгору</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"floor(4.9):  </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="mf">4.9</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>      <span class="c1"># вниз</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"trunc(4.9):  </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">trunc</span><span class="p">(</span><span class="mf">4.9</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>      <span class="c1"># відкинути дробову</span>
+<span class="c1"># Округлення: 13 гостей, за столик сідає 4</span>
+<span class="n">guests_per_table</span> <span class="o">=</span> <span class="mi">13</span> <span class="o">/</span> <span class="mi">4</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ceil(13/4):  </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">guests_per_table</span><span class="p">)</span><span class="si">}</span><span class="s2">  ← столиків треба (вгору)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"floor(13/4): </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">guests_per_table</span><span class="p">)</span><span class="si">}</span><span class="s2">  ← столиків заповнено повністю (вниз)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"trunc(4.9):  </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">trunc</span><span class="p">(</span><span class="mf">4.9</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>       <span class="c1"># відкинути дробову</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># ⚠️ ВАЖЛИВО: порівняння float через isclose</span>
-<span class="n">a</span> <span class="o">=</span> <span class="mf">0.1</span> <span class="o">+</span> <span class="mf">0.2</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"0.1 + 0.2 == 0.3:              </span><span class="si">{</span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.3</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>         <span class="c1"># False через float!</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"math.isclose(0.1+0.2, 0.3):   </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="mf">0.3</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># True ✓</span>
+<span class="n">total_discount</span> <span class="o">=</span> <span class="mf">0.1</span> <span class="o">+</span> <span class="mf">0.2</span>                     <span class="c1"># знижки 10 % і 20 % як частки</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"0.1 + 0.2 == 0.3:              </span><span class="si">{</span><span class="n">total_discount</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.3</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>         <span class="c1"># False через float!</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"math.isclose(0.1+0.2, 0.3):   </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">total_discount</span><span class="p">,</span><span class="w"> </span><span class="mf">0.3</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># True ✓</span>
 </code></pre></div>
 </div>
 </div>
@@ -10603,8 +10614,8 @@ sqrt(16):    4.0
 pow(2, 10):  1024.0
 log(100,10): 2.0
 
-ceil(4.1):   5
-floor(4.9):  4
+ceil(13/4):  4  ← столиків треба (вгору)
+floor(13/4): 3  ← столиків заповнено повністю (вниз)
 trunc(4.9):  4
 
 0.1 + 0.2 == 0.3:              False
@@ -10655,30 +10666,30 @@ math.isclose(0.1+0.2, 0.3):   True
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 
 <span class="c1"># Базові функції</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"randint(1, 6):    </span><span class="si">{</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>      <span class="c1"># як кубик (включно)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"randint(1, 6):    </span><span class="si">{</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>      <span class="c1"># гостей за столиком (включно)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"random():         </span><span class="si">{</span><span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>         <span class="c1"># 0.0 до 1.0</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"uniform(1.0,2.0): </span><span class="si">{</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"uniform(1.0,2.0): </span><span class="si">{</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># коефіцієнт тарифу таксі</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># Робота з колекціями</span>
-<span class="n">fruits</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'яблуко'</span><span class="p">,</span> <span class="s1">'банан'</span><span class="p">,</span> <span class="s1">'вишня'</span><span class="p">,</span> <span class="s1">'диня'</span><span class="p">,</span> <span class="s1">'ківі'</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"choice():  </span><span class="si">{</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">fruits</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>                         <span class="c1"># один елемент</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"sample(3): </span><span class="si">{</span><span class="n">random</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">fruits</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>                      <span class="c1"># 3 без повтору</span>
+<span class="n">dishes</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'борщ'</span><span class="p">,</span> <span class="s1">'вареники'</span><span class="p">,</span> <span class="s1">'сирник'</span><span class="p">,</span> <span class="s1">'деруни'</span><span class="p">,</span> <span class="s1">'узвар'</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"choice():  </span><span class="si">{</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">dishes</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>                         <span class="c1"># страва дня</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"sample(3): </span><span class="si">{</span><span class="n">random</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">dishes</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>                      <span class="c1"># дегустаційний сет без повтору</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># shuffle — перемішати на місці (нечиста!)</span>
-<span class="n">cards</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Туз'</span><span class="p">,</span> <span class="s1">'Король'</span><span class="p">,</span> <span class="s1">'Дама'</span><span class="p">,</span> <span class="s1">'Валет'</span><span class="p">,</span> <span class="s1">'10'</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"До shuffle:   </span><span class="si">{</span><span class="n">cards</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">random</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">cards</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після shuffle: </span><span class="si">{</span><span class="n">cards</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">waiters</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Тарас'</span><span class="p">,</span> <span class="s1">'Марія'</span><span class="p">,</span> <span class="s1">'Олексій'</span><span class="p">,</span> <span class="s1">'Софія'</span><span class="p">,</span> <span class="s1">'Ігор'</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"До shuffle:   </span><span class="si">{</span><span class="n">waiters</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">random</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">waiters</span><span class="p">)</span>                                               <span class="c1"># черговість змін</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після shuffle: </span><span class="si">{</span><span class="n">waiters</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># seed — відтворюваність для тестів</span>
+<span class="c1"># seed — відтворюваність для тестів: ті самі чайові щоразу</span>
 <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"seed(42) → randint: </span><span class="si">{</span><span class="p">[</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"seed(42) → чайові: </span><span class="si">{</span><span class="p">[</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"seed(42) → randint: </span><span class="si">{</span><span class="p">[</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># той самий!</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"seed(42) → чайові: </span><span class="si">{</span><span class="p">[</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># той самий!</span>
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"⚠️ Для паролів/токенів — тільки модуль 'secrets', не 'random'!"</span><span class="p">)</span>
 </code></pre></div>
@@ -10694,17 +10705,17 @@ math.isclose(0.1+0.2, 0.3):   True
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>randint(1, 6):    5
-random():         0.0140
-uniform(1.0,2.0): 1.9532
+random():         0.2438
+uniform(1.0,2.0): 1.5380
 
-choice():  вишня
-sample(3): ['диня', 'ківі', 'вишня']
+choice():  борщ
+sample(3): ['деруни', 'вареники', 'сирник']
 
-До shuffle:   ['Туз', 'Король', 'Дама', 'Валет', '10']
-Після shuffle: ['Туз', '10', 'Король', 'Дама', 'Валет']
+До shuffle:   ['Тарас', 'Марія', 'Олексій', 'Софія', 'Ігор']
+Після shuffle: ['Ігор', 'Тарас', 'Олексій', 'Марія', 'Софія']
 
-seed(42) → randint: [82, 15, 4, 95, 36]
-seed(42) → randint: [82, 15, 4, 95, 36]
+seed(42) → чайові: [82, 15, 4, 95, 36]
+seed(42) → чайові: [82, 15, 4, 95, 36]
 
 ⚠️ Для паролів/токенів — тільки модуль 'secrets', не 'random'!
 </pre>
@@ -10823,25 +10834,25 @@ seed(42) → randint: [82, 15, 4, 95, 36]
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 
-<span class="n">text</span> <span class="o">=</span> <span class="s2">"Контакти: Іван +380-97-123-4567, Марія +380-50-987-6543, email: ivan@example.com"</span>
+<span class="n">guests</span> <span class="o">=</span> <span class="s2">"Гості: Олена +380-97-123-4567, Богдан +380-50-987-6543, email: olena@example.com"</span>
 
 <span class="c1"># re.findall — знайти всі збіги</span>
-<span class="n">phones</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\+380-\d</span><span class="si">{2}</span><span class="s1">-\d</span><span class="si">{3}</span><span class="s1">-\d</span><span class="si">{4}</span><span class="s1">'</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+<span class="n">phones</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\+380-\d</span><span class="si">{2}</span><span class="s1">-\d</span><span class="si">{3}</span><span class="s1">-\d</span><span class="si">{4}</span><span class="s1">'</span><span class="p">,</span> <span class="n">guests</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Телефони: </span><span class="si">{</span><span class="n">phones</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># re.search — перший збіг (або None)</span>
-<span class="n">email_match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\w+@\w+\.\w+'</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+<span class="n">email_match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\w+@\w+\.\w+'</span><span class="p">,</span> <span class="n">guests</span><span class="p">)</span>
 <span class="k">if</span> <span class="n">email_match</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Email: </span><span class="si">{</span><span class="n">email_match</span><span class="o">.</span><span class="n">group</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># re.sub — заміна по шаблону</span>
-<span class="n">hidden</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\d'</span><span class="p">,</span> <span class="s1">'*'</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+<span class="n">hidden</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\d'</span><span class="p">,</span> <span class="s1">'*'</span><span class="p">,</span> <span class="n">guests</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Прихований: </span><span class="si">{</span><span class="n">hidden</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># Групи захоплення — витягти частини</span>
-<span class="n">log</span> <span class="o">=</span> <span class="s2">"2023-10-25 14:30:55 ERROR Connection timeout"</span>
+<span class="c1"># Групи захоплення — витягти частини рядка з журналу каси</span>
+<span class="n">log</span> <span class="o">=</span> <span class="s2">"2024-07-19 18:30:55 ERROR Каса не відповідає"</span>
 <span class="n">pattern</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">'(\d</span><span class="si">{4}</span><span class="s1">-\d</span><span class="si">{2}</span><span class="s1">-\d</span><span class="si">{2}</span><span class="s1">) (\d</span><span class="si">{2}</span><span class="s1">:\d</span><span class="si">{2}</span><span class="s1">:\d</span><span class="si">{2}</span><span class="s1">) (\w+) (.+)'</span>
 <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
 <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
@@ -10865,14 +10876,14 @@ seed(42) → randint: [82, 15, 4, 95, 36]
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Телефони: ['+380-97-123-4567', '+380-50-987-6543']
-Email: ivan@example.com
+Email: olena@example.com
 
-Прихований: Контакти: Іван +***-**-***-****, Марія +***-**-***-****, email: ivan@example.com
+Прихований: Гості: Олена +***-**-***-****, Богдан +***-**-***-****, email: olena@example.com
 
-Дата:    2023-10-25
-Час:     14:30:55
+Дата:    2024-07-19
+Час:     18:30:55
 Рівень:  ERROR
-Повідом: Connection timeout
+Повідом: Каса не відповідає
 
 ⚠️ Завжди використовуй r'' (raw string) для регулярних виразів!
    r'\d' — правильно,  '\\d' — те саме, але некрасиво
@@ -10916,42 +10927,42 @@ deque       ← двостороння черга (double-ended queue)
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span><span class="p">,</span> <span class="n">defaultdict</span><span class="p">,</span> <span class="n">deque</span>
 
-<span class="c1"># --- Counter: частотний аналіз ---</span>
-<span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'яблуко'</span><span class="p">,</span> <span class="s1">'банан'</span><span class="p">,</span> <span class="s1">'яблуко'</span><span class="p">,</span> <span class="s1">'вишня'</span><span class="p">,</span> <span class="s1">'банан'</span><span class="p">,</span> <span class="s1">'яблуко'</span><span class="p">,</span> <span class="s1">'вишня'</span><span class="p">,</span> <span class="s1">'диня'</span><span class="p">]</span>
-<span class="n">counter</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
+<span class="c1"># --- Counter: які страви замовляли найчастіше ---</span>
+<span class="n">ordered</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'борщ'</span><span class="p">,</span> <span class="s1">'вареники'</span><span class="p">,</span> <span class="s1">'борщ'</span><span class="p">,</span> <span class="s1">'кава'</span><span class="p">,</span> <span class="s1">'вареники'</span><span class="p">,</span> <span class="s1">'борщ'</span><span class="p">,</span> <span class="s1">'кава'</span><span class="p">,</span> <span class="s1">'сирник'</span><span class="p">]</span>
+<span class="n">counter</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">ordered</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Counter:"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">counter</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  most_common(3): </span><span class="si">{</span><span class="n">counter</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  'яблуко' зустрічається </span><span class="si">{</span><span class="n">counter</span><span class="p">[</span><span class="s1">'яблуко'</span><span class="p">]</span><span class="si">}</span><span class="s2"> рази"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  'борщ' замовили </span><span class="si">{</span><span class="n">counter</span><span class="p">[</span><span class="s1">'борщ'</span><span class="p">]</span><span class="si">}</span><span class="s2"> рази"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># Counter для рядків</span>
-<span class="n">letter_freq</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="s2">"Привіт Харків"</span><span class="p">)</span>
+<span class="n">letter_freq</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="s2">"вареники з вишнями"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Частота букв: </span><span class="si">{</span><span class="nb">dict</span><span class="p">(</span><span class="n">letter_freq</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># --- defaultdict: без перевірки ключа ---</span>
+<span class="c1"># --- defaultdict: чайові офіціантів без перевірки ключа ---</span>
 <span class="c1"># ❌ Звичайний dict — потребує перевірки</span>
-<span class="n">scores</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'Аня'</span><span class="p">,</span> <span class="mi">85</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Боб'</span><span class="p">,</span> <span class="mi">92</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Аня'</span><span class="p">,</span> <span class="mi">78</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Боб'</span><span class="p">,</span> <span class="mi">88</span><span class="p">)]:</span>
-    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">:</span>           <span class="c1"># ← ручна перевірка</span>
-        <span class="n">scores</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="n">scores</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">score</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dict:        </span><span class="si">{</span><span class="n">scores</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">tips</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">waiter</span><span class="p">,</span> <span class="n">tip</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'Тарас'</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Марія'</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Тарас'</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Марія'</span><span class="p">,</span> <span class="mi">40</span><span class="p">)]:</span>
+    <span class="k">if</span> <span class="n">waiter</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tips</span><span class="p">:</span>           <span class="c1"># ← ручна перевірка</span>
+        <span class="n">tips</span><span class="p">[</span><span class="n">waiter</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">tips</span><span class="p">[</span><span class="n">waiter</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tip</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dict:        </span><span class="si">{</span><span class="n">tips</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># ✅ defaultdict — автоматично створює порожній список</span>
 <span class="n">grouped</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'Аня'</span><span class="p">,</span> <span class="mi">85</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Боб'</span><span class="p">,</span> <span class="mi">92</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Аня'</span><span class="p">,</span> <span class="mi">78</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Боб'</span><span class="p">,</span> <span class="mi">88</span><span class="p">)]:</span>
-    <span class="n">grouped</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">score</span><span class="p">)</span>   <span class="c1"># ← без перевірки!</span>
+<span class="k">for</span> <span class="n">waiter</span><span class="p">,</span> <span class="n">tip</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'Тарас'</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Марія'</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Тарас'</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Марія'</span><span class="p">,</span> <span class="mi">40</span><span class="p">)]:</span>
+    <span class="n">grouped</span><span class="p">[</span><span class="n">waiter</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tip</span><span class="p">)</span>   <span class="c1"># ← без перевірки!</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"defaultdict: </span><span class="si">{</span><span class="nb">dict</span><span class="p">(</span><span class="n">grouped</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># --- deque: двостороння черга ---</span>
-<span class="n">q</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
-<span class="n">q</span><span class="o">.</span><span class="n">appendleft</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>    <span class="c1"># O(1) — ефективно!</span>
-<span class="n">q</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"deque: </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"popleft(): </span><span class="si">{</span><span class="n">q</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span><span class="si">}</span><span class="s2">, deque: </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># --- deque: черга столиків, що чекають на офіціанта ---</span>
+<span class="n">tables</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="s1">'стіл 2'</span><span class="p">,</span> <span class="s1">'стіл 5'</span><span class="p">,</span> <span class="s1">'стіл 7'</span><span class="p">])</span>
+<span class="n">tables</span><span class="o">.</span><span class="n">appendleft</span><span class="p">(</span><span class="s1">'стіл 1'</span><span class="p">)</span>    <span class="c1"># O(1) — ефективно! (постійний гість без черги)</span>
+<span class="n">tables</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'стіл 9'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"deque: </span><span class="si">{</span><span class="n">tables</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"popleft(): </span><span class="si">{</span><span class="n">tables</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span><span class="si">}</span><span class="s2">, deque: </span><span class="si">{</span><span class="n">tables</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10965,17 +10976,17 @@ deque       ← двостороння черга (double-ended queue)
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Counter:
-  Counter({'яблуко': 3, 'банан': 2, 'вишня': 2, 'диня': 1})
-  most_common(3): [('яблуко', 3), ('банан', 2), ('вишня', 2)]
-  'яблуко' зустрічається 3 рази
+  Counter({'борщ': 3, 'вареники': 2, 'кава': 2, 'сирник': 1})
+  most_common(3): [('борщ', 3), ('вареники', 2), ('кава', 2)]
+  'борщ' замовили 3 рази
 
-Частота букв: {'р': 2, 'в': 2, 'і': 2, 'П': 1, 'и': 1}
+Частота букв: {'и': 4, 'в': 2, 'н': 2, ' ': 2, 'а': 1}
 
-dict:        {'Аня': [85, 78], 'Боб': [92, 88]}
-defaultdict: {'Аня': [85, 78], 'Боб': [92, 88]}
+dict:        {'Тарас': [50, 30], 'Марія': [120, 40]}
+defaultdict: {'Тарас': [50, 30], 'Марія': [120, 40]}
 
-deque: deque([0, 1, 2, 3, 4])
-popleft(): 0, deque: deque([1, 2, 3, 4])
+deque: deque(['стіл 1', 'стіл 2', 'стіл 5', 'стіл 7', 'стіл 9'])
+popleft(): стіл 1, deque: deque(['стіл 2', 'стіл 5', 'стіл 7', 'стіл 9'])
 </pre>
 </div>
 </div>
@@ -11014,30 +11025,30 @@ itertools.dropwhile(pred, it) ← пропускати поки pred True
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 
 <span class="c1"># chain — об'єднати ітерабельні без копіювання в пам'ять</span>
-<span class="n">nums</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
-<span class="n">letters</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'a'</span><span class="p">,</span> <span class="s1">'b'</span><span class="p">,</span> <span class="s1">'c'</span><span class="p">]</span>
-<span class="n">combined</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span><span class="n">nums</span><span class="p">,</span> <span class="n">letters</span><span class="p">))</span>
+<span class="n">kitchen_orders</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1041</span><span class="p">,</span> <span class="mi">1042</span><span class="p">,</span> <span class="mi">1043</span><span class="p">]</span>
+<span class="n">bar_orders</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'кава'</span><span class="p">,</span> <span class="s1">'узвар'</span><span class="p">,</span> <span class="s1">'чай'</span><span class="p">]</span>
+<span class="n">combined</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span><span class="n">kitchen_orders</span><span class="p">,</span> <span class="n">bar_orders</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"chain:         </span><span class="si">{</span><span class="n">combined</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># islice — зріз ітератора (лінивий)</span>
-<span class="n">first_five</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">islice</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1000000</span><span class="p">),</span> <span class="mi">5</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"islice(0..1M, 5): </span><span class="si">{</span><span class="n">first_five</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># islice — зріз ітератора (лінивий): перші 5 номерів з мільйона замовлень</span>
+<span class="n">first_five</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">islice</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">1_000_000</span><span class="p">),</span> <span class="mi">5</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"islice(1000..1M, 5): </span><span class="si">{</span><span class="n">first_five</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># product — декартів добуток (всі комбінації)</span>
+<span class="c1"># product — декартів добуток (всі комбінації): позиції кави в меню</span>
 <span class="n">sizes</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'S'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="s1">'L'</span><span class="p">]</span>
-<span class="n">colors</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Червоний'</span><span class="p">,</span> <span class="s1">'Синій'</span><span class="p">]</span>
-<span class="n">products</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">(</span><span class="n">sizes</span><span class="p">,</span> <span class="n">colors</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"product: </span><span class="si">{</span><span class="n">products</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">milks</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'звичайне'</span><span class="p">,</span> <span class="s1">'вівсяне'</span><span class="p">]</span>
+<span class="n">coffee_menu</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">(</span><span class="n">sizes</span><span class="p">,</span> <span class="n">milks</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"product: </span><span class="si">{</span><span class="n">coffee_menu</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># combinations — без повторів</span>
-<span class="n">items</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">,</span> <span class="s1">'C'</span><span class="p">,</span> <span class="s1">'D'</span><span class="p">]</span>
-<span class="n">combos</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">combinations</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="c1"># combinations — без повторів: два десерти з чотирьох для сету</span>
+<span class="n">desserts</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'сирник'</span><span class="p">,</span> <span class="s1">'штрудель'</span><span class="p">,</span> <span class="s1">'пляцок'</span><span class="p">,</span> <span class="s1">'еклер'</span><span class="p">]</span>
+<span class="n">combos</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">combinations</span><span class="p">(</span><span class="n">desserts</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"combinations(2): </span><span class="si">{</span><span class="n">combos</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># takewhile / dropwhile</span>
-<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
-<span class="n">took</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">takewhile</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="n">data</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"takewhile(парні): </span><span class="si">{</span><span class="n">took</span><span class="si">}</span><span class="s2">  ← зупиняється на першому непарному"</span><span class="p">)</span>
+<span class="c1"># takewhile / dropwhile: чеки вечора до першого банкету</span>
+<span class="n">bills</span> <span class="o">=</span> <span class="p">[</span><span class="mi">320</span><span class="p">,</span> <span class="mi">540</span><span class="p">,</span> <span class="mi">760</span><span class="p">,</span> <span class="mi">4500</span><span class="p">,</span> <span class="mi">610</span><span class="p">,</span> <span class="mi">980</span><span class="p">]</span>
+<span class="n">took</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">takewhile</span><span class="p">(</span><span class="k">lambda</span> <span class="n">bill</span><span class="p">:</span> <span class="n">bill</span> <span class="o">&lt;</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">bills</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"takewhile(&lt; 1000): </span><span class="si">{</span><span class="n">took</span><span class="si">}</span><span class="s2">  ← зупиняється на першому великому чеку"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11050,11 +11061,11 @@ itertools.dropwhile(pred, it) ← пропускати поки pred True
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>chain:         [1, 2, 3, 'a', 'b', 'c']
-islice(0..1M, 5): [0, 1, 2, 3, 4]
-product: [('S', 'Червоний'), ('S', 'Синій'), ('M', 'Червоний'), ('M', 'Синій'), ('L', 'Червоний'), ('L', 'Синій')]
-combinations(2): [('A', 'B'), ('A', 'C'), ('A', 'D'), ('B', 'C'), ('B', 'D'), ('C', 'D')]
-takewhile(парні): [2, 4, 6]  ← зупиняється на першому непарному
+<pre>chain:         [1041, 1042, 1043, 'кава', 'узвар', 'чай']
+islice(1000..1M, 5): [1000, 1001, 1002, 1003, 1004]
+product: [('S', 'звичайне'), ('S', 'вівсяне'), ('M', 'звичайне'), ('M', 'вівсяне'), ('L', 'звичайне'), ('L', 'вівсяне')]
+combinations(2): [('сирник', 'штрудель'), ('сирник', 'пляцок'), ('сирник', 'еклер'), ('штрудель', 'пляцок'), ('штрудель', 'еклер'), ('пляцок', 'еклер')]
+takewhile(&lt; 1000): [320, 540, 760]  ← зупиняється на першому великому чеку
 </pre>
 </div>
 </div>
@@ -11074,11 +11085,11 @@ takewhile(парні): [2, 4, 6]  ← зупиняється на першому
              LRU = Least Recently Used
 
 partial     ← Часткове застосування: фіксує деякі аргументи
-             square = partial(power, exponent=2)
-             cube   = partial(power, exponent=3)
+             happy_hour = partial(with_discount, discount=0.2)
+             staff_meal = partial(with_discount, discount=0.5)
 
 reduce      ← Редьюсер для довільних операцій
-             reduce(operator.mul, [1,2,3,4,5]) → 120
+             reduce(operator.add, [540, 320, 980]) → 1840
 </code></pre>
 </div>
 </div>
@@ -11096,6 +11107,7 @@ reduce      ← Редьюсер для довільних операцій
 <span class="kn">import</span><span class="w"> </span><span class="nn">operator</span>
 
 <span class="c1"># --- lru_cache: мемоізація (кешування результатів) ---</span>
+<span class="c1"># Класичний приклад Максима: числа Фібоначчі</span>
 <span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">fib</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Числа Фібоначчі з кешуванням."""</span>
@@ -11112,28 +11124,28 @@ reduce      ← Редьюсер для довільних операцій
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># --- partial: часткове застосування аргументів ---</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">power</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">exponent</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">base</span> <span class="o">**</span> <span class="n">exponent</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">with_discount</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">discount</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">price</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">discount</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
 
-<span class="n">square</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">power</span><span class="p">,</span> <span class="n">exponent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>   <span class="c1"># фіксуємо exponent=2</span>
-<span class="n">cube</span>   <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">power</span><span class="p">,</span> <span class="n">exponent</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>   <span class="c1"># фіксуємо exponent=3</span>
+<span class="n">happy_hour</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">with_discount</span><span class="p">,</span> <span class="n">discount</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>   <span class="c1"># фіксуємо discount=0.2</span>
+<span class="n">staff_meal</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">with_discount</span><span class="p">,</span> <span class="n">discount</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>   <span class="c1"># фіксуємо discount=0.5</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"square(5) = </span><span class="si">{</span><span class="n">square</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cube(3)   = </span><span class="si">{</span><span class="n">cube</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"happy_hour(55) = </span><span class="si">{</span><span class="n">happy_hour</span><span class="p">(</span><span class="mi">55</span><span class="p">)</span><span class="si">}</span><span class="s2">   ← кава в щасливу годину"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"staff_meal(95) = </span><span class="si">{</span><span class="n">staff_meal</span><span class="p">(</span><span class="mi">95</span><span class="p">)</span><span class="si">}</span><span class="s2">   ← борщ для персоналу"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># Практичний partial: налаштований print</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
 <span class="n">print_error</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="nb">print</span><span class="p">,</span> <span class="s2">"❌ ПОМИЛКА:"</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s1">' '</span><span class="p">)</span>
 <span class="n">print_ok</span>    <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="nb">print</span><span class="p">,</span> <span class="s2">"✅ ОК:"</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s1">' '</span><span class="p">)</span>
-<span class="n">print_error</span><span class="p">(</span><span class="s2">"Файл не знайдено"</span><span class="p">)</span>
-<span class="n">print_ok</span><span class="p">(</span><span class="s2">"Дані завантажено"</span><span class="p">)</span>
+<span class="n">print_error</span><span class="p">(</span><span class="s2">"Файл kasa_2024_08.txt не знайдено"</span><span class="p">)</span>
+<span class="n">print_ok</span><span class="p">(</span><span class="s2">"Чеки за липень завантажено"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># --- reduce: згортка (редьюсер для довільних операцій) ---</span>
-<span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
-<span class="n">product</span> <span class="o">=</span> <span class="n">reduce</span><span class="p">(</span><span class="n">operator</span><span class="o">.</span><span class="n">mul</span><span class="p">,</span> <span class="n">numbers</span><span class="p">)</span>    <span class="c1"># 1*2*3*4*5</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"reduce(mul, [1..5]) = </span><span class="si">{</span><span class="n">product</span><span class="si">}</span><span class="s2">  (= 5!)"</span><span class="p">)</span>
+<span class="n">evening_bills</span> <span class="o">=</span> <span class="p">[</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">980</span><span class="p">]</span>
+<span class="n">revenue</span> <span class="o">=</span> <span class="n">reduce</span><span class="p">(</span><span class="n">operator</span><span class="o">.</span><span class="n">add</span><span class="p">,</span> <span class="n">evening_bills</span><span class="p">)</span>    <span class="c1"># 540 + 320 + 980</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"reduce(add, </span><span class="si">{</span><span class="n">evening_bills</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">revenue</span><span class="si">}</span><span class="s2">  (= sum)"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11149,13 +11161,13 @@ reduce      ← Редьюсер для довільних операцій
 <pre>fib(35) = 9227465  (за 0.0000 сек)
 Кеш: CacheInfo(hits=33, misses=36, maxsize=None, currsize=36)
 
-square(5) = 25
-cube(3)   = 27
+happy_hour(55) = 44.0   ← кава в щасливу годину
+staff_meal(95) = 47.5   ← борщ для персоналу
 
-❌ ПОМИЛКА: Файл не знайдено
-✅ ОК: Дані завантажено
+❌ ПОМИЛКА: Файл kasa_2024_08.txt не знайдено
+✅ ОК: Чеки за липень завантажено
 
-reduce(mul, [1..5]) = 120  (= 5!)
+reduce(add, [540, 320, 980]) = 1840  (= sum)
 </pre>
 </div>
 </div>
@@ -11231,16 +11243,16 @@ reduce(mul, [1..5]) = 120  (= 5!)
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
-<span class="c1"># Python dict → JSON рядок</span>
-<span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'Іван'</span><span class="p">,</span>
-    <span class="s1">'age'</span><span class="p">:</span> <span class="mi">28</span><span class="p">,</span>
-    <span class="s1">'skills'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'Python'</span><span class="p">,</span> <span class="s1">'SQL'</span><span class="p">],</span>
-    <span class="s1">'active'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="s1">'score'</span><span class="p">:</span> <span class="mf">9.5</span>
+<span class="c1"># Python dict → JSON рядок: замовлення на доставку</span>
+<span class="n">order</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">'order_id'</span><span class="p">:</span> <span class="mi">1042</span><span class="p">,</span>
+    <span class="s1">'guest'</span><span class="p">:</span> <span class="s1">'Олена'</span><span class="p">,</span>
+    <span class="s1">'dishes'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'борщ'</span><span class="p">,</span> <span class="s1">'вареники'</span><span class="p">],</span>
+    <span class="s1">'paid'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="s1">'total'</span><span class="p">:</span> <span class="mf">285.5</span>
 <span class="p">}</span>
 
-<span class="n">json_str</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">json_str</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"json.dumps() → рядок:"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">json_str</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
@@ -11248,25 +11260,25 @@ reduce(mul, [1..5]) = 120  (= 5!)
 <span class="c1"># JSON рядок → Python dict</span>
 <span class="n">parsed</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">json_str</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"json.loads() → dict: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">parsed</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  name: </span><span class="si">{</span><span class="n">parsed</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">, skills: </span><span class="si">{</span><span class="n">parsed</span><span class="p">[</span><span class="s1">'skills'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  guest: </span><span class="si">{</span><span class="n">parsed</span><span class="p">[</span><span class="s1">'guest'</span><span class="p">]</span><span class="si">}</span><span class="s2">, dishes: </span><span class="si">{</span><span class="n">parsed</span><span class="p">[</span><span class="s1">'dishes'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># Збереження у файл та читання</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
 <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">NamedTemporaryFile</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s1">'w'</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s1">'.json'</span><span class="p">,</span> <span class="n">delete</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
     <span class="n">fname</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">loaded</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Збережено та прочитано: </span><span class="si">{</span><span class="n">loaded</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">loaded</span><span class="p">[</span><span class="s1">'age'</span><span class="p">]</span><span class="si">}</span><span class="s2"> р."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Збережено та прочитано: замовлення #</span><span class="si">{</span><span class="n">loaded</span><span class="p">[</span><span class="s1">'order_id'</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">loaded</span><span class="p">[</span><span class="s1">'total'</span><span class="p">]</span><span class="si">}</span><span class="s2"> грн"</span><span class="p">)</span>
 <span class="n">os</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">fname</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># ⚠️ datetime не серіалізується напряму!</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s1">'time'</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()})</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s1">'order_id'</span><span class="p">:</span> <span class="mi">1042</span><span class="p">,</span> <span class="s1">'time'</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()})</span>
 <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"⚠️ TypeError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"   Рішення: перетворити в рядок: datetime.now().isoformat()"</span><span class="p">)</span>
@@ -11284,20 +11296,20 @@ reduce(mul, [1..5]) = 120  (= 5!)
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>json.dumps() → рядок:
 {
-  "name": "Іван",
-  "age": 28,
-  "skills": [
-    "Python",
-    "SQL"
+  "order_id": 1042,
+  "guest": "Олена",
+  "dishes": [
+    "борщ",
+    "вареники"
   ],
-  "active": true,
-  "score": 9.5
+  "paid": true,
+  "total": 285.5
 }
 
 json.loads() → dict: &lt;class 'dict'&gt;
-  name: Іван, skills: ['Python', 'SQL']
+  guest: Олена, dishes: ['борщ', 'вареники']
 
-Збережено та прочитано: Іван, 28 р.
+Збережено та прочитано: замовлення #1042, 285.5 грн
 
 ⚠️ TypeError: Object of type datetime is not JSON serializable
    Рішення: перетворити в рядок: datetime.now().isoformat()
@@ -11338,9 +11350,9 @@ json.loads() → dict: &lt;class 'dict'&gt;
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">timeit</span>
 
-<span class="c1"># Порівняємо list comprehension і map</span>
-<span class="n">code1</span> <span class="o">=</span> <span class="s2">"[x**2 for x in range(100)]"</span>
-<span class="n">code2</span> <span class="o">=</span> <span class="s2">"list(map(lambda x: x**2, range(100)))"</span>
+<span class="c1"># Порівняємо list comprehension і map: чайові 10 % для 100 чеків</span>
+<span class="n">code1</span> <span class="o">=</span> <span class="s2">"[round(bill * 0.1) for bill in range(100)]"</span>
+<span class="n">code2</span> <span class="o">=</span> <span class="s2">"list(map(lambda bill: round(bill * 0.1), range(100)))"</span>
 
 <span class="n">t1</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span><span class="n">code1</span><span class="p">,</span> <span class="n">number</span><span class="o">=</span><span class="mi">50_000</span><span class="p">)</span>
 <span class="n">t2</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span><span class="n">code2</span><span class="p">,</span> <span class="n">number</span><span class="o">=</span><span class="mi">50_000</span><span class="p">)</span>
@@ -11350,8 +11362,8 @@ json.loads() → dict: &lt;class 'dict'&gt;
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Переможець: </span><span class="si">{</span><span class="s1">'List comprehension'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">t1</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">t2</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'map'</span><span class="si">}</span><span class="s2"> швидший у </span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">t1</span><span class="p">,</span><span class="n">t2</span><span class="p">)</span><span class="o">/</span><span class="nb">min</span><span class="p">(</span><span class="n">t1</span><span class="p">,</span><span class="n">t2</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">x"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># Порівняємо конкатенацію рядків</span>
-<span class="n">code3</span> <span class="o">=</span> <span class="s2">"result = ''; [result := result + str(i) for i in range(100)]"</span>
+<span class="c1"># Порівняємо конкатенацію рядків: номери чеків в один рядок</span>
+<span class="n">code3</span> <span class="o">=</span> <span class="s2">"receipt = ''; [receipt := receipt + str(i) for i in range(100)]"</span>
 <span class="n">code4</span> <span class="o">=</span> <span class="s2">"''.join(str(i) for i in range(100))"</span>
 
 <span class="n">t3</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span><span class="n">code3</span><span class="p">,</span> <span class="n">number</span><span class="o">=</span><span class="mi">10_000</span><span class="p">)</span>
@@ -11374,13 +11386,13 @@ json.loads() → dict: &lt;class 'dict'&gt;
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>List comprehension: 0.1047 сек
-map(lambda):        0.1856 сек
-Переможець: List comprehension швидший у 1.8x
+<pre>List comprehension: 0.2436 сек
+map(lambda):        0.4094 сек
+Переможець: List comprehension швидший у 1.7x
 
-Конкатенація +:     0.0564 сек
-join():             0.0489 сек
-join() швидший у 1.2x разів
+Конкатенація +:     0.0738 сек
+join():             0.0573 сек
+join() швидший у 1.3x разів
 
 Запуск з командного рядка:
   python -m timeit "''.join(str(i) for i in range(100))"
@@ -11405,10 +11417,10 @@ join() швидший у 1.2x разів
 <p>Підказки типів (type hints) — анотації, що документують які типи
 очікує і повертає функція. <strong>Python їх повністю ігнорує при виконанні</strong> —
 це лише документація для людей та IDE (PyCharm, VS Code).</p>
-<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">age</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>  <span class="err">←</span> <span class="nb">type</span> <span class="n">hints</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">age</span><span class="si">}</span><span class="s2">"</span>             <span class="err">←</span> <span class="n">Python</span> <span class="n">не</span> <span class="n">перевіряє</span><span class="err">!</span>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">greet_guest</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">table</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>  <span class="err">←</span> <span class="nb">type</span> <span class="n">hints</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, столик </span><span class="si">{</span><span class="n">table</span><span class="si">}</span><span class="s2">"</span>            <span class="err">←</span> <span class="n">Python</span> <span class="n">не</span> <span class="n">перевіряє</span><span class="err">!</span>
 
-<span class="n">greet</span><span class="p">(</span><span class="mi">123</span><span class="p">,</span> <span class="s2">"abc"</span><span class="p">)</span>   <span class="c1"># Не помилка! Python дозволяє.</span>
+<span class="n">greet_guest</span><span class="p">(</span><span class="mi">123</span><span class="p">,</span> <span class="s2">"abc"</span><span class="p">)</span>   <span class="c1"># Не помилка! Python дозволяє.</span>
 <span class="c1"># Але IDE підсвітить як помилку — це і є ціль type hints.</span>
 </pre></div>
 </div>
@@ -11425,21 +11437,21 @@ join() швидший у 1.2x разів
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">statistics</span>
 
-<span class="n">grades</span> <span class="o">=</span> <span class="p">[</span><span class="mi">85</span><span class="p">,</span> <span class="mi">92</span><span class="p">,</span> <span class="mi">78</span><span class="p">,</span> <span class="mi">95</span><span class="p">,</span> <span class="mi">88</span><span class="p">,</span> <span class="mi">72</span><span class="p">,</span> <span class="mi">91</span><span class="p">,</span> <span class="mi">83</span><span class="p">,</span> <span class="mi">79</span><span class="p">,</span> <span class="mi">96</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Оцінки: </span><span class="si">{</span><span class="n">grades</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">bills</span> <span class="o">=</span> <span class="p">[</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">760</span><span class="p">,</span> <span class="mi">980</span><span class="p">,</span> <span class="mi">450</span><span class="p">,</span> <span class="mi">610</span><span class="p">,</span> <span class="mi">540</span><span class="p">,</span> <span class="mi">830</span><span class="p">,</span> <span class="mi">720</span><span class="p">,</span> <span class="mi">390</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Чеки вечора: </span><span class="si">{</span><span class="n">bills</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mean():   </span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">grades</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>      <span class="c1"># середнє</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"median(): </span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">grades</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>    <span class="c1"># медіана</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mode():   </span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="n">grades</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>          <span class="c1"># мода</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"stdev():  </span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">stdev</span><span class="p">(</span><span class="n">grades</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>     <span class="c1"># стандартне відхилення</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"variance:</span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">variance</span><span class="p">(</span><span class="n">grades</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># дисперсія</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mean():   </span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">bills</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>      <span class="c1"># середнє</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"median(): </span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">bills</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>    <span class="c1"># медіана</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mode():   </span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="n">bills</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>          <span class="c1"># мода</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"stdev():  </span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">stdev</span><span class="p">(</span><span class="n">bills</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>     <span class="c1"># стандартне відхилення</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"variance:</span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">variance</span><span class="p">(</span><span class="n">bills</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># дисперсія</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># ⚠️ Медіана vs Середнє при викидах</span>
-<span class="n">salaries</span> <span class="o">=</span> <span class="p">[</span><span class="mi">30000</span><span class="p">,</span> <span class="mi">32000</span><span class="p">,</span> <span class="mi">29000</span><span class="p">,</span> <span class="mi">31000</span><span class="p">,</span> <span class="mi">500000</span><span class="p">]</span>   <span class="c1"># 500k — директор</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Зарплати: </span><span class="si">{</span><span class="n">salaries</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mean:   </span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">salaries</span><span class="p">)</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">  ← спотворено викидом"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"median: </span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">salaries</span><span class="p">)</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">  ← реальніша картина"</span><span class="p">)</span>
+<span class="n">saturday</span> <span class="o">=</span> <span class="p">[</span><span class="mi">320</span><span class="p">,</span> <span class="mi">540</span><span class="p">,</span> <span class="mi">450</span><span class="p">,</span> <span class="mi">610</span><span class="p">,</span> <span class="mi">12000</span><span class="p">]</span>   <span class="c1"># 12 000 — банкет</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Чеки суботи: </span><span class="si">{</span><span class="n">saturday</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mean:   </span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">saturday</span><span class="p">)</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">  ← спотворено викидом"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"median: </span><span class="si">{</span><span class="n">statistics</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">saturday</span><span class="p">)</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">  ← реальніша картина"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11452,17 +11464,17 @@ join() швидший у 1.2x разів
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Оцінки: [85, 92, 78, 95, 88, 72, 91, 83, 79, 96]
+<pre>Чеки вечора: [540, 320, 760, 980, 450, 610, 540, 830, 720, 390]
 
-mean():   85.9
-median(): 86.5
-mode():   85
-stdev():  7.92
-variance:62.77
+mean():   614.0
+median(): 575.0
+mode():   540
+stdev():  207.54
+variance:43071.11
 
-Зарплати: [30000, 32000, 29000, 31000, 500000]
-mean:   124,400  ← спотворено викидом
-median: 31,000  ← реальніша картина
+Чеки суботи: [320, 540, 450, 610, 12000]
+mean:   2,784  ← спотворено викидом
+median: 540  ← реальніша картина
 </pre>
 </div>
 </div>
@@ -11482,29 +11494,29 @@ median: 31,000  ← реальніша картина
 <span class="c1"># Підказки типів — тільки для розробника та IDE</span>
 <span class="c1"># Python їх ІГНОРУЄ при виконанні!</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">process_scores</span><span class="p">(</span><span class="n">scores</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Аналізує список оцінок, повертає статистику."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">summarize_bills</span><span class="p">(</span><span class="n">bills</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Аналізує чеки вечора, повертає статистику."""</span>
     <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">"mean"</span><span class="p">:</span>   <span class="nb">sum</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">scores</span><span class="p">),</span>
-        <span class="s2">"max"</span><span class="p">:</span>    <span class="nb">float</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">scores</span><span class="p">)),</span>
-        <span class="s2">"min"</span><span class="p">:</span>    <span class="nb">float</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">scores</span><span class="p">)),</span>
+        <span class="s2">"mean"</span><span class="p">:</span>   <span class="nb">sum</span><span class="p">(</span><span class="n">bills</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">bills</span><span class="p">),</span>
+        <span class="s2">"max"</span><span class="p">:</span>    <span class="nb">float</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">bills</span><span class="p">)),</span>
+        <span class="s2">"min"</span><span class="p">:</span>    <span class="nb">float</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">bills</span><span class="p">)),</span>
     <span class="p">}</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">age</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">greet_guest</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">table</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Optional[int] = int або None."""</span>
-    <span class="k">if</span> <span class="n">age</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Привіт, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">! Тобі </span><span class="si">{</span><span class="n">age</span><span class="si">}</span><span class="s2"> років."</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"Привіт, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">!"</span>
+    <span class="k">if</span> <span class="n">table</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Вітаємо, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">! Ваш столик — </span><span class="si">{</span><span class="n">table</span><span class="si">}</span><span class="s2">."</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"Вітаємо, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">!"</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">parse_value</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Union[str, int] = або рядок, або ціле число."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_guests</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Union[str, int] = або рядок з каси, або ціле число."""</span>
     <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">process_scores</span><span class="p">([</span><span class="mi">85</span><span class="p">,</span> <span class="mi">92</span><span class="p">,</span> <span class="mi">78</span><span class="p">,</span> <span class="mi">95</span><span class="p">,</span> <span class="mi">88</span><span class="p">]))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">greet</span><span class="p">(</span><span class="s2">"Іван"</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">greet</span><span class="p">(</span><span class="s2">"Марія"</span><span class="p">,</span> <span class="mi">25</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">parse_value</span><span class="p">(</span><span class="s2">"42"</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">parse_value</span><span class="p">(</span><span class="mi">42</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">summarize_bills</span><span class="p">([</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">760</span><span class="p">,</span> <span class="mi">980</span><span class="p">,</span> <span class="mi">450</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">greet_guest</span><span class="p">(</span><span class="s2">"Богдан"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">greet_guest</span><span class="p">(</span><span class="s2">"Марта"</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">parse_guests</span><span class="p">(</span><span class="s2">"4"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">parse_guests</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Підказки типів НЕ впливають на виконання — це лише документація для людей та IDE"</span><span class="p">)</span>
 </code></pre></div>
@@ -11519,11 +11531,11 @@ median: 31,000  ← реальніша картина
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>{'mean': 87.6, 'max': 95.0, 'min': 78.0}
-Привіт, Іван!
-Привіт, Марія! Тобі 25 років.
-42
-42
+<pre>{'mean': 610.0, 'max': 980.0, 'min': 320.0}
+Вітаємо, Богдан!
+Вітаємо, Марта! Ваш столик — 5.
+4
+4
 
 Підказки типів НЕ впливають на виконання — це лише документація для людей та IDE
 </pre>
@@ -11654,6 +11666,7 @@ median: 31,000  ← реальніша картина
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_17">Приклад: наївна і швидка перевірка простоти<a class="anchor-link headerlink" href="#_17">¶</a></h3>
+<p>Максим дає Анні коротку вправу на <code>timeit</code>, де різниця між двома алгоритмами видна одразу, — класичну перевірку простоти. Даних кафе тут немає навмисно: важливо побачити, як одна зміна межі циклу міняє час.</p>
 <p>Число <code>n</code> складене, якщо має дільник. <strong>Наївно</strong> — перебрати всі дільники від 2 до <code>n - 1</code>. <strong>Швидше</strong> — лише до <code>√n</code>: якщо <code>n = a · b</code> і обидва множники більші за <code>√n</code>, їхній добуток був би більшим за <code>n</code>. Порівняємо обидва способи через <code>timeit</code> на простому числі <code>10_007</code>, де перебір не обривається рано.</p>
 <p>🤔 <strong>Як думаєш:</strong> у скільки разів швидша версія «до √n» обжене наївну на числі <code>10_007</code>?</p>
 <ul>
@@ -11719,9 +11732,15 @@ median: 31,000  ← реальніша картина
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Обидві функції дають однаковий результат: [2, 3, 17, 97, 10007, 1000003]
-Наївний:       0.0426 сек
-Оптимізований: 0.0003 сек
-Прискорення:   153x
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Наївний:       0.0418 сек
+Оптимізований: 0.0002 сек
+Прискорення:   170x
 </pre>
 </div>
 </div>
@@ -11735,7 +11754,7 @@ median: 31,000  ← реальніша картина
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Перевір себе</summary>
-<p>У сотні разів: 200 перевірок числа <code>10_007</code> наївно забрали 0,0426 с, а до √n — 0,0003 с, прискорення <strong>153x</strong>. Один рядок — <code>range(2, math.isqrt(n) + 1)</code> замість <code>range(2, n)</code>.</p>
+<p>У сотні разів: 200 перевірок числа <code>10_007</code> наївно забрали 0,0418 с, а до √n — 0,0002 с, прискорення <strong>170x</strong>. Один рядок — <code>range(2, math.isqrt(n) + 1)</code> замість <code>range(2, n)</code>.</p>
 </details>
 <p>Обидві функції погоджуються на всіх числах, але для <code>10_007</code> наївна робить ~10 000 ділень, а швидка — ~100, тож швидка версія виграє в сотні разів. <code>globals=globals()</code> дає <code>timeit</code> доступ до функцій ноутбука; точні секунди залежать від комп'ютера.</p>
 </div>
@@ -11748,7 +11767,7 @@ median: 31,000  ← реальніша картина
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="filter-chain-counter">Приклад: частота літер через <code>filter</code>, <code>chain</code> і <code>Counter</code><a class="anchor-link headerlink" href="#filter-chain-counter">¶</a></h3>
-<p>Пайплайн з трьох кроків: залишити слова довші за 4 символи, з'єднати їхні літери в один потік через <code>itertools.chain</code>, порахувати літери через <code>Counter</code>. Жоден крок не будує проміжних списків, крім того, що ми самі попросимо надрукувати.</p>
+<p>Ірина замовляє вивіску з назвами страв і питає, яких літер знадобиться найбільше. Пайплайн з трьох кроків: залишити назви довші за 4 символи, з'єднати їхні літери в один потік через <code>itertools.chain</code>, порахувати літери через <code>Counter</code>. Жоден крок не будує проміжних списків, крім того, що ми самі попросимо надрукувати.</p>
 </div>
 </div>
 </div>
@@ -11764,13 +11783,13 @@ median: 31,000  ← реальніша картина
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
 
-<span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'if'</span><span class="p">,</span> <span class="s1">'python'</span><span class="p">,</span> <span class="s1">'or'</span><span class="p">,</span> <span class="s1">'programming'</span><span class="p">,</span> <span class="s1">'функція'</span><span class="p">,</span> <span class="s1">'and'</span><span class="p">,</span> <span class="s1">'модуль'</span><span class="p">,</span> <span class="s1">'бібліотека'</span><span class="p">,</span> <span class="s1">'for'</span><span class="p">]</span>
+<span class="n">menu</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'чай'</span><span class="p">,</span> <span class="s1">'борщ'</span><span class="p">,</span> <span class="s1">'кава'</span><span class="p">,</span> <span class="s1">'вареники'</span><span class="p">,</span> <span class="s1">'сирник'</span><span class="p">,</span> <span class="s1">'деруни'</span><span class="p">,</span> <span class="s1">'узвар'</span><span class="p">,</span> <span class="s1">'пляцок'</span><span class="p">]</span>
 
-<span class="n">long_words</span> <span class="o">=</span> <span class="p">[</span><span class="n">word</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">]</span>
-<span class="n">all_chars</span> <span class="o">=</span> <span class="n">itertools</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span><span class="o">*</span><span class="n">long_words</span><span class="p">)</span>                 <span class="c1"># ітератор по літерах усіх слів</span>
+<span class="n">long_names</span> <span class="o">=</span> <span class="p">[</span><span class="n">dish</span> <span class="k">for</span> <span class="n">dish</span> <span class="ow">in</span> <span class="n">menu</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">dish</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">]</span>
+<span class="n">all_chars</span> <span class="o">=</span> <span class="n">itertools</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span><span class="o">*</span><span class="n">long_names</span><span class="p">)</span>                 <span class="c1"># ітератор по літерах усіх назв</span>
 <span class="n">letter_counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">ch</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">all_chars</span> <span class="k">if</span> <span class="n">ch</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Слова &gt; 4 літери: </span><span class="si">{</span><span class="n">long_words</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Назви &gt; 4 літер: </span><span class="si">{</span><span class="n">long_names</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Топ-5 букв: </span><span class="si">{</span><span class="n">letter_counts</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -11784,8 +11803,8 @@ median: 31,000  ← реальніша картина
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Слова &gt; 4 літери: ['python', 'programming', 'функція', 'модуль', 'бібліотека']
-Топ-5 букв: [('і', 3), ('p', 2), ('o', 2), ('n', 2), ('r', 2)]
+<pre>Назви &gt; 4 літер: ['вареники', 'сирник', 'деруни', 'узвар', 'пляцок']
+Топ-5 букв: [('и', 5), ('р', 4), ('н', 3), ('к', 3), ('в', 2)]
 </pre>
 </div>
 </div>
@@ -11797,7 +11816,7 @@ median: 31,000  ← реальніша картина
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>chain(*long_words)</code> віддає літери слово за словом, а <code>Counter</code> споживає цей потік і рахує. При однаковій частоті <code>most_common</code> зберігає порядок першої появи літери.</p>
+<p><code>chain(*long_names)</code> віддає літери назва за назвою, а <code>Counter</code> споживає цей потік і рахує. При однаковій частоті <code>most_common</code> зберігає порядок першої появи літери.</p>
 </div>
 </div>
 </div>

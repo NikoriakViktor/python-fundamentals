@@ -9374,8 +9374,8 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Перевіримо обидва твердження на годиннику.</p>
-<p>🤔 <strong>Як думаєш:</strong> список зросте в 100 разів — з 1 000 до 100 000 елементів. Що станеться з часом <code>lst[n // 2]</code> і <code>lst.insert(0, x)</code>?</p>
+<p>Перевіримо обидва твердження на годиннику. Анна бере чергу дзвінків <code>calls</code> — номери дзвінків у порядку надходження — і міряє дві операції: подивитися дзвінок у середині черги й поставити терміновий дзвінок на самий початок.</p>
+<p>🤔 <strong>Як думаєш:</strong> черга зросте в 100 разів — з 1 000 до 100 000 дзвінків. Що станеться з часом <code>calls[n // 2]</code> і <code>calls.insert(0, x)</code>?</p>
 <ul>
 <li><strong>а)</strong> обидва стануть приблизно в 100 разів повільнішими;</li>
 <li><strong>б)</strong> доступ за індексом майже не зміниться, вставка на початок сповільниться приблизно в 100 разів;</li>
@@ -9396,23 +9396,23 @@
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">timeit</span>
 
-<span class="c1"># Демонстрація O(1) random access vs O(n) insert at beginning</span>
+<span class="c1"># Черга дзвінків як list: взяти дзвінок з середини — O(1), вставити на початок — O(n)</span>
 
 <span class="n">sizes</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1_000</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">,</span> <span class="mi">100_000</span><span class="p">]</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Розмір'</span><span class="si">:</span><span class="s2">&gt;10</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'list[i] (мкс)'</span><span class="si">:</span><span class="s2">&gt;15</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'insert(0,x) (мкс)'</span><span class="si">:</span><span class="s2">&gt;20</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Дзвінків'</span><span class="si">:</span><span class="s2">&gt;10</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'calls[i] (мкс)'</span><span class="si">:</span><span class="s2">&gt;15</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'insert(0,x) (мкс)'</span><span class="si">:</span><span class="s2">&gt;20</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">55</span><span class="p">)</span>
 
 <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">sizes</span><span class="p">:</span>
     <span class="n">t_access</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span>
-        <span class="n">stmt</span><span class="o">=</span><span class="s1">'lst[n // 2]'</span><span class="p">,</span>
-        <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'lst = list(range(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">)); n = </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
+        <span class="n">stmt</span><span class="o">=</span><span class="s1">'calls[n // 2]'</span><span class="p">,</span>
+        <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'calls = list(range(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">)); n = </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
         <span class="n">number</span><span class="o">=</span><span class="mi">10_000</span>
     <span class="p">)</span> <span class="o">/</span> <span class="mi">10_000</span> <span class="o">*</span> <span class="mf">1e6</span>  <span class="c1"># мікросекунди</span>
 
     <span class="n">t_insert</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span>
-        <span class="n">stmt</span><span class="o">=</span><span class="s1">'lst.insert(0, -1); lst.pop(0)'</span><span class="p">,</span>  <span class="c1"># вставка + відновлення</span>
-        <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'lst = list(range(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">))'</span><span class="p">,</span>
+        <span class="n">stmt</span><span class="o">=</span><span class="s1">'calls.insert(0, -1); calls.pop(0)'</span><span class="p">,</span>  <span class="c1"># термінова вставка на початок + відновлення</span>
+        <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'calls = list(range(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">))'</span><span class="p">,</span>
         <span class="n">number</span><span class="o">=</span><span class="mi">1_000</span>
     <span class="p">)</span> <span class="o">/</span> <span class="mi">1_000</span> <span class="o">*</span> <span class="mf">1e6</span>
 
@@ -9420,8 +9420,8 @@
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Висновок:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"  list[i]      → O(1): час практично не змінюється зі зростанням n"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"  insert(0, x) → O(n): час зростає лінійно разом із розміром"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  calls[i]     → O(1): час практично не змінюється зі зростанням черги"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  insert(0, x) → O(n): час зростає лінійно разом із довжиною черги"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9434,15 +9434,15 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>    Розмір |   list[i] (мкс) |    insert(0,x) (мкс)
+<pre>  Дзвінків |  calls[i] (мкс) |    insert(0,x) (мкс)
 -------------------------------------------------------
      1,000 |            0.01 |                 0.17
-    10,000 |            0.01 |                 2.16
-   100,000 |            0.02 |                24.95
+    10,000 |            0.01 |                 1.88
+   100,000 |            0.01 |                23.80
 
 Висновок:
-  list[i]      → O(1): час практично не змінюється зі зростанням n
-  insert(0, x) → O(n): час зростає лінійно разом із розміром
+  calls[i]     → O(1): час практично не змінюється зі зростанням черги
+  insert(0, x) → O(n): час зростає лінійно разом із довжиною черги
 </pre>
 </div>
 </div>
@@ -9456,7 +9456,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Перевір себе</summary>
-<p><strong>б.</strong> Стовпчик <code>list[i]</code> стоїть на місці: адреса рахується однією формулою, хоч би яким довгим був список. Стовпчик <code>insert(0,x)</code> росте разом з n: кожна вставка на початок зсуває всі вказівники. Те, що операція вбудована й написана на C, робить кожен зсув дешевим, але не скасовує самих зсувів.</p>
+<p><strong>б.</strong> Стовпчик <code>calls[i]</code> стоїть на місці: адреса рахується однією формулою, хоч би яким довгим був список. Стовпчик <code>insert(0,x)</code> росте разом з n: кожна вставка на початок зсуває всі вказівники. Те, що операція вбудована й написана на C, робить кожен зсув дешевим, але не скасовує самих зсувів.</p>
 </details>
 </div>
 </div>
@@ -9533,22 +9533,22 @@
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
-<span class="c1"># ── Демонстрація Over-Allocation у Python list ─────────────────────────────</span>
+<span class="c1"># ── Over-allocation у Python list: черга замовлень росте «стрибками» ─────────</span>
 <span class="c1"># sys.getsizeof() повертає реальний розмір об'єкта в байтах (включно з буфером)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Демонстрація over-allocation: Python list росте 'стрибками'"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Over-allocation: черга замовлень росте 'стрибками'"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Кількість елементів'</span><span class="si">:</span><span class="s2">&gt;22</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'getsizeof (байт)'</span><span class="si">:</span><span class="s2">&gt;18</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'Відмінність'</span><span class="si">:</span><span class="s2">&gt;12</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Замовлень у черзі'</span><span class="si">:</span><span class="s2">&gt;22</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'getsizeof (байт)'</span><span class="si">:</span><span class="s2">&gt;18</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'Відмінність'</span><span class="si">:</span><span class="s2">&gt;12</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">60</span><span class="p">)</span>
 
 <span class="n">prev_size</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="n">lst</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">orders</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">33</span><span class="p">):</span>
-    <span class="n">size</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">lst</span><span class="p">)</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">orders</span><span class="p">)</span>
     <span class="n">diff</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"+</span><span class="si">{</span><span class="n">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">prev_size</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">size</span> <span class="o">!=</span> <span class="n">prev_size</span> <span class="k">else</span> <span class="s2">"—"</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s2">&gt;22</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">size</span><span class="si">:</span><span class="s2">&gt;18</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">diff</span><span class="si">:</span><span class="s2">&gt;12</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">prev_size</span> <span class="o">=</span> <span class="n">size</span>
-    <span class="n">lst</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+    <span class="n">orders</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">101</span> <span class="o">+</span> <span class="n">i</span><span class="p">)</span>          <span class="c1"># номер наступного замовлення</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Спостереження: розмір зростає не на кожному append,"</span><span class="p">)</span>
@@ -9566,9 +9566,9 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Демонстрація over-allocation: Python list росте 'стрибками'
+<pre>Over-allocation: черга замовлень росте 'стрибками'
 
-   Кількість елементів |   getsizeof (байт) |  Відмінність
+     Замовлень у черзі |   getsizeof (байт) |  Відмінність
 ------------------------------------------------------------
                      0 |                 56 |          +56
                      1 |                 88 |          +32
@@ -9682,18 +9682,19 @@ CPython використовує формулу: new_capacity = (old + 3) | 3  (
 <p>Зв'язний список <strong>не вимагає суцільного блоку RAM</strong>. Дані зберігаються
 в незалежних об'єктах — <strong>вузлах (Nodes)</strong> — які можуть бути розкидані
 у будь-яких вільних куточках пам'яті.</p>
+<p>Ось три замовлення з черги диспетчерської — №101, №102, №103 — як вузли:</p>
 <pre><code>RAM (фрагментована):
 
   адр. 0x1A:  ┌─────────┬──────────┐
-               │ data=10 │ next→0x4F│    Вузол 1 (Head)
+               │ data=101│ next→0x4F│    Вузол 1 (Head)
                └─────────┴──────────┘
 
   адр. 0x4F:  ┌─────────┬──────────┐
-               │ data=20 │ next→0xB2│    Вузол 2
+               │ data=102│ next→0xB2│    Вузол 2
                └─────────┴──────────┘
 
   адр. 0xB2:  ┌─────────┬──────────┐
-               │ data=30 │ next=None│    Вузол 3 (Tail)
+               │ data=103│ next=None│    Вузол 3 (Tail)
                └─────────┴──────────┘
 </code></pre>
 <h3 id="_6">Складність операцій<a class="anchor-link headerlink" href="#_6">¶</a></h3>
@@ -9751,7 +9752,7 @@ CPython використовує формулу: new_capacity = (old + 3) | 3  (
 <hr/>
 <h3 id="node">Клас <code>Node</code> — базовий будівельний блок<a class="anchor-link headerlink" href="#node">¶</a></h3>
 <p>Python не має вбудованого зв'язного списку — ми будуємо його через ООП.
-Перший крок: клас <code>Node</code>, що інкапсулює <strong>дані + вказівник</strong>.</p>
+Перший крок: клас <code>Node</code>, що інкапсулює <strong>дані + вказівник</strong>. Анна з'єднує вручну три замовлення з малюнка вище: №101 → №102 → №103.</p>
 </div>
 </div>
 </div>
@@ -9779,13 +9780,13 @@ CPython використовує формулу: new_capacity = (old + 3) | 3  (
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"Node(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="si">!r}</span><span class="s2">)"</span>
 
 
-<span class="c1"># Ручне з'єднання вузлів для демонстрації</span>
-<span class="n">node3</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
-<span class="n">node2</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">next_node</span><span class="o">=</span><span class="n">node3</span><span class="p">)</span>
-<span class="n">node1</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">next_node</span><span class="o">=</span><span class="n">node2</span><span class="p">)</span>  <span class="c1"># head</span>
+<span class="c1"># Ручне з'єднання вузлів: три замовлення в черзі диспетчерської</span>
+<span class="n">order_103</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">103</span><span class="p">)</span>
+<span class="n">order_102</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">102</span><span class="p">,</span> <span class="n">next_node</span><span class="o">=</span><span class="n">order_103</span><span class="p">)</span>
+<span class="n">order_101</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="n">next_node</span><span class="o">=</span><span class="n">order_102</span><span class="p">)</span>  <span class="c1"># head — перше в черзі</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Структура ланцюжка:"</span><span class="p">)</span>
-<span class="n">current</span> <span class="o">=</span> <span class="n">node1</span>
+<span class="n">current</span> <span class="o">=</span> <span class="n">order_101</span>
 <span class="k">while</span> <span class="n">current</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
     <span class="n">arrow</span> <span class="o">=</span> <span class="s2">" → "</span> <span class="k">if</span> <span class="n">current</span><span class="o">.</span><span class="n">next</span> <span class="k">else</span> <span class="s2">" → None"</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">current</span><span class="si">}{</span><span class="n">arrow</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
@@ -9793,9 +9794,9 @@ CPython використовує формулу: new_capacity = (old + 3) | 3  (
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"node1.data = </span><span class="si">{</span><span class="n">node1</span><span class="o">.</span><span class="n">data</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"node1.next = </span><span class="si">{</span><span class="n">node1</span><span class="o">.</span><span class="n">next</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"node1.next.next = </span><span class="si">{</span><span class="n">node1</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"order_101.data = </span><span class="si">{</span><span class="n">order_101</span><span class="o">.</span><span class="n">data</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"order_101.next = </span><span class="si">{</span><span class="n">order_101</span><span class="o">.</span><span class="n">next</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"order_101.next.next = </span><span class="si">{</span><span class="n">order_101</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9809,11 +9810,11 @@ CPython використовує формулу: new_capacity = (old + 3) | 3  (
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Структура ланцюжка:
-  Node(10) →   Node(20) →   Node(30) → None
+  Node(101) →   Node(102) →   Node(103) → None
 
-node1.data = 10
-node1.next = Node(20)
-node1.next.next = Node(30)
+order_101.data = 101
+order_101.next = Node(102)
+order_101.next.next = Node(103)
 </pre>
 </div>
 </div>
@@ -9827,7 +9828,7 @@ node1.next.next = Node(30)
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="linkedlist">Клас <code>LinkedList</code> — обгортка над вузлами<a class="anchor-link headerlink" href="#linkedlist">¶</a></h3>
 <p>Клієнтський код <strong>ніколи</strong> не повинен взаємодіяти з <code>Node</code> напряму.
-Клас <code>LinkedList</code> приховує внутрішню "сантехніку" і надає чистий API.</p>
+Клас <code>LinkedList</code> приховує внутрішню "сантехніку" і надає чистий API. На ньому Анна відтворює день диспетчерської: замовлення №101–103 стають у чергу, термінове №100 — на початок, клієнт скасовує №102.</p>
 </div>
 </div>
 </div>
@@ -9914,27 +9915,27 @@ node1.next.next = Node(30)
         <span class="k">return</span> <span class="s2">" → "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" → None"</span> <span class="k">if</span> <span class="n">parts</span> <span class="k">else</span> <span class="s2">"Empty"</span>
 
 
-<span class="c1"># ── Демонстрація ──────────────────────────────────────────────────────────</span>
-<span class="n">ll</span> <span class="o">=</span> <span class="n">LinkedList</span><span class="p">()</span>
+<span class="c1"># ── Демонстрація: черга замовлень ─────────────────────────────────────────</span>
+<span class="n">orders</span> <span class="o">=</span> <span class="n">LinkedList</span><span class="p">()</span>
 
-<span class="c1"># Додаємо елементи</span>
-<span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">]:</span>
-    <span class="n">ll</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після append 10,20,30 : </span><span class="si">{</span><span class="n">ll</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># Замовлення надходять по черзі</span>
+<span class="k">for</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">101</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">103</span><span class="p">]:</span>
+    <span class="n">orders</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">order_id</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після append 101,102,103 : </span><span class="si">{</span><span class="n">orders</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="n">ll</span><span class="o">.</span><span class="n">prepend</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після prepend(5)      : </span><span class="si">{</span><span class="n">ll</span><span class="si">}</span><span class="s2">  | len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ll</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">prepend</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>   <span class="c1"># термінове замовлення — на початок</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після prepend(100)       : </span><span class="si">{</span><span class="n">orders</span><span class="si">}</span><span class="s2">  | len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">orders</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Пошук</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"search(20) → </span><span class="si">{</span><span class="n">ll</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"search(99) → </span><span class="si">{</span><span class="n">ll</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="mi">99</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"search(102) → </span><span class="si">{</span><span class="n">orders</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="mi">102</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"search(999) → </span><span class="si">{</span><span class="n">orders</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="mi">999</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># Видалення</span>
-<span class="n">ll</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після remove(20)      : </span><span class="si">{</span><span class="n">ll</span><span class="si">}</span><span class="s2">  | len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ll</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># Клієнт скасував замовлення №102</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">102</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після remove(102)        : </span><span class="si">{</span><span class="n">orders</span><span class="si">}</span><span class="s2">  | len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">orders</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="n">ll</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>   <span class="c1"># видаляємо голову</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після remove(5/head)  : </span><span class="si">{</span><span class="n">ll</span><span class="si">}</span><span class="s2">  | len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ll</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>   <span class="c1"># видаляємо голову — термінове вже передали кур'єру</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після remove(100/head)   : </span><span class="si">{</span><span class="n">orders</span><span class="si">}</span><span class="s2">  | len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">orders</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9947,12 +9948,12 @@ node1.next.next = Node(30)
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Після append 10,20,30 : 10 → 20 → 30 → None
-Після prepend(5)      : 5 → 10 → 20 → 30 → None  | len=4
-search(20) → True
-search(99) → False
-Після remove(20)      : 5 → 10 → 30 → None  | len=3
-Після remove(5/head)  : 10 → 30 → None  | len=2
+<pre>Після append 101,102,103 : 101 → 102 → 103 → None
+Після prepend(100)       : 100 → 101 → 102 → 103 → None  | len=4
+search(102) → True
+search(999) → False
+Після remove(102)        : 100 → 101 → 103 → None  | len=3
+Після remove(100/head)   : 101 → 103 → None  | len=2
 </pre>
 </div>
 </div>
@@ -9983,14 +9984,14 @@ search(99) → False
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build_time</span><span class="p">(</span><span class="n">method_name</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Найкращий із кількох замірів побудови LinkedList з n елементів, у мілісекундах."""</span>
+<span class="w">    </span><span class="sd">"""Найкращий із кількох замірів: черга з n замовлень через LinkedList, у мілісекундах."""</span>
     <span class="n">best</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">repeat</span><span class="p">):</span>
         <span class="n">linked</span> <span class="o">=</span> <span class="n">LinkedList</span><span class="p">()</span>
         <span class="n">add</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">linked</span><span class="p">,</span> <span class="n">method_name</span><span class="p">)</span>
         <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
-        <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
-            <span class="n">add</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+            <span class="n">add</span><span class="p">(</span><span class="n">order_id</span><span class="p">)</span>
         <span class="n">elapsed</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span>
         <span class="n">best</span> <span class="o">=</span> <span class="n">elapsed</span> <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">min</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">elapsed</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">best</span>
@@ -10017,15 +10018,15 @@ search(99) → False
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>     n   append, мс      ×  prepend, мс      ×
-  1000          4.5      —         0.16      —
-  2000         18.4   ×4.0         0.34   ×2.2
+  1000          4.3      —         0.15      —
+  2000         18.3   ×4.2         0.33   ×2.2
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  4000         75.4   ×4.1         0.69   ×2.1
+<pre>  4000         71.2   ×3.9         0.63   ×1.9
 </pre>
 </div>
 </div>
@@ -10182,24 +10183,24 @@ search(99) → False
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"StrictLinkedList([</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="si">}</span><span class="s2">])"</span>
 
 
-<span class="c1"># ── Демонстрація контрактів ────────────────────────────────────────────────</span>
-<span class="n">sll</span> <span class="o">=</span> <span class="n">StrictLinkedList</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">]:</span>
-    <span class="n">sll</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+<span class="c1"># ── Демонстрація контрактів: клієнти, що дзвонили сьогодні ─────────────────</span>
+<span class="n">callers</span> <span class="o">=</span> <span class="n">StrictLinkedList</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">client</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Марта"</span><span class="p">,</span> <span class="s2">"Олег"</span><span class="p">,</span> <span class="s2">"Ірина"</span><span class="p">,</span> <span class="s2">"Тарас"</span><span class="p">]:</span>
+    <span class="n">callers</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">client</span><span class="p">)</span>
 
-<span class="c1"># Клієнт працює через стандартний Python-інтерфейс:</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"len(sll)      = </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sll</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>          <span class="c1"># Sized   → __len__</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"30 in sll     = </span><span class="si">{</span><span class="mi">30</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">sll</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>          <span class="c1"># Container → __contains__</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"99 in sll     = </span><span class="si">{</span><span class="mi">99</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">sll</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># Код диспетчерської працює через стандартний Python-інтерфейс:</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"len(callers)         = </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">callers</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>          <span class="c1"># Sized   → __len__</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'Ірина' in callers   = </span><span class="si">{</span><span class="s1">'Ірина'</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">callers</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>    <span class="c1"># Container → __contains__</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'Софія' in callers   = </span><span class="si">{</span><span class="s1">'Софія'</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">callers</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"for x in sll  :"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>             <span class="c1"># Iterable → __iter__</span>
-<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">sll</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"for c in callers     :"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>                <span class="c1"># Iterable → __iter__</span>
+<span class="k">for</span> <span class="n">client</span> <span class="ow">in</span> <span class="n">callers</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">client</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"repr          = </span><span class="si">{</span><span class="n">sll</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"repr                 = </span><span class="si">{</span><span class="n">callers</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># Клієнт НІЧОГО не знає про ListNode або _head</span>
+<span class="c1"># Код диспетчерської НІЧОГО не знає про ListNode або _head</span>
 </code></pre></div>
 </div>
 </div>
@@ -10212,11 +10213,11 @@ search(99) → False
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>len(sll)      = 4
-30 in sll     = True
-99 in sll     = False
-for x in sll  : 40 30 20 10 
-repr          = StrictLinkedList([40, 30, 20, 10])
+<pre>len(callers)         = 4
+'Ірина' in callers   = True
+'Софія' in callers   = False
+for c in callers     : Тарас Ірина Олег Марта 
+repr                 = StrictLinkedList([Тарас, Ірина, Олег, Марта])
 </pre>
 </div>
 </div>
@@ -10258,11 +10259,11 @@ Python автоматично будує ітераторний об'єкт і �
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ── Демонстрація: як yield "заморожує" виконання ──────────────────────────</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ── Як yield "заморожує" виконання: відлік замовлень, що лишились ─────────────</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">countdown_generator</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">orders_left</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Генераторна функція — демонстрація механізму yield."""</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [gen] Старт: починаємо від </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [gen] Старт: у черзі </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> замовлення"</span><span class="p">)</span>
     <span class="k">while</span> <span class="n">n</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [gen] Перед yield </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">yield</span> <span class="n">n</span>           <span class="c1"># ПАУЗА: повертаємо значення, зберігаємо стан</span>
@@ -10271,10 +10272,10 @@ Python автоматично будує ітераторний об'єкт і �
     <span class="nb">print</span><span class="p">(</span><span class="s2">"  [gen] StopIteration"</span><span class="p">)</span>
 
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Ітеруємо countdown_generator(3):"</span><span class="p">)</span>
-<span class="n">gen</span> <span class="o">=</span> <span class="n">countdown_generator</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">gen</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [клієнт] отримав: </span><span class="si">{</span><span class="n">val</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Ітеруємо orders_left(3):"</span><span class="p">)</span>
+<span class="n">gen</span> <span class="o">=</span> <span class="n">orders_left</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">left</span> <span class="ow">in</span> <span class="n">gen</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [диспетчерка] лишилось замовлень: </span><span class="si">{</span><span class="n">left</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">()</span>
 </code></pre></div>
 </div>
@@ -10288,18 +10289,18 @@ Python автоматично будує ітераторний об'єкт і �
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Ітеруємо countdown_generator(3):
-  [gen] Старт: починаємо від 3
+<pre>Ітеруємо orders_left(3):
+  [gen] Старт: у черзі 3 замовлення
   [gen] Перед yield 3
-  [клієнт] отримав: 3
+  [диспетчерка] лишилось замовлень: 3
 
   [gen] Після yield 3
   [gen] Перед yield 2
-  [клієнт] отримав: 2
+  [диспетчерка] лишилось замовлень: 2
 
   [gen] Після yield 2
   [gen] Перед yield 1
-  [клієнт] отримав: 1
+  [диспетчерка] лишилось замовлень: 1
 
   [gen] Після yield 1
   [gen] StopIteration
@@ -10359,26 +10360,26 @@ Python автоматично будує ітераторний об'єкт і �
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="si">}</span><span class="s2">]"</span>
 
 
-<span class="c1"># ── Демонстрація ────────────────────────────────────────────────────────────</span>
-<span class="n">my_list</span> <span class="o">=</span> <span class="n">EncapsulatedLinkedList</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Architecture"</span><span class="p">,</span> <span class="s2">"Python"</span><span class="p">,</span> <span class="s2">"Encapsulation"</span><span class="p">]:</span>
-    <span class="n">my_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<span class="c1"># ── Демонстрація: адреси маршруту кур'єра ────────────────────────────────────</span>
+<span class="n">route</span> <span class="o">=</span> <span class="n">EncapsulatedLinkedList</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">address</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Оболонська, 12"</span><span class="p">,</span> <span class="s2">"Хорива, 5"</span><span class="p">,</span> <span class="s2">"Хрещатик, 22"</span><span class="p">]:</span>
+    <span class="n">route</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">address</span><span class="p">)</span>          <span class="c1"># append тут кладе на голову, тому порядок обернений</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Клієнтський код — НУЛЬОВЕ знання про вузли:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Код диспетчерської — НУЛЬОВЕ знання про вузли:"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># for-loop → викликає __iter__() → отримує генератор → викликає next() у циклі</span>
-<span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">my_list</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">word</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">address</span> <span class="ow">in</span> <span class="n">route</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">address</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"len(my_list) = </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">my_list</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"repr         = </span><span class="si">{</span><span class="n">my_list</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"len(route) = </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">route</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"repr       = </span><span class="si">{</span><span class="n">route</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Перевірка інкапсуляції: _Node — внутрішній клас</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="c1"># Клієнт намагається залізти всередину</span>
-    <span class="n">node</span> <span class="o">=</span> <span class="n">my_list</span><span class="o">.</span><span class="n">_head</span>
+    <span class="c1"># Хтось намагається залізти всередину</span>
+    <span class="n">node</span> <span class="o">=</span> <span class="n">route</span><span class="o">.</span><span class="n">_head</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"_head доступний (конвенція, не заборона): </span><span class="si">{</span><span class="n">node</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Помилка: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -10394,15 +10395,15 @@ Python автоматично будує ітераторний об'єкт і �
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Клієнтський код — НУЛЬОВЕ знання про вузли:
+<pre>Код диспетчерської — НУЛЬОВЕ знання про вузли:
 
-  Encapsulation
-  Python
-  Architecture
+  Хрещатик, 22
+  Хорива, 5
+  Оболонська, 12
 
-len(my_list) = 3
-repr         = [Encapsulation → Python → Architecture]
-_head доступний (конвенція, не заборона): &lt;__main__.EncapsulatedLinkedList._Node object at 0x738f81aacdf0&gt;
+len(route) = 3
+repr       = [Хрещатик, 22 → Хорива, 5 → Оболонська, 12]
+_head доступний (конвенція, не заборона): &lt;__main__.EncapsulatedLinkedList._Node object at 0x75f6c754eda0&gt;
 </pre>
 </div>
 </div>
@@ -10444,6 +10445,7 @@ B залишається "островом" в пам'яті → Garbage Collect
 <p>Масиви потребують заздалегідь відомого розміру → over-allocation → копіювання.
 Зв'язний список: кожен вузол — незалежний маленький об'єкт. Росте нескінченно,
 використовуючи розкидані фрагменти RAM без жодного копіювання.</p>
+<p>Усі чотири операції Анна перевіряє на маршруті кур'єра Остапа: зупинки Поділ → Вокзал → Печерськ → Голосіїв, по дорозі з'являється нове замовлення на Хрещатику, потім клієнт його скасовує.</p>
 </div>
 </div>
 </div>
@@ -10520,21 +10522,21 @@ B залишається "островом" в пам'яті → Garbage Collect
         <span class="k">return</span> <span class="bp">self</span>
 
 
-<span class="c1"># ── Демо ─────────────────────────────────────────────────────────────────────</span>
-<span class="n">demo</span> <span class="o">=</span> <span class="n">DemoLinkedList</span><span class="p">()</span>
+<span class="c1"># ── Демо: зупинки кур'єра Остапа ──────────────────────────────────────────</span>
+<span class="n">stops</span> <span class="o">=</span> <span class="n">DemoLinkedList</span><span class="p">()</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== 4. ПОБУДОВА (Construction) ==="</span><span class="p">)</span>
-<span class="n">demo</span><span class="o">.</span><span class="n">build_from</span><span class="p">([</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">,</span> <span class="s2">"E"</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Після build_from(['A','B','D','E']): </span><span class="si">{</span><span class="n">demo</span><span class="o">.</span><span class="n">_to_list</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">stops</span><span class="o">.</span><span class="n">build_from</span><span class="p">([</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Вокзал"</span><span class="p">,</span> <span class="s2">"Печерськ"</span><span class="p">,</span> <span class="s2">"Голосіїв"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Після build_from: </span><span class="si">{</span><span class="n">stops</span><span class="o">.</span><span class="n">_to_list</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== 2. ВСТАВКА (Insertion) ==="</span><span class="p">)</span>
-<span class="n">demo</span><span class="o">.</span><span class="n">insert_after</span><span class="p">(</span><span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">)</span>   <span class="c1"># вставка між B і D</span>
+<span class="n">stops</span><span class="o">.</span><span class="n">insert_after</span><span class="p">(</span><span class="s2">"Вокзал"</span><span class="p">,</span> <span class="s2">"Хрещатик"</span><span class="p">)</span>   <span class="c1"># нове замовлення по дорозі: між Вокзалом і Печерськом</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== 1. ОБХІД (Traversal) ==="</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"  Обхід через __iter__-стиль:"</span><span class="p">)</span>
-<span class="n">current</span> <span class="o">=</span> <span class="n">demo</span><span class="o">.</span><span class="n">_head</span>
+<span class="n">current</span> <span class="o">=</span> <span class="n">stops</span><span class="o">.</span><span class="n">_head</span>
 <span class="k">while</span> <span class="n">current</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  → </span><span class="si">{</span><span class="n">current</span><span class="o">.</span><span class="n">data</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
     <span class="n">current</span> <span class="o">=</span> <span class="n">current</span><span class="o">.</span><span class="n">next</span>
@@ -10542,8 +10544,8 @@ B залишається "островом" в пам'яті → Garbage Collect
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== 3. ВИДАЛЕННЯ (Deletion) ==="</span><span class="p">)</span>
-<span class="n">demo</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"C"</span><span class="p">)</span>
-<span class="n">demo</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"A"</span><span class="p">)</span>   <span class="c1"># видалення голови</span>
+<span class="n">stops</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"Хрещатик"</span><span class="p">)</span>   <span class="c1"># клієнт скасував</span>
+<span class="n">stops</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"Поділ"</span><span class="p">)</span>      <span class="c1"># видалення голови: першу зупинку вже проїхали</span>
 </code></pre></div>
 </div>
 </div>
@@ -10557,18 +10559,18 @@ B залишається "островом" в пам'яті → Garbage Collect
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>=== 4. ПОБУДОВА (Construction) ===
-  Після build_from(['A','B','D','E']): ['A', 'B', 'D', 'E']
+  Після build_from: ['Поділ', 'Вокзал', 'Печерськ', 'Голосіїв']
 
 === 2. ВСТАВКА (Insertion) ===
-  Вставка 'C' після 'B': ['A', 'B', 'C', 'D', 'E']
+  Вставка 'Хрещатик' після 'Вокзал': ['Поділ', 'Вокзал', 'Хрещатик', 'Печерськ', 'Голосіїв']
 
 === 1. ОБХІД (Traversal) ===
   Обхід через __iter__-стиль:
-  → A  → B  → C  → D  → E → None
+  → Поділ  → Вокзал  → Хрещатик  → Печерськ  → Голосіїв → None
 
 === 3. ВИДАЛЕННЯ (Deletion) ===
-  Видалення 'C': ['A', 'B', 'D', 'E']
-  Видалення 'A' (голова): ['B', 'D', 'E']
+  Видалення 'Хрещатик': ['Поділ', 'Вокзал', 'Печерськ', 'Голосіїв']
+  Видалення 'Поділ' (голова): ['Вокзал', 'Печерськ', 'Голосіїв']
 </pre>
 </div>
 </div>
@@ -10601,6 +10603,7 @@ B залишається "островом" в пам'яті → Garbage Collect
 <pre><code>push(X):   [X] → [top] → ... → None   (X стає новим top)
 pop():     повертаємо top.data, top = top.next
 </code></pre>
+<p>У диспетчерській стек уже потрібен: кожне призначення замовлення кур'єру кладеться в історію, а кнопка «Скасувати» знімає <strong>останнє</strong>.</p>
 </div>
 </div>
 </div>
@@ -10659,17 +10662,18 @@ pop():     повертаємо top.data, top = top.next
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"Stack(top→[</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span><span class="si">}</span><span class="s2">]→bottom)"</span>
 
 
-<span class="c1"># ── Демонстрація ────────────────────────────────────────────────────────────</span>
-<span class="n">stack</span> <span class="o">=</span> <span class="n">LinkedStack</span><span class="p">()</span>
+<span class="c1"># ── Демонстрація: історія дій диспетчерки для кнопки «Скасувати» ─────────────</span>
+<span class="n">history</span> <span class="o">=</span> <span class="n">LinkedStack</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== LinkedStack (LIFO) ==="</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Задача A"</span><span class="p">,</span> <span class="s2">"Задача B"</span><span class="p">,</span> <span class="s2">"ТЕРМІНОВА C"</span><span class="p">]:</span>
-    <span class="n">stack</span><span class="o">.</span><span class="n">push</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  push('</span><span class="si">{</span><span class="n">task</span><span class="si">}</span><span class="s2">') → peek='</span><span class="si">{</span><span class="n">stack</span><span class="o">.</span><span class="n">peek</span><span class="p">()</span><span class="si">}</span><span class="s2">' | size=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># кожне призначення замовлення кур'єру лягає в історію</span>
+<span class="k">for</span> <span class="n">action</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"#101 → Оксана"</span><span class="p">,</span> <span class="s2">"#102 → Тарас"</span><span class="p">,</span> <span class="s2">"#103 → Ігор"</span><span class="p">]:</span>
+    <span class="n">history</span><span class="o">.</span><span class="n">push</span><span class="p">(</span><span class="n">action</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  push('</span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2">') → peek='</span><span class="si">{</span><span class="n">history</span><span class="o">.</span><span class="n">peek</span><span class="p">()</span><span class="si">}</span><span class="s2">' | size=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Обробка (LIFO):"</span><span class="p">)</span>
-<span class="k">while</span> <span class="ow">not</span> <span class="n">stack</span><span class="o">.</span><span class="n">is_empty</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  pop → '</span><span class="si">{</span><span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"«Скасувати» тричі (LIFO):"</span><span class="p">)</span>
+<span class="k">while</span> <span class="ow">not</span> <span class="n">history</span><span class="o">.</span><span class="n">is_empty</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  pop → '</span><span class="si">{</span><span class="n">history</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10683,14 +10687,14 @@ pop():     повертаємо top.data, top = top.next
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>=== LinkedStack (LIFO) ===
-  push('Задача A') → peek='Задача A' | size=1
-  push('Задача B') → peek='Задача B' | size=2
-  push('ТЕРМІНОВА C') → peek='ТЕРМІНОВА C' | size=3
+  push('#101 → Оксана') → peek='#101 → Оксана' | size=1
+  push('#102 → Тарас') → peek='#102 → Тарас' | size=2
+  push('#103 → Ігор') → peek='#103 → Ігор' | size=3
 
-Обробка (LIFO):
-  pop → 'ТЕРМІНОВА C'
-  pop → 'Задача B'
-  pop → 'Задача A'
+«Скасувати» тричі (LIFO):
+  pop → '#103 → Ігор'
+  pop → '#102 → Тарас'
+  pop → '#101 → Оксана'
 </pre>
 </div>
 </div>
@@ -10767,26 +10771,26 @@ dequeue():   повертаємо head.data, head = head.next
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"Queue(head→[</span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span><span class="si">}</span><span class="s2">]←tail)"</span>
 
 
-<span class="c1"># ── Порівняння: list.pop(0) vs LinkedQueue.dequeue() ──────────────────────</span>
+<span class="c1"># ── Порівняння: list.pop(0) vs LinkedQueue.dequeue() на черзі дзвінків ─────</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">timeit</span>
 
 <span class="n">N</span> <span class="o">=</span> <span class="mi">50_000</span>
 
 <span class="n">t_list</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span>
-    <span class="n">stmt</span><span class="o">=</span><span class="s1">'q.pop(0)'</span><span class="p">,</span>
-    <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'q = list(range(</span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s1">))'</span><span class="p">,</span>
+    <span class="n">stmt</span><span class="o">=</span><span class="s1">'calls.pop(0)'</span><span class="p">,</span>
+    <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'calls = list(range(</span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s1">))'</span><span class="p">,</span>
     <span class="n">number</span><span class="o">=</span><span class="n">N</span> <span class="o">//</span> <span class="mi">2</span>
 <span class="p">)</span>
 
 <span class="c1"># LinkedQueue</span>
-<span class="n">q</span> <span class="o">=</span> <span class="n">LinkedQueue</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">):</span> <span class="n">q</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+<span class="n">calls_queue</span> <span class="o">=</span> <span class="n">LinkedQueue</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">call_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">):</span> <span class="n">calls_queue</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="n">call_id</span><span class="p">)</span>
 
 <span class="n">t_node</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span>
-    <span class="n">stmt</span><span class="o">=</span><span class="s1">'q.dequeue()'</span><span class="p">,</span>
-    <span class="n">setup</span><span class="o">=</span><span class="s1">''</span><span class="p">,</span>  <span class="c1"># q вже визначений</span>
+    <span class="n">stmt</span><span class="o">=</span><span class="s1">'calls_queue.dequeue()'</span><span class="p">,</span>
+    <span class="n">setup</span><span class="o">=</span><span class="s1">''</span><span class="p">,</span>  <span class="c1"># calls_queue вже заповнена</span>
     <span class="n">number</span><span class="o">=</span><span class="n">N</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span>
-    <span class="nb">globals</span><span class="o">=</span><span class="p">{</span><span class="s1">'q'</span><span class="p">:</span> <span class="n">q</span><span class="p">}</span>
+    <span class="nb">globals</span><span class="o">=</span><span class="p">{</span><span class="s1">'calls_queue'</span><span class="p">:</span> <span class="n">calls_queue</span><span class="p">}</span>
 <span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"list.pop(0)          : </span><span class="si">{</span><span class="n">t_list</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> сек  — O(n)"</span><span class="p">)</span>
@@ -10795,16 +10799,16 @@ dequeue():   повертаємо head.data, head = head.next
 
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># Функціональна демонстрація</span>
-<span class="n">q2</span> <span class="o">=</span> <span class="n">LinkedQueue</span><span class="p">()</span>
+<span class="c1"># Функціональна демонстрація: три замовлення в порядку дзвінків</span>
+<span class="n">orders_queue</span> <span class="o">=</span> <span class="n">LinkedQueue</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== LinkedQueue (FIFO) ==="</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">req</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Req-001"</span><span class="p">,</span> <span class="s2">"Req-002"</span><span class="p">,</span> <span class="s2">"Req-003"</span><span class="p">]:</span>
-    <span class="n">q2</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  enqueue('</span><span class="si">{</span><span class="n">req</span><span class="si">}</span><span class="s2">') → </span><span class="si">{</span><span class="n">q2</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">order</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"#101 Оболонська, 12"</span><span class="p">,</span> <span class="s2">"#102 Хорива, 5"</span><span class="p">,</span> <span class="s2">"#103 Хрещатик, 22"</span><span class="p">]:</span>
+    <span class="n">orders_queue</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  enqueue('</span><span class="si">{</span><span class="n">order</span><span class="si">}</span><span class="s2">') → </span><span class="si">{</span><span class="n">orders_queue</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
-<span class="k">while</span> <span class="ow">not</span> <span class="n">q2</span><span class="o">.</span><span class="n">is_empty</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  dequeue → '</span><span class="si">{</span><span class="n">q2</span><span class="o">.</span><span class="n">dequeue</span><span class="p">()</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span>
+<span class="k">while</span> <span class="ow">not</span> <span class="n">orders_queue</span><span class="o">.</span><span class="n">is_empty</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  dequeue → '</span><span class="si">{</span><span class="n">orders_queue</span><span class="o">.</span><span class="n">dequeue</span><span class="p">()</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10817,18 +10821,18 @@ dequeue():   повертаємо head.data, head = head.next
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>list.pop(0)          : 0.1024 сек  — O(n)
-LinkedQueue.dequeue(): 0.001886 сек — O(1)
-Прискорення          : 54.3x
+<pre>list.pop(0)          : 0.0933 сек  — O(n)
+LinkedQueue.dequeue(): 0.001779 сек — O(1)
+Прискорення          : 52.4x
 
 === LinkedQueue (FIFO) ===
-  enqueue('Req-001') → Queue(head→[Req-001]←tail)
-  enqueue('Req-002') → Queue(head→[Req-001 → Req-002]←tail)
-  enqueue('Req-003') → Queue(head→[Req-001 → Req-002 → Req-003]←tail)
+  enqueue('#101 Оболонська, 12') → Queue(head→[#101 Оболонська, 12]←tail)
+  enqueue('#102 Хорива, 5') → Queue(head→[#101 Оболонська, 12 → #102 Хорива, 5]←tail)
+  enqueue('#103 Хрещатик, 22') → Queue(head→[#101 Оболонська, 12 → #102 Хорива, 5 → #103 Хрещатик, 22]←tail)
 
-  dequeue → 'Req-001'
-  dequeue → 'Req-002'
-  dequeue → 'Req-003'
+  dequeue → '#101 Оболонська, 12'
+  dequeue → '#102 Хорива, 5'
+  dequeue → '#103 Хрещатик, 22'
 </pre>
 </div>
 </div>
@@ -10948,23 +10952,23 @@ LinkedQueue.dequeue(): 0.001886 сек — O(1)
         <span class="k">return</span> <span class="s2">"⟷"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="bp">self</span><span class="p">)</span>
 
 
-<span class="c1"># ── Демонстрація ─────────────────────────────────────────────────────────────</span>
-<span class="n">dll</span> <span class="o">=</span> <span class="n">DoublyLinkedList</span><span class="p">()</span>
-<span class="n">dll</span><span class="o">.</span><span class="n">append_right</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">dll</span><span class="o">.</span><span class="n">append_right</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="n">dll</span><span class="o">.</span><span class="n">append_left</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">dll</span><span class="o">.</span><span class="n">append_left</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після 4 вставок: </span><span class="si">{</span><span class="n">dll</span><span class="si">}</span><span class="s2">  | len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">dll</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># ── Демонстрація: черга замовлень, де термінові стають на початок ──────────</span>
+<span class="n">orders</span> <span class="o">=</span> <span class="n">DoublyLinkedList</span><span class="p">()</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">append_right</span><span class="p">(</span><span class="mi">102</span><span class="p">)</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">append_right</span><span class="p">(</span><span class="mi">103</span><span class="p">)</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">append_left</span><span class="p">(</span><span class="mi">101</span><span class="p">)</span>    <span class="c1"># термінове</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">append_left</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>    <span class="c1"># ще терміновіше</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після 4 вставок: </span><span class="si">{</span><span class="n">orders</span><span class="si">}</span><span class="s2">  | len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">orders</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pop_right() → </span><span class="si">{</span><span class="n">dll</span><span class="o">.</span><span class="n">pop_right</span><span class="p">()</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">dll</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pop_left()  → </span><span class="si">{</span><span class="n">dll</span><span class="o">.</span><span class="n">pop_left</span><span class="p">()</span><span class="si">}</span><span class="s2">  | </span><span class="si">{</span><span class="n">dll</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pop_right() → </span><span class="si">{</span><span class="n">orders</span><span class="o">.</span><span class="n">pop_right</span><span class="p">()</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">orders</span><span class="si">}</span><span class="s2">   (клієнт №103 скасував)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pop_left()  → </span><span class="si">{</span><span class="n">orders</span><span class="o">.</span><span class="n">pop_left</span><span class="p">()</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">orders</span><span class="si">}</span><span class="s2">   (№100 віддали кур'єру)"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Порівняння з collections.deque:"</span><span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
-<span class="n">d</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
-<span class="n">d</span><span class="o">.</span><span class="n">appendleft</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="n">d</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="mi">102</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">104</span><span class="p">])</span>
+<span class="n">d</span><span class="o">.</span><span class="n">appendleft</span><span class="p">(</span><span class="mi">101</span><span class="p">)</span>          <span class="c1"># термінове — на початок</span>
+<span class="n">d</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">105</span><span class="p">)</span>              <span class="c1"># звичайне — в кінець</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  deque: </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  d.pop()      = </span><span class="si">{</span><span class="n">d</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  d.popleft()  = </span><span class="si">{</span><span class="n">d</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -10981,15 +10985,15 @@ LinkedQueue.dequeue(): 0.001886 сек — O(1)
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Після 4 вставок: 0⟷1⟷2⟷3  | len=4
-pop_right() → 3 | 0⟷1⟷2
-pop_left()  → 0  | 1⟷2
+<pre>Після 4 вставок: 100⟷101⟷102⟷103  | len=4
+pop_right() → 103 | 100⟷101⟷102   (клієнт №103 скасував)
+pop_left()  → 100 | 101⟷102   (№100 віддали кур'єру)
 
 Порівняння з collections.deque:
-  deque: deque([0, 1, 2, 3, 4])
-  d.pop()      = 4
-  d.popleft()  = 0
-  Після: deque([1, 2, 3])
+  deque: deque([101, 102, 103, 104, 105])
+  d.pop()      = 105
+  d.popleft()  = 101
+  Після: deque([102, 103, 104])
 </pre>
 </div>
 </div>
@@ -11011,6 +11015,7 @@ pop_left()  → 0  | 1⟷2
 Клієнт → stack.pop()    → _data.pop()        ← list
 Клієнт → ??? insert(0, x) ???  НЕДОСТУПНО    ← прихований адаптером
 </code></pre>
+<p>У коді нижче — обидва патерни на даних диспетчерської: адаптер <code>Stack</code> тримає номери замовлень, а <code>TreeNode</code> — довідник «місто → райони → адреси», який обходять відвідувачі <code>SizeVisitor</code> і <code>PrintVisitor</code>.</p>
 </div>
 </div>
 </div>
@@ -11091,31 +11096,31 @@ pop_left()  → 0  | 1⟷2
             <span class="bp">self</span><span class="o">.</span><span class="n">visit_TreeNode</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
 
 
-<span class="c1"># ── Демонстрація ─────────────────────────────────────────────────────────────</span>
-<span class="n">tree</span> <span class="o">=</span> <span class="n">TreeNode</span><span class="p">(</span><span class="s2">"root"</span><span class="p">,</span> <span class="p">[</span>
-    <span class="n">TreeNode</span><span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="p">[</span><span class="n">TreeNode</span><span class="p">(</span><span class="s2">"A1"</span><span class="p">),</span> <span class="n">TreeNode</span><span class="p">(</span><span class="s2">"A2"</span><span class="p">)]),</span>
-    <span class="n">TreeNode</span><span class="p">(</span><span class="s2">"B"</span><span class="p">,</span> <span class="p">[</span><span class="n">TreeNode</span><span class="p">(</span><span class="s2">"B1"</span><span class="p">)]),</span>
-    <span class="n">TreeNode</span><span class="p">(</span><span class="s2">"C"</span><span class="p">),</span>
+<span class="c1"># ── Демонстрація: місто → райони → адреси замовлень ─────────────────────────</span>
+<span class="n">city</span> <span class="o">=</span> <span class="n">TreeNode</span><span class="p">(</span><span class="s2">"Київ"</span><span class="p">,</span> <span class="p">[</span>
+    <span class="n">TreeNode</span><span class="p">(</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="p">[</span><span class="n">TreeNode</span><span class="p">(</span><span class="s2">"Хорива, 5"</span><span class="p">),</span> <span class="n">TreeNode</span><span class="p">(</span><span class="s2">"Сагайдачного, 10"</span><span class="p">)]),</span>
+    <span class="n">TreeNode</span><span class="p">(</span><span class="s2">"Оболонь"</span><span class="p">,</span> <span class="p">[</span><span class="n">TreeNode</span><span class="p">(</span><span class="s2">"Оболонська, 12"</span><span class="p">)]),</span>
+    <span class="n">TreeNode</span><span class="p">(</span><span class="s2">"Печерськ"</span><span class="p">),</span>
 <span class="p">])</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Адаптер: Stack ==="</span><span class="p">)</span>
 <span class="n">s</span> <span class="o">=</span> <span class="n">Stack</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]:</span> <span class="n">s</span><span class="o">.</span><span class="n">push</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">101</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">103</span><span class="p">]:</span> <span class="n">s</span><span class="o">.</span><span class="n">push</span><span class="p">(</span><span class="n">order_id</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2"> → pop=</span><span class="si">{</span><span class="n">s</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== TreeNode.__iter__ (DFS через yield from) ==="</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"  Порядок обходу:"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">tree</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  Порядок обходу:"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">city</span><span class="p">))</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Відвідувач: SizeVisitor ==="</span><span class="p">)</span>
 <span class="n">size_visitor</span> <span class="o">=</span> <span class="n">SizeVisitor</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Кількість вузлів: </span><span class="si">{</span><span class="n">size_visitor</span><span class="o">.</span><span class="n">visit</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Кількість вузлів: </span><span class="si">{</span><span class="n">size_visitor</span><span class="o">.</span><span class="n">visit</span><span class="p">(</span><span class="n">city</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Відвідувач: PrintVisitor ==="</span><span class="p">)</span>
 <span class="n">print_visitor</span> <span class="o">=</span> <span class="n">PrintVisitor</span><span class="p">()</span>
-<span class="n">print_visitor</span><span class="o">.</span><span class="n">visit</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span>
+<span class="n">print_visitor</span><span class="o">.</span><span class="n">visit</span><span class="p">(</span><span class="n">city</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11129,22 +11134,22 @@ pop_left()  → 0  | 1⟷2
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>=== Адаптер: Stack ===
-  Stack([1, 2, 3]) → pop=3
+  Stack([101, 102, 103]) → pop=103
 
 === TreeNode.__iter__ (DFS через yield from) ===
-  Порядок обходу: ['root', 'A', 'A1', 'A2', 'B', 'B1', 'C']
+  Порядок обходу: ['Київ', 'Поділ', 'Хорива, 5', 'Сагайдачного, 10', 'Оболонь', 'Оболонська, 12', 'Печерськ']
 
 === Відвідувач: SizeVisitor ===
   Кількість вузлів: 7
 
 === Відвідувач: PrintVisitor ===
-├─ root
-  ├─ A
-    ├─ A1
-    ├─ A2
-  ├─ B
-    ├─ B1
-  ├─ C
+├─ Київ
+  ├─ Поділ
+    ├─ Хорива, 5
+    ├─ Сагайдачного, 10
+  ├─ Оболонь
+    ├─ Оболонська, 12
+  ├─ Печерськ
 </pre>
 </div>
 </div>
@@ -11207,7 +11212,7 @@ Linked: [10]→...[20]→...[30] ← кожен стрибок = cache miss → 
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Перевіримо цю обіцянку. Якщо зв'язний список такий гнучкий, чому Python зробив <code>list</code> масивом? Пройдімо мільйон чисел двічі: по <code>list</code> і по ланцюжку вузлів <code>Node</code> з частини 7 — тим самим циклом на Python, щоб порівняння було чесним. І заодно зважимо, скільки пам'яті коштує один елемент.</p>
+<p>Перевіримо цю обіцянку. Якщо зв'язний список такий гнучкий, чому Python зробив <code>list</code> масивом? Пройдімо мільйон номерів поїздок з журналу двічі: по <code>list</code> і по ланцюжку вузлів <code>Node</code> з частини 7 — тим самим циклом на Python, щоб порівняння було чесним. І заодно зважимо, скільки пам'яті коштує один елемент.</p>
 </div>
 </div>
 </div>
@@ -11224,10 +11229,10 @@ Linked: [10]→...[20]→...[30] ← кожен стрибок = cache miss → 
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
 <span class="n">N</span> <span class="o">=</span> <span class="mi">1_000_000</span>
-<span class="n">numbers</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">))</span>
+<span class="n">trip_ids</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">))</span>                 <span class="c1"># мільйон номерів поїздок у журналі</span>
 <span class="n">head</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">numbers</span><span class="p">):</span>           <span class="c1"># ланцюжок 0 → 1 → … → N-1</span>
-    <span class="n">head</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">next_node</span><span class="o">=</span><span class="n">head</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">trip_id</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">trip_ids</span><span class="p">):</span>        <span class="c1"># ланцюжок 0 → 1 → … → N-1</span>
+    <span class="n">head</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="n">trip_id</span><span class="p">,</span> <span class="n">next_node</span><span class="o">=</span><span class="n">head</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">sum_list</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>
@@ -11245,13 +11250,13 @@ Linked: [10]→...[20]→...[30] ← кожен стрибок = cache miss → 
     <span class="k">return</span> <span class="n">total</span>
 
 
-<span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">();</span> <span class="n">list_total</span> <span class="o">=</span> <span class="n">sum_list</span><span class="p">(</span><span class="n">numbers</span><span class="p">);</span> <span class="n">list_ms</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">();</span> <span class="n">list_total</span> <span class="o">=</span> <span class="n">sum_list</span><span class="p">(</span><span class="n">trip_ids</span><span class="p">);</span> <span class="n">list_ms</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span>
 <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">();</span> <span class="n">node_total</span> <span class="o">=</span> <span class="n">sum_nodes</span><span class="p">(</span><span class="n">head</span><span class="p">);</span> <span class="n">node_ms</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span>
 <span class="k">assert</span> <span class="n">list_total</span> <span class="o">==</span> <span class="n">node_total</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"обхід list:       </span><span class="si">{</span><span class="n">list_ms</span><span class="si">:</span><span class="s2">7.1f</span><span class="si">}</span><span class="s2"> мс"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"обхід вузлів:     </span><span class="si">{</span><span class="n">node_ms</span><span class="si">:</span><span class="s2">7.1f</span><span class="si">}</span><span class="s2"> мс  (×</span><span class="si">{</span><span class="n">node_ms</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">list_ms</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"пам'ять на елемент: list — </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">N</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> байт (вказівник), "</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"пам'ять на елемент: list — </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">trip_ids</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">N</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> байт (вказівник), "</span>
       <span class="sa">f</span><span class="s2">"вузол — </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">head</span><span class="p">)</span><span class="si">}</span><span class="s2"> байт (об'єкт Node)"</span><span class="p">)</span>
 
 <span class="k">del</span> <span class="n">head</span>                                  <span class="c1"># звільняємо мільйон вузлів</span>
@@ -11267,8 +11272,8 @@ Linked: [10]→...[20]→...[30] ← кожен стрибок = cache miss → 
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>обхід list:          13.6 мс
-обхід вузлів:        18.4 мс  (×1.4)
+<pre>обхід list:          15.5 мс
+обхід вузлів:        18.9 мс  (×1.2)
 пам'ять на елемент: list — 8 байт (вказівник), вузол — 48 байт (об'єкт Node)
 </pre>
 </div>
@@ -11372,6 +11377,7 @@ Node-класи відповідають лише за зберігання да
 <h2 id="_14">Приклад: черга з двох стеків<a class="anchor-link headerlink" href="#_14">¶</a></h2>
 <p>Максим дає Анні задачу, яку люблять на співбесідах: зробити чергу, маючи лише стеки.</p>
 <p><code>QueueFromTwoStacks</code> — черга FIFO на <strong>двох стеках</strong> (двох списках Python): <code>_stack_in</code> приймає нові елементи, а <code>dequeue</code>, коли <code>_stack_out</code> порожній, один раз перекладає в нього все з <code>_stack_in</code> і знімає верхній елемент. Перекладання перевертає порядок — і найстаріший елемент опиняється на вершині.</p>
+<p>Перевіряємо на п'яти дзвінках №101–105: диспетчерка має відповісти рівно в тому порядку, в якому вони надійшли.</p>
 <p><strong>Складність:</strong> <code>enqueue</code> — <code>O(1)</code>, <code>dequeue</code> — амортизовано <code>O(1)</code>: кожен елемент перекладається лише раз.</p>
 </div>
 </div>
@@ -11405,16 +11411,16 @@ Node-класи відповідають лише за зберігання да
         <span class="k">return</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stack_in</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stack_out</span>
 
 
-<span class="n">q</span> <span class="o">=</span> <span class="n">QueueFromTwoStacks</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]:</span>
-    <span class="n">q</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">calls</span> <span class="o">=</span> <span class="n">QueueFromTwoStacks</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">call_id</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">101</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">104</span><span class="p">,</span> <span class="mi">105</span><span class="p">]:</span>      <span class="c1"># дзвінки про замовлення в порядку надходження</span>
+    <span class="n">calls</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="n">call_id</span><span class="p">)</span>
 
-<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">while</span> <span class="ow">not</span> <span class="n">q</span><span class="o">.</span><span class="n">is_empty</span><span class="p">():</span>
-    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">dequeue</span><span class="p">())</span>
+<span class="n">answered</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">while</span> <span class="ow">not</span> <span class="n">calls</span><span class="o">.</span><span class="n">is_empty</span><span class="p">():</span>
+    <span class="n">answered</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">calls</span><span class="o">.</span><span class="n">dequeue</span><span class="p">())</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Результат dequeue: </span><span class="si">{</span><span class="n">results</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Правильно (FIFO):  </span><span class="si">{</span><span class="n">results</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Порядок відповіді: </span><span class="si">{</span><span class="n">answered</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Правильно (FIFO):  </span><span class="si">{</span><span class="n">answered</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="p">[</span><span class="mi">101</span><span class="p">,</span><span class="w"> </span><span class="mi">102</span><span class="p">,</span><span class="w"> </span><span class="mi">103</span><span class="p">,</span><span class="w"> </span><span class="mi">104</span><span class="p">,</span><span class="w"> </span><span class="mi">105</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11427,7 +11433,7 @@ Node-класи відповідають лише за зберігання да
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Результат dequeue: [1, 2, 3, 4, 5]
+<pre>Порядок відповіді: [101, 102, 103, 104, 105]
 Правильно (FIFO):  True
 </pre>
 </div>
@@ -11441,6 +11447,7 @@ Node-класи відповідають лише за зберігання да
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="lru-ordereddict">Приклад: LRU-кеш на <code>OrderedDict</code><a class="anchor-link headerlink" href="#lru-ordereddict">¶</a></h2>
+<p>Диспетчерка щоразу перераховує ціну маршруту, хоча ті самі маршрути замовляють знову й знову. Максим питає: «Скільки цін варто пам'ятати — і яку забути першою, коли місця бракує?» Анна тримає в кеші ціни трьох останніх маршрутів (ціни тут умовні, для прикладу).</p>
 <p><code>LRUCache</code> (Least Recently Used — «найдавніше використаний») тримає не більше <code>capacity</code> записів і, коли місця бракує, викидає той, до якого найдовше не зверталися:</p>
 <ul>
 <li><code>get(key)</code> → значення або <code>-1</code>, якщо ключа немає;</li>
@@ -11469,13 +11476,13 @@ Node-класи відповідають лише за зберігання да
         <span class="bp">self</span><span class="o">.</span><span class="n">capacity</span> <span class="o">=</span> <span class="n">capacity</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span> <span class="n">OrderedDict</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="p">()</span>   <span class="c1"># початок — найстаріший, кінець — найсвіжіший</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span>
             <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="o">.</span><span class="n">move_to_end</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>               <span class="c1"># щойно використаний — у кінець (MRU)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">put</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="o">.</span><span class="n">move_to_end</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
@@ -11483,15 +11490,15 @@ Node-класи відповідають лише за зберігання да
             <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="o">.</span><span class="n">popitem</span><span class="p">(</span><span class="n">last</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>        <span class="c1"># найстаріший (LRU) — з початку</span>
 
 
-<span class="n">cache</span> <span class="o">=</span> <span class="n">LRUCache</span><span class="p">(</span><span class="n">capacity</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-<span class="n">cache</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
-<span class="n">cache</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
-<span class="n">cache</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"get(1) = </span><span class="si">{</span><span class="n">cache</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># 10 — переміщує 1 в кінець</span>
-<span class="n">cache</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>                    <span class="c1"># видаляє 2 (LRU), додає 4</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"get(2) = </span><span class="si">{</span><span class="n">cache</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># -1 — 2 було видалено</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"get(3) = </span><span class="si">{</span><span class="n">cache</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># 30</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"get(4) = </span><span class="si">{</span><span class="n">cache</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># 40</span>
+<span class="n">prices</span> <span class="o">=</span> <span class="n">LRUCache</span><span class="p">(</span><span class="n">capacity</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>                     <span class="c1"># ціни трьох останніх маршрутів, грн</span>
+<span class="n">prices</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">),</span> <span class="mi">165</span><span class="p">)</span>
+<span class="n">prices</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"Вокзал"</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">),</span> <span class="mi">105</span><span class="p">)</span>
+<span class="n">prices</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"Печерськ"</span><span class="p">,</span> <span class="s2">"Вокзал"</span><span class="p">),</span> <span class="mi">120</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Поділ → Оболонь    = </span><span class="si">{</span><span class="n">prices</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="s1">'Поділ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Оболонь'</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>    <span class="c1"># 165 — маршрут стає найсвіжішим</span>
+<span class="n">prices</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"Оболонь"</span><span class="p">,</span> <span class="s2">"Троєщина"</span><span class="p">),</span> <span class="mi">195</span><span class="p">)</span>          <span class="c1"># місця немає: викидаємо Вокзал → Поділ (LRU)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Вокзал → Поділ     = </span><span class="si">{</span><span class="n">prices</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="s1">'Вокзал'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Поділ'</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>     <span class="c1"># -1 — ціну доведеться рахувати знову</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Печерськ → Вокзал  = </span><span class="si">{</span><span class="n">prices</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="s1">'Печерськ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Вокзал'</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># 120</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Оболонь → Троєщина = </span><span class="si">{</span><span class="n">prices</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="s1">'Оболонь'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Троєщина'</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># 195</span>
 </code></pre></div>
 </div>
 </div>
@@ -11504,10 +11511,10 @@ Node-класи відповідають лише за зберігання да
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>get(1) = 10
-get(2) = -1
-get(3) = 30
-get(4) = 40
+<pre>Поділ → Оболонь    = 165
+Вокзал → Поділ     = -1
+Печерськ → Вокзал  = 120
+Оболонь → Троєщина = 195
 </pre>
 </div>
 </div>
@@ -11583,7 +11590,7 @@ get(4) = 40
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_16">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_16">¶</a></h2>
-<p><strong>1.</strong> Ірина питає: «Чому черга гальмувала, а пошук за номером у тому самому списку — ні?» Чому <code>lst[n // 2]</code> не повільнішає, коли список росте в 100 разів, а <code>lst.insert(0, x)</code> — повільнішає?</p>
+<p><strong>1.</strong> Ірина питає: «Чому черга гальмувала, а пошук за номером у тому самому списку — ні?» Чому <code>calls[n // 2]</code> не повільнішає, коли черга росте в 100 разів, а <code>calls.insert(0, x)</code> — повільнішає?</p>
 <details><summary>Відповідь</summary>
 <p>Адреса елемента — <code>base_address + i × pointer_size</code>, одна формула для будь-якого n. А вставка на початок мусить зсунути всі n вказівників на одну позицію праворуч, тож її ціна росте разом з n.</p>
 </details>

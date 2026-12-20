@@ -9197,7 +9197,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_2">⚙️ Підготовка<a class="anchor-link headerlink" href="#_2">¶</a></h2>
 <p>Якщо pytest не встановлено, виконай <code>!pip install pytest</code> (у Colab він уже є).</p>
-<p>Спершу переходимо в тимчасову теку (<code>os.chdir</code>), щоб <code>%%writefile pytest_lab/...</code> не засмічував теку з ноутбуком. <code>run_pytest(*args)</code> запускає <code>python -m pytest -q</code> у папці <code>pytest_lab/</code> окремим процесом, друкує кінець звіту й повертає <strong>код виходу</strong>: <code>0</code> — усі тести пройшли, <code>1</code> — є падіння, <code>5</code> — не знайдено жодного тесту. Тому перевірки нижче мають вигляд <code>assert run_pytest(...) == 0</code>.</p>
+<p>Спершу переходимо в тимчасову теку (<code>os.chdir</code>), щоб <code>%%writefile pytest_lab/...</code> не засмічував теку з ноутбуком. <code>run_pytest(*args)</code> запускає <code>python -m pytest -q</code> у папці <code>pytest_lab/</code> окремим процесом, друкує кінець звіту (без довгого шляху до тимчасової теки — лише імена файлів) й повертає <strong>код виходу</strong>: <code>0</code> — усі тести пройшли, <code>1</code> — є падіння, <code>5</code> — не знайдено жодного тесту. Тому перевірки нижче мають вигляд <code>assert run_pytest(...) == 0</code>.</p>
 </div>
 </div>
 </div>
@@ -9233,7 +9233,8 @@
         <span class="n">cwd</span><span class="o">=</span><span class="n">LAB</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">env</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">,</span> <span class="s2">"PY_COLORS"</span><span class="p">:</span> <span class="s2">"0"</span><span class="p">},</span>     <span class="c1"># без кольорових кодів у виводі ноутбука</span>
     <span class="p">)</span>
-    <span class="nb">print</span><span class="p">((</span><span class="n">result</span><span class="o">.</span><span class="n">stdout</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">stderr</span><span class="p">)[</span><span class="o">-</span><span class="mi">1500</span><span class="p">:])</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">stdout</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">LAB</span> <span class="o">+</span> <span class="n">os</span><span class="o">.</span><span class="n">sep</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>   <span class="c1"># без шляху до тимчасової теки</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="p">[</span><span class="o">-</span><span class="mi">1500</span><span class="p">:])</span>
     <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">returncode</span>
 </code></pre></div>
 </div>
@@ -9956,7 +9957,7 @@ test_did_not_raise.py:13: in test_negative_distance_is_rejected
 E   Failed: DID NOT RAISE ValueError
 =========================== short test summary info ============================
 FAILED test_did_not_raise.py::test_negative_distance_is_rejected - Failed: DI...
-1 failed in 0.03s
+1 failed in 0.04s
 
 </pre>
 </div>
@@ -10056,7 +10057,7 @@ FAILED test_did_not_raise.py::test_negative_distance_is_rejected - Failed: DI...
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><code>1 passed</code> на зламаному коді: виняток кинув не той рядок. <strong>Правило:</strong> усередині <code>pytest.raises</code> — лише той один виклик, що <strong>повинен</strong> кинути виняток; підготовку пиши до <code>with</code>.</p>
 <h3 id="25-pytestapprox">Приклад 2.5. Дробові числа: <code>pytest.approx</code><a class="anchor-link headerlink" href="#25-pytestapprox">¶</a></h3>
-<p>Дробові числа в комп'ютері зберігаються наближено, тому <code>==</code> для них підступний:</p>
+<p>Дробові числа в комп'ютері зберігаються наближено, тому <code>==</code> для них підступний. Перш ніж перевіряти середній чек зміни, Анна запускає класичний експеримент <code>0.1 + 0.2</code> — на ньому це видно найкраще:</p>
 </div>
 </div>
 </div>
@@ -10697,7 +10698,7 @@ test_xfail.py::test_friday_fare[short] XFAIL (загублено мінімум,
 
 =========================== short test summary info ============================
 XFAIL test_xfail.py::test_friday_fare[short] - загублено мінімум, задача DEV-17
-========================= 1 passed, 1 xfailed in 0.03s =========================
+========================= 1 passed, 1 xfailed in 0.04s =========================
 
 </pre>
 </div>
@@ -11299,7 +11300,7 @@ test_pipeline.py::test_parse_is_lazy PASSED                              [ 33%]
 test_pipeline.py::test_whole_pipeline PASSED                             [ 66%]
 test_pipeline.py::test_read_log_from_file PASSED                         [100%]
 
-============================== 3 passed in 0.01s ===============================
+============================== 3 passed in 0.02s ===============================
 
 </pre>
 </div>
@@ -11314,7 +11315,7 @@ test_pipeline.py::test_read_log_from_file PASSED                         [100%]
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Три пройдені тести. Якщо хтось перепише <code>parse</code> так, що він збиратиме список одразу, впаде <code>test_parse_is_lazy</code>; якщо зламається будь-яка стадія — <code>test_whole_pipeline</code>. А файл з <code>tmp_path</code> зникне разом з тимчасовою папкою, не засмічуючи проєкт.</p>
 <h3 id="46-yield-fixture">Приклад 4.6. Прибирання: <code>yield</code> у fixture<a class="anchor-link headerlink" href="#46-yield-fixture">¶</a></h3>
-<p>Fixture з <code>yield</code> ділиться на дві частини: до <code>yield</code> — підготовка, після — прибирання. Прибирання виконується, <strong>навіть якщо тест упав</strong>. Другий тест нижче падає навмисно — подивимося, чи закриється журнал.</p>
+<p>Fixture з <code>yield</code> ділиться на дві частини: до <code>yield</code> — підготовка, після — прибирання. Прибирання виконується, <strong>навіть якщо тест упав</strong>. Другий тест нижче падає навмисно (Анна неправильно порахувала хвилини від півночі для 18:03) — подивимося, чи закриється журнал.</p>
 </div>
 </div>
 </div>
@@ -11329,6 +11330,8 @@ test_pipeline.py::test_read_log_from_file PASSED                         [100%]
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="o">%%</span><span class="n">writefile</span> <span class="n">pytest_lab</span><span class="o">/</span><span class="n">test_yield</span><span class="o">.</span><span class="n">py</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">events</span><span class="w"> </span><span class="kn">import</span> <span class="n">minutes</span>
 
 
 <span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span>
@@ -11349,7 +11352,7 @@ test_pipeline.py::test_read_log_from_file PASSED                         [100%]
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_that_fails</span><span class="p">(</span><span class="n">shift_log</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"  тест падає"</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="mi">1</span> <span class="o">==</span> <span class="mi">2</span>
+    <span class="k">assert</span> <span class="n">minutes</span><span class="p">(</span><span class="s2">"18:03"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">183</span>      <span class="c1"># Анна помилилась в очікуваному: 18 × 60 + 3 = 1083</span>
 </code></pre></div>
 </div>
 </div>
@@ -11400,8 +11403,8 @@ test_pipeline.py::test_read_log_from_file PASSED                         [100%]
 F  закрив журнал
 
 =========================== short test summary info ============================
-FAILED test_yield.py::test_that_fails - assert 1 == 2
-1 failed, 1 passed in 0.01s
+FAILED test_yield.py::test_that_fails - AssertionError: assert 1083 == 183
+1 failed, 1 passed in 0.02s
 
 </pre>
 </div>
@@ -11417,6 +11420,7 @@ FAILED test_yield.py::test_that_fails - assert 1 == 2
 <p>Порядок у виводі: «відкрив журнал» → «пишу подію» → <code>.</code> → «закрив журнал»; і для другого тесту так само — «закрив журнал» надруковано <strong>після</strong> <code>F</code>. Отже, ресурс звільнено навіть при падінні тесту — те саме, що <code>with</code> чи <code>try/finally</code>.</p>
 <h3 id="47-scopemodule">Приклад 4.7. <code>scope="module"</code>: тести, що залежать від порядку<a class="anchor-link headerlink" href="#47-scopemodule">¶</a></h3>
 <p>Fixture можна створювати рідше: <code>scope="module"</code> — одна на весь файл. Це прискорює дорогу підготовку (з'єднання з базою), але для <strong>змінюваних</strong> даних небезпечно.</p>
+<p>Анна вирішила не створювати список відкинутих рядків журналу для кожного тесту заново.</p>
 <p>🤔 <strong>Як думаєш:</strong> кожен з двох тестів нижче окремо правильний. Що буде, якщо запустити весь файл, а що — лише другий тест?</p>
 <ul>
 <li>обидва запуски пройдуть;</li>
@@ -11447,13 +11451,13 @@ FAILED test_yield.py::test_that_fails - assert 1 == 2
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_parse_one</span><span class="p">(</span><span class="n">rejected</span><span class="p">):</span>
-    <span class="nb">list</span><span class="p">(</span><span class="n">parse</span><span class="p">([</span><span class="s2">"bad"</span><span class="p">],</span> <span class="n">rejected</span><span class="p">))</span>
-    <span class="k">assert</span> <span class="n">rejected</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">]</span>
+    <span class="nb">list</span><span class="p">(</span><span class="n">parse</span><span class="p">([</span><span class="s2">"18:24 ??"</span><span class="p">],</span> <span class="n">rejected</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">rejected</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"18:24 ??"</span><span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_parse_two</span><span class="p">(</span><span class="n">rejected</span><span class="p">):</span>
-    <span class="nb">list</span><span class="p">(</span><span class="n">parse</span><span class="p">([</span><span class="s2">"bad too"</span><span class="p">],</span> <span class="n">rejected</span><span class="p">))</span>
-    <span class="k">assert</span> <span class="n">rejected</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"bad too"</span><span class="p">]</span>
+    <span class="nb">list</span><span class="p">(</span><span class="n">parse</span><span class="p">([</span><span class="s2">"18:31 D-3"</span><span class="p">],</span> <span class="n">rejected</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">rejected</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"18:31 D-3"</span><span class="p">]</span>
 </code></pre></div>
 </div>
 </div>
@@ -11506,14 +11510,14 @@ FAILED test_yield.py::test_that_fails - assert 1 == 2
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>.F                                                                       [100%]
 =================================== FAILURES ===================================
-E   AssertionError: assert ['bad', 'bad too'] == ['bad too']
+E   AssertionError: assert ['18:24 ??', '18:31 D-3'] == ['18:31 D-3']
       
-      At index 0 diff: 'bad' != 'bad too'
-      Left contains one more item: 'bad too'
+      At index 0 diff: '18:24 ??' != '18:31 D-3'
+      Left contains one more item: '18:31 D-3'
       Use -v to get more diff
-/tmp/pytest_book_bvibpgmz/pytest_lab/test_scope_bug.py:18: AssertionError: assert ['bad', 'bad too'] == ['bad too']
+test_scope_bug.py:18: AssertionError: assert ['18:24 ??', '18:31 D-3'] == ['18:31 D-3']
 =========================== short test summary info ============================
-FAILED test_scope_bug.py::test_parse_two - AssertionError: assert ['bad', 'ba...
+FAILED test_scope_bug.py::test_parse_two - AssertionError: assert ['18:24 ??'...
 1 failed, 1 passed in 0.01s
 
 лише другий тест:
@@ -11524,7 +11528,7 @@ FAILED test_scope_bug.py::test_parse_two - AssertionError: assert ['bad', 'ba...
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>.                                                                        [100%]
-1 passed, 1 deselected in 0.00s
+1 passed, 1 deselected in 0.01s
 
 </pre>
 </div>
@@ -11537,7 +11541,7 @@ FAILED test_scope_bug.py::test_parse_two - AssertionError: assert ['bad', 'ba...
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Разом другий тест падає — він бачить <code>['bad', 'bad too']</code>, бо список спільний. Окремо — проходить. Такі тести «то падають, то ні» залежно від того, що запустили. <strong>Правило:</strong> для даних — scope за замовчуванням (<code>function</code>), ширший — лише для незмінних дорогих ресурсів.</p>
+<p>Разом другий тест падає — він бачить <code>['18:24 ??', '18:31 D-3']</code>, бо список відкинутих рядків спільний для обох тестів. Окремо — проходить. Такі тести «то падають, то ні» залежно від того, що запустили. <strong>Правило:</strong> для даних — scope за замовчуванням (<code>function</code>), ширший — лише для незмінних дорогих ресурсів.</p>
 <hr/>
 <h2 id="5-unittest">5. <code>unittest</code>: тести в стилі класів<a class="anchor-link headerlink" href="#5-unittest">¶</a></h2>
 <h3 id="51-testcase-setup-assert-">Приклад 5.1. <code>TestCase</code>, <code>setUp</code>, <code>assert…</code>-методи<a class="anchor-link headerlink" href="#51-testcase-setup-assert-">¶</a></h3>
@@ -11825,12 +11829,12 @@ False
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">loose</span> <span class="o">=</span> <span class="n">Mock</span><span class="p">()</span>
 <span class="n">loose</span><span class="o">.</span><span class="n">send</span><span class="o">.</span><span class="n">return_value</span> <span class="o">=</span> <span class="s2">"msg-17"</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">loose</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"+380501234567"</span><span class="p">,</span> <span class="s2">"привіт"</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">loose</span><span class="o">.</span><span class="n">sendd</span><span class="p">(</span><span class="s2">"+380501234567"</span><span class="p">,</span> <span class="s2">"привіт"</span><span class="p">))</span>        <span class="c1"># друкарська помилка — і жодної реакції</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">loose</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"+380501234567"</span><span class="p">,</span> <span class="s2">"Замовлення №101 у дорозі"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">loose</span><span class="o">.</span><span class="n">sendd</span><span class="p">(</span><span class="s2">"+380501234567"</span><span class="p">,</span> <span class="s2">"Замовлення №101 у дорозі"</span><span class="p">))</span>        <span class="c1"># друкарська помилка — і жодної реакції</span>
 
 <span class="n">strict</span> <span class="o">=</span> <span class="n">Mock</span><span class="p">(</span><span class="n">spec</span><span class="o">=</span><span class="n">SmsGateway</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">strict</span><span class="o">.</span><span class="n">sendd</span><span class="p">(</span><span class="s2">"+380501234567"</span><span class="p">,</span> <span class="s2">"привіт"</span><span class="p">)</span>
+    <span class="n">strict</span><span class="o">.</span><span class="n">sendd</span><span class="p">(</span><span class="s2">"+380501234567"</span><span class="p">,</span> <span class="s2">"Замовлення №101 у дорозі"</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"AttributeError:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
 </code></pre></div>
@@ -11846,7 +11850,7 @@ False
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>msg-17
-&lt;Mock name='mock.sendd()' id='133564795934128'&gt;
+&lt;Mock name='mock.sendd()' id='139932995172400'&gt;
 AttributeError: Mock object has no attribute 'sendd'
 </pre>
 </div>
@@ -12138,7 +12142,7 @@ False
 <pre>.F                                                                       [100%]
 =================================== FAILURES ===================================
 E   ConnectionError: справжня мережа недоступна в навчальному проєкті
-/tmp/pytest_book_bvibpgmz/pytest_lab/sms.py:2: ConnectionError: справжня мережа недоступна в навчальному проєкті
+sms.py:2: ConnectionError: справжня мережа недоступна в навчальному проєкті
 =========================== short test summary info ============================
 FAILED test_patch.py::test_patch_where_defined - ConnectionError: справжня ме...
 1 failed, 1 passed in 0.01s
@@ -12232,7 +12236,7 @@ collecting ... collected 2 items
 test_monkeypatch.py::test_confirm_order_with_monkeypatch PASSED          [ 50%]
 test_monkeypatch.py::test_original_is_back PASSED                        [100%]
 
-============================== 2 passed in 0.01s ===============================
+============================== 2 passed in 0.02s ===============================
 
 </pre>
 </div>
@@ -12553,7 +12557,7 @@ test_monkeypatch.py::test_original_is_back PASSED                        [100%]
 =================================== FAILURES ===================================
 E   assert 76 == 80
      +  where 76 = fare_after_friday(3, Tariff(base=40, per_km=12, min_fare=80))
-/tmp/pytest_book_bvibpgmz/pytest_lab/test_formula_copy.py:16: assert 76 == 80
+test_formula_copy.py:16: assert 76 == 80
 =========================== short test summary info ============================
 FAILED test_formula_copy.py::test_expected_from_requirements - assert 76 == 80
 1 failed, 1 passed in 0.01s

@@ -8220,7 +8220,7 @@
 <hr/>
 <h3 id="_1">Спершу — наївна спроба<a class="anchor-link headerlink" href="#_1">¶</a></h3>
 <p>Анна починає з найпростішої ідеї: список на 8 комірок, ключ іде в комірку <code>hash(key) % 8</code>. Якщо там зайнято іншим ключем — пробуємо наступну, потім ще наступну (<strong>лінійне зондування</strong>). Пошук іде тим самим шляхом і зупиняється на першій порожній комірці: «далі цього ключа бути не може».</p>
-<p>Максим питає: «А видалення?» Найочевидніше — просто поставити <code>None</code>. Візьмемо цілі ключі: <code>hash(n) == n</code> для невеликих цілих, тож комірки видно наперед. Ключі <code>3</code> і <code>11</code> обидва хочуть комірку <code>3</code> (<code>11 % 8 == 3</code>).</p>
+<p>Перша таблиця Анни — «де зараз кур'єр»: ключ — номер кур'єра на бейджі, значення — район. Максим питає: «А коли кур'єр іде зі зміни — видалення?» Найочевидніше — просто поставити <code>None</code>. Номери кур'єрів — цілі числа, а <code>hash(n) == n</code> для невеликих цілих, тож комірки видно наперед. Кур'єри №3 і №11 обидва хочуть комірку <code>3</code> (<code>11 % 8 == 3</code>).</p>
 </div>
 </div>
 </div>
@@ -8274,9 +8274,9 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>🤔 <strong>Як думаєш:</strong> кладемо <code>3 → "Оболонь"</code> і <code>11 → "Поділ"</code>, потім видаляємо ключ <code>3</code>. Що поверне <code>get(11)</code>?</p>
+<p>🤔 <strong>Як думаєш:</strong> кур'єр №3 на Оболоні, кур'єр №11 на Подолі: кладемо <code>3 → "Оболонь"</code> і <code>11 → "Поділ"</code>, потім кур'єр №3 іде зі зміни — видаляємо ключ <code>3</code>. Що поверне <code>get(11)</code>?</p>
 <ul>
-<li>а) <code>"Поділ"</code> — ключ <code>11</code> ніхто не чіпав;</li>
+<li>а) <code>"Поділ"</code> — кур'єра №11 ніхто не чіпав;</li>
 <li>б) <code>None</code>;</li>
 <li>в) <code>KeyError</code>.</li>
 </ul>
@@ -8292,13 +8292,13 @@
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[2]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">table</span> <span class="o">=</span> <span class="n">NaiveTable</span><span class="p">()</span>
-<span class="n">table</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">)</span>
-<span class="n">table</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"до видалення:  "</span><span class="p">,</span> <span class="n">table</span><span class="o">.</span><span class="n">slots</span><span class="p">)</span>
-<span class="n">table</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"після delete(3):"</span><span class="p">,</span> <span class="n">table</span><span class="o">.</span><span class="n">slots</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"get(11) ="</span><span class="p">,</span> <span class="n">table</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">11</span><span class="p">))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">courier_zone</span> <span class="o">=</span> <span class="n">NaiveTable</span><span class="p">()</span>          <span class="c1"># номер кур'єра → район, де він зараз</span>
+<span class="n">courier_zone</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">)</span>
+<span class="n">courier_zone</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"до видалення:  "</span><span class="p">,</span> <span class="n">courier_zone</span><span class="o">.</span><span class="n">slots</span><span class="p">)</span>
+<span class="n">courier_zone</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>               <span class="c1"># кур'єр №3 пішов зі зміни</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"після delete(3):"</span><span class="p">,</span> <span class="n">courier_zone</span><span class="o">.</span><span class="n">slots</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"get(11) ="</span><span class="p">,</span> <span class="n">courier_zone</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">11</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -8327,7 +8327,7 @@ get(11) = None
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Перевір себе</summary>
-<p>б) <code>None</code>. Ключ <code>11</code> при вставці натрапив на зайняту комірку <code>3</code> і ліг у <code>4</code>. Після видалення комірка <code>3</code> стала <code>None</code>, і пошук <code>11</code> стартує з неї — бачить порожнечу й зупиняється, так і не дійшовши до <code>4</code>. Дані на місці, а знайти їх уже не можна.</p>
+<p>б) <code>None</code>. Ключ <code>11</code> при вставці натрапив на зайняту комірку <code>3</code> і ліг у <code>4</code>. Після видалення комірка <code>3</code> стала <code>None</code>, і пошук <code>11</code> стартує з неї — бачить порожнечу й зупиняється, так і не дійшовши до <code>4</code>. Дані на місці, а знайти кур'єра №11 уже не можна: диспетчерка бачить «невідомо де».</p>
 </details>
 <p>Що мала б сказати комірка <code>3</code> пошуку, який проходить повз неї? Не «тут нічого не було», а «тут щось було, шукай далі». Отже, потрібен <strong>третій</strong> стан комірки, крім «порожньо» і «зайнято».</p>
 </div>
@@ -8349,12 +8349,12 @@ get(11) = None
 <p><strong>Чому потрібен sentinel для видалення?</strong>
 При видаленні ми не можемо просто поставити <code>None</code> — це зламає пошук для ключів, що проходили через цей слот при вставці (зондування зупиниться передчасно). Замість цього використовуємо спеціальний маркер <code>DELETED</code>.</p>
 <p><strong>Очікуваний API:</strong></p>
-<div class="highlight"><pre><span></span><span class="n">ht</span> <span class="o">=</span> <span class="n">HashTable</span><span class="p">()</span>
-<span class="n">ht</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"Alice"</span><span class="p">)</span>   <span class="c1"># вставка</span>
-<span class="n">ht</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>            <span class="c1"># → "Alice"</span>
-<span class="n">ht</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>         <span class="c1"># видалення</span>
-<span class="n">ht</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>            <span class="c1"># → None</span>
-<span class="nb">len</span><span class="p">(</span><span class="n">ht</span><span class="p">)</span>                   <span class="c1"># → кількість живих елементів</span>
+<div class="highlight"><pre><span></span><span class="n">order</span> <span class="o">=</span> <span class="n">HashTable</span><span class="p">()</span>
+<span class="n">order</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"client"</span><span class="p">,</span> <span class="s2">"Марта"</span><span class="p">)</span>   <span class="c1"># вставка</span>
+<span class="n">order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"client"</span><span class="p">)</span>            <span class="c1"># → "Марта"</span>
+<span class="n">order</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"client"</span><span class="p">)</span>         <span class="c1"># видалення</span>
+<span class="n">order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"client"</span><span class="p">)</span>            <span class="c1"># → None</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>                     <span class="c1"># → кількість живих елементів</span>
 </pre></div>
 <hr/>
 </div>
@@ -8465,56 +8465,56 @@ get(11) = None
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"HashTable(</span><span class="si">{</span><span class="n">items</span><span class="si">}</span><span class="s2">, capacity=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_capacity</span><span class="si">}</span><span class="s2">, load=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">load_factor</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">)"</span>
 
 
-<span class="c1"># ── Перевірки ────────────────────────────────────────────────────────────────</span>
+<span class="c1"># ── Перевірки ──────────────────────────────────────────────────────────────────</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">run_hashtable_tests</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Тести HashTable ==="</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Тести HashTable на картці замовлення №1120 ==="</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">()</span>
 
-    <span class="n">ht</span> <span class="o">=</span> <span class="n">HashTable</span><span class="p">(</span><span class="n">initial_capacity</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">HashTable</span><span class="p">(</span><span class="n">initial_capacity</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 
     <span class="c1"># Базова вставка та пошук</span>
-    <span class="n">ht</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"Alice"</span><span class="p">)</span>
-    <span class="n">ht</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"age"</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
-    <span class="n">ht</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"city"</span><span class="p">,</span> <span class="s2">"Kyiv"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після 3 вставок: len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ht</span><span class="p">)</span><span class="si">}</span><span class="s2">, load=</span><span class="si">{</span><span class="n">ht</span><span class="o">.</span><span class="n">load_factor</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  get('name') = </span><span class="si">{</span><span class="n">ht</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'name'</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується 'Alice')"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  get('age')  = </span><span class="si">{</span><span class="n">ht</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'age'</span><span class="p">)</span><span class="si">}</span><span class="s2">   (очікується 30)"</span><span class="p">)</span>
+    <span class="n">order</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"client"</span><span class="p">,</span> <span class="s2">"Марта"</span><span class="p">)</span>
+    <span class="n">order</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"fare"</span><span class="p">,</span> <span class="mi">230</span><span class="p">)</span>
+    <span class="n">order</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"district"</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після 3 вставок: len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">order</span><span class="p">)</span><span class="si">}</span><span class="s2">, load=</span><span class="si">{</span><span class="n">order</span><span class="o">.</span><span class="n">load_factor</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  get('client') = </span><span class="si">{</span><span class="n">order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'client'</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується 'Марта')"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  get('fare')   = </span><span class="si">{</span><span class="n">order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'fare'</span><span class="p">)</span><span class="si">}</span><span class="s2">   (очікується 230)"</span><span class="p">)</span>
 
-    <span class="c1"># Оновлення існуючого ключа</span>
-    <span class="n">ht</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"age"</span><span class="p">,</span> <span class="mi">31</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Оновлення 'age'=31: </span><span class="si">{</span><span class="n">ht</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'age'</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується 31)"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  len після оновлення: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ht</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується 3)"</span><span class="p">)</span>
+    <span class="c1"># Оновлення існуючого ключа: Ірина дала знижку</span>
+    <span class="n">order</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"fare"</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Оновлення 'fare'=200: </span><span class="si">{</span><span class="n">order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'fare'</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується 200)"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  len після оновлення: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">order</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується 3)"</span><span class="p">)</span>
 
     <span class="c1"># Відсутній ключ</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  get('missing') = </span><span class="si">{</span><span class="n">ht</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'missing'</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується None)"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  get('promo') = </span><span class="si">{</span><span class="n">order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'promo'</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується None)"</span><span class="p">)</span>
 
     <span class="c1"># Видалення</span>
     <span class="nb">print</span><span class="p">()</span>
-    <span class="n">deleted</span> <span class="o">=</span> <span class="n">ht</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"age"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  delete('age') = </span><span class="si">{</span><span class="n">deleted</span><span class="si">}</span><span class="s2">  (очікується True)"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  get('age') після видалення = </span><span class="si">{</span><span class="n">ht</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'age'</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується None)"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  len після видалення: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ht</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується 2)"</span><span class="p">)</span>
+    <span class="n">deleted</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"fare"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  delete('fare') = </span><span class="si">{</span><span class="n">deleted</span><span class="si">}</span><span class="s2">  (очікується True)"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  get('fare') після видалення = </span><span class="si">{</span><span class="n">order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'fare'</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується None)"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  len після видалення: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">order</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується 2)"</span><span class="p">)</span>
 
     <span class="c1"># Подвійне видалення</span>
-    <span class="n">deleted2</span> <span class="o">=</span> <span class="n">ht</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"age"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  delete('age') знову = </span><span class="si">{</span><span class="n">deleted2</span><span class="si">}</span><span class="s2">  (очікується False)"</span><span class="p">)</span>
+    <span class="n">deleted2</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"fare"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  delete('fare') знову = </span><span class="si">{</span><span class="n">deleted2</span><span class="si">}</span><span class="s2">  (очікується False)"</span><span class="p">)</span>
 
-    <span class="c1"># Авторозширення: додаємо ще елементів</span>
+    <span class="c1"># Авторозширення: 10 замовлень вечора з їхніми сумами</span>
     <span class="nb">print</span><span class="p">()</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"  Тест автозбільшення (resize):"</span><span class="p">)</span>
-    <span class="n">ht2</span> <span class="o">=</span> <span class="n">HashTable</span><span class="p">(</span><span class="n">initial_capacity</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">fares</span> <span class="o">=</span> <span class="n">HashTable</span><span class="p">(</span><span class="n">initial_capacity</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
-        <span class="n">ht2</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="sa">f</span><span class="s2">"key_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">i</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Після 10 вставок: len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ht2</span><span class="p">)</span><span class="si">}</span><span class="s2">, capacity=</span><span class="si">{</span><span class="n">ht2</span><span class="o">.</span><span class="n">_capacity</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Всі значення доступні: </span><span class="si">{</span><span class="nb">all</span><span class="p">(</span><span class="n">ht2</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s1">'key_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">i</span><span class="o">*</span><span class="mi">100</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">fares</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="sa">f</span><span class="s2">"order_</span><span class="si">{</span><span class="mi">101</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="mi">120</span> <span class="o">+</span> <span class="n">i</span> <span class="o">*</span> <span class="mi">30</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Після 10 вставок: len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">fares</span><span class="p">)</span><span class="si">}</span><span class="s2">, capacity=</span><span class="si">{</span><span class="n">fares</span><span class="o">.</span><span class="n">_capacity</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Всі суми доступні: </span><span class="si">{</span><span class="nb">all</span><span class="p">(</span><span class="n">fares</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s1">'order_</span><span class="si">{</span><span class="mi">101</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">120</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">30</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="nb">print</span><span class="p">()</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"  Тест пошуку після видалення (DELETED sentinel):"</span><span class="p">)</span>
-    <span class="n">ht3</span> <span class="o">=</span> <span class="n">HashTable</span><span class="p">(</span><span class="n">initial_capacity</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-    <span class="n">ht3</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="n">ht3</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># може потрапити в той самий bucket що і 'a', проходячи через нього</span>
-    <span class="n">ht3</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"a"</span><span class="p">)</span>  <span class="c1"># ставимо DELETED sentinel</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  get('b') після delete('a') = </span><span class="si">{</span><span class="n">ht3</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'b'</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується 2, не None!)"</span><span class="p">)</span>
+    <span class="n">courier_zone</span> <span class="o">=</span> <span class="n">HashTable</span><span class="p">(</span><span class="n">initial_capacity</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">courier_zone</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"Оксана"</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">)</span>
+    <span class="n">courier_zone</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"Тарас"</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">)</span>   <span class="c1"># може потрапити в той самий bucket, що й 'Оксана', і пройти через нього</span>
+    <span class="n">courier_zone</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="s2">"Оксана"</span><span class="p">)</span>          <span class="c1"># ставимо DELETED sentinel</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  get('Тарас') після delete('Оксана') = </span><span class="si">{</span><span class="n">courier_zone</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Тарас'</span><span class="p">)</span><span class="si">}</span><span class="s2">  (очікується 'Оболонь', не None!)"</span><span class="p">)</span>
 
 
 <span class="n">run_hashtable_tests</span><span class="p">()</span>
@@ -8530,26 +8530,26 @@ get(11) = None
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>=== Тести HashTable ===
+<pre>=== Тести HashTable на картці замовлення №1120 ===
 
 Після 3 вставок: len=3, load=38%
-  get('name') = Alice  (очікується 'Alice')
-  get('age')  = 30   (очікується 30)
-  Оновлення 'age'=31: 31  (очікується 31)
+  get('client') = Марта  (очікується 'Марта')
+  get('fare')   = 230   (очікується 230)
+  Оновлення 'fare'=200: 200  (очікується 200)
   len після оновлення: 3  (очікується 3)
-  get('missing') = None  (очікується None)
+  get('promo') = None  (очікується None)
 
-  delete('age') = True  (очікується True)
-  get('age') після видалення = None  (очікується None)
+  delete('fare') = True  (очікується True)
+  get('fare') після видалення = None  (очікується None)
   len після видалення: 2  (очікується 2)
-  delete('age') знову = False  (очікується False)
+  delete('fare') знову = False  (очікується False)
 
   Тест автозбільшення (resize):
   Після 10 вставок: len=10, capacity=16
-  Всі значення доступні: True
+  Всі суми доступні: True
 
   Тест пошуку після видалення (DELETED sentinel):
-  get('b') після delete('a') = 2  (очікується 2, не None!)
+  get('Тарас') після delete('Оксана') = Оболонь  (очікується 'Оболонь', не None!)
 </pre>
 </div>
 </div>
@@ -8561,7 +8561,7 @@ get(11) = None
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Тепер той самий сценарій, що зламав наївну таблицю: ключі <code>3</code> і <code>11</code>, видаляємо <code>3</code>, шукаємо <code>11</code>.</p>
+<p>Тепер той самий сценарій, що зламав наївну таблицю: кур'єри №3 і №11, кур'єр №3 іде зі зміни, шукаємо №11.</p>
 </div>
 </div>
 </div>
@@ -8574,12 +8574,12 @@ get(11) = None
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[4]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">fixed</span> <span class="o">=</span> <span class="n">HashTable</span><span class="p">(</span><span class="n">initial_capacity</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-<span class="n">fixed</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">)</span>
-<span class="n">fixed</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">)</span>
-<span class="n">fixed</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"комірка 3 — DELETED:"</span><span class="p">,</span> <span class="n">fixed</span><span class="o">.</span><span class="n">_buckets</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="ow">is</span> <span class="n">HashTable</span><span class="o">.</span><span class="n">_DELETED</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"get(11) ="</span><span class="p">,</span> <span class="n">fixed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">11</span><span class="p">))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">courier_zone</span> <span class="o">=</span> <span class="n">HashTable</span><span class="p">(</span><span class="n">initial_capacity</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">courier_zone</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">)</span>
+<span class="n">courier_zone</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">)</span>
+<span class="n">courier_zone</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>               <span class="c1"># кур'єр №3 пішов зі зміни</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"комірка 3 — DELETED:"</span><span class="p">,</span> <span class="n">courier_zone</span><span class="o">.</span><span class="n">_buckets</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="ow">is</span> <span class="n">HashTable</span><span class="o">.</span><span class="n">_DELETED</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"get(11) ="</span><span class="p">,</span> <span class="n">courier_zone</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">11</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -8606,7 +8606,7 @@ get(11) = Поділ
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Позначка <code>DELETED</code> у комірці <code>3</code> не зупиняє пошук: <code>_probe</code> її пропускає й доходить до <code>11</code> у комірці <code>4</code>. А вставка, навпаки, може цю комірку перевикористати. Коли таблиця розширюється (<code>_resize</code>), усі <code>DELETED</code> зникають — живі ключі перехешовуються в новий список.</p>
-<p>Хеш-таблиця вміє рівно одне: знайти <strong>точний</strong> ключ. А якщо треба всі слова, що <strong>починаються</strong> на «pro»? Хеш перемішує ключі по комірках, і «сусідніх» слів у таблиці не буває. Для такого питання потрібен порядок — це другий приклад.</p>
+<p>Хеш-таблиця вміє рівно одне: знайти <strong>точний</strong> ключ. А якщо треба всі слова, що <strong>починаються</strong> на «дост» — «доставка», «доставили»? Хеш перемішує ключі по комірках, і «сусідніх» слів у таблиці не буває. Для такого питання потрібен порядок — це другий приклад.</p>
 </div>
 </div>
 </div>
@@ -8628,7 +8628,7 @@ get(11) = Поділ
 <li><strong>Шукає слова за префіксом</strong> через <code>bisect</code> на відсортованому словнику</li>
 <li><strong>Порівнює ефективність</strong> <code>dict</code> vs <code>list</code> для перевірки наявності</li>
 </ol>
-<p>Ірина хоче колись дізнатися, які слова клієнти найчастіше пишуть у відгуках про кафе. Відгуків у файлі поки немає, тому Максим дає Анні тренувальний текст — короткий англійський абзац про Python.</p>
+<p>Ірина хоче дізнатися, які слова клієнти найчастіше пишуть у відгуках про доставку «Смачно + Таксі»: що хвалять, на що скаржаться. Анна бере сім відгуків за тиждень і рахує слова. Окреме питання Ірини: знайти всі форми слова «доставка» — «доставка», «доставили» — тобто слова за префіксом.</p>
 <p><strong>Практичний контекст:</strong>
 Це реальна задача NLP (Natural Language Processing) та пошукових систем. Інвертований індекс (inverted index) пошукових рушіїв — це по суті <code>dict</code>, де ключ — слово, значення — список документів.</p>
 <hr/>
@@ -8701,15 +8701,15 @@ get(11) = Поділ
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_freq</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 
 
-<span class="c1"># ── Тексти для аналізу ────────────────────────────────────────────────────────</span>
-<span class="n">SAMPLE_TEXT</span> <span class="o">=</span> <span class="s2">"""</span>
-<span class="s2">Python is an interpreted high-level general-purpose programming language.</span>
-<span class="s2">Python's design philosophy emphasizes code readability with the use of significant indentation.</span>
-<span class="s2">Python is dynamically typed and garbage-collected. It supports multiple programming paradigms,</span>
-<span class="s2">including structured, object-oriented and functional programming. Python is often described</span>
-<span class="s2">as a "batteries included" language due to its comprehensive standard library.</span>
-<span class="s2">Python was designed by Guido van Rossum and first released in 1991.</span>
-<span class="s2">Python consistently ranks as one of the most popular programming languages.</span>
+<span class="c1"># ── Відгуки клієнтів доставки за тиждень ─────────────────────────────────────────</span>
+<span class="n">REVIEWS</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">Доставка швидка, кур'єр Остап приїхав за двадцять хвилин, борщ ще гарячий.</span>
+<span class="s2">Замовляла вареники і борщ, доставка запізнилась, але кур'єр вибачився.</span>
+<span class="s2">Дуже смачно! Доставили швидко, кава трохи вистигла.</span>
+<span class="s2">Кур'єр не знайшов під'їзд, довелося дзвонити диспетчеру, борщ смачний.</span>
+<span class="s2">Доставка на Оболонь знову затримується, хоча сирники смачні.</span>
+<span class="s2">Швидко, смачно, ввічливий кур'єр. Доставка — найкраща в Києві.</span>
+<span class="s2">Друге замовлення за тиждень: борщ, сирники і кава, все доставили вчасно.</span>
 <span class="s2">"""</span>
 
 <span class="c1"># ── Перевірки ────────────────────────────────────────────────────────────────────</span>
@@ -8718,7 +8718,7 @@ get(11) = Поділ
     <span class="nb">print</span><span class="p">()</span>
 
     <span class="n">analyzer</span> <span class="o">=</span> <span class="n">WordFrequencyAnalyzer</span><span class="p">()</span>
-    <span class="n">analyzer</span><span class="o">.</span><span class="n">process_text</span><span class="p">(</span><span class="n">SAMPLE_TEXT</span><span class="p">)</span>
+    <span class="n">analyzer</span><span class="o">.</span><span class="n">process_text</span><span class="p">(</span><span class="n">REVIEWS</span><span class="p">)</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Розмір словника: </span><span class="si">{</span><span class="n">analyzer</span><span class="o">.</span><span class="n">vocab_size</span><span class="si">}</span><span class="s2"> унікальних слів"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">()</span>
@@ -8728,24 +8728,24 @@ get(11) = Поділ
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  '</span><span class="si">{</span><span class="n">word</span><span class="si">}</span><span class="s2">': </span><span class="si">{</span><span class="n">count</span><span class="si">}</span><span class="s2"> разів"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">()</span>
 
-    <span class="n">test_words</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"python"</span><span class="p">,</span> <span class="s2">"programming"</span><span class="p">,</span> <span class="s2">"xyz_missing"</span><span class="p">]</span>
+    <span class="n">test_words</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"борщ"</span><span class="p">,</span> <span class="s2">"доставка"</span><span class="p">,</span> <span class="s2">"піца"</span><span class="p">]</span>
     <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">test_words</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  contains_dict('</span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s2">') = </span><span class="si">{</span><span class="n">analyzer</span><span class="o">.</span><span class="n">contains_dict</span><span class="p">(</span><span class="n">w</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">()</span>
 
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Пошук за префіксом 'pro':"</span><span class="p">)</span>
-    <span class="n">results</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">search_by_prefix</span><span class="p">(</span><span class="s2">"pro"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Пошук за префіксом 'дост':"</span><span class="p">)</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">search_by_prefix</span><span class="p">(</span><span class="s2">"дост"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">results</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">()</span>
 
     <span class="c1"># Порівняння продуктивності: dict O(1) vs list O(n)</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Порівняння продуктивності: dict vs list ==="</span><span class="p">)</span>
     <span class="n">N</span> <span class="o">=</span> <span class="mi">100_000</span>
-    <span class="n">big_text</span> <span class="o">=</span> <span class="p">(</span><span class="n">SAMPLE_TEXT</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">)</span>  <span class="c1"># збільшуємо словник</span>
+    <span class="n">big_text</span> <span class="o">=</span> <span class="p">(</span><span class="n">REVIEWS</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">)</span>  <span class="c1"># тисяча тижнів тих самих відгуків</span>
     <span class="n">big_analyzer</span> <span class="o">=</span> <span class="n">WordFrequencyAnalyzer</span><span class="p">()</span>
     <span class="n">big_analyzer</span><span class="o">.</span><span class="n">process_text</span><span class="p">(</span><span class="n">big_text</span><span class="p">)</span>
 
-    <span class="n">search_word</span> <span class="o">=</span> <span class="s2">"python"</span>
+    <span class="n">search_word</span> <span class="o">=</span> <span class="s2">"борщ"</span>
 
     <span class="n">t_dict</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span>
         <span class="n">stmt</span><span class="o">=</span><span class="s1">'analyzer.contains_dict(word)'</span><span class="p">,</span>
@@ -8779,26 +8779,26 @@ get(11) = Поділ
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>=== Тести WordFrequencyAnalyzer ===
 
-Розмір словника: 63 унікальних слів
+Розмір словника: 47 унікальних слів
 
 Топ-5 найпоширеніших слів:
-  'python': 5 разів
-  'programming': 4 разів
-  'is': 3 разів
-  'and': 3 разів
-  'language': 2 разів
+  'доставка': 4 разів
+  'кур'єр': 4 разів
+  'борщ': 4 разів
+  'за': 2 разів
+  'і': 2 разів
 
-  contains_dict('python') = True
-  contains_dict('programming') = True
-  contains_dict('xyz_missing') = False
+  contains_dict('борщ') = True
+  contains_dict('доставка') = True
+  contains_dict('піца') = False
 
-Пошук за префіксом 'pro':
-  ['programming']
+Пошук за префіксом 'дост':
+  ['доставили', 'доставка']
 
 === Порівняння продуктивності: dict vs list ===
   dict O(1): 0.023 мкс
-  list O(n): 0.3 мкс  (розмір словника: 63)
-  Прискорення dict: 11.3x
+  list O(n): 0.2 мкс  (розмір словника: 47)
+  Прискорення dict: 9.8x
 </pre>
 </div>
 </div>
@@ -8826,10 +8826,10 @@ get(11) = Поділ
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="in">Скільки коштує <code>in</code> на великому словнику<a class="anchor-link headerlink" href="#in">¶</a></h3>
-<p>У тесті вище словник мав лише 63 слова, і різниця між <code>dict</code> і <code>list</code> — у кілька разів. Збільшимо словник до 100 000 різних слів і шукатимемо останнє.</p>
+<p>У тесті вище словник відгуків мав лише 47 слів, і різниця між <code>dict</code> і <code>list</code> — у кілька разів. Максим питає: «А коли відгуків набереться на рік і слів стане 100 000?» Збільшимо словник до 100 000 різних слів і шукатимемо останнє.</p>
 <p>🤔 <strong>Як думаєш:</strong> у скільки разів <code>word in dict</code> буде швидшим за <code>word in list</code> на 100 000 словах?</p>
 <ul>
-<li>а) приблизно так само, як на 63 словах — у кілька разів;</li>
+<li>а) приблизно так само, як на 47 словах — у кілька разів;</li>
 <li>б) у сотні разів;</li>
 <li>в) у десятки тисяч разів.</li>
 </ul>
@@ -8866,9 +8866,9 @@ get(11) = Поділ
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>dict:       22 нс
-list:   611031 нс
-dict швидший у 27,508 разів
+<pre>dict:       20 нс
+list:   693575 нс
+dict швидший у 34,934 разів
 </pre>
 </div>
 </div>
@@ -8882,7 +8882,7 @@ dict швидший у 27,508 разів
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Перевір себе</summary>
-<p>в). <code>dict</code> рахує <code>hash("слово99999")</code>, іде в одну комірку і порівнює один ключ — час не залежить від розміру словника. <code>list</code> порівнює <code>target</code> з кожним елементом по черзі: 100 000 порівнянь. У цьому запуску — 22 нс проти 611 031 нс, у 27 508 разів. На 63 словах різниця була в кілька разів, на 100 000 — у десятки тисяч: <code>O(1)</code> проти <code>O(n)</code>, виміряно.</p>
+<p>в). <code>dict</code> рахує <code>hash("слово99999")</code>, іде в одну комірку і порівнює один ключ — час не залежить від розміру словника. <code>list</code> порівнює <code>target</code> з кожним елементом по черзі: 100 000 порівнянь. У цьому запуску — 20 нс проти 693 575 нс, у 34 934 рази. На 47 словах різниця була в кілька разів, на 100 000 — у десятки тисяч: <code>O(1)</code> проти <code>O(n)</code>, виміряно.</p>
 </details>
 </div>
 </div>

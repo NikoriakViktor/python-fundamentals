@@ -10271,7 +10271,7 @@
 Ви не шукаєте взагалі. Ви використовуєте математику, щоб <strong>одразу обчислити точну адресу</strong>, де лежать ваші дані. Це хешування.</p>
 <pre><code>Навігація (Лінійний):  [1] [2] [3] [4] [5] [6] [7] [8] ...  ← перебір
 Навігація (Бінарний):  [ середина? ] → відкидаємо половину → [ середина? ]
-Телепортація (Hash):   key → hash("apple") → bucket #51 → знайдено!
+Телепортація (Hash):   key → hash("Оболонь") → bucket #51 → знайдено!
 </code></pre>
 <table>
 <thead>
@@ -10331,6 +10331,7 @@
 <li>Дані дуже малі (&lt; 100 елементів)</li>
 <li>Однократний пошук без необхідності повторень</li>
 </ul>
+<p>Анна починає з довідника водіїв диспетчерської — короткого списку імен, — а потім міряє той самий <code>in</code> на списках номерів поїздок від тисячі до мільйона.</p>
 <p>🤔 <strong>Як думаєш:</strong> список виросте в 1000 разів — з 1 000 до 1 000 000 елементів. Що станеться з часом <code>x in data</code>, коли <code>x</code> у списку немає?</p>
 <ul>
 <li><strong>а)</strong> зросте приблизно в 1000 разів;</li>
@@ -10363,23 +10364,23 @@
             <span class="k">return</span> <span class="n">index</span>  <span class="c1"># знайдено — повертаємо позицію негайно</span>
     <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>  <span class="c1"># перебрали всі — елемент відсутній</span>
 
-<span class="c1"># ── Демонстрація ─────────────────────────────────────────────────────────────</span>
-<span class="n">products</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"молоко"</span><span class="p">,</span> <span class="s2">"яблука"</span><span class="p">,</span> <span class="s2">"хліб"</span><span class="p">,</span> <span class="s2">"апельсини"</span><span class="p">,</span> <span class="s2">"кава"</span><span class="p">]</span>
+<span class="c1"># ── Демонстрація: довідник водіїв ──────────────────────────────────────────</span>
+<span class="n">drivers</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Оксана"</span><span class="p">,</span> <span class="s2">"Тарас"</span><span class="p">,</span> <span class="s2">"Ігор"</span><span class="p">,</span> <span class="s2">"Марія"</span><span class="p">,</span> <span class="s2">"Остап"</span><span class="p">]</span>
 
 <span class="c1"># Явний пошук через нашу функцію</span>
-<span class="n">idx</span> <span class="o">=</span> <span class="n">linear_search</span><span class="p">(</span><span class="n">products</span><span class="p">,</span> <span class="s2">"хліб"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"linear_search() → 'хліб' знайдено на позиції: </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">idx</span> <span class="o">=</span> <span class="n">linear_search</span><span class="p">(</span><span class="n">drivers</span><span class="p">,</span> <span class="s2">"Ігор"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"linear_search() → 'Ігор' знайдено на позиції: </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Неявний O(n) через оператор 'in' для списку</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'in' оператор → 'кава' in products: </span><span class="si">{</span><span class="s1">'кава'</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">products</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'in' оператор → 'Остап' in drivers: </span><span class="si">{</span><span class="s1">'Остап'</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">drivers</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># Демонстрація O(n) деградації при зростанні даних</span>
+<span class="c1"># Демонстрація O(n) деградації: журнал номерів поїздок росте</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">timeit</span>
 
 <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1_000</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">,</span> <span class="mi">100_000</span><span class="p">,</span> <span class="mi">1_000_000</span><span class="p">]:</span>
-    <span class="c1"># Шукаємо елемент, якого немає → найгірший випадок: O(n) перевірок</span>
-    <span class="n">setup</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'data = list(range(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">))'</span>
-    <span class="n">stmt</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s1"> in data'</span>  <span class="c1"># шукаємо елемент поза списком</span>
+    <span class="c1"># Шукаємо номер поїздки, якого немає → найгірший випадок: O(n) перевірок</span>
+    <span class="n">setup</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'trip_ids = list(range(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">))'</span>
+    <span class="n">stmt</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s1"> in trip_ids'</span>  <span class="c1"># номер поза журналом</span>
     <span class="n">t</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span><span class="n">stmt</span><span class="p">,</span> <span class="n">setup</span><span class="o">=</span><span class="n">setup</span><span class="p">,</span> <span class="n">number</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span> <span class="o">/</span> <span class="mi">100</span> <span class="o">*</span> <span class="mi">1_000_000</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  n=</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">&gt;10,</span><span class="si">}</span><span class="s2">  → </span><span class="si">{</span><span class="n">t</span><span class="si">:</span><span class="s2">&gt;8.1f</span><span class="si">}</span><span class="s2"> мкс"</span><span class="p">)</span>
@@ -10398,18 +10399,18 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>linear_search() → 'хліб' знайдено на позиції: 2
-'in' оператор → 'кава' in products: True
-  n=     1,000  →      3.5 мкс
-  n=    10,000  →     39.2 мкс
-  n=   100,000  →    415.2 мкс
+<pre>linear_search() → 'Ігор' знайдено на позиції: 2
+'in' оператор → 'Остап' in drivers: True
+  n=     1,000  →      3.8 мкс
+  n=    10,000  →     36.8 мкс
+  n=   100,000  →    412.9 мкс
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  n= 1,000,000  →   4519.8 мкс
+<pre>  n= 1,000,000  →   4337.7 мкс
 
 Висновок: час зростає пропорційно до n → це O(n)
 </pre>
@@ -10482,12 +10483,13 @@
 <li><code>high</code> — правий край вікна (включно)</li>
 <li><code>mid</code> — середина вікна, яку ми перевіряємо кожного кроку</li>
 </ul>
-<pre><code>[10, 20, 30, 40, 50, 60, 70, 80]   target = 40
-  ↑                          ↑
- low                       high
+<pre><code>[425, 510, 612, 700, 845, 930, 1035, 1120]   target = 700
+  ↑                                    ↑
+ low                                 high
 
-mid = (0+7)//2 = 3 → arr[3] = 40 → ЗНАЙДЕНО!
+mid = (0+7)//2 = 3 → arr[3] = 700 → ЗНАЙДЕНО!
 </code></pre>
+<p>У клітинці нижче Анна шукає так само в розкладі вечора: 20 моментів початку поїздок, з 17:00 до 20:10 кожні 10 хвилин, у хвилинах від опівночі (18:40 → <code>1120</code>).</p>
 <hr/>
 </div>
 </div>
@@ -10553,17 +10555,17 @@ mid = (0+7)//2 = 3 → arr[3] = 40 → ЗНАЙДЕНО!
     <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
 
 
-<span class="c1"># ── Демонстрація ─────────────────────────────────────────────────────────────</span>
-<span class="n">sorted_data</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>  <span class="c1"># [0, 10, 20, ..., 190]</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Масив (20 елементів): </span><span class="si">{</span><span class="n">sorted_data</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># ── Демонстрація: розклад вечора ────────────────────────────────────────────</span>
+<span class="n">evening_starts</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">17</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">20</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">+</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>  <span class="c1"># 17:00, 17:10, ..., 20:10 у хвилинах</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Початки поїздок (20 моментів): </span><span class="si">{</span><span class="n">evening_starts</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Пошук 140:"</span><span class="p">)</span>
-<span class="n">binary_search_traced</span><span class="p">(</span><span class="n">sorted_data</span><span class="p">,</span> <span class="mi">140</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Чи була поїздка о 18:40 (1120)?"</span><span class="p">)</span>
+<span class="n">binary_search_traced</span><span class="p">(</span><span class="n">evening_starts</span><span class="p">,</span> <span class="mi">1120</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Пошук 135 (відсутній):"</span><span class="p">)</span>
-<span class="n">binary_search_traced</span><span class="p">(</span><span class="n">sorted_data</span><span class="p">,</span> <span class="mi">135</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Чи була поїздка о 18:35 (1115, немає)?"</span><span class="p">)</span>
+<span class="n">binary_search_traced</span><span class="p">(</span><span class="n">evening_starts</span><span class="p">,</span> <span class="mi">1115</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10576,19 +10578,20 @@ mid = (0+7)//2 = 3 → arr[3] = 40 → ЗНАЙДЕНО!
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Масив (20 елементів): [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190]
+<pre>Початки поїздок (20 моментів): [1020, 1030, 1040, 1050, 1060, 1070, 1080, 1090, 1100, 1110, 1120, 1130, 1140, 1150, 1160, 1170, 1180, 1190, 1200, 1210]
 
-Пошук 140:
-  Крок 1: вікно=[0..19], mid=9, arr[mid]=90  → відкидаємо ліву половину
-  Крок 2: вікно=[10..19], mid=14, arr[mid]=140  ← ЗНАЙДЕНО!
+Чи була поїздка о 18:40 (1120)?
+  Крок 1: вікно=[0..19], mid=9, arr[mid]=1110  → відкидаємо ліву половину
+  Крок 2: вікно=[10..19], mid=14, arr[mid]=1160  → відкидаємо праву половину
+  Крок 3: вікно=[10..13], mid=11, arr[mid]=1130  → відкидаємо праву половину
+  Крок 4: вікно=[10..10], mid=10, arr[mid]=1120  ← ЗНАЙДЕНО!
 
-Пошук 135 (відсутній):
-  Крок 1: вікно=[0..19], mid=9, arr[mid]=90  → відкидаємо ліву половину
-  Крок 2: вікно=[10..19], mid=14, arr[mid]=140  → відкидаємо праву половину
-  Крок 3: вікно=[10..13], mid=11, arr[mid]=110  → відкидаємо ліву половину
-  Крок 4: вікно=[12..13], mid=12, arr[mid]=120  → відкидаємо ліву половину
-  Крок 5: вікно=[13..13], mid=13, arr[mid]=130  → відкидаємо ліву половину
-  → не знайдено за 5 кроків
+Чи була поїздка о 18:35 (1115, немає)?
+  Крок 1: вікно=[0..19], mid=9, arr[mid]=1110  → відкидаємо ліву половину
+  Крок 2: вікно=[10..19], mid=14, arr[mid]=1160  → відкидаємо праву половину
+  Крок 3: вікно=[10..13], mid=11, arr[mid]=1130  → відкидаємо праву половину
+  Крок 4: вікно=[10..10], mid=10, arr[mid]=1120  → відкидаємо праву половину
+  → не знайдено за 4 кроків
 </pre>
 </div>
 </div>
@@ -10626,7 +10629,7 @@ mid = (0+7)//2 = 3 → arr[3] = 40 → ЗНАЙДЕНО!
 <span class="c1"># bisect — C-оптимізована реалізація бінарного пошуку зі стандартної бібліотеки</span>
 <span class="c1"># bisect_left(arr, x) → індекс куди б вставити x для збереження порядку</span>
 
-<span class="n">sorted_prices</span> <span class="o">=</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">95</span><span class="p">,</span> <span class="mi">100</span><span class="p">]</span>
+<span class="n">sorted_fares</span> <span class="o">=</span> <span class="p">[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">230</span><span class="p">,</span> <span class="mi">270</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">410</span><span class="p">]</span>   <span class="c1"># вартість поїздок за вечір, грн</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">contains_bisect</span><span class="p">(</span><span class="n">sorted_arr</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -10636,36 +10639,35 @@ mid = (0+7)//2 = 3 → arr[3] = 40 → ЗНАЙДЕНО!
     <span class="n">idx</span> <span class="o">=</span> <span class="n">bisect</span><span class="o">.</span><span class="n">bisect_left</span><span class="p">(</span><span class="n">sorted_arr</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>   <span class="c1"># O(log n) пошук позиції</span>
     <span class="k">return</span> <span class="n">idx</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">sorted_arr</span><span class="p">)</span> <span class="ow">and</span> <span class="n">sorted_arr</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">==</span> <span class="n">target</span>  <span class="c1"># перевірка збігу</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"=== bisect: пошук у відсортованому списку ==="</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">price</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">55</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">200</span><span class="p">]:</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">contains_bisect</span><span class="p">(</span><span class="n">sorted_prices</span><span class="p">,</span> <span class="n">price</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">price</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="s1">'знайдено ✓'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'відсутній ✗'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"=== bisect: чи була поїздка з такою вартістю? ==="</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">fare</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">180</span><span class="p">,</span> <span class="mi">230</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">410</span><span class="p">,</span> <span class="mi">500</span><span class="p">]:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">contains_bisect</span><span class="p">(</span><span class="n">sorted_fares</span><span class="p">,</span> <span class="n">fare</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">fare</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2"> грн → </span><span class="si">{</span><span class="s1">'знайдено ✓'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'відсутній ✗'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># bisect.insort: вставка з підтриманням сортування — O(n) через зсув, але O(log n) для пошуку позиції</span>
-<span class="n">leaderboard</span> <span class="o">=</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">250</span><span class="p">,</span> <span class="mi">340</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="mi">720</span><span class="p">]</span>
-<span class="n">new_score</span> <span class="o">=</span> <span class="mi">410</span>
-<span class="n">bisect</span><span class="o">.</span><span class="n">insort</span><span class="p">(</span><span class="n">leaderboard</span><span class="p">,</span> <span class="n">new_score</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Лідерборд після вставки </span><span class="si">{</span><span class="n">new_score</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">leaderboard</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">day_starts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">425</span><span class="p">,</span> <span class="mi">612</span><span class="p">,</span> <span class="mi">845</span><span class="p">,</span> <span class="mi">1035</span><span class="p">,</span> <span class="mi">1210</span><span class="p">]</span>   <span class="c1"># початки поїздок, хвилини від опівночі</span>
+<span class="n">new_start</span> <span class="o">=</span> <span class="mi">930</span>                            <span class="c1"># нова поїздка о 15:30</span>
+<span class="n">bisect</span><span class="o">.</span><span class="n">insort</span><span class="p">(</span><span class="n">day_starts</span><span class="p">,</span> <span class="n">new_start</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Розклад після вставки поїздки о 15:30 (</span><span class="si">{</span><span class="n">new_start</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">day_starts</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># Порівняння продуктивності: list 'in' vs bisect</span>
+<span class="c1"># Порівняння продуктивності: list 'in' vs bisect на мільйоні номерів поїздок</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">timeit</span>
 
 <span class="n">n</span> <span class="o">=</span> <span class="mi">1_000_000</span>
-<span class="n">sorted_list</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
 
 <span class="n">t_linear</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span>
-    <span class="n">stmt</span><span class="o">=</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s1"> in data'</span><span class="p">,</span>     <span class="c1"># шукаємо відсутній елемент → найгірший випадок</span>
-    <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'data = list(range(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">))'</span><span class="p">,</span>
+    <span class="n">stmt</span><span class="o">=</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s1"> in trip_ids'</span><span class="p">,</span>     <span class="c1"># шукаємо відсутній номер → найгірший випадок</span>
+    <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'trip_ids = list(range(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">))'</span><span class="p">,</span>
     <span class="n">number</span><span class="o">=</span><span class="mi">100</span>
 <span class="p">)</span> <span class="o">/</span> <span class="mi">100</span> <span class="o">*</span> <span class="mi">1_000_000</span>
 
 <span class="n">t_binary</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span>
-    <span class="n">stmt</span><span class="o">=</span><span class="s1">'bisect.bisect_left(data, target) == len(data)'</span><span class="p">,</span>
-    <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'import bisect; data = list(range(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">)); target = </span><span class="si">{</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
+    <span class="n">stmt</span><span class="o">=</span><span class="s1">'bisect.bisect_left(trip_ids, target) == len(trip_ids)'</span><span class="p">,</span>
+    <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'import bisect; trip_ids = list(range(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">)); target = </span><span class="si">{</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
     <span class="n">number</span><span class="o">=</span><span class="mi">100</span>
 <span class="p">)</span> <span class="o">/</span> <span class="mi">100</span> <span class="o">*</span> <span class="mi">1_000_000</span>
 
@@ -10685,14 +10687,14 @@ mid = (0+7)//2 = 3 → arr[3] = 40 → ЗНАЙДЕНО!
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>=== bisect: пошук у відсортованому списку ===
-     30 → знайдено ✓
-     45 → знайдено ✓
-     55 → відсутній ✗
-    100 → знайдено ✓
-    200 → відсутній ✗
+<pre>=== bisect: чи була поїздка з такою вартістю? ===
+    180 грн → знайдено ✓
+    230 грн → знайдено ✓
+    200 грн → відсутній ✗
+    410 грн → знайдено ✓
+    500 грн → відсутній ✗
 
-Лідерборд після вставки 410: [100, 250, 340, 410, 500, 720]
+Розклад після вставки поїздки о 15:30 (930): [425, 612, 845, 930, 1035, 1210]
 
 </pre>
 </div>
@@ -10701,9 +10703,9 @@ mid = (0+7)//2 = 3 → arr[3] = 40 → ЗНАЙДЕНО!
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>=== Порівняння для n=1,000,000 ===
-  'in' (лінійний) :   4456.5 мкс  → O(n)
-  bisect (бінарний):     0.27 мкс  → O(log n)
-  Прискорення      : 16647x
+  'in' (лінійний) :   4671.5 мкс  → O(n)
+  bisect (бінарний):     0.23 мкс  → O(log n)
+  Прискорення      : 19918x
 </pre>
 </div>
 </div>
@@ -10777,7 +10779,7 @@ Linear    Dict/Set   Linear   bisect
 <p>Це і є хешування. Хеш-таблиця не <strong>шукає</strong> — вона <strong>обчислює</strong> точну адресу даних.</p>
 <h3 id="-">Архітектура хеш-таблиці<a class="anchor-link headerlink" href="#-">¶</a></h3>
 <p>Хеш-таблиця — це <strong>розріджений масив</strong> (масив із порожніми слотами, що називаються «кошиками» або buckets).</p>
-<pre><code>Хеш-функція: "apple" → hash() → 843920194
+<pre><code>Хеш-функція: "Оболонь" → hash() → 843920194
 Модуль:      843920194 % 8 = 2
 
 Масив buckets:
@@ -10785,19 +10787,20 @@ Linear    Dict/Set   Linear   bisect
 │ 0 │         порожньо      │ 2 │ 3 │ 4 │ 5 │ 6 │
 └───┴───────────────────────┴───┴───┴───┴───┴───┘
                               ↑
-                        "apple" → тут (кошик 2)
+                      "Оболонь" → тут (кошик 2)
 </code></pre>
 <p><strong>Чому <span class="arithmatex">\(O(1)\)</span>?</strong> Оскільки обчислення адреси масиву займає однаковий час незалежно від розміру масиву. Знаємо адресу — миттєво переходимо туди. Жодного циклу, жодного сканування.</p>
+<p>Для диспетчерської це означає: назви район, номер поїздки чи ім'я клієнта — і словник одразу скаже, де лежить запис.</p>
 <h3 id="python-dict-set-">Python <code>dict</code> та <code>set</code>: хеш-таблиці під капотом<a class="anchor-link headerlink" href="#python-dict-set-">¶</a></h3>
 <ul>
 <li><strong><code>dict</code>:</strong> Кожен кошик зберігає: хеш-значення + вказівник на ключ + вказівник на значення</li>
 <li><strong><code>set</code>:</strong> Аналогічно до <code>dict</code>, але кошики зберігають <strong>лише</strong> вказівники на ключі (значень немає)</li>
 </ul>
 <div class="highlight"><pre><span></span><span class="c1"># dict: O(1) вставка, O(1) пошук, O(1) видалення</span>
-<span class="n">my_dict</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"apple"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">"banana"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}</span>   <span class="c1"># два кошика заповнені</span>
+<span class="n">fares</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Марта"</span><span class="p">:</span> <span class="mi">230</span><span class="p">,</span> <span class="s2">"Олег"</span><span class="p">:</span> <span class="mi">150</span><span class="p">}</span>   <span class="c1"># два кошика заповнені</span>
 
 <span class="c1"># set: O(1) перевірка наявності — fast membership test</span>
-<span class="n">my_set</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"alice"</span><span class="p">,</span> <span class="s2">"bob"</span><span class="p">,</span> <span class="s2">"carol"</span><span class="p">}</span>   <span class="c1"># O(1) vs O(n) для списку</span>
+<span class="n">couriers</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Оксана"</span><span class="p">,</span> <span class="s2">"Тарас"</span><span class="p">,</span> <span class="s2">"Ігор"</span><span class="p">}</span>   <span class="c1"># O(1) vs O(n) для списку</span>
 </pre></div>
 <hr/>
 </div>
@@ -10817,12 +10820,12 @@ Linear    Dict/Set   Linear   bisect
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== hash() для різних типів даних ==="</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># Рядки (str)</span>
-<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"apple"</span><span class="p">,</span> <span class="s2">"banana"</span><span class="p">,</span> <span class="s2">"orange"</span><span class="p">]:</span>
-    <span class="n">h</span> <span class="o">=</span> <span class="nb">hash</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<span class="c1"># Рядки (str): назви районів</span>
+<span class="k">for</span> <span class="n">district</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">,</span> <span class="s2">"Печерськ"</span><span class="p">]:</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="nb">hash</span><span class="p">(</span><span class="n">district</span><span class="p">)</span>
     <span class="c1"># Якщо розмір таблиці = 8, індекс = hash % 8</span>
     <span class="n">bucket</span> <span class="o">=</span> <span class="n">h</span> <span class="o">%</span> <span class="mi">8</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash('</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">') = </span><span class="si">{</span><span class="n">h</span><span class="si">:</span><span class="s2">&gt;22</span><span class="si">}</span><span class="s2">  →  bucket #</span><span class="si">{</span><span class="n">bucket</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash('</span><span class="si">{</span><span class="n">district</span><span class="si">}</span><span class="s2">') = </span><span class="si">{</span><span class="n">h</span><span class="si">:</span><span class="s2">&gt;22</span><span class="si">}</span><span class="s2">  →  bucket #</span><span class="si">{</span><span class="n">bucket</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 </code></pre></div>
@@ -10839,9 +10842,9 @@ Linear    Dict/Set   Linear   bisect
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>=== hash() для різних типів даних ===
 
-  hash('apple') =    1946322608395945124  →  bucket #4
-  hash('banana') =   -5134646844603093399  →  bucket #1
-  hash('orange') =   -1161913402063645108  →  bucket #4
+  hash('Поділ') =   -3338327090807453993  →  bucket #7
+  hash('Оболонь') =   -1155993032858191460  →  bucket #4
+  hash('Печерськ') =    2822183616802480758  →  bucket #6
 
 </pre>
 </div>
@@ -10857,9 +10860,9 @@ Linear    Dict/Set   Linear   bisect
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[5]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Числа (int) — цікавий факт: hash(n) == n для малих цілих</span>
-<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">42</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">]:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">&gt;4</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Числа (int): номери поїздок — цікавий факт: hash(n) == n для малих цілих</span>
+<span class="k">for</span> <span class="n">trip_id</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">425</span><span class="p">,</span> <span class="mi">1120</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(</span><span class="si">{</span><span class="n">trip_id</span><span class="si">:</span><span class="s2">&gt;4</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="n">trip_id</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 </code></pre></div>
@@ -10876,8 +10879,8 @@ Linear    Dict/Set   Linear   bisect
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>  hash(   0) = 0
   hash(   1) = 1
-  hash(  42) = 42
-  hash( 100) = 100
+  hash( 425) = 425
+  hash(1120) = 1120
   hash(  -5) = -5
 
 </pre>
@@ -10894,10 +10897,10 @@ Linear    Dict/Set   Linear   bisect
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Кортежі — хешуються (незмінні)</span>
-<span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash((1,2,3)) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(('x','y')) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">((</span><span class="s1">'x'</span><span class="p">,</span><span class="s1">'y'</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Кортежі — хешуються (незмінні): маршрут і пара «час, клієнт»</span>
+<span class="n">route</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(('Поділ', 'Оболонь')) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="n">route</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash((1120, 'Марта'))      = </span><span class="si">{</span><span class="nb">hash</span><span class="p">((</span><span class="mi">1120</span><span class="p">,</span><span class="w"> </span><span class="s1">'Марта'</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 </code></pre></div>
@@ -10912,8 +10915,8 @@ Linear    Dict/Set   Linear   bisect
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  hash((1,2,3)) = 529344067295497451
-  hash(('x','y')) = 1700504983381094915
+<pre>  hash(('Поділ', 'Оболонь')) = -1711061512408191905
+  hash((1120, 'Марта'))      = -7371859364452887133
 
 </pre>
 </div>
@@ -10931,14 +10934,14 @@ Linear    Dict/Set   Linear   bisect
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Список — НЕ хешується (змінний!)</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="nb">hash</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+    <span class="nb">hash</span><span class="p">([</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">])</span>
 <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash([1,2,3]) → TypeError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(['Поділ', 'Оболонь']) → TypeError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># Демонстрація детермінованості: той самий ключ → той самий хеш</span>
-<span class="n">k</span> <span class="o">=</span> <span class="s2">"python"</span>
+<span class="n">k</span> <span class="o">=</span> <span class="s2">"Оболонь"</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash('</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">') при кожному виклику: </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"  → детермінований: однаковий ключ = однаковий хеш (у межах процесу)"</span><span class="p">)</span>
 </code></pre></div>
@@ -10953,9 +10956,9 @@ Linear    Dict/Set   Linear   bisect
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  hash([1,2,3]) → TypeError: unhashable type: 'list'
+<pre>  hash(['Поділ', 'Оболонь']) → TypeError: unhashable type: 'list'
 
-  hash('python') при кожному виклику: 3221119608976591178, 3221119608976591178, 3221119608976591178
+  hash('Оболонь') при кожному виклику: -1155993032858191460, -1155993032858191460, -1155993032858191460
   → детермінований: однаковий ключ = однаковий хеш (у межах процесу)
 </pre>
 </div>
@@ -11013,17 +11016,18 @@ Linear    Dict/Set   Linear   bisect
         <span class="k">return</span> <span class="kc">None</span>
 
 
+<span class="c1"># Ключі — номери поїздок: hash(ціле) == ціле, тому кошики видно наперед</span>
 <span class="n">sim</span> <span class="o">=</span> <span class="n">SimpleDictSimulation</span><span class="p">(</span><span class="n">capacity</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"=== Симуляція вставки ==="</span><span class="p">)</span>
-<span class="n">sim</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"apple"</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
-<span class="n">sim</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"banana"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="n">sim</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s2">"grape"</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"=== Симуляція вставки: номер поїздки → клієнт ==="</span><span class="p">)</span>
+<span class="n">sim</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">1120</span><span class="p">,</span> <span class="s2">"Марта"</span><span class="p">)</span>
+<span class="n">sim</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">425</span><span class="p">,</span> <span class="s2">"Олег"</span><span class="p">)</span>
+<span class="n">sim</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">930</span><span class="p">,</span> <span class="s2">"Марта"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Симуляція пошуку ==="</span><span class="p">)</span>
-<span class="n">sim</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"apple"</span><span class="p">)</span>
-<span class="n">sim</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"grape"</span><span class="p">)</span>
-<span class="n">sim</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mango"</span><span class="p">)</span>   <span class="c1"># відсутній</span>
+<span class="n">sim</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">1120</span><span class="p">)</span>
+<span class="n">sim</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">930</span><span class="p">)</span>
+<span class="n">sim</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">845</span><span class="p">)</span>   <span class="c1"># такої поїздки в таблиці немає</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Висновок: обидві операції — O(1), бо ми ОБЧИСЛЮЄМО адресу, не ШУКАЄМО"</span><span class="p">)</span>
@@ -11039,15 +11043,15 @@ Linear    Dict/Set   Linear   bisect
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>=== Симуляція вставки ===
-  SET 'apple': hash=1946322608395945124, bucket=#4
-  SET 'banana': hash=-5134646844603093399, bucket=#1
-  SET 'grape': hash=-1976912675786978546, bucket=#6
+<pre>=== Симуляція вставки: номер поїздки → клієнт ===
+  SET '1120': hash=1120, bucket=#0
+  SET '425': hash=425, bucket=#1
+  SET '930': hash=930, bucket=#2
 
 === Симуляція пошуку ===
-  GET 'apple': hash=1946322608395945124, bucket=#4 → знайдено: 5
-  GET 'grape': hash=-1976912675786978546, bucket=#6 → знайдено: 12
-  GET 'mango': hash=-2318450653601071115, bucket=#5 → KeyError
+  GET '1120': hash=1120, bucket=#0 → знайдено: Марта
+  GET '930': hash=930, bucket=#2 → знайдено: Марта
+  GET '845': hash=845, bucket=#5 → KeyError
 
 Висновок: обидві операції — O(1), бо ми ОБЧИСЛЮЄМО адресу, не ШУКАЄМО
 </pre>
@@ -11371,12 +11375,12 @@ value
 <hr/>
 <h3 id="_27">Чому колізії неминучі?<a class="anchor-link headerlink" href="#_27">¶</a></h3>
 <p>Хеш-функція перетворює <strong>нескінченну</strong> множину можливих ключів (будь-які рядки) у <strong>скінченну</strong> множину bucket-індексів. За принципом «ящиків та кульок» (pigeonhole principle), рано чи пізно два різних ключі отримають однаковий індекс.</p>
-<pre><code>"Alice" → hash() → 843920194 % 8 = 2
-"Bob"   → hash() → 113420194 % 8 = 2  ← Колізія!
+<pre><code>"Марта" → hash() → 843920194 % 8 = 2
+"Олег"  → hash() → 113420194 % 8 = 2  ← Колізія!
 </code></pre>
 <h3 id="1-chaining">Стратегія 1: метод ланцюжків (Chaining)<a class="anchor-link headerlink" href="#1-chaining">¶</a></h3>
 <p><strong>Принцип:</strong> Кожен bucket зберігає не одне значення, а <strong>зв'язний список</strong> значень. При колізії — просто додаємо до ланцюжка.</p>
-<pre><code>bucket #2: [("Alice", data_A)] → [("Bob", data_B)] → None
+<pre><code>bucket #2: [("Марта", trips_M)] → [("Олег", trips_O)] → None
 </code></pre>
 <p><strong>Плюси:</strong> Проста реалізація, коефіцієнт завантаження може перевищувати 100%.
 <strong>Мінуси:</strong> Додаткова пам'ять на вказівники, втрата CPU cache locality.</p>
@@ -11411,6 +11415,7 @@ value
 </tbody>
 </table>
 <p><strong>Python використовує виключно псевдовипадкове зондування</strong> — найефективніший підхід.</p>
+<p>У клітинці нижче Анна кладе 100 кодів поїздок (<code>TRIP-1000</code> … <code>TRIP-1099</code>) у навчальну таблицю з лінійним зондуванням і зменшує таблицю, поки вона майже не заповниться. Хеші рядків у кожному запуску Python інші, тож точні числа колізій щоразу трохи різні, а тенденція — та сама.</p>
 <blockquote>
 <p><strong>Типова помилка на співбесіді:</strong> 90% кандидатів кажуть, що Python використовує chaining (ланцюжки). Насправді — open addressing з pseudo-random probing. Це демонструє глибоке знання мови.</p>
 </blockquote>
@@ -11476,7 +11481,7 @@ value
 <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 
-<span class="n">words</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"key_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">)]</span>
+<span class="n">trip_codes</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"TRIP-</span><span class="si">{</span><span class="mi">1000</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">)]</span>   <span class="c1"># 100 кодів поїздок</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Вплив коефіцієнта завантаження на кількість колізій:"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Розмір таблиці'</span><span class="si">:</span><span class="s2">&gt;18</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'Load Factor'</span><span class="si">:</span><span class="s2">&gt;12</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'Колізій'</span><span class="si">:</span><span class="s2">&gt;10</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'Колізій/оп'</span><span class="si">:</span><span class="s2">&gt;12</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -11484,8 +11489,8 @@ value
 
 <span class="k">for</span> <span class="n">capacity</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">200</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mi">101</span><span class="p">]:</span>
     <span class="n">ht</span> <span class="o">=</span> <span class="n">CollisionAwareHashTable</span><span class="p">(</span><span class="n">capacity</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span><span class="p">:</span>
-        <span class="n">ht</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">trip_codes</span><span class="p">:</span>
+        <span class="n">ht</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">capacity</span><span class="si">:</span><span class="s2">&gt;18</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">ht</span><span class="o">.</span><span class="n">load_factor</span><span class="si">:</span><span class="s2">&gt;12.1%</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">ht</span><span class="o">.</span><span class="n">collisions</span><span class="si">:</span><span class="s2">&gt;10</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">ht</span><span class="o">.</span><span class="n">collisions</span><span class="o">/</span><span class="n">ht</span><span class="o">.</span><span class="n">operations</span><span class="si">:</span><span class="s2">&gt;12.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
@@ -11506,11 +11511,11 @@ value
 <pre>Вплив коефіцієнта завантаження на кількість колізій:
     Розмір таблиці |  Load Factor |    Колізій |   Колізій/оп
 --------------------------------------------------------------
-               200 |        50.0% |         43 |         0.43
-               150 |        66.7% |         88 |         0.88
-               120 |        83.3% |        106 |         1.06
-               110 |        90.9% |        199 |         1.99
-               101 |        99.0% |        714 |         7.14
+               200 |        50.0% |         47 |         0.47
+               150 |        66.7% |        183 |         1.83
+               120 |        83.3% |        678 |         6.78
+               110 |        90.9% |        212 |         2.12
+               101 |        99.0% |        742 |         7.42
 
 Висновок: чим вища заповненість (load factor), тим більше колізій.
 Python тримає load factor &lt; 66%, щоб уникнути деградації O(1) → O(n).
@@ -11527,6 +11532,7 @@ Python тримає load factor &lt; 66%, щоб уникнути деграда
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="__hash__">Наївна спроба: «ліниве» <code>__hash__</code><a class="anchor-link headerlink" href="#__hash__">¶</a></h3>
 <p>У таблиці вище 100 ключів і чесна хеш-функція. Максим питає: «А що, якщо хеш-функція погана — наприклад, усі ключі дають <strong>той самий</strong> хеш?» Python не заборонить таке написати: метод <code>__hash__</code> повертає будь-яке ціле число.</p>
+<p>Анна загортає номери поїздок у два класи ключів: <code>BadKey</code> з «лінивим» хешем і <code>GoodKey</code>, чий хеш залежить від номера.</p>
 <p>🤔 <strong>Як думаєш:</strong> словник з 4 000 таких ключів будується вдвічі чи вчетверо довше, ніж з 2 000? А з чесним хешем?</p>
 </div>
 </div>
@@ -11566,7 +11572,7 @@ Python тримає load factor &lt; 66%, щоб уникнути деграда
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build_ms</span><span class="p">(</span><span class="n">key_class</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
-    <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">key_class</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">key_class</span><span class="p">(</span><span class="n">trip_id</span><span class="p">)</span> <span class="k">for</span> <span class="n">trip_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>   <span class="c1"># n номерів поїздок</span>
     <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
     <span class="n">table</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="kc">True</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">}</span>
     <span class="n">elapsed</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span>
@@ -11594,15 +11600,15 @@ Python тримає load factor &lt; 66%, щоб уникнути деграда
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>     n   BadKey, мс      ×  GoodKey, мс
-  1000         20.8      —         0.06
-  2000         86.6   ×4.2         0.12
+  1000         19.3      —         0.06
+  2000         75.6   ×3.9         0.09
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  4000        337.5   ×3.9         0.19
+<pre>  4000        314.0   ×4.2         0.19
 </pre>
 </div>
 </div>
@@ -11618,7 +11624,7 @@ Python тримає load factor &lt; 66%, щоб уникнути деграда
 <summary>Перевір себе</summary>
 <p>Учетверо. Усі ключі потрапляють в один кошик, тож кожна нова вставка зондує всі попередні ключі й порівнює їх через <code>__eq__</code>. Вставка стає <code>O(n)</code>, а побудова словника — <code>O(n²)</code>. З чесним хешем побудова росте лінійно.</p>
 </details>
-<p>Це той самий «найгірший випадок <code>O(n)</code>» з таблиці частини 6, тільки наживо: <code>dict</code> швидкий не сам по собі, а завдяки хешу, що розкидає ключі по таблиці. Тому <code>__hash__</code> будують з тих самих полів, що й <code>__eq__</code>, і перемішують їх через <code>hash(tuple)</code> — як у <code>Vector2D</code> нижче.</p>
+<p>Це той самий «найгірший випадок <code>O(n)</code>» з таблиці частини 6, тільки наживо: <code>dict</code> швидкий не сам по собі, а завдяки хешу, що розкидає ключі по таблиці. Тому <code>__hash__</code> будують з тих самих полів, що й <code>__eq__</code>, і перемішують їх через <code>hash(tuple)</code> — як у <code>Location</code> нижче.</p>
 </div>
 </div>
 </div>
@@ -11679,15 +11685,15 @@ d[my_list]  # Python шукає в кошику #99... але "value" в кош�
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ── Демонстрація hashable контракту ──────────────────────────────────────────</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Вбудовані хешовані типи ==="</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash('python')  = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="s1">'python'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(42)        = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(3.14)      = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="mf">3.14</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(True)      = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash((1,2,3))   = </span><span class="si">{</span><span class="nb">hash</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash('Оболонь')         = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="s1">'Оболонь'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(845)               = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="mi">845</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(230.5)             = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="mf">230.5</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(True)              = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(('Поділ', 'Оболонь')) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">((</span><span class="s1">'Поділ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Оболонь'</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Нехешовані типи (мутабельні) ==="</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">}]:</span>
+<span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="p">[[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"Марта"</span><span class="p">:</span> <span class="mi">230</span><span class="p">},</span> <span class="p">{</span><span class="s2">"Оксана"</span><span class="p">,</span> <span class="s2">"Тарас"</span><span class="p">}]:</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="nb">hash</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
@@ -11695,19 +11701,19 @@ d[my_list]  # Python шукає в кошику #99... але "value" в кош�
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Пастка кортежів ==="</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash((1, 'a', True)) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s1">'a'</span><span class="p">,</span><span class="w"> </span><span class="kc">True</span><span class="p">))</span><span class="si">}</span><span class="s2">  ← всі immutable, OK"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash((1120, 'Марта', 230)) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">((</span><span class="mi">1120</span><span class="p">,</span><span class="w"> </span><span class="s1">'Марта'</span><span class="p">,</span><span class="w"> </span><span class="mi">230</span><span class="p">))</span><span class="si">}</span><span class="s2">  ← всі immutable, OK"</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="nb">hash</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]))</span>
+    <span class="nb">hash</span><span class="p">((</span><span class="mi">1120</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">]))</span>
 <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash((1, [2, 3]))  → TypeError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">  ← список всередині!"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash((1120, ['Поділ', 'Оболонь'])) → TypeError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">  ← список всередині!"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># Демонстрація Золотого правила хешування</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Золоте правило: якщо a == b, то hash(a) == hash(b) ==="</span><span class="p">)</span>
-<span class="c1"># int та float: 1 == 1.0 → тому hash(1) == hash(1.0)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  1 == 1.0        → </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">1.0</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(1) == hash(1.0) → </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">hash</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span><span class="si">}</span><span class="s2">  (відповідає правилу!)"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(1) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="s2">, hash(1.0) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># Каса записала вартість як 230, сервіс карт — як 230.0: це той самий ключ</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  230 == 230.0          → </span><span class="si">{</span><span class="mi">230</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">230.0</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(230) == hash(230.0) → </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="mi">230</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">hash</span><span class="p">(</span><span class="mf">230.0</span><span class="p">)</span><span class="si">}</span><span class="s2">  (відповідає правилу!)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(230) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="mi">230</span><span class="p">)</span><span class="si">}</span><span class="s2">, hash(230.0) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="mf">230.0</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># True == 1, тому hash(True) == hash(1)</span>
@@ -11715,8 +11721,8 @@ d[my_list]  # Python шукає в кошику #99... але "value" в кош�
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(True) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span><span class="si">}</span><span class="s2">, hash(1) = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="s2">  ← однакові!"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"  Наслідок: True та 1 — це ОДИН і той самий ключ у словнику!"</span><span class="p">)</span>
-<span class="n">d</span> <span class="o">=</span> <span class="p">{</span><span class="kc">True</span><span class="p">:</span> <span class="s2">"boolean"</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">"integer"</span><span class="p">}</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  dict(True='boolean', 1='integer') → </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">  ← залишився один ключ!"</span><span class="p">)</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="p">{</span><span class="kc">True</span><span class="p">:</span> <span class="s2">"оплачено"</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">"поїздка №1"</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="se">{{</span><span class="s2">True: 'оплачено', 1: 'поїздка №1'</span><span class="se">}}</span><span class="s2"> → </span><span class="si">{</span><span class="n">labels</span><span class="si">}</span><span class="s2">  ← залишився один ключ!"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11730,31 +11736,31 @@ d[my_list]  # Python шукає в кошику #99... але "value" в кош�
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>=== Вбудовані хешовані типи ===
-  hash('python')  = 3221119608976591178
-  hash(42)        = 42
-  hash(3.14)      = 322818021289917443
-  hash(True)      = 1
-  hash((1,2,3))   = 529344067295497451
+  hash('Оболонь')         = -1155993032858191460
+  hash(845)               = 845
+  hash(230.5)             = 1152921504606847206
+  hash(True)              = 1
+  hash(('Поділ', 'Оболонь')) = -1711061512408191905
 
 === Нехешовані типи (мутабельні) ===
-  hash([1, 2]) → TypeError: unhashable type: 'list'
-  hash({1: 2}) → TypeError: unhashable type: 'dict'
-  hash({1, 2}) → TypeError: unhashable type: 'set'
+  hash(['Поділ', 'Оболонь']) → TypeError: unhashable type: 'list'
+  hash({'Марта': 230}) → TypeError: unhashable type: 'dict'
+  hash({'Оксана', 'Тарас'}) → TypeError: unhashable type: 'set'
 
 === Пастка кортежів ===
-  hash((1, 'a', True)) = -3987950580145543431  ← всі immutable, OK
-  hash((1, [2, 3]))  → TypeError: unhashable type: 'list'  ← список всередині!
+  hash((1120, 'Марта', 230)) = -9062145545560601799  ← всі immutable, OK
+  hash((1120, ['Поділ', 'Оболонь'])) → TypeError: unhashable type: 'list'  ← список всередині!
 
 === Золоте правило: якщо a == b, то hash(a) == hash(b) ===
-  1 == 1.0        → True
-  hash(1) == hash(1.0) → True  (відповідає правилу!)
-  hash(1) = 1, hash(1.0) = 1
+  230 == 230.0          → True
+  hash(230) == hash(230.0) → True  (відповідає правилу!)
+  hash(230) = 230, hash(230.0) = 230
 
   True == 1       → True
   hash(True) = 1, hash(1) = 1  ← однакові!
 
   Наслідок: True та 1 — це ОДИН і той самий ключ у словнику!
-  dict(True='boolean', 1='integer') → {True: 'integer'}  ← залишився один ключ!
+  {True: 'оплачено', 1: 'поїздка №1'} → {True: 'поїздка №1'}  ← залишився один ключ!
 </pre>
 </div>
 </div>
@@ -11771,79 +11777,79 @@ d[my_list]  # Python шукає в кошику #99... але "value" в кош�
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ── Реалізація власного hashable класу ───────────────────────────────────────</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Vector2D</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Location</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    2D-вектор, що може використовуватися як ключ у dict та елемент у set.</span>
+<span class="sd">    Точка подачі машини (широта, довгота), що може бути ключем у dict та елементом у set.</span>
 <span class="sd">    Демонструє правильну реалізацію __hash__ та __eq__ контракту.</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">lat</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">lon</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
         <span class="c1"># Приватні атрибути — запобігаємо зовнішній мутації</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_x</span> <span class="o">=</span> <span class="n">x</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_y</span> <span class="o">=</span> <span class="n">y</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_lat</span> <span class="o">=</span> <span class="n">lat</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_lon</span> <span class="o">=</span> <span class="n">lon</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">x</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_x</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">lat</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lat</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">y</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_y</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">lon</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lon</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
         <span class="c1"># Контракт рівності: порівнюємо тип та значення</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Vector2D</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Location</span><span class="p">):</span>
             <span class="k">return</span> <span class="bp">NotImplemented</span>  <span class="c1"># дозволяємо Python спробувати інший шлях</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_x</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">_x</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_y</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">_y</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lat</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">_lat</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lon</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">_lon</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__hash__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
         <span class="c1"># КРИТИЧНО: використовуємо ТІ САМІ поля що й __eq__</span>
         <span class="c1"># hash(tuple) — найкраща практика: делегуємо надійному алгоритму CPython</span>
-        <span class="k">return</span> <span class="nb">hash</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">_x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_y</span><span class="p">))</span>
+        <span class="k">return</span> <span class="nb">hash</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">_lat</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lon</span><span class="p">))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Vector2D(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_x</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_y</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Location(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_lat</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_lon</span><span class="si">}</span><span class="s2">)"</span>
 
 
 <span class="c1"># ── Демонстрація: використання як ключ у dict ─────────────────────────────────</span>
-<span class="n">v1</span> <span class="o">=</span> <span class="n">Vector2D</span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">)</span>
-<span class="n">v2</span> <span class="o">=</span> <span class="n">Vector2D</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
-<span class="n">v3</span> <span class="o">=</span> <span class="n">Vector2D</span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">)</span>  <span class="c1"># дорівнює v1</span>
+<span class="n">podil</span> <span class="o">=</span> <span class="n">Location</span><span class="p">(</span><span class="mf">50.4645</span><span class="p">,</span> <span class="mf">30.5195</span><span class="p">)</span>
+<span class="n">obolon</span> <span class="o">=</span> <span class="n">Location</span><span class="p">(</span><span class="mf">50.5017</span><span class="p">,</span> <span class="mf">30.4983</span><span class="p">)</span>
+<span class="n">same_podil</span> <span class="o">=</span> <span class="n">Location</span><span class="p">(</span><span class="mf">50.4645</span><span class="p">,</span> <span class="mf">30.5195</span><span class="p">)</span>  <span class="c1"># дорівнює podil: інший дзвінок з тієї самої точки</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"=== Vector2D як ключ у словнику ==="</span><span class="p">)</span>
-<span class="n">distance_cache</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="n">v1</span><span class="p">:</span> <span class="mf">5.0</span><span class="p">,</span>   <span class="c1"># |v1| = sqrt(9+16) = 5</span>
-    <span class="n">v2</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>   <span class="c1"># |v2| = 1</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"=== Location як ключ у словнику ==="</span><span class="p">)</span>
+<span class="n">district_by_point</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">podil</span><span class="p">:</span> <span class="s2">"Поділ"</span><span class="p">,</span>
+    <span class="n">obolon</span><span class="p">:</span> <span class="s2">"Оболонь"</span><span class="p">,</span>
 <span class="p">}</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  distance_cache[v1] = </span><span class="si">{</span><span class="n">distance_cache</span><span class="p">[</span><span class="n">v1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  distance_cache[v2] = </span><span class="si">{</span><span class="n">distance_cache</span><span class="p">[</span><span class="n">v2</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  district_by_point[podil]  = </span><span class="si">{</span><span class="n">district_by_point</span><span class="p">[</span><span class="n">podil</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  district_by_point[obolon] = </span><span class="si">{</span><span class="n">district_by_point</span><span class="p">[</span><span class="n">obolon</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># v1 == v3, тому hash(v1) == hash(v3) → той самий bucket</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  v1 == v3 → </span><span class="si">{</span><span class="n">v1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">v3</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(v1) == hash(v3) → </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="n">v1</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">hash</span><span class="p">(</span><span class="n">v3</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  distance_cache[v3] = </span><span class="si">{</span><span class="n">distance_cache</span><span class="p">[</span><span class="n">v3</span><span class="p">]</span><span class="si">}</span><span class="s2">  ← знайшов через v1!"</span><span class="p">)</span>
+<span class="c1"># podil == same_podil, тому hash(podil) == hash(same_podil) → той самий bucket</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  podil == same_podil → </span><span class="si">{</span><span class="n">podil</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">same_podil</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  hash(podil) == hash(same_podil) → </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="n">podil</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">hash</span><span class="p">(</span><span class="n">same_podil</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  district_by_point[same_podil] = </span><span class="si">{</span><span class="n">district_by_point</span><span class="p">[</span><span class="n">same_podil</span><span class="p">]</span><span class="si">}</span><span class="s2">  ← знайшов через podil!"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># Використання як елемент множини</span>
-<span class="n">visited</span> <span class="o">=</span> <span class="p">{</span><span class="n">v1</span><span class="p">,</span> <span class="n">v2</span><span class="p">,</span> <span class="n">v3</span><span class="p">}</span>  <span class="c1"># v1 та v3 рівні → множина містить лише один</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  visited = </span><span class="se">{{</span><span class="si">{</span><span class="n">v1</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">v2</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">v3</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  len(visited) = </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">visited</span><span class="p">)</span><span class="si">}</span><span class="s2">  ← v1 та v3 — один елемент"</span><span class="p">)</span>
+<span class="c1"># Використання як елемент множини: точки, куди вже подавали машину</span>
+<span class="n">visited</span> <span class="o">=</span> <span class="p">{</span><span class="n">podil</span><span class="p">,</span> <span class="n">obolon</span><span class="p">,</span> <span class="n">same_podil</span><span class="p">}</span>  <span class="c1"># podil та same_podil рівні → множина містить лише один</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  visited = </span><span class="se">{{</span><span class="si">{</span><span class="n">podil</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">obolon</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">same_podil</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  len(visited) = </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">visited</span><span class="p">)</span><span class="si">}</span><span class="s2">  ← podil та same_podil — один елемент"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># ── Що відбувається якщо не реалізувати __hash__ при __eq__ ──────────────────</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">BrokenVector</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BrokenLocation</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Клас з __eq__ без __hash__ — Python заблокує хешування."""</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lat</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lon</span> <span class="o">=</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">x</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">y</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">lat</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">lat</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">lon</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">lon</span>
     <span class="c1"># __hash__ НЕ РЕАЛІЗОВАНО → Python встановить __hash__ = None</span>
 
-<span class="n">bv</span> <span class="o">=</span> <span class="n">BrokenVector</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">broken</span> <span class="o">=</span> <span class="n">BrokenLocation</span><span class="p">(</span><span class="mf">50.4645</span><span class="p">,</span> <span class="mf">30.5195</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="nb">hash</span><span class="p">(</span><span class="n">bv</span><span class="p">)</span>
+    <span class="nb">hash</span><span class="p">(</span><span class="n">broken</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  BrokenVector без __hash__: TypeError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  BrokenLocation без __hash__: TypeError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"  Python автоматично блокує хешування при перевизначенні __eq__!"</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -11857,18 +11863,18 @@ d[my_list]  # Python шукає в кошику #99... але "value" в кош�
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>=== Vector2D як ключ у словнику ===
-  distance_cache[v1] = 5.0
-  distance_cache[v2] = 1.0
+<pre>=== Location як ключ у словнику ===
+  district_by_point[podil]  = Поділ
+  district_by_point[obolon] = Оболонь
 
-  v1 == v3 → True
-  hash(v1) == hash(v3) → True
-  distance_cache[v3] = 5.0  ← знайшов через v1!
+  podil == same_podil → True
+  hash(podil) == hash(same_podil) → True
+  district_by_point[same_podil] = Поділ  ← знайшов через podil!
 
-  visited = {Vector2D(3.0, 4.0), Vector2D(1.0, 0.0), Vector2D(3.0, 4.0)}
-  len(visited) = 2  ← v1 та v3 — один елемент
+  visited = {Location(50.4645, 30.5195), Location(50.5017, 30.4983), Location(50.4645, 30.5195)}
+  len(visited) = 2  ← podil та same_podil — один елемент
 
-  BrokenVector без __hash__: TypeError: unhashable type: 'BrokenVector'
+  BrokenLocation без __hash__: TypeError: unhashable type: 'BrokenLocation'
   Python автоматично блокує хешування при перевизначенні __eq__!
 </pre>
 </div>
@@ -11882,8 +11888,8 @@ d[my_list]  # Python шукає в кошику #99... але "value" в кош�
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_29">Наївна спроба: хеш від полів, які можна змінювати<a class="anchor-link headerlink" href="#_29">¶</a></h3>
-<p><code>Vector2D</code> захищений від змін: поля сховані за <code>@property</code>. Анна питає: а що, якщо написати <code>__hash__</code> для класу, поля якого можна змінювати? Python це дозволить — перевіряти незмінність він не вміє.</p>
-<p>🤔 <strong>Як думаєш:</strong> точку додали в множину, потім змінили її <code>x</code>. Що поверне <code>point in visited</code>?</p>
+<p><code>Location</code> захищений від змін: поля сховані за <code>@property</code>. Анна питає: а що, якщо написати <code>__hash__</code> для класу, поля якого можна змінювати — наприклад, для поточної позиції кур'єра, яка оновлюється щохвилини? Python це дозволить — перевіряти незмінність він не вміє.</p>
+<p>🤔 <strong>Як думаєш:</strong> позицію кур'єра додали в множину, потім кур'єр переїхав з Подолу на Оболонь і змінив її <code>lat</code>. Що поверне <code>position in visited</code>?</p>
 <ul>
 <li><strong>а)</strong> <code>True</code> — це ж той самий об'єкт;</li>
 <li><strong>б)</strong> <code>False</code>;</li>
@@ -11901,26 +11907,27 @@ d[my_list]  # Python шукає в кошику #99... але "value" в кош�
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[13]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MutablePoint</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MutablePosition</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Позиція кур'єра: поля можна змінювати, а хеш рахується з них."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lat</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lon</span> <span class="o">=</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
-        <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">MutablePoint</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">other</span><span class="o">.</span><span class="n">y</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">MutablePosition</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lat</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lon</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">lat</span><span class="p">,</span> <span class="n">other</span><span class="o">.</span><span class="n">lon</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__hash__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="nb">hash</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span><span class="p">))</span>     <span class="c1"># хеш від полів, які можна змінити</span>
+        <span class="k">return</span> <span class="nb">hash</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">lat</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lon</span><span class="p">))</span>     <span class="c1"># хеш від полів, які можна змінити</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"MutablePoint(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">y</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"MutablePosition(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">lat</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">lon</span><span class="si">}</span><span class="s2">)"</span>
 
 
-<span class="n">point</span> <span class="o">=</span> <span class="n">MutablePoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">visited</span> <span class="o">=</span> <span class="p">{</span><span class="n">point</span><span class="p">}</span>
-<span class="n">point</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="mi">10</span>                              <span class="c1"># змінили ключ, що вже лежить у множині</span>
+<span class="n">position</span> <span class="o">=</span> <span class="n">MutablePosition</span><span class="p">(</span><span class="mf">50.4645</span><span class="p">,</span> <span class="mf">30.5195</span><span class="p">)</span>   <span class="c1"># Оксана на Подолі</span>
+<span class="n">visited</span> <span class="o">=</span> <span class="p">{</span><span class="n">position</span><span class="p">}</span>
+<span class="n">position</span><span class="o">.</span><span class="n">lat</span> <span class="o">=</span> <span class="mf">50.5017</span>                         <span class="c1"># переїхала на Оболонь: змінили ключ, що вже лежить у множині</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"point in visited:"</span><span class="p">,</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">visited</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"а сам об'єкт у множині є:"</span><span class="p">,</span> <span class="nb">any</span><span class="p">(</span><span class="n">p</span> <span class="ow">is</span> <span class="n">point</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">visited</span><span class="p">),</span> <span class="n">visited</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"position in visited:"</span><span class="p">,</span> <span class="n">position</span> <span class="ow">in</span> <span class="n">visited</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"а сам об'єкт у множині є:"</span><span class="p">,</span> <span class="nb">any</span><span class="p">(</span><span class="n">p</span> <span class="ow">is</span> <span class="n">position</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">visited</span><span class="p">),</span> <span class="n">visited</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11933,8 +11940,8 @@ d[my_list]  # Python шукає в кошику #99... але "value" в кош�
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>point in visited: False
-а сам об'єкт у множині є: True {MutablePoint(10, 2)}
+<pre>position in visited: False
+а сам об'єкт у множині є: True {MutablePosition(50.5017, 30.5195)}
 </pre>
 </div>
 </div>
@@ -11948,9 +11955,9 @@ d[my_list]  # Python шукає в кошику #99... але "value" в кош�
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Перевір себе</summary>
-<p><strong>б</strong>, <code>False</code>, хоча об'єкт лежить у множині — видно в другому рядку. Множина поклала точку в кошик за старим хешем <code>hash((1, 2))</code>, а шукає за новим <code>hash((10, 2))</code> — в іншому кошику. Точка загубилася у власній множині.</p>
+<p><strong>б</strong>, <code>False</code>, хоча об'єкт лежить у множині — видно в другому рядку. Множина поклала позицію в кошик за старим хешем <code>hash((50.4645, 30.5195))</code>, а шукає за новим <code>hash((50.5017, 30.5195))</code> — в іншому кошику. Позиція кур'єра загубилася у власній множині.</p>
 </details>
-<p>Саме цю катастрофу Python відвертає для <code>list</code>, <code>dict</code> і <code>set</code>, забороняючи їм <code>hash()</code>. Для своїх класів відповідальність на тобі: хешуй лише те, що не змінюється.</p>
+<p>Саме цю катастрофу Python відвертає для <code>list</code>, <code>dict</code> і <code>set</code>, забороняючи їм <code>hash()</code>. Для своїх класів відповідальність на тобі: хешуй лише те, що не змінюється. Позицію, що змінюється, краще тримати значенням у словнику <code>{кур'єр: позиція}</code>, а ключем робити незмінне ім'я кур'єра.</p>
 </div>
 </div>
 </div>
@@ -11990,6 +11997,7 @@ CPython 3.6+ використовує <strong>компактне подвійн�
 </ul>
 <p>Пошук іде через масив індексів (hash → індекс → позиція в компактному масиві) — O(1).
 Ітерація йде по компактному масиву — в порядку вставки.</p>
+<p>Нижче Анна міряє пам'ять списку, множини й словника номерів поїздок, а потім перевіряє порядок: райони потрапляють у словник у порядку першого дзвінка за вечір.</p>
 <hr/>
 </div>
 </div>
@@ -12006,17 +12014,17 @@ CPython 3.6+ використовує <strong>компактне подвійн�
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ── Аналіз пам'яті: list vs dict vs set ─────────────────────────────────────</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"=== Порівняння пам'яті: list vs set vs dict ==="</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"=== Порівняння пам'яті: list vs set vs dict (номери поїздок) ==="</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">1000</span><span class="p">]:</span>
-    <span class="n">my_list</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
-    <span class="n">my_set</span>  <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
-    <span class="n">my_dict</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)}</span>
+    <span class="n">trip_list</span>  <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+    <span class="n">trip_set</span>   <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+    <span class="n">trip_index</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)}</span>
 
-    <span class="n">size_list</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">my_list</span><span class="p">)</span>
-    <span class="n">size_set</span>  <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">my_set</span><span class="p">)</span>
-    <span class="n">size_dict</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">my_dict</span><span class="p">)</span>
+    <span class="n">size_list</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">trip_list</span><span class="p">)</span>
+    <span class="n">size_set</span>  <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">trip_set</span><span class="p">)</span>
+    <span class="n">size_dict</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">trip_index</span><span class="p">)</span>
 
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n=</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2">: list=</span><span class="si">{</span><span class="n">size_list</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2"> байт | set=</span><span class="si">{</span><span class="n">size_set</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> байт | dict=</span><span class="si">{</span><span class="n">size_dict</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> байт"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"         list=1x (базовий)  | set=</span><span class="si">{</span><span class="n">size_set</span><span class="o">/</span><span class="n">size_list</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">x більше    | dict=</span><span class="si">{</span><span class="n">size_dict</span><span class="o">/</span><span class="n">size_list</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">x більше"</span><span class="p">)</span>
@@ -12027,12 +12035,13 @@ CPython 3.6+ використовує <strong>компактне подвійн�
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Порядок вставки у Python 3.7+ ==="</span><span class="p">)</span>
-<span class="n">d</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"banana"</span><span class="p">,</span> <span class="s2">"apple"</span><span class="p">,</span> <span class="s2">"cherry"</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">,</span> <span class="s2">"elderberry"</span><span class="p">]:</span>
-    <span class="n">d</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+<span class="n">first_calls</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Оболонь"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Печерськ"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Вокзал"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Лук'янівка"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
+<span class="n">trips_by_district</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">district</span><span class="p">,</span> <span class="n">trips</span> <span class="ow">in</span> <span class="n">first_calls</span><span class="p">:</span>
+    <span class="n">trips_by_district</span><span class="p">[</span><span class="n">district</span><span class="p">]</span> <span class="o">=</span> <span class="n">trips</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Вставлено: banana, apple, cherry, date, elderberry"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ітерація : </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Вставлено: Поділ, Оболонь, Печерськ, Вокзал, Лук'янівка"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ітерація : </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">trips_by_district</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Порядок вставки ЗБЕРЕЖЕНО — це гарантія Python 3.7+"</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -12046,7 +12055,7 @@ CPython 3.6+ використовує <strong>компактне подвійн�
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>=== Порівняння пам'яті: list vs set vs dict ===
+<pre>=== Порівняння пам'яті: list vs set vs dict (номери поїздок) ===
 
 n=   10: list=   136 байт | set=    728 байт | dict=    352 байт
          list=1x (базовий)  | set=5.4x більше    | dict=2.6x більше
@@ -12061,8 +12070,8 @@ n= 1000: list=  8056 байт | set=  32984 байт | dict=  36952 байт
 Це свідомий компроміс: пам'ять → O(1) час.
 
 === Порядок вставки у Python 3.7+ ===
-Вставлено: banana, apple, cherry, date, elderberry
-Ітерація : ['banana', 'apple', 'cherry', 'date', 'elderberry']
+Вставлено: Поділ, Оболонь, Печерськ, Вокзал, Лук'янівка
+Ітерація : ['Поділ', 'Оболонь', 'Печерськ', 'Вокзал', "Лук'янівка"]
 Порядок вставки ЗБЕРЕЖЕНО — це гарантія Python 3.7+
 </pre>
 </div>
@@ -12098,29 +12107,29 @@ n= 1000: list=  8056 байт | set=  32984 байт | dict=  36952 байт
 <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">80</span><span class="p">)</span>
 
 <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">SIZES</span><span class="p">:</span>
-    <span class="c1"># Підготовка структур даних</span>
-    <span class="n">data_list</span>   <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
-    <span class="n">data_dict</span>   <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="kc">True</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)}</span>
-    <span class="n">target</span>      <span class="o">=</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span>       <span class="c1"># найгірший випадок для лінійного</span>
+    <span class="c1"># Підготовка: журнал номерів поїздок у трьох виглядах</span>
+    <span class="n">trip_ids</span>   <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+    <span class="n">trip_index</span>   <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="kc">True</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)}</span>
+    <span class="n">target</span>      <span class="o">=</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span>       <span class="c1"># остання поїздка — найгірший випадок для лінійного</span>
 
     <span class="c1"># Лінійний пошук</span>
     <span class="n">t_list</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span>
-        <span class="n">stmt</span><span class="o">=</span><span class="s1">'target in data_list'</span><span class="p">,</span>
-        <span class="nb">globals</span><span class="o">=</span><span class="p">{</span><span class="s1">'data_list'</span><span class="p">:</span> <span class="n">data_list</span><span class="p">,</span> <span class="s1">'target'</span><span class="p">:</span> <span class="n">target</span><span class="p">},</span>
+        <span class="n">stmt</span><span class="o">=</span><span class="s1">'target in trip_ids'</span><span class="p">,</span>
+        <span class="nb">globals</span><span class="o">=</span><span class="p">{</span><span class="s1">'trip_ids'</span><span class="p">:</span> <span class="n">trip_ids</span><span class="p">,</span> <span class="s1">'target'</span><span class="p">:</span> <span class="n">target</span><span class="p">},</span>
         <span class="n">number</span><span class="o">=</span><span class="mi">10_000</span>
     <span class="p">)</span> <span class="o">/</span> <span class="mi">10_000</span> <span class="o">*</span> <span class="mi">1_000_000</span>
 
     <span class="c1"># Бінарний пошук через bisect</span>
     <span class="n">t_bisect</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span>
-        <span class="n">stmt</span><span class="o">=</span><span class="s1">'bisect.bisect_left(data_list, target) == target'</span><span class="p">,</span>
-        <span class="nb">globals</span><span class="o">=</span><span class="p">{</span><span class="s1">'bisect'</span><span class="p">:</span> <span class="n">bisect</span><span class="p">,</span> <span class="s1">'data_list'</span><span class="p">:</span> <span class="n">data_list</span><span class="p">,</span> <span class="s1">'target'</span><span class="p">:</span> <span class="n">target</span><span class="p">},</span>
+        <span class="n">stmt</span><span class="o">=</span><span class="s1">'bisect.bisect_left(trip_ids, target) == target'</span><span class="p">,</span>
+        <span class="nb">globals</span><span class="o">=</span><span class="p">{</span><span class="s1">'bisect'</span><span class="p">:</span> <span class="n">bisect</span><span class="p">,</span> <span class="s1">'trip_ids'</span><span class="p">:</span> <span class="n">trip_ids</span><span class="p">,</span> <span class="s1">'target'</span><span class="p">:</span> <span class="n">target</span><span class="p">},</span>
         <span class="n">number</span><span class="o">=</span><span class="mi">10_000</span>
     <span class="p">)</span> <span class="o">/</span> <span class="mi">10_000</span> <span class="o">*</span> <span class="mi">1_000_000</span>
 
     <span class="c1"># Хешовий пошук (dict)</span>
     <span class="n">t_dict</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span>
-        <span class="n">stmt</span><span class="o">=</span><span class="s1">'target in data_dict'</span><span class="p">,</span>
-        <span class="nb">globals</span><span class="o">=</span><span class="p">{</span><span class="s1">'data_dict'</span><span class="p">:</span> <span class="n">data_dict</span><span class="p">,</span> <span class="s1">'target'</span><span class="p">:</span> <span class="n">target</span><span class="p">},</span>
+        <span class="n">stmt</span><span class="o">=</span><span class="s1">'target in trip_index'</span><span class="p">,</span>
+        <span class="nb">globals</span><span class="o">=</span><span class="p">{</span><span class="s1">'trip_index'</span><span class="p">:</span> <span class="n">trip_index</span><span class="p">,</span> <span class="s1">'target'</span><span class="p">:</span> <span class="n">target</span><span class="p">},</span>
         <span class="n">number</span><span class="o">=</span><span class="mi">10_000</span>
     <span class="p">)</span> <span class="o">/</span> <span class="mi">10_000</span> <span class="o">*</span> <span class="mi">1_000_000</span>
 
@@ -12146,22 +12155,22 @@ n= 1000: list=  8056 байт | set=  32984 байт | dict=  36952 байт
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>       n |   list O(n) мкс |   bisect O(lgn) |    dict O(1) |  Прискорення dict/list
 --------------------------------------------------------------------------------
-     100 |            0.36 |           0.044 |        0.013 |                   28.5x
-   1,000 |            4.37 |           0.069 |        0.017 |                  252.1x
+     100 |            0.35 |           0.054 |        0.012 |                   29.9x
+   1,000 |            4.33 |           0.099 |        0.027 |                  161.0x
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  10,000 |           42.64 |           0.088 |        0.019 |                 2276.2x
+<pre>  10,000 |           38.76 |           0.072 |        0.016 |                 2444.9x
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre> 100,000 |          409.31 |           0.100 |        0.016 |                24838.4x
+<pre> 100,000 |          412.19 |           0.105 |        0.017 |                24799.6x
 
 Висновок:
   list O(n)  — лінійне зростання часу
@@ -12220,9 +12229,9 @@ n= 1000: list=  8056 байт | set=  32984 байт | dict=  36952 байт
 <p><strong>Коротка відповідь:</strong>
 Python взагалі не шукає. Він використовує математичну <strong>хеш-функцію</strong>, яка перетворює ключ на ціле число, і використовує це число як прямий індекс у масиві — телепортація до потрібної комірки.</p>
 <p><strong>Детальне пояснення:</strong>
-Хеш-таблиця — масив із порожніми слотами. <code>my_dict["apple"]</code> → Python викликає <code>hash("apple")</code> → отримує число → бере найменш значущі біти → використовує як індекс масиву. Звернення до масиву за індексом займає однаковий час незалежно від розміру — ось звідки <span class="arithmatex">\(O(1)\)</span>.</p>
+Хеш-таблиця — масив із порожніми слотами. <code>trips_by_district["Оболонь"]</code> → Python викликає <code>hash("Оболонь")</code> → отримує число → бере найменш значущі біти → використовує як індекс масиву. Звернення до масиву за індексом займає однаковий час незалежно від розміру — ось звідки <span class="arithmatex">\(O(1)\)</span>.</p>
 <div class="highlight"><pre><span></span><span class="c1"># Концептуальна модель O(1) телепортації</span>
-<span class="n">key</span> <span class="o">=</span> <span class="s2">"apple"</span>
+<span class="n">key</span> <span class="o">=</span> <span class="s2">"Оболонь"</span>
 <span class="n">hash_value</span> <span class="o">=</span> <span class="nb">hash</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>          <span class="c1"># наприклад, 843920194</span>
 <span class="n">bucket_index</span> <span class="o">=</span> <span class="n">hash_value</span> <span class="o">%</span> <span class="mi">8</span>   <span class="c1"># прямий стрибок до індексу 2</span>
 <span class="c1"># Python одразу йде в bucket_index — жодного циклу!</span>
@@ -12364,9 +12373,9 @@ CPython використовує <strong>відкриту адресацію з 
 <details><summary>Відповідь</summary>
 <p><code>O(1)</code> — це середній випадок за умови, що хеш розкидає ключі по різних комірках. Коли всі ключі мають однаковий хеш, кожен пошук і кожна вставка перебирають усі попередні ключі — <code>O(n)</code>, а побудова словника — <code>O(n²)</code>.</p>
 </details>
-<p><strong>2.</strong> Чому <code>MutablePoint</code> загубився у власній множині, а <code>Vector2D</code> — ні?</p>
+<p><strong>2.</strong> Чому <code>MutablePosition</code> загубився у власній множині, а <code>Location</code> — ні?</p>
 <details><summary>Відповідь</summary>
-<p>Множина запам'ятовує кошик за хешем на момент вставки. <code>MutablePoint</code> змінив поле, з якого рахується хеш, — і пошук пішов в інший кошик. Поля <code>Vector2D</code> сховані за <code>@property</code>, тому його хеш не змінюється протягом життя об'єкта.</p>
+<p>Множина запам'ятовує кошик за хешем на момент вставки. <code>MutablePosition</code> змінив поле, з якого рахується хеш, — і пошук пішов в інший кошик. Поля <code>Location</code> сховані за <code>@property</code>, тому його хеш не змінюється протягом життя об'єкта.</p>
 </details>
 <p><strong>3.</strong> Максим питає: <code>set</code> знаходить елемент за <code>O(1)</code>, <code>bisect</code> — за <code>O(log n)</code>. Чому <code>bisect</code> інколи все одно кращий вибір?</p>
 <details><summary>Відповідь</summary>

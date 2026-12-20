@@ -8436,7 +8436,8 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Все інше</strong> — <code>True</code> (Truthy): <code>"False"</code>, <code>-1</code>, <code>[0]</code>, <code>" "</code> тощо.</p>
+<p><strong>Все інше</strong> — <code>True</code> (Truthy): <code>"False"</code>, <code>-1</code>, <code>[0]</code>, <code>" "</code> тощо. І рядок <code>"0"</code> з поля «знижка» на планшеті — теж.</p>
+<p>Клітинка нижче перевіряє це на полях каси: що в них лежить, коли «нічого немає», і що Python вважає правдою.</p>
 </div>
 </div>
 </div>
@@ -8449,26 +8450,41 @@
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[1]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># bool — підклас int</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># bool — підклас int: скільки з трьох столиків уже оплатили?</span>
+<span class="n">table1_paid</span><span class="p">,</span> <span class="n">table2_paid</span><span class="p">,</span> <span class="n">table3_paid</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"True + True  ="</span><span class="p">,</span> <span class="kc">True</span> <span class="o">+</span> <span class="kc">True</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"True + False ="</span><span class="p">,</span> <span class="kc">True</span> <span class="o">+</span> <span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"оплачено столиків:"</span><span class="p">,</span> <span class="n">table1_paid</span> <span class="o">+</span> <span class="n">table2_paid</span> <span class="o">+</span> <span class="n">table3_paid</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"isinstance(True, int) ="</span><span class="p">,</span> <span class="nb">isinstance</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="nb">int</span><span class="p">))</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># Falsy значення</span>
-<span class="n">falsy_values</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="p">[],</span> <span class="p">{},</span> <span class="kc">None</span><span class="p">]</span>
+<span class="c1"># Falsy значення: поля каси, у яких «нічого немає»</span>
+<span class="n">falsy_values</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"гостей за столиком"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"сума чека"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"ім'я гостя"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"позиції замовлення"</span><span class="p">,</span> <span class="p">[]),</span>
+    <span class="p">(</span><span class="s2">"чайові офіціантів"</span><span class="p">,</span> <span class="p">{}),</span>
+    <span class="p">(</span><span class="s2">"знижка ще не задана"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+<span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Falsy значення:"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">falsy_values</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  bool(</span><span class="si">{</span><span class="n">v</span><span class="si">!r:</span><span class="s2">8</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="nb">bool</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">falsy_values</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">field</span><span class="si">:</span><span class="s2">&lt;22</span><span class="si">}</span><span class="s2"> bool(</span><span class="si">{</span><span class="n">v</span><span class="si">!r:</span><span class="s2">8</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="nb">bool</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># Truthy значення</span>
-<span class="n">truthy_values</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">" "</span><span class="p">]</span>
+<span class="c1"># Truthy значення: навіть ті, що «виглядають як нуль»</span>
+<span class="n">truthy_values</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"один гість"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"повернення"</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"поле знижки з планшета"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"замовлення з 0 грн"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+    <span class="p">(</span><span class="s2">"ім'я з пробілу"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">),</span>
+<span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Truthy значення:"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">truthy_values</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  bool(</span><span class="si">{</span><span class="n">v</span><span class="si">!r:</span><span class="s2">8</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="nb">bool</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">truthy_values</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">field</span><span class="si">:</span><span class="s2">&lt;22</span><span class="si">}</span><span class="s2"> bool(</span><span class="si">{</span><span class="n">v</span><span class="si">!r:</span><span class="s2">8</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="nb">bool</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -8483,22 +8499,23 @@
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>True + True  = 2
 True + False = 1
+оплачено столиків: 2
 isinstance(True, int) = True
 
 Falsy значення:
-  bool(0       ) = False
-  bool(0.0     ) = False
-  bool(''      ) = False
-  bool([]      ) = False
-  bool({}      ) = False
-  bool(None    ) = False
+  гостей за столиком     bool(0       ) = False
+  сума чека              bool(0.0     ) = False
+  ім'я гостя             bool(''      ) = False
+  позиції замовлення     bool([]      ) = False
+  чайові офіціантів      bool({}      ) = False
+  знижка ще не задана    bool(None    ) = False
 
 Truthy значення:
-  bool(1       ) = True
-  bool(-1      ) = True
-  bool('0'     ) = True
-  bool([0]     ) = True
-  bool(' '     ) = True
+  один гість             bool(1       ) = True
+  повернення             bool(-1      ) = True
+  поле знижки з планшета bool('0'     ) = True
+  замовлення з 0 грн     bool([0]     ) = True
+  ім'я з пробілу         bool(' '     ) = True
 </pre>
 </div>
 </div>
@@ -8544,8 +8561,8 @@ Truthy значення:
 <div class="highlight"><pre><span></span><span class="kc">True</span> <span class="ow">or</span> <span class="n">f</span><span class="p">()</span>    <span class="c1"># f() НЕ викликається</span>
 <span class="kc">False</span> <span class="ow">and</span> <span class="n">f</span><span class="p">()</span>  <span class="c1"># f() НЕ викликається</span>
 </pre></div>
-<p>Практичне застосування — безпечне ділення:</p>
-<div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">y</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">x</span> <span class="o">/</span> <span class="n">y</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>   <span class="c1"># ділення не відбудеться якщо y == 0</span>
+<p>Практичне застосування — безпечне ділення, як у середньому чеку на гостя:</p>
+<div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">guests</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">bill</span> <span class="o">/</span> <span class="n">guests</span> <span class="o">&gt;</span> <span class="mi">500</span><span class="p">:</span>   <span class="c1"># ділення не відбудеться, якщо guests == 0</span>
     <span class="o">...</span>
 </pre></div>
 </div>
@@ -8561,28 +8578,28 @@ Truthy значення:
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Пріоритет: not &gt; and &gt; or</span>
-<span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span>
+<span class="n">is_regular</span><span class="p">,</span> <span class="n">has_coupon</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span>     <span class="c1"># постійна гостя, купона немає</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"x ="</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"  y ="</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"is_regular ="</span><span class="p">,</span> <span class="n">is_regular</span><span class="p">,</span> <span class="s2">"  has_coupon ="</span><span class="p">,</span> <span class="n">has_coupon</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"not x              ="</span><span class="p">,</span> <span class="ow">not</span> <span class="n">x</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"not x and y        ="</span><span class="p">,</span> <span class="ow">not</span> <span class="n">x</span> <span class="ow">and</span> <span class="n">y</span><span class="p">)</span>       <span class="c1"># (not x) and y</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"not x and y or x   ="</span><span class="p">,</span> <span class="ow">not</span> <span class="n">x</span> <span class="ow">and</span> <span class="n">y</span> <span class="ow">or</span> <span class="n">x</span><span class="p">)</span>  <span class="c1"># ((not x) and y) or x</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"not is_regular                              ="</span><span class="p">,</span> <span class="ow">not</span> <span class="n">is_regular</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"not is_regular and has_coupon               ="</span><span class="p">,</span> <span class="ow">not</span> <span class="n">is_regular</span> <span class="ow">and</span> <span class="n">has_coupon</span><span class="p">)</span>                 <span class="c1"># (not is_regular) and has_coupon</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"not is_regular and has_coupon or is_regular ="</span><span class="p">,</span> <span class="ow">not</span> <span class="n">is_regular</span> <span class="ow">and</span> <span class="n">has_coupon</span> <span class="ow">or</span> <span class="n">is_regular</span><span class="p">)</span>  <span class="c1"># ((not ...) and ...) or ...</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># Short-circuiting</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"  ← f() була викликана!"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">ask_iryna</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"  ← Анна покликала Ірину!"</span><span class="p">)</span>
     <span class="k">return</span> <span class="kc">True</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"True or f():"</span><span class="p">)</span>
-<span class="n">result</span> <span class="o">=</span> <span class="kc">True</span> <span class="ow">or</span> <span class="n">f</span><span class="p">()</span>   <span class="c1"># f() не викликається</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"is_regular or ask_iryna():"</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">is_regular</span> <span class="ow">or</span> <span class="n">ask_iryna</span><span class="p">()</span>   <span class="c1"># ask_iryna() не викликається</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"  result ="</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"False and f():"</span><span class="p">)</span>
-<span class="n">result</span> <span class="o">=</span> <span class="kc">False</span> <span class="ow">and</span> <span class="n">f</span><span class="p">()</span> <span class="c1"># f() не викликається</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"has_coupon and ask_iryna():"</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">has_coupon</span> <span class="ow">and</span> <span class="n">ask_iryna</span><span class="p">()</span>  <span class="c1"># ask_iryna() не викликається</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"  result ="</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -8596,16 +8613,16 @@ Truthy значення:
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>x = True   y = False
+<pre>is_regular = True   has_coupon = False
 
-not x              = False
-not x and y        = False
-not x and y or x   = True
+not is_regular                              = False
+not is_regular and has_coupon               = False
+not is_regular and has_coupon or is_regular = True
 
-True or f():
+is_regular or ask_iryna():
   result = True
 
-False and f():
+has_coupon and ask_iryna():
   result = False
 </pre>
 </div>
@@ -8626,16 +8643,16 @@ False and f():
 <li>Означає «значення відсутнє» (аналог <code>null</code> в інших мовах)</li>
 <li>Функція без <code>return</code> <strong>завжди повертає <code>None</code></strong></li>
 </ul>
-<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">greet</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Hi"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">print_thanks</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Дякуємо, що завітали!"</span><span class="p">)</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">greet</span><span class="p">()</span>   <span class="c1"># result == None</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">print_thanks</span><span class="p">()</span>   <span class="c1"># result == None</span>
 </pre></div>
 <p><strong>Правильна перевірка:</strong></p>
-<div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>    <span class="c1"># ✅ рекомендовано</span>
+<div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">discount</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>    <span class="c1"># ✅ рекомендовано</span>
     <span class="o">...</span>
 
-<span class="k">if</span> <span class="n">value</span> <span class="o">==</span> <span class="kc">None</span><span class="p">:</span>    <span class="c1"># ⚠️ працює, але не рекомендовано</span>
+<span class="k">if</span> <span class="n">discount</span> <span class="o">==</span> <span class="kc">None</span><span class="p">:</span>    <span class="c1"># ⚠️ працює, але не рекомендовано</span>
     <span class="o">...</span>
 </pre></div>
 </div>
@@ -8650,10 +8667,10 @@ False and f():
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[3]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">greet</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Hi"</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">print_thanks</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Дякуємо, що завітали!"</span><span class="p">)</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">greet</span><span class="p">()</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">print_thanks</span><span class="p">()</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"result        ="</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"type(result)  ="</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
@@ -8664,9 +8681,9 @@ False and f():
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># Singleton: усі None — один і той самий об'єкт</span>
-<span class="n">a</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="n">b</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"id(a) == id(b):"</span><span class="p">,</span> <span class="nb">id</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="nb">id</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>  <span class="c1"># True — один об'єкт</span>
+<span class="n">discount</span> <span class="o">=</span> <span class="kc">None</span>      <span class="c1"># знижку ще не задано</span>
+<span class="n">tip</span> <span class="o">=</span> <span class="kc">None</span>           <span class="c1"># чайових ще не залишили</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"id(discount) == id(tip):"</span><span class="p">,</span> <span class="nb">id</span><span class="p">(</span><span class="n">discount</span><span class="p">)</span> <span class="o">==</span> <span class="nb">id</span><span class="p">(</span><span class="n">tip</span><span class="p">))</span>  <span class="c1"># True — один об'єкт</span>
 </code></pre></div>
 </div>
 </div>
@@ -8679,14 +8696,14 @@ False and f():
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Hi
+<pre>Дякуємо, що завітали!
 result        = None
 type(result)  = &lt;class 'NoneType'&gt;
 result is None: True
 result == 0:   False
 result == '':  False
 
-id(a) == id(b): True
+id(discount) == id(tip): True
 </pre>
 </div>
 </div>
@@ -8709,11 +8726,11 @@ id(a) == id(b): True
 </pre></div>
 <p><strong>Ключове правило:</strong> Python перевіряє умови <strong>зверху вниз</strong>.<br/>
 Як тільки знаходить першу <code>True</code> — виконує блок і виходить з конструкції.</p>
-<div class="highlight"><pre><span></span><span class="n">score</span> <span class="o">=</span> <span class="mi">85</span>
-<span class="k">if</span> <span class="n">score</span> <span class="o">&gt;=</span> <span class="mi">60</span><span class="p">:</span>    <span class="c1"># ← True! Виконується цей блок.</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Склав"</span><span class="p">)</span>
-<span class="k">elif</span> <span class="n">score</span> <span class="o">&gt;=</span> <span class="mi">80</span><span class="p">:</span>  <span class="c1"># ← ніколи не перевіряється</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"B"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><span class="n">bill</span> <span class="o">=</span> <span class="mi">850</span>
+<span class="k">if</span> <span class="n">bill</span> <span class="o">&gt;=</span> <span class="mi">500</span><span class="p">:</span>    <span class="c1"># ← True! Виконується цей блок.</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Знижка 5 %"</span><span class="p">)</span>
+<span class="k">elif</span> <span class="n">bill</span> <span class="o">&gt;=</span> <span class="mi">800</span><span class="p">:</span>  <span class="c1"># ← ніколи не перевіряється</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Знижка 10 %"</span><span class="p">)</span>
 </pre></div>
 <blockquote>
 <p><strong>Порядок умов має значення:</strong> розміщуйте від <strong>конкретніших</strong> до <strong>загальніших</strong>.</p>
@@ -8732,26 +8749,26 @@ id(a) == id(b): True
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ❌ Неправильний порядок — elif ніколи не спрацює</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Неправильний порядок ==="</span><span class="p">)</span>
-<span class="n">score</span> <span class="o">=</span><span class="mi">85</span>
-<span class="k">if</span> <span class="n">score</span> <span class="o">&gt;=</span> <span class="mi">60</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Склав (score ="</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="s2">")"</span><span class="p">)</span>
-<span class="k">elif</span> <span class="n">score</span> <span class="o">&gt;=</span> <span class="mi">80</span><span class="p">:</span>          <span class="c1"># ← ніколи не досягається</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Оцінка B"</span><span class="p">)</span>
+<span class="n">bill</span> <span class="o">=</span> <span class="mi">850</span>
+<span class="k">if</span> <span class="n">bill</span> <span class="o">&gt;=</span> <span class="mi">500</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Знижка 5 % (bill ="</span><span class="p">,</span> <span class="n">bill</span><span class="p">,</span> <span class="s2">")"</span><span class="p">)</span>
+<span class="k">elif</span> <span class="n">bill</span> <span class="o">&gt;=</span> <span class="mi">800</span><span class="p">:</span>          <span class="c1"># ← ніколи не досягається</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Знижка 10 %"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># ✅ Правильний порядок — від строгішого до загального</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Правильний порядок ==="</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">score</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">95</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">65</span><span class="p">,</span> <span class="mi">40</span><span class="p">]:</span>
-    <span class="k">if</span> <span class="n">score</span> <span class="o">&gt;=</span> <span class="mi">90</span><span class="p">:</span>
-        <span class="n">grade</span> <span class="o">=</span> <span class="s2">"Відмінно"</span>
-    <span class="k">elif</span> <span class="n">score</span> <span class="o">&gt;=</span> <span class="mi">80</span><span class="p">:</span>
-        <span class="n">grade</span> <span class="o">=</span> <span class="s2">"Добре"</span>
-    <span class="k">elif</span> <span class="n">score</span> <span class="o">&gt;=</span> <span class="mi">60</span><span class="p">:</span>
-        <span class="n">grade</span> <span class="o">=</span> <span class="s2">"Склав"</span>
+<span class="k">for</span> <span class="n">bill</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">2500</span><span class="p">,</span> <span class="mi">1200</span><span class="p">,</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">300</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">bill</span> <span class="o">&gt;=</span> <span class="mi">2000</span><span class="p">:</span>
+        <span class="n">discount</span> <span class="o">=</span> <span class="s2">"15 %"</span>
+    <span class="k">elif</span> <span class="n">bill</span> <span class="o">&gt;=</span> <span class="mi">1000</span><span class="p">:</span>
+        <span class="n">discount</span> <span class="o">=</span> <span class="s2">"10 %"</span>
+    <span class="k">elif</span> <span class="n">bill</span> <span class="o">&gt;=</span> <span class="mi">500</span><span class="p">:</span>
+        <span class="n">discount</span> <span class="o">=</span> <span class="s2">"5 %"</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">grade</span> <span class="o">=</span> <span class="s2">"Не склав"</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  score=</span><span class="si">{</span><span class="n">score</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">grade</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">discount</span> <span class="o">=</span> <span class="s2">"без знижки"</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  bill=</span><span class="si">{</span><span class="n">bill</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">discount</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -8765,13 +8782,13 @@ id(a) == id(b): True
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>=== Неправильний порядок ===
-Склав (score = 85 )
+Знижка 5 % (bill = 850 )
 
 === Правильний порядок ===
-  score=95 → Відмінно
-  score=82 → Добре
-  score=65 → Склав
-  score=40 → Не склав
+  bill=2500 → 15 %
+  bill=1200 → 10 %
+  bill=600 → 5 %
+  bill=300 → без знижки
 </pre>
 </div>
 </div>
@@ -8791,15 +8808,15 @@ id(a) == id(b): True
 </pre></div>
 <p>Підходить коли кількість ітерацій <strong>наперед невідома</strong>.</p>
 <p><strong>Типова помилка — нескінченний цикл:</strong></p>
-<div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="k">while</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="mi">5</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>   <span class="c1"># x ніколи не змінюється → зависання ☠️</span>
+<div class="highlight"><pre><span></span><span class="n">table</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="k">while</span> <span class="n">table</span> <span class="o">&lt;=</span> <span class="mi">5</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>   <span class="c1"># table ніколи не змінюється → зависання ☠️</span>
 </pre></div>
 <p><strong>Правильно:</strong></p>
-<div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="k">while</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="mi">5</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-    <span class="n">x</span> <span class="o">+=</span> <span class="mi">1</span>     <span class="c1"># наближаємо умову до False</span>
+<div class="highlight"><pre><span></span><span class="n">table</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="k">while</span> <span class="n">table</span> <span class="o">&lt;=</span> <span class="mi">5</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+    <span class="n">table</span> <span class="o">+=</span> <span class="mi">1</span>     <span class="c1"># наближаємо умову до False</span>
 </pre></div>
 </div>
 </div>
@@ -8814,21 +8831,21 @@ id(a) == id(b): True
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Простий while</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Рахуємо до 5:"</span><span class="p">)</span>
-<span class="n">x</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="k">while</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="mi">5</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
-    <span class="n">x</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Закриваємо столики 1–5:"</span><span class="p">)</span>
+<span class="n">table</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="k">while</span> <span class="n">table</span> <span class="o">&lt;=</span> <span class="mi">5</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
+    <span class="n">table</span> <span class="o">+=</span> <span class="mi">1</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># Практичний while: очікування коректного числа</span>
 <span class="c1"># (симуляція — замість input() підставляємо список значень)</span>
-<span class="n">attempts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"abc"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"42"</span><span class="p">]</span>   <span class="c1"># що «вводить» користувач</span>
+<span class="n">attempts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"три"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"3"</span><span class="p">]</span>   <span class="c1"># що «вводить» офіціант у поле «гостей»</span>
 <span class="n">attempt_index</span> <span class="o">=</span> <span class="mi">0</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Симуляція введення числа:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Скільки гостей за столиком?"</span><span class="p">)</span>
 <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
     <span class="n">user_input</span> <span class="o">=</span> <span class="n">attempts</span><span class="p">[</span><span class="n">attempt_index</span><span class="p">]</span>
     <span class="n">attempt_index</span> <span class="o">+=</span> <span class="mi">1</span>
@@ -8850,13 +8867,13 @@ id(a) == id(b): True
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Рахуємо до 5:
+<pre>Закриваємо столики 1–5:
 1 2 3 4 5 
 
-Симуляція введення числа:
-  Введено: 'abc' → ❌ Не число, спробуйте ще
+Скільки гостей за столиком?
+  Введено: 'три' → ❌ Не число, спробуйте ще
   Введено: '' → ❌ Не число, спробуйте ще
-  Введено: '42' → ✅ Прийнято: 42
+  Введено: '3' → ✅ Прийнято: 3
 </pre>
 </div>
 </div>
@@ -8888,12 +8905,12 @@ id(a) == id(b): True
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
-        <span class="k">continue</span>  <span class="c1"># пропустити 3</span>
-    <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">5</span><span class="p">:</span>
-        <span class="k">break</span>     <span class="c1"># зупинитись перед 5</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">table</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">table</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">continue</span>  <span class="c1"># столик 3 заброньований</span>
+    <span class="k">if</span> <span class="n">table</span> <span class="o">==</span> <span class="mi">5</span><span class="p">:</span>
+        <span class="k">break</span>     <span class="c1"># кухня закривається</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
 
 <span class="c1"># виведе: 1 2 4</span>
 </pre></div>
@@ -8910,34 +8927,34 @@ id(a) == id(b): True
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># continue — пропустити ітерацію</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"continue (пропускаємо парні):"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">i</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"continue (Марія обслуговує лише непарні столики):"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">table</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">table</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">continue</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># break — вийти з циклу</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"break (зупинитись на першому від'ємному):"</span><span class="p">)</span>
-<span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">]</span>
-<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">numbers</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Знайдено від'ємне: </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> → break"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"break (зупинитись на першому від'ємному чеку — збій каси):"</span><span class="p">)</span>
+<span class="n">checks</span> <span class="o">=</span> <span class="p">[</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">860</span><span class="p">,</span> <span class="o">-</span><span class="mi">120</span><span class="p">,</span> <span class="mi">410</span><span class="p">,</span> <span class="o">-</span><span class="mi">55</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">bill</span> <span class="ow">in</span> <span class="n">checks</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">bill</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Знайдено від'ємний чек: </span><span class="si">{</span><span class="n">bill</span><span class="si">}</span><span class="s2"> → break"</span><span class="p">)</span>
         <span class="k">break</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> — позитивне, продовжуємо"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">bill</span><span class="si">}</span><span class="s2"> — коректний чек, продовжуємо"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># break + continue разом</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"break + continue (range 1–5, пропуск 3, зупинка на 5):"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">num</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">num</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"break + continue (столики 1–5, пропуск 3, зупинка на 5):"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">table</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">table</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
         <span class="k">continue</span>
-    <span class="k">if</span> <span class="n">num</span> <span class="o">==</span> <span class="mi">5</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">table</span> <span class="o">==</span> <span class="mi">5</span><span class="p">:</span>
         <span class="k">break</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">num</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 </code></pre></div>
 </div>
@@ -8951,16 +8968,16 @@ id(a) == id(b): True
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>continue (пропускаємо парні):
+<pre>continue (Марія обслуговує лише непарні столики):
 1 3 5 7 
 
-break (зупинитись на першому від'ємному):
-  3 — позитивне, продовжуємо
-  7 — позитивне, продовжуємо
-  1 — позитивне, продовжуємо
-  Знайдено від'ємне: -2 → break
+break (зупинитись на першому від'ємному чеку — збій каси):
+  540 — коректний чек, продовжуємо
+  320 — коректний чек, продовжуємо
+  860 — коректний чек, продовжуємо
+  Знайдено від'ємний чек: -120 → break
 
-break + continue (range 1–5, пропуск 3, зупинка на 5):
+break + continue (столики 1–5, пропуск 3, зупинка на 5):
 1 2 4 
 </pre>
 </div>
@@ -9047,13 +9064,13 @@ break + continue (range 1–5, пропуск 3, зупинка на 5):
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># Типовий патерн у реальних програмах</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">process_data</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
-    <span class="k">return</span> <span class="p">[</span><span class="n">x</span> <span class="o">*</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">data</span><span class="p">]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_service</span><span class="p">(</span><span class="n">bills</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">bill</span> <span class="o">*</span> <span class="mi">110</span> <span class="o">//</span> <span class="mi">100</span> <span class="k">for</span> <span class="n">bill</span> <span class="ow">in</span> <span class="n">bills</span><span class="p">]</span>   <span class="c1"># +10 % за обслуговування</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">process_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Результат:"</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+    <span class="n">bills</span> <span class="o">=</span> <span class="p">[</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">860</span><span class="p">]</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">add_service</span><span class="p">(</span><span class="n">bills</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Чеки з обслуговуванням:"</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
 
 <span class="c1"># Цей блок виконується ТІЛЬКИ при прямому запуску:</span>
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
@@ -9074,7 +9091,7 @@ break + continue (range 1–5, пропуск 3, зупинка на 5):
 
 ✅ Файл запущено напряму — блок виконується
 
-Результат: [2, 4, 6, 8, 10]
+Чеки з обслуговуванням: [594, 352, 946]
 </pre>
 </div>
 </div>
@@ -9129,7 +9146,7 @@ break + continue (range 1–5, пропуск 3, зупинка на 5):
 <span class="k">for</span> <span class="n">title</span><span class="p">,</span> <span class="n">source</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"без захисту"</span><span class="p">,</span> <span class="n">naive</span><span class="p">),</span> <span class="p">(</span><span class="s2">"з if __name__"</span><span class="p">,</span> <span class="n">guarded</span><span class="p">)]:</span>
     <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">folder</span><span class="p">:</span>
         <span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="s2">"report.py"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-c"</span><span class="p">,</span> <span class="s2">"import report; print('функція:', report.total([1, 2]))"</span><span class="p">],</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-c"</span><span class="p">,</span> <span class="s2">"import report; print('функція:', report.total([55, 70]))"</span><span class="p">],</span>
                                 <span class="n">cwd</span><span class="o">=</span><span class="n">folder</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--- import report (</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">) ---"</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span>
@@ -9148,10 +9165,10 @@ break + continue (range 1–5, пропуск 3, зупинка на 5):
 <pre>--- import report (без захисту) ---
 ЗВІТ ЗА ЗМІНУ: 1720 грн
 module __name__ = report
-функція: 3
+функція: 125
 
 --- import report (з if __name__) ---
-функція: 3
+функція: 125
 
 </pre>
 </div>
@@ -9244,15 +9261,15 @@ module __name__ = report
 <summary>Відповідь</summary>
 <p><code>bool</code> — підклас <code>int</code>: <code>True</code> поводиться як <code>1</code>, <code>False</code> — як <code>0</code>. Тому з булевими значеннями працює арифметика, а сума умов рахує, скільки з них істинні.</p>
 </details>
-<p><strong>2. Чому <code>if value is None:</code> кращий за <code>if value == None:</code>?</strong></p>
+<p><strong>2. Чому <code>if discount is None:</code> кращий за <code>if discount == None:</code>?</strong></p>
 <details>
 <summary>Відповідь</summary>
 <p><code>None</code> у програмі один, тож <code>is</code> перевіряє саме його — швидко й однозначно. <code>==</code> можна перевизначити у власному класі, і він може відповісти «рівні» для об'єкта, який не є <code>None</code>.</p>
 </details>
-<p><strong>3. Чому в неправильному порядку <code>elif score &gt;= 80</code> ніколи не спрацьовує?</strong></p>
+<p><strong>3. Чому в неправильному порядку <code>elif bill &gt;= 800</code> ніколи не спрацьовує?</strong></p>
 <details>
 <summary>Відповідь</summary>
-<p>Кожен бал, що ≥ 80, також ≥ 60. Python виконує перший істинний блок, тож гілка <code>score &gt;= 60</code> забирає всі такі бали, а <code>elif</code> нижче не перевіряється.</p>
+<p>Кожен чек від 800 грн також від 500. Python виконує перший істинний блок, тож гілка <code>bill &gt;= 500</code> забирає всі такі чеки, а <code>elif</code> нижче не перевіряється.</p>
 </details>
 <p><strong>4. Максим питає: чому <code>import report</code> надрукував звіт, і як <code>if __name__ == "__main__":</code> це зупиняє?</strong></p>
 <details>

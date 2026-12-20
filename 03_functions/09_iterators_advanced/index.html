@@ -10001,8 +10001,8 @@ generator
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="2">2. Генератор зсередини<a class="anchor-link headerlink" href="#2">¶</a></h2>
-<p>Генераторна функція при виклику <strong>не виконується</strong>, а створює об'єкт-генератор. Модуль <code>inspect</code> показує, в якому він стані:</p>
-<div class="highlight"><pre><span></span>gen = shift()      GEN_CREATED    тіло ще не почалось
+<p>Анна пише генератор зміни кур'єра: він віддає події замовлення 101, а наприкінці — звіт. Генераторна функція при виклику <strong>не виконується</strong>, а створює об'єкт-генератор. Модуль <code>inspect</code> показує, в якому він стані:</p>
+<div class="highlight"><pre><span></span>gen = courier_shift()      GEN_CREATED    тіло ще не почалось
 next(gen)    ──►   GEN_RUNNING    виконується до yield
 yield        ──►   GEN_SUSPENDED  пауза, локальні змінні збережені
 next / send  ──►   GEN_RUNNING    далі від того самого yield
@@ -10023,11 +10023,11 @@ return / кінець / close()  ──►  GEN_CLOSED
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">inspect</span><span class="w"> </span><span class="kn">import</span> <span class="n">getgeneratorstate</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">shift</span><span class="p">():</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">courier_shift</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"зміна почалась"</span><span class="p">)</span>
-    <span class="k">yield</span> <span class="s2">"перша подія"</span>
+    <span class="k">yield</span> <span class="s2">"замовлення 101: забрали"</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"між подіями"</span><span class="p">)</span>
-    <span class="k">yield</span> <span class="s2">"друга подія"</span>
+    <span class="k">yield</span> <span class="s2">"замовлення 101: доставили"</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"зміна закінчилась"</span><span class="p">)</span>
     <span class="k">return</span> <span class="s2">"звіт готовий"</span>
 </code></pre></div>
@@ -10054,7 +10054,7 @@ return / кінець / close()  ──►  GEN_CLOSED
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[20]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">gen</span> <span class="o">=</span> <span class="n">shift</span><span class="p">()</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">gen</span> <span class="o">=</span> <span class="n">courier_shift</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">gen</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">getgeneratorstate</span><span class="p">(</span><span class="n">gen</span><span class="p">),</span> <span class="nb">iter</span><span class="p">(</span><span class="n">gen</span><span class="p">)</span> <span class="ow">is</span> <span class="n">gen</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -10095,7 +10095,7 @@ return / кінець / close()  ──►  GEN_CLOSED
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[21]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">gen</span> <span class="o">=</span> <span class="n">shift</span><span class="p">()</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">gen</span> <span class="o">=</span> <span class="n">courier_shift</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">getgeneratorstate</span><span class="p">(</span><span class="n">gen</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">gen</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">getgeneratorstate</span><span class="p">(</span><span class="n">gen</span><span class="p">))</span>
@@ -10119,10 +10119,10 @@ return / кінець / close()  ──►  GEN_CLOSED
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>GEN_CREATED
 зміна почалась
-перша подія
+замовлення 101: забрали
 GEN_SUSPENDED
 між подіями
-друга подія
+замовлення 101: доставили
 зміна закінчилась
 StopIteration: звіт готовий
 GEN_CLOSED
@@ -10154,7 +10154,7 @@ GEN_CLOSED
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[22]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">shift</span><span class="p">()))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">courier_shift</span><span class="p">()))</span>
 </code></pre></div>
 </div>
 </div>
@@ -10170,7 +10170,7 @@ GEN_CLOSED
 <pre>зміна почалась
 між подіями
 зміна закінчилась
-['перша подія', 'друга подія']
+['замовлення 101: забрали', 'замовлення 101: доставили']
 </pre>
 </div>
 </div>
@@ -10182,7 +10182,7 @@ GEN_CLOSED
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Усі три повідомлення надрукувались, у списку — дві події, а «звіт готовий» зник: <code>list</code> і <code>for</code> ловлять <code>StopIteration</code> мовчки. Забрати <code>return</code>-значення вміє <code>yield from</code> (приклад 3.8).</p>
+<p>Усі три повідомлення надрукувались, у списку — дві події замовлення 101, а «звіт готовий» зник: <code>list</code> і <code>for</code> ловлять <code>StopIteration</code> мовчки. Забрати <code>return</code>-значення вміє <code>yield from</code> (приклад 3.8).</p>
 <h3 id="24-close-finally">Приклад 2.4. <code>close()</code> і <code>finally</code>: прибирання за собою<a class="anchor-link headerlink" href="#24-close-finally">¶</a></h3>
 <p>Генератор, що читає з мережі чи файлу, мусить закрити з'єднання, навіть якщо споживач узяв лише частину даних.</p>
 </div>
@@ -10355,8 +10355,8 @@ GEN_CLOSED
     <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">average</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-        <span class="n">minutes</span> <span class="o">=</span> <span class="k">yield</span> <span class="n">average</span>
-        <span class="n">total</span> <span class="o">+=</span> <span class="n">minutes</span>
+        <span class="n">delivery_minutes</span> <span class="o">=</span> <span class="k">yield</span> <span class="n">average</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">delivery_minutes</span>
         <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
         <span class="n">average</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">total</span> <span class="o">/</span> <span class="n">count</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
@@ -10375,8 +10375,8 @@ GEN_CLOSED
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">avg</span> <span class="o">=</span> <span class="n">running_average</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">avg</span><span class="p">))</span>
-<span class="k">for</span> <span class="n">minutes</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">37</span><span class="p">,</span> <span class="mi">21</span><span class="p">]:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">avg</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">minutes</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">delivery_minutes</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">37</span><span class="p">,</span> <span class="mi">21</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">avg</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">delivery_minutes</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -10407,10 +10407,10 @@ GEN_CLOSED
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Відповідь</summary>
-<p><code>None</code>, а далі середнє після кожної доставки: 18.0, 21.0, 26.3, 25.0. Рядок <code>minutes = yield average</code> робить дві речі: віддає назовні поточне середнє і ставить функцію на паузу, <strong>чекаючи</strong> наступне число. Стан — <code>total</code> і <code>count</code> — живе в локальних змінних, без класу й глобальних змінних.</p>
+<p><code>None</code>, а далі середнє після кожної доставки (18, 24, 37 і 21 хв): 18.0, 21.0, 26.3, 25.0. Рядок <code>delivery_minutes = yield average</code> робить дві речі: віддає назовні поточне середнє і ставить функцію на паузу, <strong>чекаючи</strong> наступне число. Стан — <code>total</code> і <code>count</code> — живе в локальних змінних, без класу й глобальних змінних.</p>
 </details>
 <h3 id="32-send">Приклад 3.2. <code>send</code> крок за кроком<a class="anchor-link headerlink" href="#32-send">¶</a></h3>
-<p>Сопрограма-луна друкує, що отримала. Подивимось, у якому порядку відбувається обмін.</p>
+<p>Диспетчерська-луна <code>dispatch_echo</code> друкує, яку подію кур'єра отримала. Подивимось, у якому порядку відбувається обмін.</p>
 </div>
 </div>
 </div>
@@ -10423,7 +10423,7 @@ GEN_CLOSED
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[28]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">echo</span><span class="p">():</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">dispatch_echo</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"  старт: дійшли до першого yield"</span><span class="p">)</span>
     <span class="n">received</span> <span class="o">=</span> <span class="k">yield</span> <span class="s2">"готовий"</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
@@ -10443,7 +10443,7 @@ GEN_CLOSED
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[29]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">gen</span> <span class="o">=</span> <span class="n">echo</span><span class="p">()</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">gen</span> <span class="o">=</span> <span class="n">dispatch_echo</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">gen</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">gen</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"picked"</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">gen</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"delivered"</span><span class="p">))</span>
@@ -10504,8 +10504,8 @@ GEN_CLOSED
 <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">getgeneratorstate</span><span class="p">(</span><span class="n">fresh</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">fresh</span><span class="p">))</span>
-<span class="k">for</span> <span class="n">minutes</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">50</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">]:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">fresh</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">minutes</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">delivery_minutes</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">50</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">fresh</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">delivery_minutes</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -10567,8 +10567,8 @@ GEN_CREATED None
     <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">average</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-        <span class="n">minutes</span> <span class="o">=</span> <span class="k">yield</span> <span class="n">average</span>
-        <span class="n">total</span> <span class="o">+=</span> <span class="n">minutes</span>
+        <span class="n">delivery_minutes</span> <span class="o">=</span> <span class="k">yield</span> <span class="n">average</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">delivery_minutes</span>
         <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
         <span class="n">average</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">total</span> <span class="o">/</span> <span class="n">count</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
@@ -10909,7 +10909,7 @@ picked → везе
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><code>with_report</code> віддав 10 подій і дізнався, що битий рядок один. Список <code>events</code> знадобиться в розділі 4.</p>
 <h3 id="39-yield-from-send">Приклад 3.9. <code>yield from</code> передає й <code>send</code><a class="anchor-link headerlink" href="#39-yield-from-send">¶</a></h3>
-<p>Середнє за кожне замовлення-пакет: внутрішня сопрограма <code>averager</code> рахує, доки не отримає <code>None</code>, і повертає середнє. Зовнішня <code>batch_report</code> запускає <code>averager</code> знову й знову й складає результати. Значення з <code>send</code> проходять крізь <code>yield from</code> прямо у внутрішню.</p>
+<p>Середнє за кожне замовлення-пакет: внутрішня сопрограма <code>averager</code> рахує, доки не отримає <code>None</code>, і повертає середнє. Зовнішня <code>courier_batch_report</code> запускає <code>averager</code> знову й знову й складає результати. Значення з <code>send</code> проходять крізь <code>yield from</code> прямо у внутрішню.</p>
 </div>
 </div>
 </div>
@@ -10927,15 +10927,15 @@ picked → везе
     <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">average</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-        <span class="n">minutes</span> <span class="o">=</span> <span class="k">yield</span> <span class="n">average</span>
-        <span class="k">if</span> <span class="n">minutes</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">delivery_minutes</span> <span class="o">=</span> <span class="k">yield</span> <span class="n">average</span>
+        <span class="k">if</span> <span class="n">delivery_minutes</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">average</span>
-        <span class="n">total</span> <span class="o">+=</span> <span class="n">minutes</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">delivery_minutes</span>
         <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
         <span class="n">average</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">total</span> <span class="o">/</span> <span class="n">count</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">batch_report</span><span class="p">(</span><span class="n">results</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">courier_batch_report</span><span class="p">(</span><span class="n">results</span><span class="p">):</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
         <span class="n">final</span> <span class="o">=</span> <span class="k">yield from</span> <span class="n">averager</span><span class="p">()</span>
         <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">final</span><span class="p">)</span>
@@ -10954,10 +10954,10 @@ picked → везе
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="n">report_gen</span> <span class="o">=</span> <span class="n">batch_report</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+<span class="n">report_gen</span> <span class="o">=</span> <span class="n">courier_batch_report</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
 <span class="nb">next</span><span class="p">(</span><span class="n">report_gen</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">minutes</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">37</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-    <span class="n">report_gen</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">minutes</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">delivery_minutes</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">37</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+    <span class="n">report_gen</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">delivery_minutes</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -10983,7 +10983,7 @@ picked → везе
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Ми надсилали числа <strong>зовнішньому</strong> генератору, а рахував <strong>внутрішній</strong>: <code>None</code> завершив перший <code>averager</code> з результатом 21.0, <code>batch_report</code> записав його й запустив новий — 29.0 для другого пакета. Саме з <code>yield from</code> і сопрограм на генераторах виросли <code>async</code> / <code>await</code> (глава <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/01_concurrency_intro/">«Потоки, процеси, asyncio»</a>).</p>
+<p>Ми надсилали числа <strong>зовнішньому</strong> генератору, а рахував <strong>внутрішній</strong>: <code>None</code> завершив перший <code>averager</code> з результатом 21.0, <code>courier_batch_report</code> записав його й запустив новий — 29.0 для другого пакета. Саме з <code>yield from</code> і сопрограм на генераторах виросли <code>async</code> / <code>await</code> (глава <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/01_concurrency_intro/">«Потоки, процеси, asyncio»</a>).</p>
 </div>
 </div>
 </div>
@@ -11061,6 +11061,7 @@ picked → везе
 <li><code>takewhile</code> бере елементи, <strong>доки</strong> умова правдива, і на першому хибному <strong>зупиняє</strong> потік.</li>
 </ul>
 <h3 id="42-takewhile-filter">Приклад 4.2. <code>takewhile</code> проти <code>filter</code> на нескінченному потоці<a class="anchor-link headerlink" href="#42-takewhile-filter">¶</a></h3>
+<p>Номери замовлень ідуть без кінця, як у <code>OrderNumbers</code> з прикладу 1.8: <code>count(105)</code>. Анна бере номери до 110 і перші три парні номери.</p>
 </div>
 </div>
 </div>
@@ -11075,10 +11076,10 @@ picked → везе
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">count</span><span class="p">,</span> <span class="n">dropwhile</span><span class="p">,</span> <span class="n">takewhile</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">takewhile</span><span class="p">(</span><span class="k">lambda</span> <span class="n">number</span><span class="p">:</span> <span class="n">number</span> <span class="o">&lt;</span> <span class="mi">110</span><span class="p">,</span> <span class="n">count</span><span class="p">(</span><span class="mi">105</span><span class="p">))))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">takewhile</span><span class="p">(</span><span class="k">lambda</span> <span class="n">order_id</span><span class="p">:</span> <span class="n">order_id</span> <span class="o">&lt;</span> <span class="mi">110</span><span class="p">,</span> <span class="n">count</span><span class="p">(</span><span class="mi">105</span><span class="p">))))</span>
 
-<span class="n">even</span> <span class="o">=</span> <span class="nb">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">number</span><span class="p">:</span> <span class="n">number</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="n">count</span><span class="p">(</span><span class="mi">105</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">islice</span><span class="p">(</span><span class="n">even</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span>
+<span class="n">even_orders</span> <span class="o">=</span> <span class="nb">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">order_id</span><span class="p">:</span> <span class="n">order_id</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="n">count</span><span class="p">(</span><span class="mi">105</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">islice</span><span class="p">(</span><span class="n">even_orders</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span>
 </code></pre></div>
 </div>
 </div>
@@ -11399,6 +11400,7 @@ picked → везе
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Найдовша пауза — 14 хв (між 18:07 і 18:21). <code>accumulate</code> показує, скільки доставок уже виконано після кожної події: наприкінці 6.</p>
 <h3 id="49-accumulate">Приклад 4.9. <code>accumulate</code> з функцією й стартовим значенням<a class="anchor-link headerlink" href="#49-accumulate">¶</a></h3>
+<p>Ціни шести поїздок зміни — <code>trip_fares</code>: виручка наростаючим підсумком, найдорожча поїздка «на цей момент» і виручка, що стартує з нуля.</p>
 </div>
 </div>
 </div>
@@ -11411,10 +11413,10 @@ picked → везе
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[52]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">fares</span> <span class="o">=</span> <span class="p">[</span><span class="mi">230</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">270</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">410</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">accumulate</span><span class="p">(</span><span class="n">fares</span><span class="p">)))</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">accumulate</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="nb">max</span><span class="p">)))</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">accumulate</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="mi">0</span><span class="p">)))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">trip_fares</span> <span class="o">=</span> <span class="p">[</span><span class="mi">230</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">270</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">410</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">accumulate</span><span class="p">(</span><span class="n">trip_fares</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">accumulate</span><span class="p">(</span><span class="n">trip_fares</span><span class="p">,</span> <span class="nb">max</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">accumulate</span><span class="p">(</span><span class="n">trip_fares</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="mi">0</span><span class="p">)))</span>
 </code></pre></div>
 </div>
 </div>
@@ -11458,10 +11460,10 @@ picked → везе
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combinations</span>
 
-<span class="n">fares</span> <span class="o">=</span> <span class="p">[</span><span class="mi">230</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">270</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">410</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">([</span><span class="n">pair</span> <span class="k">for</span> <span class="n">pair</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">pair</span><span class="p">)</span> <span class="o">==</span> <span class="mi">500</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">([</span><span class="n">trio</span> <span class="k">for</span> <span class="n">trio</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">trio</span><span class="p">)</span> <span class="o">==</span> <span class="mi">500</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">size</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fares</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="n">size</span><span class="p">)))</span>
+<span class="n">trip_fares</span> <span class="o">=</span> <span class="p">[</span><span class="mi">230</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">270</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">410</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">pair</span> <span class="k">for</span> <span class="n">pair</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="n">trip_fares</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">pair</span><span class="p">)</span> <span class="o">==</span> <span class="mi">500</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">trio</span> <span class="k">for</span> <span class="n">trio</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="n">trip_fares</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">trio</span><span class="p">)</span> <span class="o">==</span> <span class="mi">500</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">size</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">trip_fares</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="n">trip_fares</span><span class="p">,</span> <span class="n">size</span><span class="p">)))</span>
 </code></pre></div>
 </div>
 </div>

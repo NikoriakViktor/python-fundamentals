@@ -9112,7 +9112,8 @@ A → B → C
 </table>
 <p>Оскільки всі операції відбуваються в <strong>кінці масиву</strong>, Python не перерозподіляє пам'ять —<br/>
 це амортизовані O(1) операції.</p>
-<p>🤔 <strong>Як думаєш:</strong> на стос кладуть задачі A, B, C (саме в такому порядку). У якому порядку їх буде оброблено, якщо щоразу брати <code>stack.pop()</code>?</p>
+<p>Почнемо з редактора розкладу. Кожна дія Анни лягає на стос <code>undo_stack</code>, а кнопка «Скасувати» знімає верхню.</p>
+<p>🤔 <strong>Як думаєш:</strong> Анна призначила замовлення #101 Оксані, перенесла #102 на 18:30 і призначила #103 Тарасу (саме в такому порядку). У якому порядку їх скасує «Скасувати», якщо щоразу брати <code>undo_stack.pop()</code>?</p>
 </div>
 </div>
 </div>
@@ -9125,27 +9126,27 @@ A → B → C
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[1]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># === STACK: реалізація на базі list ===</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># === STACK: «Скасувати» в редакторі розкладу (list як стек) ===</span>
 
-<span class="n">stack</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">undo_stack</span> <span class="o">=</span> <span class="p">[]</span>
 
-<span class="c1"># Push: кладемо задачі на стос (O(1))</span>
-<span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Задача A: написати тести"</span><span class="p">)</span>
-<span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Задача B: виправити баг"</span><span class="p">)</span>
-<span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Задача C: ТЕРМІНОВО — падає прод!"</span><span class="p">)</span>
+<span class="c1"># Push: кожна дія Анни лягає на стос (O(1))</span>
+<span class="n">undo_stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"призначити #101 → Оксана"</span><span class="p">)</span>
+<span class="n">undo_stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"перенести #102 на 18:30"</span><span class="p">)</span>
+<span class="n">undo_stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"призначити #103 → Тарас"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Стек задач (знизу → верх):"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">task</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">stack</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">task</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Зараз вгорі (peek): </span><span class="si">{</span><span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># Peek — не видаляємо</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Історія дій (знизу → верх):"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">action</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">undo_stack</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Обробка задач (LIFO — остання прийшла, перша вийшла):"</span><span class="p">)</span>
-<span class="k">while</span> <span class="n">stack</span><span class="p">:</span>
-    <span class="n">task</span> <span class="o">=</span> <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>  <span class="c1"># Pop: завжди знімаємо з кінця (O(1))</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  → Обробляємо: </span><span class="si">{</span><span class="n">task</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Зараз вгорі (peek): </span><span class="si">{</span><span class="n">undo_stack</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># Peek — не видаляємо</span>
+
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Тиснемо «Скасувати» тричі (LIFO — остання дія скасовується першою):"</span><span class="p">)</span>
+<span class="k">while</span> <span class="n">undo_stack</span><span class="p">:</span>
+    <span class="n">action</span> <span class="o">=</span> <span class="n">undo_stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>  <span class="c1"># Pop: завжди знімаємо з кінця (O(1))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  ↩ Скасовано: </span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9158,17 +9159,17 @@ A → B → C
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Стек задач (знизу → верх):
-  [0] Задача A: написати тести
-  [1] Задача B: виправити баг
-  [2] Задача C: ТЕРМІНОВО — падає прод!
+<pre>Історія дій (знизу → верх):
+  [0] призначити #101 → Оксана
+  [1] перенести #102 на 18:30
+  [2] призначити #103 → Тарас
 
-Зараз вгорі (peek): Задача C: ТЕРМІНОВО — падає прод!
+Зараз вгорі (peek): призначити #103 → Тарас
 
-Обробка задач (LIFO — остання прийшла, перша вийшла):
-  → Обробляємо: Задача C: ТЕРМІНОВО — падає прод!
-  → Обробляємо: Задача B: виправити баг
-  → Обробляємо: Задача A: написати тести
+Тиснемо «Скасувати» тричі (LIFO — остання дія скасовується першою):
+  ↩ Скасовано: призначити #103 → Тарас
+  ↩ Скасовано: перенести #102 на 18:30
+  ↩ Скасовано: призначити #101 → Оксана
 </pre>
 </div>
 </div>
@@ -9182,7 +9183,7 @@ A → B → C
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Перевір себе</summary>
-<p>C, B, A — у зворотному порядку. Термінова задача C прийшла останньою й обробляється першою: стек — це «переривання». Для дзвінків таксі така політика нечесна, для «Скасувати» — саме те, що треба.</p>
+<p>У зворотному: спершу «призначити #103 → Тарас», потім перенесення #102, і лише тоді #101. Остання дія скасовується першою: стек — це «переривання». Для дзвінків таксі така політика нечесна, для «Скасувати» — саме те, що треба.</p>
 </details>
 </div>
 </div>
@@ -9206,6 +9207,7 @@ A → B → C
 Python обмежує глибину рекурсії (за замовчуванням ~1000 фреймів).<br/>
 Перевищення викидає <code>RecursionError</code>.</p>
 </blockquote>
+<p>Анна бачить цей стек на задачі з диспетчерської. Кур'єр везе 4 замовлення — у скількох різних порядках можна їх об'їхати? Перше замовлення можна вибрати 4 способами, а решту 3 об'їхати <code>routes(3)</code> способами: <code>routes(4) = 4 × routes(3)</code>. Це факторіал, і кожен виклик чекає на наступний — видно, як фрейми кладуться на стек і знімаються з нього.</p>
 </div>
 </div>
 </div>
@@ -9224,25 +9226,25 @@ Python обмежує глибину рекурсії (за замовчуван
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ліміт рекурсії Python: </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">getrecursionlimit</span><span class="p">()</span><span class="si">}</span><span class="s2"> фреймів"</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">factorial</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Обчислення факторіалу через рекурсію.</span>
-<span class="sd">    </span>
-<span class="sd">    Кожен виклик fact(n) кладе фрейм на call stack;</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">routes</span><span class="p">(</span><span class="n">orders</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Скільки є порядків об'їзду замовлень (факторіал), рекурсивно.</span>
+
+<span class="sd">    Кожен виклик routes(n) кладе фрейм на call stack;</span>
 <span class="sd">    base case (n &lt;= 1) зупиняє занурення і починає розгортання.</span>
 <span class="sd">    """</span>
-    <span class="c1"># Базовий випадок: зупиняємо рекурсію, починаємо розгортання стека</span>
-    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  BASE CASE → fact(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">) = 1, починаємо розгортання"</span><span class="p">)</span>
+    <span class="c1"># Базовий випадок: одне замовлення можна об'їхати лише одним способом</span>
+    <span class="k">if</span> <span class="n">orders</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  BASE CASE → routes(</span><span class="si">{</span><span class="n">orders</span><span class="si">}</span><span class="s2">) = 1, починаємо розгортання"</span><span class="p">)</span>
         <span class="k">return</span> <span class="mi">1</span>
-    
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  PUSH → fact(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">) чекає на fact(</span><span class="si">{</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">n</span> <span class="o">*</span> <span class="n">factorial</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># Рекурсивний виклик — новий фрейм на стек</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  POP  → fact(</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  PUSH → routes(</span><span class="si">{</span><span class="n">orders</span><span class="si">}</span><span class="s2">) чекає на routes(</span><span class="si">{</span><span class="n">orders</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">orders</span> <span class="o">*</span> <span class="n">routes</span><span class="p">(</span><span class="n">orders</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># Рекурсивний виклик — новий фрейм на стек</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  POP  → routes(</span><span class="si">{</span><span class="n">orders</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">result</span>
 
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Виклик factorial(4):"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Результат: </span><span class="si">{</span><span class="n">factorial</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Виклик routes(4):"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Чотири замовлення можна об'їхати </span><span class="si">{</span><span class="n">routes</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="si">}</span><span class="s2"> способами"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9257,16 +9259,16 @@ Python обмежує глибину рекурсії (за замовчуван
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Ліміт рекурсії Python: 1000 фреймів
 
-Виклик factorial(4):
-  PUSH → fact(4) чекає на fact(3)
-  PUSH → fact(3) чекає на fact(2)
-  PUSH → fact(2) чекає на fact(1)
-  BASE CASE → fact(1) = 1, починаємо розгортання
-  POP  → fact(2) = 2
-  POP  → fact(3) = 6
-  POP  → fact(4) = 24
+Виклик routes(4):
+  PUSH → routes(4) чекає на routes(3)
+  PUSH → routes(3) чекає на routes(2)
+  PUSH → routes(2) чекає на routes(1)
+  BASE CASE → routes(1) = 1, починаємо розгортання
+  POP  → routes(2) = 2
+  POP  → routes(3) = 6
+  POP  → routes(4) = 24
 
-Результат: 24
+Чотири замовлення можна об'їхати 24 способами
 </pre>
 </div>
 </div>
@@ -9281,6 +9283,7 @@ Python обмежує глибину рекурсії (за замовчуван
 <h3 id="_10">Патерн: перевірка балансу дужок<a class="anchor-link headerlink" href="#_10">¶</a></h3>
 <p>Класичне застосування стека — перевірка, чи всі дужки у виразі закриті.<br/>
 Це основа будь-якого парсера (компілятора, XML/JSON-парсера).</p>
+<p>Анна натрапляє на це в шаблонах SMS для клієнтів: <code>"Замовлення #{order_id} прибуде о {time}"</code>. Один пропущений <code>}</code> — і <code>str.format</code> падає вже під час розсилки. Тому перед збереженням шаблону редактор перевіряє дужки стеком.</p>
 </div>
 </div>
 </div>
@@ -9313,18 +9316,18 @@ Python обмежує глибину рекурсії (за замовчуван
     <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>         <span class="c1"># Якщо стек порожній — всі дужки закриті</span>
 
 
-<span class="n">test_cases</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="p">(</span><span class="s2">"({[]})"</span><span class="p">,</span>           <span class="kc">True</span><span class="p">),</span>
-    <span class="p">(</span><span class="s2">"function(a[0])"</span><span class="p">,</span>   <span class="kc">True</span><span class="p">),</span>
-    <span class="p">(</span><span class="s2">"({[})"</span><span class="p">,</span>            <span class="kc">False</span><span class="p">),</span>   <span class="c1"># Неправильна пара</span>
-    <span class="p">(</span><span class="s2">"((("</span><span class="p">,</span>              <span class="kc">False</span><span class="p">),</span>   <span class="c1"># Незакриті дужки</span>
-    <span class="p">(</span><span class="s2">""</span><span class="p">,</span>                 <span class="kc">True</span><span class="p">),</span>    <span class="c1"># Порожній рядок — збалансований</span>
+<span class="n">sms_templates</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"Замовлення #</span><span class="si">{order_id}</span><span class="s2"> (</span><span class="si">{courier}</span><span class="s2">) прибуде о </span><span class="si">{time}</span><span class="s2">"</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Знижка </span><span class="si">{percent}</span><span class="s2">% [промокод </span><span class="si">{code}</span><span class="s2">]"</span><span class="p">,</span>                <span class="kc">True</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Замовлення #{order_id) прибуде о </span><span class="si">{time}</span><span class="s2">"</span><span class="p">,</span>             <span class="kc">False</span><span class="p">),</span>   <span class="c1"># Неправильна пара</span>
+    <span class="p">(</span><span class="s2">"Кур'єр {courier прибуде о </span><span class="si">{time}</span><span class="s2">"</span><span class="p">,</span>                    <span class="kc">False</span><span class="p">),</span>   <span class="c1"># Незакрита дужка</span>
+    <span class="p">(</span><span class="s2">""</span><span class="p">,</span>                                                    <span class="kc">True</span><span class="p">),</span>    <span class="c1"># Порожній шаблон — збалансований</span>
 <span class="p">]</span>
 
-<span class="k">for</span> <span class="n">expr</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="n">test_cases</span><span class="p">:</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">is_balanced</span><span class="p">(</span><span class="n">expr</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">template</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="n">sms_templates</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">is_balanced</span><span class="p">(</span><span class="n">template</span><span class="p">)</span>
     <span class="n">status</span> <span class="o">=</span> <span class="s2">"✓"</span> <span class="k">if</span> <span class="n">result</span> <span class="o">==</span> <span class="n">expected</span> <span class="k">else</span> <span class="s2">"✗"</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">  is_balanced(</span><span class="si">{</span><span class="n">expr</span><span class="si">!r:</span><span class="s2">20</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">result</span><span class="si">!s:</span><span class="s2">5</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">template</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9337,11 +9340,11 @@ Python обмежує глибину рекурсії (за замовчуван
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  ✓  is_balanced('({[]})'            ) = True
-  ✓  is_balanced('function(a[0])'    ) = True
-  ✓  is_balanced('({[})'             ) = False
-  ✓  is_balanced('((('               ) = False
-  ✓  is_balanced(''                  ) = True
+<pre>  ✓  True   'Замовлення #{order_id} ({courier}) прибуде о {time}'
+  ✓  True   'Знижка {percent}% [промокод {code}]'
+  ✓  False  'Замовлення #{order_id) прибуде о {time}'
+  ✓  False  "Кур'єр {courier прибуде о {time}"
+  ✓  True   ''
 </pre>
 </div>
 </div>
@@ -9399,7 +9402,7 @@ Python обмежує глибину рекурсії (за замовчуван
 </tbody>
 </table>
 <p>У циклі це деградує до <strong>O(n²)</strong> — система зупиниться.</p>
-<p>🤔 <strong>Як думаєш:</strong> у черзі 10 000 елементів, забираємо половину з початку. У скільки разів <code>deque.popleft()</code> випередить <code>list.pop(0)</code> — приблизно в 2, у 50 чи в 5000 разів?</p>
+<p>🤔 <strong>Як думаєш:</strong> у черзі 10 000 дзвінків, забираємо половину з початку. У скільки разів <code>deque.popleft()</code> випередить <code>list.pop(0)</code> — приблизно в 2, у 50 чи в 5000 разів?</p>
 </div>
 </div>
 </div>
@@ -9415,20 +9418,20 @@ Python обмежує глибину рекурсії (за замовчуван
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">timeit</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
 
-<span class="n">N</span> <span class="o">=</span> <span class="mi">10_000</span>  <span class="c1"># Кількість елементів</span>
+<span class="n">N</span> <span class="o">=</span> <span class="mi">10_000</span>  <span class="c1"># Дзвінків у черзі</span>
 
 <span class="c1"># Вимірюємо list.pop(0) — O(n) операція</span>
 <span class="n">time_list</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span>
-    <span class="n">stmt</span><span class="o">=</span><span class="s1">'q.pop(0)'</span><span class="p">,</span>
-    <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'q = list(range(</span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s1">))'</span><span class="p">,</span>
-    <span class="n">number</span><span class="o">=</span><span class="n">N</span> <span class="o">//</span> <span class="mi">2</span>  <span class="c1"># Виконуємо N/2 pop(0)</span>
+    <span class="n">stmt</span><span class="o">=</span><span class="s1">'calls.pop(0)'</span><span class="p">,</span>
+    <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'calls = list(range(</span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s1">))'</span><span class="p">,</span>
+    <span class="n">number</span><span class="o">=</span><span class="n">N</span> <span class="o">//</span> <span class="mi">2</span>  <span class="c1"># Забираємо половину дзвінків з початку</span>
 <span class="p">)</span>
 
 <span class="c1"># Вимірюємо deque.popleft() — O(1) операція</span>
 <span class="n">time_deque</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span>
-    <span class="n">stmt</span><span class="o">=</span><span class="s1">'q.popleft()'</span><span class="p">,</span>
-    <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'from collections import deque; q = deque(range(</span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s1">))'</span><span class="p">,</span>
-    <span class="n">number</span><span class="o">=</span><span class="n">N</span> <span class="o">//</span> <span class="mi">2</span>  <span class="c1"># Виконуємо N/2 popleft()</span>
+    <span class="n">stmt</span><span class="o">=</span><span class="s1">'calls.popleft()'</span><span class="p">,</span>
+    <span class="n">setup</span><span class="o">=</span><span class="sa">f</span><span class="s1">'from collections import deque; calls = deque(range(</span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s1">))'</span><span class="p">,</span>
+    <span class="n">number</span><span class="o">=</span><span class="n">N</span> <span class="o">//</span> <span class="mi">2</span>
 <span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"list.pop(0)    : </span><span class="si">{</span><span class="n">time_list</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> сек — O(n), зсуває пам'ять"</span><span class="p">)</span>
@@ -9446,10 +9449,10 @@ Python обмежує глибину рекурсії (за замовчуван
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>list.pop(0)    : 0.0051 сек — O(n), зсуває пам'ять
-deque.popleft(): 0.000057 сек — O(1), просто рухає вказівник
+<pre>list.pop(0)    : 0.0033 сек — O(n), зсуває пам'ять
+deque.popleft(): 0.000060 сек — O(1), просто рухає вказівник
 
-deque швидший у 89.8x разів
+deque швидший у 54.1x разів
 </pre>
 </div>
 </div>
@@ -9508,7 +9511,7 @@ deque швидший у 89.8x разів
 </tr>
 </tbody>
 </table>
-<p>Черга на <code>deque</code> у справжньому сервісі диспетчерської — сценарій <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_06_dispatcher_queue.html#fifo">«Звичайні: по черзі»</a> на інтерактивній схемі.</p>
+<p>Нижче — ті самі три дзвінки з початку розділу (Марта, Олег, Ігор) і ще двоє клієнтів. Черга на <code>deque</code> у справжньому сервісі диспетчерської — сценарій <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_06_dispatcher_queue.html#fifo">«Звичайні: по черзі»</a> на інтерактивній схемі.</p>
 </div>
 </div>
 </div>
@@ -9523,23 +9526,26 @@ deque швидший у 89.8x разів
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
 
-<span class="c1"># Створюємо чергу HTTP-запитів до сервера</span>
-<span class="n">request_queue</span><span class="p">:</span> <span class="n">deque</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">deque</span><span class="p">()</span>
+<span class="c1"># Черга дзвінків диспетчерської: (час, клієнт)</span>
+<span class="n">call_queue</span><span class="p">:</span> <span class="n">deque</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="n">deque</span><span class="p">()</span>
 
-<span class="c1"># Enqueue: клієнти надходять у систему (FIFO — в кінець)</span>
-<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
-    <span class="n">request_queue</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Request-</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  +  Додано: Request-</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2"> | Черга: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">request_queue</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">incoming</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"18:00"</span><span class="p">,</span> <span class="s2">"Марта"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"18:02"</span><span class="p">,</span> <span class="s2">"Олег"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"18:05"</span><span class="p">,</span> <span class="s2">"Ігор"</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"18:07"</span><span class="p">,</span> <span class="s2">"Олена"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"18:10"</span><span class="p">,</span> <span class="s2">"Богдан"</span><span class="p">)]</span>
+
+<span class="c1"># Enqueue: дзвінки надходять у систему (FIFO — в кінець)</span>
+<span class="k">for</span> <span class="n">time_str</span><span class="p">,</span> <span class="n">client</span> <span class="ow">in</span> <span class="n">incoming</span><span class="p">:</span>
+    <span class="n">call_queue</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">time_str</span><span class="p">,</span> <span class="n">client</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  +  </span><span class="si">{</span><span class="n">time_str</span><span class="si">}</span><span class="s2"> дзвонить </span><span class="si">{</span><span class="n">client</span><span class="si">}</span><span class="s2"> | у черзі: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">call_queue</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Очікує обробки: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">request_queue</span><span class="p">)</span><span class="si">}</span><span class="s2"> запитів"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Перший у черзі (peek): </span><span class="si">{</span><span class="n">request_queue</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Чекають машину: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">call_queue</span><span class="p">)</span><span class="si">}</span><span class="s2"> клієнтів"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Перший у черзі (peek): </span><span class="si">{</span><span class="n">call_queue</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Обробка запитів (FIFO — перший прийшов, перший вийшов):"</span><span class="p">)</span>
-<span class="k">while</span> <span class="n">request_queue</span><span class="p">:</span>
-    <span class="n">current</span> <span class="o">=</span> <span class="n">request_queue</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>  <span class="c1"># Dequeue: завжди з початку (O(1))</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  → Обробляємо: </span><span class="si">{</span><span class="n">current</span><span class="si">}</span><span class="s2"> | Залишилось: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">request_queue</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Вільна машина бере дзвінки (FIFO — хто перший подзвонив, того першим везуть):"</span><span class="p">)</span>
+<span class="k">while</span> <span class="n">call_queue</span><span class="p">:</span>
+    <span class="n">time_str</span><span class="p">,</span> <span class="n">client</span> <span class="o">=</span> <span class="n">call_queue</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>  <span class="c1"># Dequeue: завжди з початку (O(1))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  → Їдемо до клієнта </span><span class="si">{</span><span class="n">client</span><span class="si">}</span><span class="s2"> (дзвонив о </span><span class="si">{</span><span class="n">time_str</span><span class="si">}</span><span class="s2">) | залишилось: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">call_queue</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9552,21 +9558,21 @@ deque швидший у 89.8x разів
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  +  Додано: Request-001 | Черга: 1
-  +  Додано: Request-002 | Черга: 2
-  +  Додано: Request-003 | Черга: 3
-  +  Додано: Request-004 | Черга: 4
-  +  Додано: Request-005 | Черга: 5
+<pre>  +  18:00 дзвонить Марта | у черзі: 1
+  +  18:02 дзвонить Олег | у черзі: 2
+  +  18:05 дзвонить Ігор | у черзі: 3
+  +  18:07 дзвонить Олена | у черзі: 4
+  +  18:10 дзвонить Богдан | у черзі: 5
 
-Очікує обробки: 5 запитів
-Перший у черзі (peek): Request-001
+Чекають машину: 5 клієнтів
+Перший у черзі (peek): ('18:00', 'Марта')
 
-Обробка запитів (FIFO — перший прийшов, перший вийшов):
-  → Обробляємо: Request-001 | Залишилось: 4
-  → Обробляємо: Request-002 | Залишилось: 3
-  → Обробляємо: Request-003 | Залишилось: 2
-  → Обробляємо: Request-004 | Залишилось: 1
-  → Обробляємо: Request-005 | Залишилось: 0
+Вільна машина бере дзвінки (FIFO — хто перший подзвонив, того першим везуть):
+  → Їдемо до клієнта Марта (дзвонив о 18:00) | залишилось: 4
+  → Їдемо до клієнта Олег (дзвонив о 18:02) | залишилось: 3
+  → Їдемо до клієнта Ігор (дзвонив о 18:05) | залишилось: 2
+  → Їдемо до клієнта Олена (дзвонив о 18:07) | залишилось: 1
+  → Їдемо до клієнта Богдан (дзвонив о 18:10) | залишилось: 0
 </pre>
 </div>
 </div>
@@ -9588,6 +9594,7 @@ deque швидший у 89.8x разів
 <li><strong>Stack (DFS):</strong> «Нервово» пірнає глибоко в одну гілку, ігноруючи інші</li>
 <li><strong>Queue (BFS):</strong> «Обережно» досліджує рівень за рівнем, не поспішаючи</li>
 </ul>
+<p>Ірина питає: через скільки районів проїде кур'єр з Оболоні на Позняки, якщо рухатися лише між сусідніми районами? Кожен переїзд — одне ребро графа, тож найменше переїздів дасть BFS.</p>
 </div>
 </div>
 </div>
@@ -9603,15 +9610,17 @@ deque швидший у 89.8x разів
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
 
-<span class="c1"># Граф соціальної мережі: хто з ким дружить</span>
-<span class="n">social_network</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"Alice"</span><span class="p">:</span>   <span class="p">[</span><span class="s2">"Bob"</span><span class="p">,</span> <span class="s2">"Carol"</span><span class="p">],</span>
-    <span class="s2">"Bob"</span><span class="p">:</span>     <span class="p">[</span><span class="s2">"Alice"</span><span class="p">,</span> <span class="s2">"Dave"</span><span class="p">,</span> <span class="s2">"Eve"</span><span class="p">],</span>
-    <span class="s2">"Carol"</span><span class="p">:</span>   <span class="p">[</span><span class="s2">"Alice"</span><span class="p">,</span> <span class="s2">"Frank"</span><span class="p">],</span>
-    <span class="s2">"Dave"</span><span class="p">:</span>    <span class="p">[</span><span class="s2">"Bob"</span><span class="p">],</span>
-    <span class="s2">"Eve"</span><span class="p">:</span>     <span class="p">[</span><span class="s2">"Bob"</span><span class="p">,</span> <span class="s2">"Grace"</span><span class="p">],</span>
-    <span class="s2">"Frank"</span><span class="p">:</span>   <span class="p">[</span><span class="s2">"Carol"</span><span class="p">],</span>
-    <span class="s2">"Grace"</span><span class="p">:</span>   <span class="p">[</span><span class="s2">"Eve"</span><span class="p">],</span>
+<span class="c1"># Граф районів: між якими районами кур'єр їде напряму</span>
+<span class="n">city</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Оболонь"</span><span class="p">:</span>    <span class="p">[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Троєщина"</span><span class="p">],</span>
+    <span class="s2">"Поділ"</span><span class="p">:</span>      <span class="p">[</span><span class="s2">"Оболонь"</span><span class="p">,</span> <span class="s2">"Хрещатик"</span><span class="p">,</span> <span class="s2">"Лук'янівка"</span><span class="p">],</span>
+    <span class="s2">"Лук'янівка"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Вокзал"</span><span class="p">],</span>
+    <span class="s2">"Хрещатик"</span><span class="p">:</span>   <span class="p">[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Печерськ"</span><span class="p">,</span> <span class="s2">"Вокзал"</span><span class="p">],</span>
+    <span class="s2">"Вокзал"</span><span class="p">:</span>     <span class="p">[</span><span class="s2">"Лук'янівка"</span><span class="p">,</span> <span class="s2">"Хрещатик"</span><span class="p">,</span> <span class="s2">"Голосіїв"</span><span class="p">],</span>
+    <span class="s2">"Печерськ"</span><span class="p">:</span>   <span class="p">[</span><span class="s2">"Хрещатик"</span><span class="p">,</span> <span class="s2">"Голосіїв"</span><span class="p">,</span> <span class="s2">"Позняки"</span><span class="p">],</span>
+    <span class="s2">"Голосіїв"</span><span class="p">:</span>   <span class="p">[</span><span class="s2">"Вокзал"</span><span class="p">,</span> <span class="s2">"Печерськ"</span><span class="p">],</span>
+    <span class="s2">"Позняки"</span><span class="p">:</span>    <span class="p">[</span><span class="s2">"Печерськ"</span><span class="p">],</span>
+    <span class="s2">"Троєщина"</span><span class="p">:</span>   <span class="p">[</span><span class="s2">"Оболонь"</span><span class="p">],</span>
 <span class="p">}</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">bfs_shortest_path</span><span class="p">(</span>
@@ -9623,34 +9632,34 @@ deque швидший у 89.8x разів
     <span class="c1"># Ініціалізуємо FIFO-чергу зі стартового вузла</span>
     <span class="c1"># Зберігаємо шлях — список вузлів, щоб відстежити маршрут</span>
     <span class="n">queue</span><span class="p">:</span> <span class="n">deque</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([[</span><span class="n">start</span><span class="p">]])</span>
-    
+
     <span class="c1"># Множина відвіданих вузлів — уникаємо нескінченних циклів</span>
     <span class="n">visited</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">start</span><span class="p">}</span>
-    
+
     <span class="k">while</span> <span class="n">queue</span><span class="p">:</span>
         <span class="n">path</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>       <span class="c1"># Беремо найстаріший (найближчий) шлях</span>
         <span class="n">current_node</span> <span class="o">=</span> <span class="n">path</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>      <span class="c1"># Поточний вузол — останній у шляху</span>
-        
+
         <span class="k">if</span> <span class="n">current_node</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>   <span class="c1"># Знайшли ціль — повертаємо шлях</span>
             <span class="k">return</span> <span class="n">path</span>
-        
+
         <span class="c1"># Додаємо всіх невідвіданих сусідів у КІНЕЦЬ черги (FIFO)</span>
         <span class="k">for</span> <span class="n">neighbor</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">current_node</span><span class="p">,</span> <span class="p">[]):</span>
             <span class="k">if</span> <span class="n">neighbor</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">visited</span><span class="p">:</span>
                 <span class="n">visited</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
                 <span class="n">queue</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span> <span class="o">+</span> <span class="p">[</span><span class="n">neighbor</span><span class="p">])</span>  <span class="c1"># Новий шлях = старий + сусід</span>
-    
+
     <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># Шлях не знайдено</span>
 
 
-<span class="c1"># Пошук найкоротшого ланцюжка знайомств</span>
-<span class="n">path</span> <span class="o">=</span> <span class="n">bfs_shortest_path</span><span class="p">(</span><span class="n">social_network</span><span class="p">,</span> <span class="s2">"Alice"</span><span class="p">,</span> <span class="s2">"Grace"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Найкоротший шлях Alice → Grace:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">}</span><span class="s2">  (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s2"> кроки)"</span><span class="p">)</span>
+<span class="c1"># Найменше переїздів між районами</span>
+<span class="n">route</span> <span class="o">=</span> <span class="n">bfs_shortest_path</span><span class="p">(</span><span class="n">city</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">,</span> <span class="s2">"Позняки"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Оболонь → Позняки:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">route</span><span class="p">)</span><span class="si">}</span><span class="s2">  (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">route</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s2"> переїзди)"</span><span class="p">)</span>
 
-<span class="n">path2</span> <span class="o">=</span> <span class="n">bfs_shortest_path</span><span class="p">(</span><span class="n">social_network</span><span class="p">,</span> <span class="s2">"Alice"</span><span class="p">,</span> <span class="s2">"Frank"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Найкоротший шлях Alice → Frank:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path2</span><span class="p">)</span><span class="si">}</span><span class="s2">  (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">path2</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s2"> кроки)"</span><span class="p">)</span>
+<span class="n">route2</span> <span class="o">=</span> <span class="n">bfs_shortest_path</span><span class="p">(</span><span class="n">city</span><span class="p">,</span> <span class="s2">"Лук'янівка"</span><span class="p">,</span> <span class="s2">"Голосіїв"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Лук'янівка → Голосіїв:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">route2</span><span class="p">)</span><span class="si">}</span><span class="s2">  (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">route2</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s2"> переїзди)"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9663,11 +9672,11 @@ deque швидший у 89.8x разів
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Найкоротший шлях Alice → Grace:
-  Alice → Bob → Eve → Grace  (3 кроки)
+<pre>Оболонь → Позняки:
+  Оболонь → Поділ → Хрещатик → Печерськ → Позняки  (4 переїзди)
 
-Найкоротший шлях Alice → Frank:
-  Alice → Carol → Frank  (2 кроки)
+Лук'янівка → Голосіїв:
+  Лук'янівка → Вокзал → Голосіїв  (2 переїзди)
 </pre>
 </div>
 </div>
@@ -9746,6 +9755,7 @@ deque швидший у 89.8x разів
 <p><strong>Компроміс:</strong> <code>deque</code> швидкий на кінцях, але повільний для індексного доступу до середини.<br/>
 Якщо потрібно часто читати <code>data[i]</code> — використовуйте <code>list</code>.</p>
 </blockquote>
+<p>У диспетчерській дек — це зміна кур'єрів: новий кур'єр стає в кінець, той, хто повернувся з терміновим питанням, — на початок, а <code>rotate</code> передає чергу на наступне замовлення по колу.</p>
 </div>
 </div>
 </div>
@@ -9760,31 +9770,31 @@ deque швидший у 89.8x разів
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
 
-<span class="c1"># === ВСІ БАЗОВІ ОПЕРАЦІЇ deque ===</span>
+<span class="c1"># === ВСІ БАЗОВІ ОПЕРАЦІЇ deque: кур'єри на зміні ===</span>
 
-<span class="n">d</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Початковий deque: </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">shift</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="s2">"Оксана"</span><span class="p">,</span> <span class="s2">"Тарас"</span><span class="p">,</span> <span class="s2">"Ігор"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Початок зміни: </span><span class="si">{</span><span class="n">shift</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Додаємо з обох кінців</span>
-<span class="n">d</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span>       <span class="c1"># → правий кінець</span>
-<span class="n">d</span><span class="o">.</span><span class="n">appendleft</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>    <span class="c1"># → лівий кінець</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після append(40) та appendleft(0): </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">shift</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Марія"</span><span class="p">)</span>      <span class="c1"># → правий кінець: прийшла на зміну</span>
+<span class="n">shift</span><span class="o">.</span><span class="n">appendleft</span><span class="p">(</span><span class="s2">"Остап"</span><span class="p">)</span>  <span class="c1"># → лівий кінець: повернувся і бере наступне замовлення</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після append('Марія') та appendleft('Остап'): </span><span class="si">{</span><span class="n">shift</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Вилучаємо з обох кінців</span>
-<span class="n">right</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>         <span class="c1"># Знімаємо з правого</span>
-<span class="n">left</span>  <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>     <span class="c1"># Знімаємо з лівого</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після pop() та popleft(): </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">right</span> <span class="o">=</span> <span class="n">shift</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>         <span class="c1"># Знімаємо з правого: Марія пішла зі зміни</span>
+<span class="n">left</span>  <span class="o">=</span> <span class="n">shift</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>     <span class="c1"># Знімаємо з лівого: Остап поїхав на замовлення</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після pop() та popleft(): </span><span class="si">{</span><span class="n">shift</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Вилучено праворуч: </span><span class="si">{</span><span class="n">right</span><span class="si">}</span><span class="s2">, ліворуч: </span><span class="si">{</span><span class="n">left</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># rotate — циклічний зсув</span>
-<span class="n">carousel</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">,</span> <span class="s2">"E"</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"До rotate(2)  : </span><span class="si">{</span><span class="n">carousel</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">carousel</span><span class="o">.</span><span class="n">rotate</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>   <span class="c1"># Зсуває праворуч на 2 позиції</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після rotate(2): </span><span class="si">{</span><span class="n">carousel</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">carousel</span><span class="o">.</span><span class="n">rotate</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># Зсуває ліворуч на 1 позицію</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після rotate(-1): </span><span class="si">{</span><span class="n">carousel</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># rotate — кур'єри по колу: хто бере наступне замовлення</span>
+<span class="n">rotation</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="s2">"Оксана"</span><span class="p">,</span> <span class="s2">"Тарас"</span><span class="p">,</span> <span class="s2">"Ігор"</span><span class="p">,</span> <span class="s2">"Марія"</span><span class="p">,</span> <span class="s2">"Остап"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"До rotate(2)   : </span><span class="si">{</span><span class="n">rotation</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">rotation</span><span class="o">.</span><span class="n">rotate</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>   <span class="c1"># Зсуває праворуч на 2 позиції</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після rotate(2): </span><span class="si">{</span><span class="n">rotation</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">rotation</span><span class="o">.</span><span class="n">rotate</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># Зсуває ліворуч на 1 позицію</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після rotate(-1): </span><span class="si">{</span><span class="n">rotation</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9797,14 +9807,14 @@ deque швидший у 89.8x разів
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Початковий deque: deque([10, 20, 30])
-Після append(40) та appendleft(0): deque([0, 10, 20, 30, 40])
-Після pop() та popleft(): deque([10, 20, 30])
-  Вилучено праворуч: 40, ліворуч: 0
+<pre>Початок зміни: deque(['Оксана', 'Тарас', 'Ігор'])
+Після append('Марія') та appendleft('Остап'): deque(['Остап', 'Оксана', 'Тарас', 'Ігор', 'Марія'])
+Після pop() та popleft(): deque(['Оксана', 'Тарас', 'Ігор'])
+  Вилучено праворуч: Марія, ліворуч: Остап
 
-До rotate(2)  : deque(['A', 'B', 'C', 'D', 'E'])
-Після rotate(2): deque(['D', 'E', 'A', 'B', 'C'])
-Після rotate(-1): deque(['E', 'A', 'B', 'C', 'D'])
+До rotate(2)   : deque(['Оксана', 'Тарас', 'Ігор', 'Марія', 'Остап'])
+Після rotate(2): deque(['Марія', 'Остап', 'Оксана', 'Тарас', 'Ігор'])
+Після rotate(-1): deque(['Остап', 'Оксана', 'Тарас', 'Ігор', 'Марія'])
 </pre>
 </div>
 </div>
@@ -9825,8 +9835,8 @@ deque швидший у 89.8x разів
 </ul>
 <p><strong>Застосування:</strong></p>
 <ul>
-<li>Останні N рядків лог-файлу</li>
-<li>Ковзне середнє (moving average) для фінансових даних</li>
+<li>Останні N рядків лог-файлу (у диспетчерській — останні події зміни)</li>
+<li>Ковзне середнє (moving average) для фінансових даних (у диспетчерській — середній чек останніх поїздок)</li>
 <li>Буфер останніх N сторінок у браузері</li>
 </ul>
 </div>
@@ -9843,43 +9853,43 @@ deque швидший у 89.8x разів
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
 
-<span class="c1"># === CIRCULAR BUFFER: останні LOG_BUFFER_SIZE рядків логу ===</span>
+<span class="c1"># === CIRCULAR BUFFER: останні LOG_BUFFER_SIZE подій диспетчерської ===</span>
 <span class="n">LOG_BUFFER_SIZE</span> <span class="o">=</span> <span class="mi">3</span>
 <span class="n">log_tail</span> <span class="o">=</span> <span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="n">LOG_BUFFER_SIZE</span><span class="p">)</span>  <span class="c1"># Кільцевий буфер на 3 рядки</span>
 
-<span class="n">log_lines</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">"INFO: Сервер запущений"</span><span class="p">,</span>
-    <span class="s2">"INFO: З'єднання з БД встановлено"</span><span class="p">,</span>
-    <span class="s2">"WARNING: Повільний запит (2.3s)"</span><span class="p">,</span>
-    <span class="s2">"ERROR: Диск заповнений на 95%"</span><span class="p">,</span>
-    <span class="s2">"INFO: Автоматичне очищення запущено"</span><span class="p">,</span>
-    <span class="s2">"ERROR: Таймаут підключення до БД"</span><span class="p">,</span>
-    <span class="s2">"INFO: Повторна спроба підключення"</span><span class="p">,</span>
-    <span class="s2">"INFO: З'єднання відновлено"</span><span class="p">,</span>
+<span class="n">dispatch_log</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"18:00 INFO: дзвінок — Марта, Поділ → Оболонь"</span><span class="p">,</span>
+    <span class="s2">"18:02 INFO: дзвінок — Олег, Вокзал → Поділ"</span><span class="p">,</span>
+    <span class="s2">"18:04 WARNING: Оксана не відповідає 2 хв"</span><span class="p">,</span>
+    <span class="s2">"18:05 ERROR: немає вільних машин на Оболоні"</span><span class="p">,</span>
+    <span class="s2">"18:06 INFO: Тарас узяв замовлення #101"</span><span class="p">,</span>
+    <span class="s2">"18:09 ERROR: таймаут сервісу карт"</span><span class="p">,</span>
+    <span class="s2">"18:10 INFO: повторний запит маршруту"</span><span class="p">,</span>
+    <span class="s2">"18:11 INFO: маршрут для #102 побудовано"</span><span class="p">,</span>
 <span class="p">]</span>
 
-<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">log_lines</span><span class="p">:</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">dispatch_log</span><span class="p">:</span>
     <span class="n">log_tail</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>  <span class="c1"># Якщо буфер повний — найстаріший рядок зникає автоматично</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Всього рядків у логу: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">log_lines</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Всього подій за зміну: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">dispatch_log</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Збережено останніх </span><span class="si">{</span><span class="n">LOG_BUFFER_SIZE</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">log_tail</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">line</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
-<span class="c1"># === MOVING AVERAGE: ковзне середнє цін ===</span>
+<span class="c1"># === MOVING AVERAGE: середній чек останніх трьох поїздок ===</span>
 <span class="n">WINDOW</span> <span class="o">=</span> <span class="mi">3</span>
-<span class="n">price_window</span> <span class="o">=</span> <span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="n">WINDOW</span><span class="p">)</span>
+<span class="n">fare_window</span> <span class="o">=</span> <span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="n">WINDOW</span><span class="p">)</span>
 
-<span class="n">prices</span> <span class="o">=</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">98</span><span class="p">,</span> <span class="mi">105</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mi">108</span><span class="p">]</span>
+<span class="n">fares</span> <span class="o">=</span> <span class="p">[</span><span class="mi">230</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">270</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">410</span><span class="p">]</span>   <span class="c1"># вартість поїздок за вечір, грн</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ковзне середнє (вікно=</span><span class="si">{</span><span class="n">WINDOW</span><span class="si">}</span><span class="s2">):"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">prices</span><span class="p">:</span>
-    <span class="n">price_window</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">price</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">price_window</span><span class="p">)</span> <span class="o">==</span> <span class="n">WINDOW</span><span class="p">:</span>  <span class="c1"># Рахуємо лише коли вікно заповнене</span>
-        <span class="n">avg</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">price_window</span><span class="p">)</span> <span class="o">/</span> <span class="n">WINDOW</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">price_window</span><span class="p">)</span><span class="si">}</span><span class="s2"> → avg = </span><span class="si">{</span><span class="n">avg</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ковзне середнє чека (вікно=</span><span class="si">{</span><span class="n">WINDOW</span><span class="si">}</span><span class="s2">):"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">fare</span> <span class="ow">in</span> <span class="n">fares</span><span class="p">:</span>
+    <span class="n">fare_window</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fare</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">fare_window</span><span class="p">)</span> <span class="o">==</span> <span class="n">WINDOW</span><span class="p">:</span>  <span class="c1"># Рахуємо лише коли вікно заповнене</span>
+        <span class="n">avg</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">fare_window</span><span class="p">)</span> <span class="o">/</span> <span class="n">WINDOW</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">fare_window</span><span class="p">)</span><span class="si">}</span><span class="s2"> → avg = </span><span class="si">{</span><span class="n">avg</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> грн"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9892,18 +9902,18 @@ deque швидший у 89.8x разів
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Всього рядків у логу: 8
+<pre>Всього подій за зміну: 8
 Збережено останніх 3:
-  1. ERROR: Таймаут підключення до БД
-  2. INFO: Повторна спроба підключення
-  3. INFO: З'єднання відновлено
+  1. 18:09 ERROR: таймаут сервісу карт
+  2. 18:10 INFO: повторний запит маршруту
+  3. 18:11 INFO: маршрут для #102 побудовано
 
-Ковзне середнє (вікно=3):
-  [100, 102, 98] → avg = 100.00
-  [102, 98, 105] → avg = 101.67
-  [98, 105, 103] → avg = 102.00
-  [105, 103, 110] → avg = 106.00
-  [103, 110, 108] → avg = 107.00
+Ковзне середнє чека (вікно=3):
+  [230, 150, 270] → avg = 216.67 грн
+  [150, 270, 180] → avg = 200.00 грн
+  [270, 180, 320] → avg = 256.67 грн
+  [180, 320, 120] → avg = 206.67 грн
+  [320, 120, 410] → avg = 283.33 грн
 </pre>
 </div>
 </div>
@@ -9969,6 +9979,7 @@ deque швидший у 89.8x разів
 <p><strong>Правило:</strong> <code>collections.deque</code> для «сирих» структур даних.<br/>
 <code>queue.Queue</code> — виключно для передачі повідомлень між concurrent потоками/процесами.</p>
 </blockquote>
+<p>У диспетчерській це виглядає так: один потік приймає замовлення й кладе їх у чергу, два кур'єри (два потоки) забирають їх, щойно звільняються. Черга на 3 місця: якщо кур'єри не встигають, прийом замовлень чекає.</p>
 </div>
 </div>
 </div>
@@ -9985,42 +9996,42 @@ deque швидший у 89.8x разів
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
-<span class="c1"># === PRODUCER-CONSUMER pattern з queue.Queue ===</span>
+<span class="c1"># === PRODUCER-CONSUMER: прийом замовлень і кур'єри ===</span>
 
-<span class="n">task_queue</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># Буфер максимум на 3 задачі</span>
+<span class="n">order_queue</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># Буфер максимум на 3 замовлення</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">producer</span><span class="p">(</span><span class="n">n_tasks</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Генерує задачі і кладе в чергу."""</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_tasks</span><span class="p">):</span>
-        <span class="n">task</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Task-</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span>
-        <span class="n">task_queue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>          <span class="c1"># Блокує, якщо черга заповнена (maxsize)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [Producer] Додано: </span><span class="si">{</span><span class="n">task</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">take_orders</span><span class="p">(</span><span class="n">n_orders</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Producer: приймає замовлення і кладе в чергу."""</span>
+    <span class="k">for</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="mi">101</span> <span class="o">+</span> <span class="n">n_orders</span><span class="p">):</span>
+        <span class="n">order</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"#</span><span class="si">{</span><span class="n">order_id</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">order_queue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>          <span class="c1"># Блокує, якщо черга заповнена (maxsize)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [Прийом] Нове замовлення: </span><span class="si">{</span><span class="n">order</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">consumer</span><span class="p">(</span><span class="n">worker_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Бере задачі з черги і обробляє їх."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">courier</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Consumer: бере замовлення з черги і везе їх."""</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">task</span> <span class="o">=</span> <span class="n">task_queue</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># Чекає 0.5с, потім виходить</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [Worker-</span><span class="si">{</span><span class="n">worker_id</span><span class="si">}</span><span class="s2">] Обробка: </span><span class="si">{</span><span class="n">task</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>           <span class="c1"># Імітуємо обробку</span>
-            <span class="n">task_queue</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>    <span class="c1"># Сигналізуємо про завершення</span>
+            <span class="n">order</span> <span class="o">=</span> <span class="n">order_queue</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># Чекає 0.5с, потім виходить</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">] Везе: </span><span class="si">{</span><span class="n">order</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>             <span class="c1"># Імітуємо доставку</span>
+            <span class="n">order_queue</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>     <span class="c1"># Сигналізуємо про завершення</span>
         <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
-            <span class="k">break</span>                     <span class="c1"># Черга порожня і timeout — виходимо</span>
+            <span class="k">break</span>                       <span class="c1"># Черга порожня і timeout — зміна закінчилась</span>
 
 <span class="c1"># Запускаємо 1 producer і 2 consumers</span>
-<span class="n">producer_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">producer</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,))</span>
-<span class="n">worker_threads</span>  <span class="o">=</span> <span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">consumer</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">i</span><span class="p">,))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)]</span>
+<span class="n">intake_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">take_orders</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,))</span>
+<span class="n">courier_threads</span> <span class="o">=</span> <span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">courier</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">name</span><span class="p">,))</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Оксана"</span><span class="p">,</span> <span class="s2">"Тарас"</span><span class="p">)]</span>
 
-<span class="n">producer_thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">worker_threads</span><span class="p">:</span>
+<span class="n">intake_thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">courier_threads</span><span class="p">:</span>
     <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 
-<span class="n">producer_thread</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">worker_threads</span><span class="p">:</span>
+<span class="n">intake_thread</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">courier_threads</span><span class="p">:</span>
     <span class="n">t</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Всі задачі оброблено."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Всі замовлення доставлено."</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10033,19 +10044,19 @@ deque швидший у 89.8x разів
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  [Producer] Додано: Task-01
-  [Worker-1] Обробка: Task-01
-  [Producer] Додано: Task-02
-  [Worker-2] Обробка: Task-02
-  [Producer] Додано: Task-03
-  [Worker-1] Обробка: Task-03
+<pre>  [Прийом] Нове замовлення: #101
+  [Оксана] Везе: #101
+  [Прийом] Нове замовлення: #102
+  [Тарас] Везе: #102
+  [Прийом] Нове замовлення: #103
+  [Оксана] Везе: #103
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  [Producer] Додано: Task-04  [Worker-2] Обробка: Task-04
+<pre>  [Прийом] Нове замовлення: #104  [Тарас] Везе: #104
 
 </pre>
 </div>
@@ -10053,10 +10064,16 @@ deque швидший у 89.8x разів
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  [Producer] Додано: Task-05  [Worker-1] Обробка: Task-05
+<pre>  [Прийом] Нове замовлення: #105  [Оксана] Везе: #105
 
-  [Producer] Додано: Task-06
-  [Worker-2] Обробка: Task-06
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>  [Прийом] Нове замовлення: #106  [Тарас] Везе: #106
+
 </pre>
 </div>
 </div>
@@ -10064,7 +10081,7 @@ deque швидший у 89.8x разів
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>
-Всі задачі оброблено.
+Всі замовлення доставлено.
 </pre>
 </div>
 </div>
@@ -10094,6 +10111,7 @@ deque швидший у 89.8x разів
 <p>ти йдеш якнайглибше в один шлях, перш ніж повернутись назад і дослідити інші.</p>
 <p>Рекурсивний DFS зручний для читання, але має критичне обмеження:<br/>
 <strong>Python's call stack</strong> обмежений ~1000 фреймів. Глибокі дерева → <code>RecursionError</code>.</p>
+<p>Анна обходить дерево адрес диспетчерської: місто → райони → вулиці → будинки → під'їзди. Таке дерево потрібне, наприклад, щоб вивести список усіх адрес доставки по районах.</p>
 <p><strong>Архітектурне рішення:</strong> замінити call stack на <strong>явний список</strong> (<code>list</code> як стек).<br/>
 Список розміщується в heap (купі пам'яті) — обмежений лише RAM системи.</p>
 <table>
@@ -10141,24 +10159,24 @@ deque швидший у 89.8x разів
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
 
-<span class="c1"># Граф: файлова система як дерево директорій</span>
-<span class="n">filesystem</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"/"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"/home"</span><span class="p">,</span> <span class="s2">"/etc"</span><span class="p">,</span> <span class="s2">"/var"</span><span class="p">],</span>
-    <span class="s2">"/home"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"/home/alice"</span><span class="p">,</span> <span class="s2">"/home/bob"</span><span class="p">],</span>
-    <span class="s2">"/home/alice"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"/home/alice/docs"</span><span class="p">,</span> <span class="s2">"/home/alice/code"</span><span class="p">],</span>
-    <span class="s2">"/home/alice/docs"</span><span class="p">:</span> <span class="p">[],</span>
-    <span class="s2">"/home/alice/code"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"/home/alice/code/project"</span><span class="p">],</span>
-    <span class="s2">"/home/alice/code/project"</span><span class="p">:</span> <span class="p">[],</span>
-    <span class="s2">"/home/bob"</span><span class="p">:</span> <span class="p">[],</span>
-    <span class="s2">"/etc"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"/etc/nginx"</span><span class="p">],</span>
-    <span class="s2">"/etc/nginx"</span><span class="p">:</span> <span class="p">[],</span>
-    <span class="s2">"/var"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"/var/log"</span><span class="p">],</span>
-    <span class="s2">"/var/log"</span><span class="p">:</span> <span class="p">[],</span>
+<span class="c1"># Дерево адрес: місто → райони → вулиці → будинки → під'їзди</span>
+<span class="n">addresses</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Київ"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">,</span> <span class="s2">"Печерськ"</span><span class="p">],</span>
+    <span class="s2">"Поділ"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"вул. Хорива"</span><span class="p">,</span> <span class="s2">"вул. Сагайдачного"</span><span class="p">],</span>
+    <span class="s2">"вул. Хорива"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Хорива, 5"</span><span class="p">,</span> <span class="s2">"Хорива, 12"</span><span class="p">],</span>
+    <span class="s2">"Хорива, 5"</span><span class="p">:</span> <span class="p">[],</span>
+    <span class="s2">"Хорива, 12"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Хорива, 12, під'їзд 2"</span><span class="p">],</span>
+    <span class="s2">"Хорива, 12, під'їзд 2"</span><span class="p">:</span> <span class="p">[],</span>
+    <span class="s2">"вул. Сагайдачного"</span><span class="p">:</span> <span class="p">[],</span>
+    <span class="s2">"Оболонь"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Оболонська, 12"</span><span class="p">],</span>
+    <span class="s2">"Оболонська, 12"</span><span class="p">:</span> <span class="p">[],</span>
+    <span class="s2">"Печерськ"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Хрещатик, 22"</span><span class="p">],</span>
+    <span class="s2">"Хрещатик, 22"</span><span class="p">:</span> <span class="p">[],</span>
 <span class="p">}</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">dfs_recursive</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""DFS рекурсивний — зручно, але обмежений ~1000 рівнями."""</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"  "</span> <span class="o">+</span> <span class="s2">"  "</span> <span class="o">*</span> <span class="n">depth</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"📁 </span><span class="si">{</span><span class="n">node</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"  "</span> <span class="o">+</span> <span class="s2">"  "</span> <span class="o">*</span> <span class="n">depth</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"📍 </span><span class="si">{</span><span class="n">node</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">neighbor</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="p">[]):</span>
         <span class="n">dfs_recursive</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">neighbor</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># Push на call stack</span>
 
@@ -10167,14 +10185,14 @@ deque швидший у 89.8x разів
 <span class="w">    </span><span class="sd">"""DFS ітеративний — явний стек, необмежена глибина."""</span>
     <span class="n">stack</span> <span class="o">=</span> <span class="p">[(</span><span class="n">start</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>      <span class="c1"># Кожен елемент: (вузол, рівень вкладеності)</span>
     <span class="n">visited</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-    
+
     <span class="k">while</span> <span class="n">stack</span><span class="p">:</span>
         <span class="n">node</span><span class="p">,</span> <span class="n">depth</span> <span class="o">=</span> <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>    <span class="c1"># Pop з кінця списку (O(1))</span>
         <span class="k">if</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">visited</span><span class="p">:</span>
             <span class="k">continue</span>
         <span class="n">visited</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
         <span class="k">yield</span> <span class="n">node</span><span class="p">,</span> <span class="n">depth</span>
-        
+
         <span class="c1"># Push сусідів у зворотньому порядку — щоб обходити зліва направо</span>
         <span class="k">for</span> <span class="n">neighbor</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="p">[])):</span>
             <span class="k">if</span> <span class="n">neighbor</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">visited</span><span class="p">:</span>
@@ -10182,12 +10200,12 @@ deque швидший у 89.8x разів
 
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Рекурсивний DFS ==="</span><span class="p">)</span>
-<span class="n">dfs_recursive</span><span class="p">(</span><span class="n">filesystem</span><span class="p">,</span> <span class="s2">"/"</span><span class="p">)</span>
+<span class="n">dfs_recursive</span><span class="p">(</span><span class="n">addresses</span><span class="p">,</span> <span class="s2">"Київ"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Ітеративний DFS (explicit stack) ==="</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">depth</span> <span class="ow">in</span> <span class="n">dfs_iterative</span><span class="p">(</span><span class="n">filesystem</span><span class="p">,</span> <span class="s2">"/"</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"  "</span> <span class="o">+</span> <span class="s2">"  "</span> <span class="o">*</span> <span class="n">depth</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"📁 </span><span class="si">{</span><span class="n">node</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">depth</span> <span class="ow">in</span> <span class="n">dfs_iterative</span><span class="p">(</span><span class="n">addresses</span><span class="p">,</span> <span class="s2">"Київ"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"  "</span> <span class="o">+</span> <span class="s2">"  "</span> <span class="o">*</span> <span class="n">depth</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"📍 </span><span class="si">{</span><span class="n">node</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10201,30 +10219,30 @@ deque швидший у 89.8x разів
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>=== Рекурсивний DFS ===
-  📁 /
-    📁 /home
-      📁 /home/alice
-        📁 /home/alice/docs
-        📁 /home/alice/code
-          📁 /home/alice/code/project
-      📁 /home/bob
-    📁 /etc
-      📁 /etc/nginx
-    📁 /var
-      📁 /var/log
+  📍 Київ
+    📍 Поділ
+      📍 вул. Хорива
+        📍 Хорива, 5
+        📍 Хорива, 12
+          📍 Хорива, 12, під'їзд 2
+      📍 вул. Сагайдачного
+    📍 Оболонь
+      📍 Оболонська, 12
+    📍 Печерськ
+      📍 Хрещатик, 22
 
 === Ітеративний DFS (explicit stack) ===
-  📁 /
-    📁 /home
-      📁 /home/alice
-        📁 /home/alice/docs
-        📁 /home/alice/code
-          📁 /home/alice/code/project
-      📁 /home/bob
-    📁 /etc
-      📁 /etc/nginx
-    📁 /var
-      📁 /var/log
+  📍 Київ
+    📍 Поділ
+      📍 вул. Хорива
+        📍 Хорива, 5
+        📍 Хорива, 12
+          📍 Хорива, 12, під'їзд 2
+      📍 вул. Сагайдачного
+    📍 Оболонь
+      📍 Оболонська, 12
+    📍 Печерськ
+      📍 Хрещатик, 22
 </pre>
 </div>
 </div>
@@ -10237,7 +10255,7 @@ deque швидший у 89.8x разів
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_13">Наївна спроба: рекурсія на глибокому дереві<a class="anchor-link headerlink" href="#_13">¶</a></h3>
-<p>Обидва обходи дали однаковий результат. Анна питає: то навіщо явний стек? Максим відповідає питанням: «А якщо дерево глибоке?» Справжні дерева бувають глибокими: ланцюжок вкладених папок, обхід зв'язного списку, граф доріг. Зробимо ланцюжок з 5 000 вкладених папок і спробуємо порахувати їх рекурсивно. Клітинка <strong>навмисно</strong> перехоплює <code>RecursionError</code>, щоб показати, де ламається наївна версія.</p>
+<p>Обидва обходи дали однаковий результат. Анна питає: то навіщо явний стек? Максим відповідає питанням: «А якщо дерево глибоке?» Справжні дерева бувають глибокими: ланцюжок вкладених папок, обхід зв'язного списку, граф доріг. У диспетчерській це маршрут кур'єра, де кожна точка веде до наступної. Зробимо маршрут з 5 000 точок і спробуємо порахувати їх рекурсивно. Клітинка <strong>навмисно</strong> перехоплює <code>RecursionError</code>, щоб показати, де ламається наївна версія.</p>
 </div>
 </div>
 </div>
@@ -10250,17 +10268,17 @@ deque швидший у 89.8x разів
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[11]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">deep</span> <span class="o">=</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"/d</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"/d</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5_000</span><span class="p">)}</span>
-<span class="n">deep</span><span class="p">[</span><span class="s2">"/d5000"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">route</span> <span class="o">=</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"точка </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"точка </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5_000</span><span class="p">)}</span>   <span class="c1"># точка 0 → точка 1 → … → точка 5000</span>
+<span class="n">route</span><span class="p">[</span><span class="s2">"точка 5000"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">count_recursive</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Скільки вузлів у піддереві — рекурсивно."""</span>
+<span class="w">    </span><span class="sd">"""Скільки точок від node до кінця маршруту — рекурсивно."""</span>
     <span class="k">return</span> <span class="mi">1</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">count_recursive</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">child</span><span class="p">)</span> <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">graph</span><span class="p">[</span><span class="n">node</span><span class="p">])</span>
 
 
 <span class="k">try</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">count_recursive</span><span class="p">(</span><span class="n">deep</span><span class="p">,</span> <span class="s2">"/d0"</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">count_recursive</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="s2">"точка 0"</span><span class="p">))</span>
 <span class="k">except</span> <span class="ne">RecursionError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"RecursionError:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
 </code></pre></div>
@@ -10287,7 +10305,7 @@ deque швидший у 89.8x разів
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Python зупинив рекурсію задовго до дна: кожен виклик — новий фрейм на стеку викликів, а їх дозволено близько тисячі. А що зробить ітеративний <code>dfs_iterative</code> на ланцюжку в <strong>100 000</strong> папок — у двадцять разів глибшому?</p>
+<p>Python зупинив рекурсію задовго до дна: кожен виклик — новий фрейм на стеку викликів, а їх дозволено близько тисячі. А що зробить ітеративний <code>dfs_iterative</code> на маршруті в <strong>100 000</strong> точок — у двадцять разів довшому?</p>
 </div>
 </div>
 </div>
@@ -10302,17 +10320,17 @@ deque швидший у 89.8x разів
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
-<span class="n">very_deep</span> <span class="o">=</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"/d</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"/d</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100_000</span><span class="p">)}</span>
-<span class="n">very_deep</span><span class="p">[</span><span class="s2">"/d100000"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">long_route</span> <span class="o">=</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"точка </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"точка </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100_000</span><span class="p">)}</span>
+<span class="n">long_route</span><span class="p">[</span><span class="s2">"точка 100000"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
 <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
 <span class="n">visited_count</span><span class="p">,</span> <span class="n">max_depth</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
-<span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">depth</span> <span class="ow">in</span> <span class="n">dfs_iterative</span><span class="p">(</span><span class="n">very_deep</span><span class="p">,</span> <span class="s2">"/d0"</span><span class="p">):</span>
+<span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">depth</span> <span class="ow">in</span> <span class="n">dfs_iterative</span><span class="p">(</span><span class="n">long_route</span><span class="p">,</span> <span class="s2">"точка 0"</span><span class="p">):</span>
     <span class="n">visited_count</span> <span class="o">+=</span> <span class="mi">1</span>
     <span class="n">max_depth</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">max_depth</span><span class="p">,</span> <span class="n">depth</span><span class="p">)</span>
 <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"відвідано папок: </span><span class="si">{</span><span class="n">visited_count</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">, найглибший рівень: </span><span class="si">{</span><span class="n">max_depth</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">, час: </span><span class="si">{</span><span class="n">elapsed</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> мс"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"відвідано точок маршруту: </span><span class="si">{</span><span class="n">visited_count</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">, найглибший рівень: </span><span class="si">{</span><span class="n">max_depth</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">, час: </span><span class="si">{</span><span class="n">elapsed</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> мс"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10325,7 +10343,7 @@ deque швидший у 89.8x разів
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>відвідано папок: 100,001, найглибший рівень: 100,000, час: 65 мс
+<pre>відвідано точок маршруту: 100,001, найглибший рівень: 100,000, час: 48 мс
 </pre>
 </div>
 </div>
@@ -10349,12 +10367,13 @@ deque швидший у 89.8x разів
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="dfs-vs-bfs">DFS vs BFS: порівняльна демонстрація<a class="anchor-link headerlink" href="#dfs-vs-bfs">¶</a></h3>
 <p>Побачимо наочну різницю в порядку обходу між стеком (DFS) і чергою (BFS). Код обох функцій майже однаковий — відрізняється лише <code>stack.pop()</code> проти <code>queue.popleft()</code>.</p>
-<p>🤔 <strong>Як думаєш:</strong> у якому порядку обійдуть дерево нижче DFS і BFS, якщо старт у <code>A</code>, а діти записані зліва направо (<code>B</code> перед <code>C</code>)?</p>
-<pre><code>       A
-      / \
-     B   C
-    / \ / \
-   D  E F  G
+<p>Кур'єр виїжджає з Хрещатика й має об'їхати шість районів. Дерево нижче показує, куди з якого району зручно їхати далі.</p>
+<p>🤔 <strong>Як думаєш:</strong> у якому порядку обійдуть дерево нижче DFS і BFS, якщо старт на Хрещатику, а сусіди записані зліва направо (Поділ перед Печерськом)?</p>
+<pre><code>              Хрещатик
+             /        \
+         Поділ        Печерськ
+         /    \        /     \
+   Оболонь Лук'янівка Голосіїв Позняки
 </code></pre>
 </div>
 </div>
@@ -10370,12 +10389,12 @@ deque швидший у 89.8x разів
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
 
-<span class="c1"># Простий граф для порівняння</span>
-<span class="n">graph</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"A"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">],</span>
-    <span class="s2">"B"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"D"</span><span class="p">,</span> <span class="s2">"E"</span><span class="p">],</span>
-    <span class="s2">"C"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"F"</span><span class="p">,</span> <span class="s2">"G"</span><span class="p">],</span>
-    <span class="s2">"D"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"E"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"F"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"G"</span><span class="p">:</span> <span class="p">[],</span>
+<span class="c1"># Дерево районів: куди кур'єр їде далі з кожного району</span>
+<span class="n">districts</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Хрещатик"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Печерськ"</span><span class="p">],</span>
+    <span class="s2">"Поділ"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Оболонь"</span><span class="p">,</span> <span class="s2">"Лук'янівка"</span><span class="p">],</span>
+    <span class="s2">"Печерськ"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Голосіїв"</span><span class="p">,</span> <span class="s2">"Позняки"</span><span class="p">],</span>
+    <span class="s2">"Оболонь"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"Лук'янівка"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"Голосіїв"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"Позняки"</span><span class="p">:</span> <span class="p">[],</span>
 <span class="p">}</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">dfs</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
@@ -10403,21 +10422,14 @@ deque швидший у 89.8x разів
     <span class="k">return</span> <span class="n">order</span>
 
 
-<span class="n">dfs_order</span> <span class="o">=</span> <span class="n">dfs</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">)</span>
-<span class="n">bfs_order</span> <span class="o">=</span> <span class="n">bfs</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">)</span>
+<span class="n">dfs_order</span> <span class="o">=</span> <span class="n">dfs</span><span class="p">(</span><span class="n">districts</span><span class="p">,</span> <span class="s2">"Хрещатик"</span><span class="p">)</span>
+<span class="n">bfs_order</span> <span class="o">=</span> <span class="n">bfs</span><span class="p">(</span><span class="n">districts</span><span class="p">,</span> <span class="s2">"Хрещатик"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Граф:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"       A"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"      / </span><span class="se">\\</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"     B   C"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"    / </span><span class="se">\\</span><span class="s2"> / </span><span class="se">\\</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"   D  E F  G"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DFS (Stack/LIFO): </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dfs_order</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BFS (Queue/FIFO): </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">bfs_order</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DFS (Stack/LIFO) порядок: </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dfs_order</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BFS (Queue/FIFO) порядок: </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">bfs_order</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"DFS занурюється: A→B→D (ліва гілка до кінця), потім відходить"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"BFS розширюється: A (рівень 0), B,C (рівень 1), D,E,F,G (рівень 2)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"DFS занурюється: Хрещатик → Поділ → Оболонь (ліва гілка до кінця), потім повертається"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"BFS розширюється: Хрещатик (рівень 0), Поділ і Печерськ (рівень 1), решта (рівень 2)"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10430,18 +10442,11 @@ deque швидший у 89.8x разів
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Граф:
-       A
-      / \
-     B   C
-    / \ / \
-   D  E F  G
+<pre>DFS (Stack/LIFO): Хрещатик → Поділ → Оболонь → Лук'янівка → Печерськ → Голосіїв → Позняки
+BFS (Queue/FIFO): Хрещатик → Поділ → Печерськ → Оболонь → Лук'янівка → Голосіїв → Позняки
 
-DFS (Stack/LIFO) порядок: A → B → D → E → C → F → G
-BFS (Queue/FIFO) порядок: A → B → C → D → E → F → G
-
-DFS занурюється: A→B→D (ліва гілка до кінця), потім відходить
-BFS розширюється: A (рівень 0), B,C (рівень 1), D,E,F,G (рівень 2)
+DFS занурюється: Хрещатик → Поділ → Оболонь (ліва гілка до кінця), потім повертається
+BFS розширюється: Хрещатик (рівень 0), Поділ і Печерськ (рівень 1), решта (рівень 2)
 </pre>
 </div>
 </div>
@@ -10455,7 +10460,7 @@ BFS розширюється: A (рівень 0), B,C (рівень 1), D,E,F,G 
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Перевір себе</summary>
-<p>DFS: A → B → D → E → C → F → G — пірнає в ліву гілку до кінця. BFS: A → B → C → D → E → F → G — рівень за рівнем. Один рядок (<code>pop</code> чи <code>popleft</code>) змінив увесь порядок обходу: структура даних і є політикою обробки.</p>
+<p>DFS: Хрещатик → Поділ → Оболонь → Лук'янівка → Печерськ → Голосіїв → Позняки — пірнає в ліву гілку до кінця. BFS: Хрещатик → Поділ → Печерськ → Оболонь → Лук'янівка → Голосіїв → Позняки — рівень за рівнем. Один рядок (<code>pop</code> чи <code>popleft</code>) змінив увесь порядок об'їзду: структура даних і є політикою обробки.</p>
 </details>
 </div>
 </div>
@@ -10619,7 +10624,7 @@ python<span class="w"> </span>run_policy_lab.py
 <details><summary>Відповідь</summary>
 <p>Стек працює з кінцем масиву: <code>append</code> і <code>pop()</code> нічого не зсувають. Черга забирає з початку: <code>pop(0)</code> зсуває всі елементи, що залишилися, — <code>O(n)</code> на кожну операцію.</p>
 </details>
-<p><strong>2.</strong> Чому рекурсивний обхід ланцюжка з 5 000 папок упав, а ітеративний пройшов 100 000?</p>
+<p><strong>2.</strong> Чому рекурсивний обхід маршруту з 5 000 точок упав, а ітеративний пройшов 100 000?</p>
 <details><summary>Відповідь</summary>
 <p>Рекурсія зберігає «куди повернутися» у стеку викликів Python, а його глибина обмежена (<code>sys.getrecursionlimit()</code>, близько тисячі). Ітеративний обхід зберігає те саме у звичайному <code>list</code>, який обмежений лише пам'яттю.</p>
 </details>

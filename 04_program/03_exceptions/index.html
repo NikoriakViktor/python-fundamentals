@@ -9105,6 +9105,7 @@ finally: рядок перевірено
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="8-eafp-lbyl">8. EAFP чи LBYL<a class="anchor-link headerlink" href="#8-eafp-lbyl">¶</a></h2>
+<p>Поле «гостей» у рядку каси — текст. Анна хоче спершу перевірити його <code>isdigit()</code> і лише тоді викликати <code>int()</code>. Максим пропонує чотири значення, які трапляються в касі: з пробілом, від'ємне, з нулем попереду.</p>
 <p><strong>Прогноз:</strong> для яких рядків <code>isdigit()</code> і <code>int()</code> не погодяться?</p>
 </div>
 </div>
@@ -9118,10 +9119,10 @@ finally: рядок перевірено
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[14]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"7"</span><span class="p">,</span> <span class="s2">" 7"</span><span class="p">,</span> <span class="s2">"-5"</span><span class="p">,</span> <span class="s2">"07"</span><span class="p">]:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">text</span><span class="p">),</span> <span class="n">text</span><span class="o">.</span><span class="n">isdigit</span><span class="p">(),</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">for</span> <span class="n">size_text</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"7"</span><span class="p">,</span> <span class="s2">" 7"</span><span class="p">,</span> <span class="s2">"-5"</span><span class="p">,</span> <span class="s2">"07"</span><span class="p">]:</span>       <span class="c1"># поле «гостей» з рядків каси</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">size_text</span><span class="p">),</span> <span class="n">size_text</span><span class="o">.</span><span class="n">isdigit</span><span class="p">(),</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">size_text</span><span class="p">))</span>
     <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"ValueError"</span><span class="p">)</span>
 </code></pre></div>
@@ -9153,7 +9154,7 @@ finally: рядок перевірено
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Відповідь</summary>
-<p><code>" 7"</code> і <code>"-5"</code>: <code>isdigit()</code> каже <code>False</code>, а <code>int()</code> їх перетворює. Тому для перетворень — EAFP: <code>try: int(text)</code>. LBYL (<code>in</code>, <code>get</code>) — коли відсутність нормальна, а не помилка.</p>
+<p><code>" 7"</code> і <code>"-5"</code>: <code>isdigit()</code> каже <code>False</code>, а <code>int()</code> їх перетворює. Тому для перетворень — EAFP: <code>try: int(size_text)</code>, а правило «гостей хоча б один» перевіряє <code>parse_line</code> своїм <code>raise</code>. LBYL (<code>in</code>, <code>get</code>) — коли відсутність нормальна, а не помилка.</p>
 </details>
 </div>
 </div>

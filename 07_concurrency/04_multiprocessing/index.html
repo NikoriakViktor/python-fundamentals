@@ -6423,7 +6423,7 @@
   <a href="#_15" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Ментальна модель: ресторан
+        Ментальна модель: кухня «Смачно»
       </span>
     </span>
   </a>
@@ -6456,7 +6456,7 @@
   <a href="#future" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Об'єкти <code>Future</code>: ресторанний пейджер
+        Об'єкти <code>Future</code>: пейджер, як у кафе
       </span>
     </span>
   </a>
@@ -8147,7 +8147,7 @@
   <a href="#_15" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Ментальна модель: ресторан
+        Ментальна модель: кухня «Смачно»
       </span>
     </span>
   </a>
@@ -8180,7 +8180,7 @@
   <a href="#future" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Об'єкти <code>Future</code>: ресторанний пейджер
+        Об'єкти <code>Future</code>: пейджер, як у кафе
       </span>
     </span>
   </a>
@@ -9008,7 +9008,7 @@
 <p>Ізоляція пам'яті, GIL, міжпроцесна взаємодія (IPC), <code>ProcessPoolExecutor</code> і <code>concurrent.futures</code>.</p>
 <h2 id="_1">Про що цей розділ<a class="anchor-link headerlink" href="#_1">¶</a></h2>
 <p>Огляд новин для Ірини збирається за секунди: у розділах <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/02_threading/">«Потоки і конкурентність»</a> і <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/03_multithreaded_scraper/">«Багатопотоковий скрапер»</a> потоки пришвидшили очікування мережі в рази. Але там же Анна зіткнулася з <strong>GIL</strong> — замком, який пускає виконувати Python-код лише один потік за раз.</p>
-<p>Тепер Максим показує їй інший бік диспетчерської: нічний перерахунок — статистика поїздок по районах, ціни маршрутів на завтра. Тут програма нічого не чекає, вона рахує. Щоб побачити суть без зайвих деталей, Максим пропонує замінити справжній перерахунок формулою, яка так само тримає процесор: двічі порахувати <code>sum(i * i for i in range(5_000_000))</code>. Процесор має кілька ядер, Анна загортає обидва обчислення в потоки — і час майже не змінюється. Ядра є, а рахує одне.</p>
+<p>Тепер Максим показує їй інший бік диспетчерської: нічний перерахунок — статистика поїздок по районах, ціни маршрутів на завтра. Тут програма нічого не чекає, вона рахує. Щоб побачити суть без зайвих деталей, Максим пропонує замінити справжній перерахунок формулою, яка так само тримає процесор: двічі порахувати <code>sum(i * i for i in range(5_000_000))</code> — функцію <code>night_recount()</code>. Процесор має кілька ядер, Анна загортає обидва обчислення в потоки — і час майже не змінюється. Ядра є, а рахує одне.</p>
 <blockquote>
 <p><strong>Головне питання розділу:</strong> як змусити Python рахувати на кількох ядрах одночасно, якщо GIL пускає до байткоду лише один потік?</p>
 </blockquote>
@@ -9017,16 +9017,16 @@
 </blockquote>
 <p>Відповідь: <strong><code>multiprocessing</code></strong> — Python просить операційну систему запустити ще кілька інтерпретаторів.</p>
 <p>Але ось що дивує більшість розробників:</p>
-<div class="highlight"><pre><span></span><span class="n">counter</span> <span class="o">=</span> <span class="mi">0</span>
+<div class="highlight"><pre><span></span><span class="n">recounted_trips</span> <span class="o">=</span> <span class="mi">0</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">worker</span><span class="p">():</span>
-    <span class="k">global</span> <span class="n">counter</span>
-    <span class="n">counter</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">recount</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">recounted_trips</span>
+    <span class="n">recounted_trips</span> <span class="o">+=</span> <span class="mi">1</span>
 
-<span class="n">p</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">worker</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">recount</span><span class="p">)</span>
 <span class="n">p</span><span class="o">.</span><span class="n">start</span><span class="p">();</span> <span class="n">p</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">counter</span><span class="p">)</span>  <span class="c1"># Що виведе?</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">recounted_trips</span><span class="p">)</span>  <span class="c1"># Що виведе?</span>
 </pre></div>
 <p>Якщо ти відповів <code>1</code> — цей розділ саме для тебе. Перевіримо в розділі «Під капотом».</p>
 <hr/>
@@ -9116,7 +9116,7 @@
   +─────────────────+           +──────────────────+    +──────────────────+
   │  процес Python  │           │ батько (PID 1000)│    │ дитина (PID 1001)│
   │                 │  fork()   │                  │    │                  │
-  │  counter = 0    │ ────────&gt; │  counter = 0     │    │  counter = 0     │
+  │  trips = 0      │ ────────&gt; │  trips = 0       │    │  trips = 0       │
   │  GIL            │           │  власний GIL     │    │ власний GIL(копія)│
   │  купа (heap)    │           │  купа (оригінал) │    │ купа (ізольована)│
   +─────────────────+           +──────────────────+    +──────────────────+
@@ -9134,7 +9134,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="1">Розбір 1. Ілюзія спільного світу<a class="anchor-link headerlink" href="#1">¶</a></h2>
-<p><strong>Хибне уявлення:</strong> потоки й процеси — одне й те саме, просто процеси «потужніші». Максим питає: «Якщо процес змінить список, батько це побачить?»</p>
+<p><strong>Хибне уявлення:</strong> потоки й процеси — одне й те саме, просто процеси «потужніші». Анна складає список нічних замовлень <code>night_orders</code>: одне дописує потік, друге — процес. Максим питає: «Якщо процес змінить список, батько це побачить?»</p>
 <p>🤔 <strong>Як думаєш:</strong> подивись на код нижче й, <strong>не запускаючи</strong>, вирішуй: що виведе кожен сценарій?</p>
 <ul>
 <li>А) Обидва сценарії додадуть елемент до списку</li>
@@ -9160,33 +9160,33 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
-<span class="n">shared_data</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">night_orders</span> <span class="o">=</span> <span class="p">[]</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">add_data</span><span class="p">(</span><span class="n">item</span><span class="p">):</span>
-    <span class="n">shared_data</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Всередині функції: </span><span class="si">{</span><span class="n">shared_data</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_order</span><span class="p">(</span><span class="n">order</span><span class="p">):</span>
+    <span class="n">night_orders</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Всередині функції: </span><span class="si">{</span><span class="n">night_orders</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Сценарій A: Threading (спільна пам'ять)"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
 
-<span class="n">t1</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">add_data</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="s1">'Thread-A'</span><span class="p">,))</span>
+<span class="n">t1</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">add_order</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="s1">'№1041 (потік)'</span><span class="p">,))</span>
 <span class="n">t1</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 <span class="n">t1</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після потоку: </span><span class="si">{</span><span class="n">shared_data</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після потоку: </span><span class="si">{</span><span class="n">night_orders</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Сценарій B: Multiprocessing (ізольована пам'ять)"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
 
-<span class="n">shared_data</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># Очищаємо</span>
+<span class="n">night_orders</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># очищаємо</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="n">p1</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">add_data</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="s1">'Process-A'</span><span class="p">,))</span>
+    <span class="n">p1</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">add_order</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="s1">'№1042 (процес)'</span><span class="p">,))</span>
     <span class="n">p1</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
     <span class="n">p1</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після процесу: </span><span class="si">{</span><span class="n">shared_data</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Після процесу: </span><span class="si">{</span><span class="n">night_orders</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9202,8 +9202,8 @@
 <pre>==================================================
 Сценарій A: Threading (спільна пам'ять)
 ==================================================
-  Всередині функції: ['Thread-A']
-Після потоку: ['Thread-A']
+  Всередині функції: ['№1041 (потік)']
+Після потоку: ['№1041 (потік)']
 
 ==================================================
 Сценарій B: Multiprocessing (ізольована пам'ять)
@@ -9214,7 +9214,7 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  Всередині функції: ['Process-A']</pre>
+<pre>  Всередині функції: ['№1042 (процес)']</pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
@@ -9243,11 +9243,11 @@
 <p><strong>Відповідь — Б.</strong> Усередині процесу список змінився, а в батьківському лишився порожнім.</p>
 <p><strong>Результат:</strong></p>
 <pre><code>Сценарій A: Threading
-  Всередині функції: ['Thread-A']
-Після потоку: ['Thread-A']          &lt;-- зміну видно
+  Всередині функції: ['№1041 (потік)']
+Після потоку: ['№1041 (потік)']          &lt;-- зміну видно
 
 Сценарій B: Multiprocessing
-  Всередині функції: ['Process-A']   &lt;-- виконується в ІНШОМУ процесі
+  Всередині функції: ['№1042 (процес)']   &lt;-- виконується в ІНШОМУ процесі
 Після процесу: []                    &lt;-- оригінал НЕ змінився
 </code></pre>
 <h3 id="_8">Покрокова шкала виконання<a class="anchor-link headerlink" href="#_8">¶</a></h3>
@@ -9267,7 +9267,7 @@
 </tr>
 <tr>
 <td>T=1</td>
-<td>бере спільний <code>shared_data</code> з купи</td>
+<td>бере спільний <code>night_orders</code> з купи</td>
 <td>дочірній процес має <strong>свою копію</strong></td>
 </tr>
 <tr>
@@ -9330,20 +9330,21 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">heavy_math</span><span class="p">():</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">night_recount</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Замінник нічного перерахунку поїздок: так само тримає процесор."""</span>
     <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">i</span> <span class="o">*</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5_000_000</span><span class="p">))</span>
 
-<span class="c1"># базовий рівень: послідовно</span>
+<span class="c1"># базовий рівень: послідовно (два райони один за одним)</span>
 <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
-<span class="n">heavy_math</span><span class="p">()</span>
-<span class="n">heavy_math</span><span class="p">()</span>
+<span class="n">night_recount</span><span class="p">()</span>
+<span class="n">night_recount</span><span class="p">()</span>
 <span class="n">sequential_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Послідовно:        </span><span class="si">{</span><span class="n">sequential_time</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
 
 <span class="c1"># Threading</span>
 <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
-<span class="n">t1</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">heavy_math</span><span class="p">)</span>
-<span class="n">t2</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">heavy_math</span><span class="p">)</span>
+<span class="n">t1</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">night_recount</span><span class="p">)</span>
+<span class="n">t2</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">night_recount</span><span class="p">)</span>
 <span class="n">t1</span><span class="o">.</span><span class="n">start</span><span class="p">();</span> <span class="n">t2</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 <span class="n">t1</span><span class="o">.</span><span class="n">join</span><span class="p">();</span> <span class="n">t2</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 <span class="n">threading_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
@@ -9352,8 +9353,8 @@
 <span class="c1"># Multiprocessing</span>
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
     <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
-    <span class="n">p1</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">heavy_math</span><span class="p">)</span>
-    <span class="n">p2</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">heavy_math</span><span class="p">)</span>
+    <span class="n">p1</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">night_recount</span><span class="p">)</span>
+    <span class="n">p2</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">night_recount</span><span class="p">)</span>
     <span class="n">p1</span><span class="o">.</span><span class="n">start</span><span class="p">();</span> <span class="n">p2</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
     <span class="n">p1</span><span class="o">.</span><span class="n">join</span><span class="p">();</span> <span class="n">p2</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
     <span class="n">mp_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
@@ -9378,23 +9379,22 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Послідовно:        0.31s
+<pre>Послідовно:        0.32s
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Threading:         0.34s  (швидкість x0.89)
+<pre>Threading:         0.31s  (швидкість x1.03)
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Multiprocessing:   0.19s  (швидкість x1.60)
-
-Threading ПОВІЛЬНІШИЙ за послідовний — GIL у дії!
+<pre>Multiprocessing:   0.17s  (швидкість x1.83)
+Threading майже не прискорив роботу — GIL пускає до байткоду лише один потік.
 Multiprocessing ШВИДШИЙ — кожен процес має власний GIL!
 </pre>
 </div>
@@ -9465,11 +9465,12 @@ Multiprocessing ШВИДШИЙ — кожен процес має власний
 <h2 id="3">Розбір 3. Невидима стіна: ціна пакування даних<a class="anchor-link headerlink" href="#3">¶</a></h2>
 <p><strong>Хибне уявлення:</strong> якщо <code>multiprocessing</code> швидший для математики — його варто брати завжди. Після розбору 2 Анна готова перевести на процеси всю диспетчерську. Максим питає: «А скільки коштує передати процесу дані?»</p>
 <p>🤔 <strong>Як думаєш:</strong></p>
-<div class="highlight"><pre><span></span><span class="n">huge_dataset</span> <span class="o">=</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">10000</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">500</span><span class="p">)]</span>
+<div class="highlight"><pre><span></span><span class="n">shifts</span> <span class="o">=</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">2_100</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">200</span><span class="p">)]</span>   <span class="c1"># 200 змін по 2000 чеків</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">process_chunk</span><span class="p">(</span><span class="n">data_chunk</span><span class="p">):</span>
-    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">data_chunk</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sum_bills</span><span class="p">(</span><span class="n">bills</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">bills</span><span class="p">)</span>
 </pre></div>
+<p>Анна хоче порахувати виторг кожної зміни за рік: 200 змін, у кожній 2000 сум чеків.</p>
 <p>Що буде швидше: пул потоків чи пул процесів?</p>
 <ul>
 <li>А) Пул процесів — задача математична, буде швидшим</li>
@@ -9532,13 +9533,13 @@ Multiprocessing ШВИДШИЙ — кожен процес має власний
     <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'PYTHONPATH'</span><span class="p">]</span> <span class="o">=</span> <span class="n">_lesson_dir</span> <span class="o">+</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">pathsep</span> <span class="o">+</span> <span class="n">_pp</span> <span class="k">if</span> <span class="n">_pp</span> <span class="k">else</span> <span class="s1">''</span><span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">_note_workers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">process_chunk</span><span class="p">,</span>
-    <span class="n">heavy_computation</span><span class="p">,</span>
-    <span class="n">intense_math</span><span class="p">,</span>
-    <span class="n">process_image_chunk</span><span class="p">,</span>
+    <span class="n">sum_bills</span><span class="p">,</span>
+    <span class="n">recount_district</span><span class="p">,</span>
+    <span class="n">price_routes</span><span class="p">,</span>
+    <span class="n">resize_dish_photo</span><span class="p">,</span>
     <span class="n">convert_grayscale</span><span class="p">,</span>
-    <span class="n">add_unsafe</span><span class="p">,</span>
-    <span class="n">add_safe</span><span class="p">,</span>
+    <span class="n">count_orders_unsafe</span><span class="p">,</span>
+    <span class="n">count_orders_safe</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'_note_workers імпортовано'</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'папку модуля додано до sys.path і PYTHONPATH:'</span><span class="p">,</span> <span class="n">_lesson_dir</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
@@ -9570,31 +9571,32 @@ Multiprocessing ШВИДШИЙ — кожен процес має власний
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[5]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># process_chunk імпортовано з _note_workers.py</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># sum_bills імпортовано з _note_workers.py</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">concurrent.futures</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
-<span class="c1"># 200 шматків × 2000 чисел: видно ціну IPC, але без перевантаження каналу на Windows</span>
-<span class="n">dataset</span> <span class="o">=</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">2_000</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">200</span><span class="p">)]</span>
+<span class="c1"># 200 змін × 2000 чеків: видно ціну IPC, але без перевантаження каналу на Windows</span>
+<span class="n">shifts</span> <span class="o">=</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">2_100</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">200</span><span class="p">)]</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
     <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
     <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
-        <span class="n">results_t</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">process_chunk</span><span class="p">,</span> <span class="n">dataset</span><span class="p">))</span>
+        <span class="n">revenue_t</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">sum_bills</span><span class="p">,</span> <span class="n">shifts</span><span class="p">))</span>
     <span class="n">thread_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'ThreadPool:   </span><span class="si">{</span><span class="n">thread_time</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">s'</span><span class="p">)</span>
 
     <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
     <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
-        <span class="n">results_p</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">process_chunk</span><span class="p">,</span> <span class="n">dataset</span><span class="p">))</span>
+        <span class="n">revenue_p</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">sum_bills</span><span class="p">,</span> <span class="n">shifts</span><span class="p">))</span>
     <span class="n">process_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'ProcessPool:  </span><span class="si">{</span><span class="n">process_time</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">s'</span><span class="p">)</span>
 
     <span class="n">ratio</span> <span class="o">=</span> <span class="n">process_time</span> <span class="o">/</span> <span class="n">thread_time</span>
     <span class="n">verdict</span> <span class="o">=</span> <span class="s1">'швидший'</span> <span class="k">if</span> <span class="n">ratio</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="s1">'повільніший'</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'ProcessPool був </span><span class="si">{</span><span class="n">verdict</span><span class="si">}</span><span class="s1"> у </span><span class="si">{</span><span class="n">ratio</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1">x'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Виторг першої зміни: </span><span class="si">{</span><span class="n">revenue_p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1"> грн'</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">()</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'Чому? Пул процесів пакує (pickle) кожен список і передає через канал ОС.'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Чому? Пул процесів пакує (pickle) кожен список чеків і передає через канал ОС.'</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">'Передача даних коштує більше, ніж самі обчислення (sum).'</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -9608,7 +9610,7 @@ Multiprocessing ШВИДШИЙ — кожен процес має власний
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>ThreadPool:   0.026s
+<pre>ThreadPool:   0.023s
 </pre>
 </div>
 </div>
@@ -9616,9 +9618,10 @@ Multiprocessing ШВИДШИЙ — кожен процес має власний
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>ProcessPool:  0.060s
-ProcessPool був повільніший у 2.3x
+ProcessPool був повільніший у 2.6x
+Виторг першої зміни: 2,199,000 грн
 
-Чому? Пул процесів пакує (pickle) кожен список і передає через канал ОС.
+Чому? Пул процесів пакує (pickle) кожен список чеків і передає через канал ОС.
 Передача даних коштує більше, ніж самі обчислення (sum).
 </pre>
 </div>
@@ -9631,7 +9634,7 @@ ProcessPool був повільніший у 2.3x
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Відповідь — Б.</strong> Пул процесів програв пулу потоків, хоча задача «математична». <code>sum</code> над 2000 чисел займає мікросекунди, а кожен шматок треба запакувати, передати іншому процесу й розпакувати. Хто ж тоді заплатив за цю передачу?</p>
+<p><strong>Відповідь — Б.</strong> Пул процесів програв пулу потоків, хоча задача «математична». <code>sum</code> над 2000 чеків займає мікросекунди, а кожну зміну треба запакувати, передати іншому процесу й розпакувати. Хто ж тоді заплатив за цю передачу?</p>
 <h3 id="ipc">Конвеєр IPC: як дані подорожують між процесами<a class="anchor-link headerlink" href="#ipc">¶</a></h3>
 <pre><code>ПРОЦЕС-ВІДПРАВНИК (простір користувача)  ПРОЦЕС-ОТРИМУВАЧ (простір користувача)
 +──────────────────────────+            +──────────────────────────+
@@ -9724,18 +9727,18 @@ ProcessPool був повільніший у 2.3x
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
-<span class="n">counter</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">recounted_trips</span> <span class="o">=</span> <span class="mi">0</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">worker</span><span class="p">():</span>
-    <span class="k">global</span> <span class="n">counter</span>
-    <span class="n">counter</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">recount</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">recounted_trips</span>
+    <span class="n">recounted_trips</span> <span class="o">+=</span> <span class="mi">1</span>
     <span class="c1"># PID показує, що це окремий процес ОС</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Child  [PID: </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">()</span><span class="si">}</span><span class="s2">] counter = </span><span class="si">{</span><span class="n">counter</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Child  [PID: </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">()</span><span class="si">}</span><span class="s2">] recounted_trips = </span><span class="si">{</span><span class="n">recounted_trips</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Parent [PID: </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">()</span><span class="si">}</span><span class="s2">] counter = </span><span class="si">{</span><span class="n">counter</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Parent [PID: </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">()</span><span class="si">}</span><span class="s2">] recounted_trips = </span><span class="si">{</span><span class="n">recounted_trips</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-    <span class="n">p</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">worker</span><span class="p">)</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">recount</span><span class="p">)</span>
 
     <span class="c1"># p.start() -&gt; ОС виконує fork():</span>
     <span class="c1"># - батьківський процес на мить зупиняється</span>
@@ -9747,8 +9750,8 @@ ProcessPool був повільніший у 2.3x
     <span class="c1"># ОС присипляє батька (0 % процесора), доки дитина не завершиться</span>
     <span class="n">p</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 
-    <span class="c1"># оригінальний counter НЕ змінився!</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Parent [PID: </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">()</span><span class="si">}</span><span class="s2">] counter = </span><span class="si">{</span><span class="n">counter</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="c1"># оригінальний recounted_trips НЕ змінився!</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Parent [PID: </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">()</span><span class="si">}</span><span class="s2">] recounted_trips = </span><span class="si">{</span><span class="n">recounted_trips</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">()</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"Два різних PID = два ізольовані адресні простори ОС"</span><span class="p">)</span>
 </code></pre></div>
@@ -9763,14 +9766,14 @@ ProcessPool був повільніший у 2.3x
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Parent [PID: 1624965] counter = 0
+<pre>Parent [PID: 1725899] recounted_trips = 0
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  Child  [PID: 1625003] counter = 1</pre>
+<pre>  Child  [PID: 1725937] recounted_trips = 1</pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
@@ -9783,7 +9786,7 @@ ProcessPool був повільніший у 2.3x
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Parent [PID: 1624965] counter = 0
+<pre>Parent [PID: 1725899] recounted_trips = 0
 
 Два різних PID = два ізольовані адресні простори ОС
 </pre>
@@ -9798,7 +9801,7 @@ ProcessPool був повільніший у 2.3x
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="ipc-multiprocessingqueue">IPC через <code>multiprocessing.Queue</code><a class="anchor-link headerlink" href="#ipc-multiprocessingqueue">¶</a></h3>
-<p>Процеси ізольовані, тому спілкуються через <strong>канали (pipes) операційної системи</strong>.</p>
+<p>Процеси ізольовані, тому спілкуються через <strong>канали (pipes) операційної системи</strong>. Наприклад, процес прийому замовлень передає процесу розрахунку маршруту замовлення з маршрутом зі 100 точок.</p>
 <p><code>multiprocessing.Queue</code> — не простий масив у пам'яті. Під капотом Python просить ОС створити <strong>анонімний канал</strong> у просторі ядра.</p>
 <p><strong>Кроки передачі:</strong></p>
 <ol>
@@ -9822,27 +9825,28 @@ ProcessPool був повільніший у 2.3x
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">producer</span><span class="p">(</span><span class="n">q</span><span class="p">):</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="mi">42</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"pending"</span><span class="p">,</span> <span class="s2">"payload"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">))}</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">order_intake</span><span class="p">(</span><span class="n">q</span><span class="p">):</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"order_id"</span><span class="p">:</span> <span class="mi">1042</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"нове"</span><span class="p">,</span> <span class="s2">"route"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">))}</span>   <span class="c1"># 100 точок маршруту</span>
 
     <span class="c1"># що відбувається під капотом:</span>
-    <span class="c1"># 1. pickle.dumps(data) -&gt; потік байтів</span>
+    <span class="c1"># 1. pickle.dumps(order) -&gt; потік байтів</span>
     <span class="c1"># 2. байти записуються в канал ОС (простір ядра)</span>
-    <span class="n">q</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Відправник: передав </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pickle</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">))</span><span class="si">}</span><span class="s2"> байт через канал ОС"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">q</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
+    <span class="c1"># один виклик print із готовим "\n": рядки двох процесів не зліпляться</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Прийом: передав </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pickle</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">order</span><span class="p">))</span><span class="si">}</span><span class="s2"> байт через канал ОС</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">consumer</span><span class="p">(</span><span class="n">q</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">route_planner</span><span class="p">(</span><span class="n">q</span><span class="p">):</span>
     <span class="c1"># 1. q.get() — блокуючий виклик</span>
     <span class="c1"># 2. ОС присипляє процес, поки в каналі немає байтів</span>
     <span class="c1"># 3. отримує байти -&gt; pickle.loads() -&gt; словник Python</span>
-    <span class="n">item</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Отримувач: отримав task_id=</span><span class="si">{</span><span class="n">item</span><span class="p">[</span><span class="s1">'task_id'</span><span class="p">]</span><span class="si">}</span><span class="s2">, payload len=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s1">'payload'</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Маршрутизатор: отримав №</span><span class="si">{</span><span class="n">order</span><span class="p">[</span><span class="s1">'order_id'</span><span class="p">]</span><span class="si">}</span><span class="s2">, точок маршруту=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">order</span><span class="p">[</span><span class="s1">'route'</span><span class="p">])</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
     <span class="n">q</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>
 
-    <span class="n">p1</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">producer</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">q</span><span class="p">,))</span>
-    <span class="n">p2</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">consumer</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">q</span><span class="p">,))</span>
+    <span class="n">p1</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">order_intake</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">q</span><span class="p">,))</span>
+    <span class="n">p2</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">route_planner</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">q</span><span class="p">,))</span>
 
     <span class="n">p1</span><span class="o">.</span><span class="n">start</span><span class="p">();</span> <span class="n">p2</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
     <span class="n">p1</span><span class="o">.</span><span class="n">join</span><span class="p">();</span> <span class="n">p2</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
@@ -9860,26 +9864,14 @@ ProcessPool був повільніший у 2.3x
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  Відправник: передав 261 байт через канал ОС</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>
+<pre>  Прийом: передав 262 байт через канал ОС
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  Отримувач: отримав task_id=42, payload len=100</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>
+<pre>  Маршрутизатор: отримав №1042, точок маршруту=100
 </pre>
 </div>
 </div>
@@ -9905,16 +9897,17 @@ ProcessPool був повільніший у 2.3x
       | -&gt; ОС створює рівно 4 процеси-працівники
       | -&gt; кожен крутиться в while True: чекає задачу з каналу
       |
-      +-&gt; [ ЯДРО 1 ] працівник 1  (задачі 0, 4, 8)
-      +-&gt; [ ЯДРО 2 ] працівник 2  (задачі 1, 5, 9)
-      +-&gt; [ ЯДРО 3 ] працівник 3  (задачі 2, 6)
-      +-&gt; [ ЯДРО 4 ] працівник 4  (задачі 3, 7)
+      +-&gt; [ ЯДРО 1 ] працівник 1  (райони 0, 4)
+      +-&gt; [ ЯДРО 2 ] працівник 2  (райони 1, 5)
+      +-&gt; [ ЯДРО 3 ] працівник 3  (райони 2, 6)
+      +-&gt; [ ЯДРО 4 ] працівник 4  (райони 3, 7)
 
 Після виходу з блоку `with`:
 -&gt; батько надсилає в канал сигнал завершення («отруйну пігулку»)
 -&gt; працівники отримують його й самі завершуються
 -&gt; ОС прибирає їх з таблиці процесів
 </code></pre>
+<p>Нижче пул із 4 процесів перераховує 8 районів: чим більший номер району, тим більше в ньому поїздок і тим довше рахувати.</p>
 <p><strong>Як уникнути «зомбі»:</strong> якщо батьківський процес не викликав <code>join()</code>, завершені дочірні процеси лишаються «зомбі» й займають місце в таблиці процесів ОС.</p>
 </div>
 </div>
@@ -9928,10 +9921,12 @@ ProcessPool був повільніший у 2.3x
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># heavy_computation імпортовано з _note_workers.py</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># recount_district імпортовано з _note_workers.py</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">concurrent.futures</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">DISTRICTS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">,</span> <span class="s2">"Печерськ"</span><span class="p">,</span> <span class="s2">"Хрещатик"</span><span class="p">,</span> <span class="s2">"Лук'янівка"</span><span class="p">,</span> <span class="s2">"Позняки"</span><span class="p">,</span> <span class="s2">"Троєщина"</span><span class="p">,</span> <span class="s2">"Видубичі"</span><span class="p">]</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Parent PID: </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">()</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
@@ -9939,11 +9934,11 @@ ProcessPool був повільніший у 2.3x
     <span class="nb">print</span><span class="p">()</span>
 
     <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
-        <span class="n">futures</span> <span class="o">=</span> <span class="p">[</span><span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">heavy_computation</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)]</span>
+        <span class="n">futures</span> <span class="o">=</span> <span class="p">[</span><span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">recount_district</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">DISTRICTS</span><span class="p">))]</span>
 
         <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">as_completed</span><span class="p">(</span><span class="n">futures</span><span class="p">):</span>
             <span class="n">x</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">worker_pid</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  Task </span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s1">: result=</span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s1">, Worker PID=</span><span class="si">{</span><span class="n">worker_pid</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  </span><span class="si">{</span><span class="n">DISTRICTS</span><span class="p">[</span><span class="n">x</span><span class="p">]</span><span class="si">:</span><span class="s1">&lt;11</span><span class="si">}</span><span class="s1"> result=</span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s1">, Worker PID=</span><span class="si">{</span><span class="n">worker_pid</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 
     <span class="nb">print</span><span class="p">()</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"Після 'with' усі процеси-працівники завершено"</span><span class="p">)</span>
@@ -9959,7 +9954,7 @@ ProcessPool був повільніший у 2.3x
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Parent PID: 1624965
+<pre>Parent PID: 1725899
 CPU cores: 16
 
 </pre>
@@ -9968,14 +9963,14 @@ CPU cores: 16
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  Task 0: result=0, Worker PID=1625019
-  Task 1: result=333328333350000, Worker PID=1625020
-  Task 2: result=2666646666700000, Worker PID=1625021
-  Task 3: result=8999955000050000, Worker PID=1625022
-  Task 4: result=21333253333400000, Worker PID=1625019
-  Task 5: result=41666541666750000, Worker PID=1625020
-  Task 6: result=71999820000100000, Worker PID=1625021
-  Task 7: result=114333088333450000, Worker PID=1625022
+<pre>  Поділ       result=0, Worker PID=1725949
+  Оболонь     result=333328333350000, Worker PID=1725950
+  Печерськ    result=2666646666700000, Worker PID=1725949
+  Хрещатик    result=8999955000050000, Worker PID=1725952
+  Лук'янівка  result=21333253333400000, Worker PID=1725951
+  Позняки     result=41666541666750000, Worker PID=1725950
+  Троєщина    result=71999820000100000, Worker PID=1725949
+  Видубичі    result=114333088333450000, Worker PID=1725952
 
 Після 'with' усі процеси-працівники завершено
 </pre>
@@ -9991,7 +9986,7 @@ CPU cores: 16
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="concurrentfutures"><code>concurrent.futures</code>: архітектура виконавця<a class="anchor-link headerlink" href="#concurrentfutures">¶</a></h2>
-<h3 id="_15">Ментальна модель: ресторан<a class="anchor-link headerlink" href="#_15">¶</a></h3>
+<h3 id="_15">Ментальна модель: кухня «Смачно»<a class="anchor-link headerlink" href="#_15">¶</a></h3>
 <pre><code>Стара модель (threading/multiprocessing):     Нова модель (виконавець):
 
 Ти особисто:                                  Ти:
@@ -10059,19 +10054,16 @@ CPU cores: 16
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">concurrent.futures</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">simulate_io_task</span><span class="p">(</span><span class="n">task_id</span><span class="p">):</span>
-    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.3</span><span class="p">)</span>  <span class="c1"># імітація мережевої затримки</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"result_</span><span class="si">{</span><span class="n">task_id</span><span class="si">}</span><span class="s2">"</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">simulate_cpu_task</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
-    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">i</span> <span class="o">*</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="mi">100_000</span><span class="p">))</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">confirm_order</span><span class="p">(</span><span class="n">order_id</span><span class="p">):</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.3</span><span class="p">)</span>  <span class="c1"># чекаємо, поки ресторан підтвердить замовлення</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"№</span><span class="si">{</span><span class="n">order_id</span><span class="si">}</span><span class="s2">: підтверджено"</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Задачі, що чекають (рекомендовано пул потоків):"</span><span class="p">)</span>
 <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
 <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
-    <span class="n">results</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">simulate_io_task</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)))</span>
+    <span class="n">confirmations</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">confirm_order</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1041</span><span class="p">,</span> <span class="mi">1051</span><span class="p">)))</span>
 <span class="n">t</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  ThreadPool: </span><span class="si">{</span><span class="n">t</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s для 10 задач по 0.3s (одночасно!)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  ThreadPool: </span><span class="si">{</span><span class="n">t</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s для 10 замовлень по 0.3s (одночасно!)"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Очікували б послідовно: </span><span class="si">{</span><span class="mi">10</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.3</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
@@ -10082,9 +10074,9 @@ CPU cores: 16
     <span class="nb">print</span><span class="p">(</span><span class="s2">"  [T=1] Пул готовий"</span><span class="p">)</span>
 
     <span class="c1"># submit() не блокує: Future повертається негайно</span>
-    <span class="n">f1</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">simulate_io_task</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="n">f2</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">simulate_io_task</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [T=2] Дві задачі в черзі. Future статус: done=</span><span class="si">{</span><span class="n">f1</span><span class="o">.</span><span class="n">done</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">f1</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">confirm_order</span><span class="p">,</span> <span class="mi">1041</span><span class="p">)</span>
+    <span class="n">f2</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">confirm_order</span><span class="p">,</span> <span class="mi">1042</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [T=2] Два замовлення в черзі. Future статус: done=</span><span class="si">{</span><span class="n">f1</span><span class="o">.</span><span class="n">done</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="c1"># as_completed віддає Future в порядку завершення (а не submit!)</span>
     <span class="k">for</span> <span class="n">completed</span> <span class="ow">in</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">as_completed</span><span class="p">([</span><span class="n">f1</span><span class="p">,</span> <span class="n">f2</span><span class="p">]):</span>
@@ -10110,21 +10102,21 @@ CPU cores: 16
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  ThreadPool: 0.60s для 10 задач по 0.3s (одночасно!)
+<pre>  ThreadPool: 0.60s для 10 замовлень по 0.3s (одночасно!)
   Очікували б послідовно: 3.0s
 
 Життєвий цикл:
   [T=0] Входимо в 'with' -&gt; створюємо пул
   [T=1] Пул готовий
-  [T=2] Дві задачі в черзі. Future статус: done=False
+  [T=2] Два замовлення в черзі. Future статус: done=False
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  [T=?] Завершено: result_1
-  [T=?] Завершено: result_2
+<pre>  [T=?] Завершено: №1041: підтверджено
+  [T=?] Завершено: №1042: підтверджено
   [T=end] вийшли з 'with' -&gt; shutdown(wait=True) -&gt; пул знищено
 </pre>
 </div>
@@ -10137,7 +10129,7 @@ CPU cores: 16
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="future">Об'єкти <code>Future</code>: ресторанний пейджер<a class="anchor-link headerlink" href="#future">¶</a></h3>
+<h3 id="future">Об'єкти <code>Future</code>: пейджер, як у кафе<a class="anchor-link headerlink" href="#future">¶</a></h3>
 <p>Коли ти передаєш задачу виконавцю через <code>submit()</code>, то отримуєш <code>Future</code>.</p>
 <p><strong><code>Future</code></strong> — замісник обчислення, яке ще не завершилося.</p>
 <pre><code>Стани Future:
@@ -10155,12 +10147,13 @@ CPU cores: 16
 </pre></div>
 <p><code>ZeroDivisionError</code> <strong>мовчки ховається</strong> всередині <code>Future</code>. Якщо ти ніколи не викличеш <code>future.result()</code>, помилка зникне назавжди.</p>
 <h3 id="result"><code>.result()</code> — блокуючий виклик!<a class="anchor-link headerlink" href="#result">¶</a></h3>
+<p>Нижче — ціни п'яти поїздок, які рахуються в пулі. У поїздці 3 немає адреси, і функція кидає виняток.</p>
 <div class="highlight"><pre><span></span><span class="c1"># Неправильно: негайний .result() убиває сенс конкурентності</span>
-<span class="n">future</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">heavy_task</span><span class="p">)</span>
+<span class="n">future</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">quote_trip</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>  <span class="c1"># блокує головний потік — нічим не краще за послідовний код</span>
 
 <span class="c1"># Правильно: спершу збери всі Future, потім обробляй</span>
-<span class="n">futures</span> <span class="o">=</span> <span class="p">[</span><span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)]</span>
+<span class="n">futures</span> <span class="o">=</span> <span class="p">[</span><span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">quote_trip</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)]</span>
 <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">as_completed</span><span class="p">(</span><span class="n">futures</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">result</span><span class="p">())</span>  <span class="c1"># обробляємо в міру готовності</span>
 </pre></div>
@@ -10179,30 +10172,31 @@ CPU cores: 16
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">concurrent.futures</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">risky_task</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Задача </span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2"> зламана!"</span><span class="p">)</span>
-    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">x</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">10</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">quote_trip</span><span class="p">(</span><span class="n">trip_id</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Ціна поїздки: 40 грн подачі + 10 грн за кожну хвилину очікування сервісу карт."""</span>
+    <span class="k">if</span> <span class="n">trip_id</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Поїздка </span><span class="si">{</span><span class="n">trip_id</span><span class="si">}</span><span class="s2">: немає адреси доставки!"</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">trip_id</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mi">40</span> <span class="o">+</span> <span class="n">trip_id</span> <span class="o">*</span> <span class="mi">10</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
     <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
-        <span class="n">futures</span> <span class="o">=</span> <span class="p">{</span><span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">risky_task</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)}</span>
+        <span class="n">futures</span> <span class="o">=</span> <span class="p">{</span><span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">quote_trip</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)}</span>
 
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Статуси одразу після submit:"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">f</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">futures</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  task_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: done=</span><span class="si">{</span><span class="n">f</span><span class="o">.</span><span class="n">done</span><span class="p">()</span><span class="si">}</span><span class="s2">, running=</span><span class="si">{</span><span class="n">f</span><span class="o">.</span><span class="n">running</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  поїздка </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: done=</span><span class="si">{</span><span class="n">f</span><span class="o">.</span><span class="n">done</span><span class="p">()</span><span class="si">}</span><span class="s2">, running=</span><span class="si">{</span><span class="n">f</span><span class="o">.</span><span class="n">running</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="nb">print</span><span class="p">()</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Результати в порядку завершення (as_completed):"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Ціни в порядку завершення (as_completed):"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">completed</span> <span class="ow">in</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">as_completed</span><span class="p">(</span><span class="n">futures</span><span class="p">):</span>
-            <span class="n">task_id</span> <span class="o">=</span> <span class="n">futures</span><span class="p">[</span><span class="n">completed</span><span class="p">]</span>
+            <span class="n">trip_id</span> <span class="o">=</span> <span class="n">futures</span><span class="p">[</span><span class="n">completed</span><span class="p">]</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">result</span> <span class="o">=</span> <span class="n">completed</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  task_</span><span class="si">{</span><span class="n">task_id</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">price</span> <span class="o">=</span> <span class="n">completed</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  поїздка </span><span class="si">{</span><span class="n">trip_id</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">price</span><span class="si">}</span><span class="s2"> грн"</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                 <span class="c1"># виняток «заморозився» у Future під час виконання</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  task_</span><span class="si">{</span><span class="n">task_id</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  поїздка </span><span class="si">{</span><span class="n">trip_id</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="nb">print</span><span class="p">()</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Правило: ЗАВЖДИ обгортай future.result() у try/except"</span><span class="p">)</span>
@@ -10219,30 +10213,30 @@ CPU cores: 16
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Статуси одразу після submit:
-  task_0: done=True, running=False
-  task_1: done=False, running=True
-  task_2: done=False, running=True
-  task_3: done=True, running=False
-  task_4: done=False, running=True
+  поїздка 0: done=True, running=False
+  поїздка 1: done=False, running=True
+  поїздка 2: done=False, running=True
+  поїздка 3: done=True, running=False
+  поїздка 4: done=False, running=True
 
-Результати в порядку завершення (as_completed):
-  task_3: ValueError: Задача 3 зламана!
-  task_0: 0
-  task_1: 10
+Ціни в порядку завершення (as_completed):
+  поїздка 3: ValueError: Поїздка 3: немає адреси доставки!
+  поїздка 0: 40 грн
+  поїздка 1: 50 грн
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  task_2: 20
+<pre>  поїздка 2: 60 грн
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  task_4: 40
+<pre>  поїздка 4: 80 грн
 
 Правило: ЗАВЖДИ обгортай future.result() у try/except
 </pre>
@@ -10270,11 +10264,12 @@ CPU cores: 16
 <span class="c1"># - спільну пам'ять і об'єкти Manager</span>
 </pre></div>
 <h3 id="cancel"><code>cancel()</code> і його межі<a class="anchor-link headerlink" href="#cancel">¶</a></h3>
-<div class="highlight"><pre><span></span><span class="n">future</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">download_huge_file</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><span class="n">future</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">export_month_report</span><span class="p">)</span>
 
-<span class="c1"># якщо задача вже виконується — cancel() НЕ зупинить завантаження!</span>
+<span class="c1"># якщо задача вже виконується — cancel() НЕ зупинить вивантаження!</span>
 <span class="n">success</span> <span class="o">=</span> <span class="n">future</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>  <span class="c1"># True лише тоді, коли задача ще в черзі</span>
 </pre></div>
+<p>Нижче єдиний працівник зайнятий довгим вивантаженням звіту в бухгалтерію, а в черзі чекає SMS клієнту.</p>
 <p><strong>Правило:</strong> <code>cancel()</code> працює лише для задач, що ще чекають у черзі. Ту, що вже виконується, зупинити не можна. Для тайм-ауту став <code>timeout=</code> всередині самої функції (<code>requests.get(url, timeout=5)</code>).</p>
 </div>
 </div>
@@ -10291,34 +10286,34 @@ CPU cores: 16
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">concurrent.futures</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">quick_task</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">send_sms</span><span class="p">(</span><span class="n">order_id</span><span class="p">):</span>
     <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"SMS для №</span><span class="si">{</span><span class="n">order_id</span><span class="si">}</span><span class="s2"> надіслано"</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">slow_task</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
-    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># імітація зависання</span>
-    <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">export_month_report</span><span class="p">(</span><span class="n">month</span><span class="p">):</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># бухгалтерія відповідає дуже довго — імітація зависання</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"звіт за </span><span class="si">{</span><span class="n">month</span><span class="si">}</span><span class="s2"> вивантажено"</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
     <span class="c1"># cancel() для задач у черзі</span>
     <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
         <span class="c1"># перша задача займає єдиного працівника</span>
-        <span class="n">f1</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">slow_task</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">f1</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">export_month_report</span><span class="p">,</span> <span class="s2">"листопад"</span><span class="p">)</span>
         <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>  <span class="c1"># чекаємо, поки f1 почне виконуватися</span>
 
         <span class="c1"># друга задача в черзі (працівник зайнятий)</span>
-        <span class="n">f2</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">quick_task</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">f2</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">send_sms</span><span class="p">,</span> <span class="mi">1042</span><span class="p">)</span>
 
         <span class="c1"># спробуємо скасувати</span>
         <span class="n">cancelled</span> <span class="o">=</span> <span class="n">f2</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"f2 cancelled: </span><span class="si">{</span><span class="n">cancelled</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"f1 cancelled (уже виконується): </span><span class="si">{</span><span class="n">f1</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SMS (f2) скасовано: </span><span class="si">{</span><span class="n">cancelled</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"звіт (f1) скасовано (уже виконується): </span><span class="si">{</span><span class="n">f1</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="c1"># f1 однаково виконається (скасовувати запізно)</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">result</span> <span class="o">=</span> <span class="n">f1</span><span class="o">.</span><span class="n">result</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
         <span class="k">except</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">TimeoutError</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"f1: тайм-аут, а задача ще виконується..."</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"звіт: тайм-аут, а вивантаження ще йде..."</span><span class="p">)</span>
 
     <span class="nb">print</span><span class="p">()</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"Висновок: cancel() — лише для задач у черзі, не для тих, що вже виконуються"</span><span class="p">)</span>
@@ -10334,15 +10329,15 @@ CPU cores: 16
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>f2 cancelled: True
-f1 cancelled (уже виконується): False
+<pre>SMS (f2) скасовано: True
+звіт (f1) скасовано (уже виконується): False
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>f1: тайм-аут, а задача ще виконується...
+<pre>звіт: тайм-аут, а вивантаження ще йде...
 </pre>
 </div>
 </div>
@@ -10396,6 +10391,7 @@ f1 cancelled (уже виконується): False
 
 <span class="c1"># сокет, lambda, генератор, відкритий файл — у процес НЕ передати</span>
 </pre></div>
+<p>Анна перевіряє, що з даних каси можна віддати процесу, а що — ні:</p>
 </div>
 </div>
 </div>
@@ -10419,11 +10415,11 @@ f1 cancelled (уже виконується): False
         <span class="k">return</span> <span class="kc">False</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Що можна передати в Process:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  int 42:            </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  str 'hello':       </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">(</span><span class="s1">'hello'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  list [1,2,3]:      </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  dict </span><span class="se">{{</span><span class="s2">key: val</span><span class="se">}}</span><span class="s2">:  </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">({</span><span class="s1">'key'</span><span class="p">:</span><span class="w"> </span><span class="s1">'value'</span><span class="p">})</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  tuple (1,2,3):     </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  int 540 (сума чека):         </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">(</span><span class="mi">540</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  str 'борщ':                  </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">(</span><span class="s1">'борщ'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  list [55, 70, 90] (ціни):    </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">([</span><span class="mi">55</span><span class="p">,</span><span class="w"> </span><span class="mi">70</span><span class="p">,</span><span class="w"> </span><span class="mi">90</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  dict </span><span class="se">{{</span><span class="s2">dish: price</span><span class="se">}}</span><span class="s2">:          </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">({</span><span class="s1">'кава'</span><span class="p">:</span><span class="w"> </span><span class="mi">55</span><span class="p">,</span><span class="w"> </span><span class="s1">'сирник'</span><span class="p">:</span><span class="w"> </span><span class="mi">70</span><span class="p">})</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  tuple ('Поділ', 3.2) (км):   </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">((</span><span class="s1">'Поділ'</span><span class="p">,</span><span class="w"> </span><span class="mf">3.2</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Що НЕ можна передати в Process:"</span><span class="p">)</span>
@@ -10432,11 +10428,11 @@ f1 cancelled (уже виконується): False
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  socket object:     </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">s</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 
-<span class="n">lam</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  lambda function:   </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">(</span><span class="n">lam</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">add_service_fee</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">bill</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">bill</span> <span class="o">*</span> <span class="mf">1.1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  lambda function:   </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">(</span><span class="n">add_service_fee</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="n">gen</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  generator:         </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">(</span><span class="n">gen</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">prices_stream</span> <span class="o">=</span> <span class="p">(</span><span class="n">price</span> <span class="k">for</span> <span class="n">price</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">55</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">90</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  generator:         </span><span class="si">{</span><span class="n">can_pickle</span><span class="p">(</span><span class="n">prices_stream</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Аналогія: чи можна «надіслати» ключ від кімнати другові в інше місто?"</span><span class="p">)</span>
@@ -10454,11 +10450,11 @@ f1 cancelled (уже виконується): False
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Що можна передати в Process:
-  int 42:            True
-  str 'hello':       True
-  list [1,2,3]:      True
-  dict {key: val}:  True
-  tuple (1,2,3):     True
+  int 540 (сума чека):         True
+  str 'борщ':                  True
+  list [55, 70, 90] (ціни):    True
+  dict {dish: price}:          True
+  tuple ('Поділ', 3.2) (км):   True
 
 Що НЕ можна передати в Process:
   socket object:     False
@@ -10505,6 +10501,7 @@ f1 cancelled (уже виконується): False
 Процесор більше перемикається, ніж рахує.
 </code></pre>
 <p><strong>Правило для задач, що рахують: <code>max_workers &lt;= os.cpu_count()</code></strong></p>
+<p>Перевіримо на цінах маршрутів на завтра: <code>price_routes</code> рахує одну пачку маршрутів, пачок удвічі більше, ніж ядер.</p>
 </div>
 </div>
 </div>
@@ -10517,7 +10514,7 @@ f1 cancelled (уже виконується): False
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[13]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># intense_math імпортовано з _note_workers.py</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># price_routes імпортовано з _note_workers.py</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">concurrent.futures</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
@@ -10532,7 +10529,7 @@ f1 cancelled (уже виконується): False
     <span class="k">for</span> <span class="n">n_workers</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">cpu_count</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">cpu_count</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span> <span class="n">WIN_MAX</span><span class="p">)]:</span>
         <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
         <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">n_workers</span><span class="p">)</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
-            <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">intense_math</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="n">cpu_count</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)))</span>
+            <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">price_routes</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="n">cpu_count</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)))</span>
         <span class="n">timings</span><span class="p">[</span><span class="n">n_workers</span><span class="p">]</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
 
     <span class="n">fastest</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">timings</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">timings</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
@@ -10563,9 +10560,9 @@ f1 cancelled (уже виконується): False
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>    1 workers -&gt; 1.420s  
-   16 workers -&gt; 0.275s  &lt;-- найшвидше
-   61 workers -&gt; 0.474s  
+<pre>    1 workers -&gt; 1.412s  
+   16 workers -&gt; 0.302s  &lt;-- найшвидше
+   61 workers -&gt; 0.483s  
 
 Оптимум для задач, що рахують: max_workers=16
 Більше, ніж cpu_count -&gt; перемикання контексту з'їдає виграш
@@ -10583,6 +10580,7 @@ f1 cancelled (уже виконується): False
 <hr/>
 <h2 id="_20">Робочі шаблони<a class="anchor-link headerlink" href="#_20">¶</a></h2>
 <h3 id="1_1">Шаблон 1. Скрапінг вебсторінок — пул потоків<a class="anchor-link headerlink" href="#1_1">¶</a></h3>
+<p>Диспетчерська щоранку забирає меню 20 ресторанів-партнерів з їхніх сайтів; деякі сайти іноді не відповідають.</p>
 <p><strong>Коли:</strong> HTTP-запити, запити до бази, читання файлів.
 <strong>Правило:</strong> у мережевих запитах завжди став <code>timeout=</code>.</p>
 </div>
@@ -10603,43 +10601,43 @@ f1 cancelled (уже виконується): False
 
 <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># однакові «збої» при кожному запуску</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">fetch_url</span><span class="p">(</span><span class="n">url_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-    <span class="c1"># імітація HTTP-запиту, який іноді падає</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_menu</span><span class="p">(</span><span class="n">restaurant_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="c1"># імітація HTTP-запиту до сайту ресторану, який іноді падає</span>
     <span class="n">latency</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
     <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">latency</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ConnectionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"тайм-аут для URL </span><span class="si">{</span><span class="n">url_id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">"url_id"</span><span class="p">:</span> <span class="n">url_id</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"latency_ms"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">latency</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">)}</span>
+        <span class="k">raise</span> <span class="ne">ConnectionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"тайм-аут сайту ресторану </span><span class="si">{</span><span class="n">restaurant_id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"restaurant_id"</span><span class="p">:</span> <span class="n">restaurant_id</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"latency_ms"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">latency</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">)}</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">scrape_urls</span><span class="p">(</span><span class="n">url_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">max_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
-    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">scrape_menus</span><span class="p">(</span><span class="n">restaurant_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">max_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+    <span class="n">menus</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>
 
     <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
-        <span class="n">future_to_url</span> <span class="o">=</span> <span class="p">{</span><span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">fetch_url</span><span class="p">,</span> <span class="n">uid</span><span class="p">):</span> <span class="n">uid</span> <span class="k">for</span> <span class="n">uid</span> <span class="ow">in</span> <span class="n">url_ids</span><span class="p">}</span>
+        <span class="n">future_to_id</span> <span class="o">=</span> <span class="p">{</span><span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">fetch_menu</span><span class="p">,</span> <span class="n">rid</span><span class="p">):</span> <span class="n">rid</span> <span class="k">for</span> <span class="n">rid</span> <span class="ow">in</span> <span class="n">restaurant_ids</span><span class="p">}</span>
 
-        <span class="k">for</span> <span class="n">future</span> <span class="ow">in</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">as_completed</span><span class="p">(</span><span class="n">future_to_url</span><span class="p">):</span>
-            <span class="n">url_id</span> <span class="o">=</span> <span class="n">future_to_url</span><span class="p">[</span><span class="n">future</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">future</span> <span class="ow">in</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">as_completed</span><span class="p">(</span><span class="n">future_to_id</span><span class="p">):</span>
+            <span class="n">restaurant_id</span> <span class="o">=</span> <span class="n">future_to_id</span><span class="p">[</span><span class="n">future</span><span class="p">]</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">result</span> <span class="o">=</span> <span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># завжди з тайм-аутом!</span>
-                <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+                <span class="n">menu</span> <span class="o">=</span> <span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># завжди з тайм-аутом!</span>
+                <span class="n">menus</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">menu</span><span class="p">)</span>
             <span class="k">except</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">TimeoutError</span><span class="p">:</span>
-                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"url_id"</span><span class="p">:</span> <span class="n">url_id</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="s2">"timeout"</span><span class="p">})</span>
+                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"restaurant_id"</span><span class="p">:</span> <span class="n">restaurant_id</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="s2">"timeout"</span><span class="p">})</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"url_id"</span><span class="p">:</span> <span class="n">url_id</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)})</span>
+                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"restaurant_id"</span><span class="p">:</span> <span class="n">restaurant_id</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)})</span>
 
-    <span class="k">return</span> <span class="n">results</span><span class="p">,</span> <span class="n">errors</span>
+    <span class="k">return</span> <span class="n">menus</span><span class="p">,</span> <span class="n">errors</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="n">url_ids</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">))</span>
+    <span class="n">restaurant_ids</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">))</span>
     <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
-    <span class="n">results</span><span class="p">,</span> <span class="n">errors</span> <span class="o">=</span> <span class="n">scrape_urls</span><span class="p">(</span><span class="n">url_ids</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+    <span class="n">menus</span><span class="p">,</span> <span class="n">errors</span> <span class="o">=</span> <span class="n">scrape_menus</span><span class="p">(</span><span class="n">restaurant_ids</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
     <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
 
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Успішно: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="si">}</span><span class="s2">/20 URL за </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Меню зібрано: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">menus</span><span class="p">)</span><span class="si">}</span><span class="s2">/20 ресторанів за </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Помилки: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">results</span><span class="p">:</span>
-        <span class="n">avg</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s1">'latency_ms'</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">menus</span><span class="p">:</span>
+        <span class="n">avg</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s1">'latency_ms'</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">menus</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">menus</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Середня затримка: </span><span class="si">{</span><span class="n">avg</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">ms"</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -10653,7 +10651,7 @@ f1 cancelled (уже виконується): False
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Успішно: 19/20 URL за 0.81s
+<pre>Меню зібрано: 19/20 ресторанів за 0.81s
 Помилки: 1
 Середня затримка: 261ms
 </pre>
@@ -10670,6 +10668,7 @@ f1 cancelled (уже виконується): False
 <h3 id="2">Шаблон 2. Обробка зображень — пул процесів<a class="anchor-link headerlink" href="#2">¶</a></h3>
 <p><strong>Коли:</strong> зміна розміру зображень, ML-інференс, стиснення даних.
 <strong>Правило:</strong> через IPC передавай лише прості типи (рядок, число, кортеж).</p>
+<p>Для нового сайту Анна зменшує фото страв: кожна задача — номер фото й розмір у пікселях.</p>
 </div>
 </div>
 </div>
@@ -10682,24 +10681,24 @@ f1 cancelled (уже виконується): False
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[15]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># process_image_chunk імпортовано з _note_workers.py</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># resize_dish_photo імпортовано з _note_workers.py</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">concurrent.futures</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
     <span class="n">n_workers</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span>
-    <span class="n">chunks</span> <span class="o">=</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_workers</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)]</span>
+    <span class="n">photos</span> <span class="o">=</span> <span class="p">[(</span><span class="n">photo_id</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">)</span> <span class="k">for</span> <span class="n">photo_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_workers</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)]</span>
 
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Обробляємо </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span><span class="si">}</span><span class="s1"> шматків на </span><span class="si">{</span><span class="n">n_workers</span><span class="si">}</span><span class="s1"> ядрах...'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Зменшуємо </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">photos</span><span class="p">)</span><span class="si">}</span><span class="s1"> фото страв на </span><span class="si">{</span><span class="n">n_workers</span><span class="si">}</span><span class="s1"> ядрах...'</span><span class="p">)</span>
 
     <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
     <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">n_workers</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
-        <span class="n">results</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">process_image_chunk</span><span class="p">,</span> <span class="n">chunks</span><span class="p">))</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">resize_dish_photo</span><span class="p">,</span> <span class="n">photos</span><span class="p">))</span>
     <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
 
     <span class="n">unique_workers</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s1">'worker_pid'</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">))</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Оброблено: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="si">}</span><span class="s1"> шматків за </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">s'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Оброблено: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="si">}</span><span class="s1"> фото за </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">s'</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Різних PID працівників: </span><span class="si">{</span><span class="n">unique_workers</span><span class="si">}</span><span class="s1"> (ядер: </span><span class="si">{</span><span class="n">n_workers</span><span class="si">}</span><span class="s1">)'</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -10713,15 +10712,15 @@ f1 cancelled (уже виконується): False
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Обробляємо 32 шматків на 16 ядрах...
+<pre>Зменшуємо 32 фото страв на 16 ядрах...
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Оброблено: 32 шматків за 0.064s
-Різних PID працівників: 12 (ядер: 16)
+<pre>Оброблено: 32 фото за 0.047s
+Різних PID працівників: 15 (ядер: 16)
 </pre>
 </div>
 </div>
@@ -10737,13 +10736,13 @@ f1 cancelled (уже виконується): False
 <h2 id="_21">Приклади<a class="anchor-link headerlink" href="#_21">¶</a></h2>
 <h3 id="multiprocessingvalue">Приклад: спільний лічильник через <code>multiprocessing.Value</code><a class="anchor-link headerlink" href="#multiprocessingvalue">¶</a></h3>
 <p>Звичайна змінна в процесах не спільна (розбір 1). Але Анні потрібен один лічильник оброблених за ніч замовлень на всі процеси. Якщо п'ять процесів мають рахувати в одне число, його кладуть у <strong>спільну пам'ять</strong>: <code>multiprocessing.Value('i', 0)</code> — ціле число, яке бачать усі процеси.</p>
-<p>🤔 <strong>Як думаєш:</strong> п'ять процесів, кожен 100 000 разів робить <code>shared.value += 1</code> без замка. Що отримаємо?</p>
+<p>🤔 <strong>Як думаєш:</strong> п'ять процесів, кожен 100 000 разів робить <code>orders_done.value += 1</code> без замка. Що отримаємо?</p>
 <ul>
 <li><strong>А)</strong> рівно 500 000 — у кожного процесу свій GIL, вони одне одному не заважають</li>
 <li><strong>Б)</strong> менше за 500 000 — частина збільшень загубиться</li>
 <li><strong>В)</strong> 100 000 — кожен процес бачить лише свою копію</li>
 </ul>
-<p>Функції <code>add_unsafe</code> і <code>add_safe</code> лежать у <code>_note_workers.py</code>, бо їх виконують процеси: перша збільшує число без замка, друга — під замком <code>shared.get_lock()</code>.</p>
+<p>Функції <code>count_orders_unsafe</code> і <code>count_orders_safe</code> лежать у <code>_note_workers.py</code>, бо їх виконують процеси: перша збільшує число без замка, друга — під замком <code>shared.get_lock()</code>.</p>
 </div>
 </div>
 </div>
@@ -10759,14 +10758,14 @@ f1 cancelled (уже виконується): False
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="k">for</span> <span class="n">work</span> <span class="ow">in</span> <span class="p">(</span><span class="n">add_unsafe</span><span class="p">,</span> <span class="n">add_safe</span><span class="p">):</span>
-        <span class="n">shared</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Value</span><span class="p">(</span><span class="s1">'i'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>                      <span class="c1"># ціле число в спільній пам'яті</span>
-        <span class="n">processes</span> <span class="o">=</span> <span class="p">[</span><span class="n">mp</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">work</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">shared</span><span class="p">,</span> <span class="mi">100_000</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">work</span> <span class="ow">in</span> <span class="p">(</span><span class="n">count_orders_unsafe</span><span class="p">,</span> <span class="n">count_orders_safe</span><span class="p">):</span>
+        <span class="n">orders_done</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Value</span><span class="p">(</span><span class="s1">'i'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>                 <span class="c1"># ціле число в спільній пам'яті</span>
+        <span class="n">processes</span> <span class="o">=</span> <span class="p">[</span><span class="n">mp</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">work</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">orders_done</span><span class="p">,</span> <span class="mi">100_000</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span>
         <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">processes</span><span class="p">:</span>
             <span class="n">p</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">processes</span><span class="p">:</span>
             <span class="n">p</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">work</span><span class="o">.</span><span class="vm">__name__</span><span class="si">:</span><span class="s2">10</span><span class="si">}</span><span class="s2">: очікували 500000, отримали </span><span class="si">{</span><span class="n">shared</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">work</span><span class="o">.</span><span class="vm">__name__</span><span class="si">:</span><span class="s2">19</span><span class="si">}</span><span class="s2">: очікували 500000, отримали </span><span class="si">{</span><span class="n">orders_done</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10779,14 +10778,14 @@ f1 cancelled (уже виконується): False
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>add_unsafe: очікували 500000, отримали 187721
+<pre>count_orders_unsafe: очікували 500000, отримали 184962
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>add_safe  : очікували 500000, отримали 500000
+<pre>count_orders_safe  : очікували 500000, отримали 500000
 </pre>
 </div>
 </div>
@@ -10800,7 +10799,7 @@ f1 cancelled (уже виконується): False
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Перевір себе</summary>
-<p><strong>Б.</strong> У запуску вище без замка вийшло 187 721 замість 500 000 — загубилося майже дві третини збільшень. <code>shared.value += 1</code> — це «прочитати, додати, записати», і процеси на різних ядрах справді одночасно читають те саме старе значення, тож збільшення губляться. Тут уже не допоможе й GIL, бо в кожного процесу він свій. У кожного <code>Value</code> є власний замок <code>shared.get_lock()</code>, і з ним результат точний. (Ще один спосіб ділити дані — <code>multiprocessing.Manager().list()</code>: окремий процес-менеджер тримає список, а решта звертаються до нього через IPC.)</p>
+<p><strong>Б.</strong> У запуску вище без замка вийшло 184 962 замовлення замість 500 000 — загубилося майже дві третини збільшень. <code>orders_done.value += 1</code> — це «прочитати, додати, записати», і процеси на різних ядрах справді одночасно читають те саме старе значення, тож збільшення губляться. Тут уже не допоможе й GIL, бо в кожного процесу він свій. У кожного <code>Value</code> є власний замок <code>orders_done.get_lock()</code>, і з ним результат точний. (Ще один спосіб ділити дані — <code>multiprocessing.Manager().list()</code>: окремий процес-менеджер тримає список, а решта звертаються до нього через IPC.)</p>
 </details>
 </div>
 </div>
@@ -10816,7 +10815,7 @@ f1 cancelled (уже виконується): False
 <ul>
 <li><strong>A.</strong> Завантажити 20 зображень (по 0,2 с очікування мережі) — задача чекає → пул потоків.</li>
 <li><strong>B.</strong> Перевести 20 зображень у відтінки сірого (<code>convert_grayscale</code> рахує) — задача рахує → пул процесів, функція з <code>_note_workers.py</code>.</li>
-<li><strong>C.</strong> Прочитати 100 крихітних конфігів (по 0,005 с) — сумарно пів секунди; пул тут нічого не дасть, вистачить звичайного циклу.</li>
+<li><strong>C.</strong> Прочитати 100 крихітних файлів налаштувань кур'єрів (по 0,005 с) — сумарно пів секунди; пул тут нічого не дасть, вистачить звичайного циклу.</li>
 </ul>
 </div>
 </div>
@@ -10834,30 +10833,30 @@ f1 cancelled (уже виконується): False
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">concurrent.futures</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">download_image</span><span class="p">(</span><span class="n">url_id</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">download_dish_photo</span><span class="p">(</span><span class="n">photo_id</span><span class="p">):</span>
     <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.2</span><span class="p">)</span>                      <span class="c1"># чекаємо мережу</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s1">'image_</span><span class="si">{</span><span class="n">url_id</span><span class="si">}</span><span class="s1">.jpg'</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s1">'dish_</span><span class="si">{</span><span class="n">photo_id</span><span class="si">}</span><span class="s1">.jpg'</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">read_config</span><span class="p">(</span><span class="n">file_id</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_courier_config</span><span class="p">(</span><span class="n">courier_id</span><span class="p">):</span>
     <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.005</span><span class="p">)</span>                    <span class="c1"># крихітне читання з диска</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s1">'id'</span><span class="p">:</span> <span class="n">file_id</span><span class="p">}</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s1">'courier_id'</span><span class="p">:</span> <span class="n">courier_id</span><span class="p">}</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
     <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
     <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
-        <span class="n">results_a</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">download_image</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">)))</span>
+        <span class="n">photos</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">download_dish_photo</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">)))</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Задача A (чекає):   пул потоків   -&gt; </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">s  (послідовно було б 4.00s)'</span><span class="p">)</span>
 
     <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
-    <span class="n">results_b_seq</span> <span class="o">=</span> <span class="p">[</span><span class="n">convert_grayscale</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">)]</span>
+    <span class="n">gray_seq</span> <span class="o">=</span> <span class="p">[</span><span class="n">convert_grayscale</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">)]</span>
     <span class="n">seq_b</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
     <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
     <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">())</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
-        <span class="n">results_b</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">convert_grayscale</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">)))</span>
+        <span class="n">gray</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">convert_grayscale</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">)))</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Задача B (рахує):   пул процесів  -&gt; </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">s  (послідовно </span><span class="si">{</span><span class="n">seq_b</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">s)'</span><span class="p">)</span>
 
     <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
-    <span class="n">results_c</span> <span class="o">=</span> <span class="p">[</span><span class="n">read_config</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">)]</span>
+    <span class="n">configs</span> <span class="o">=</span> <span class="p">[</span><span class="n">read_courier_config</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">)]</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Задача C (дрібна):  звичайний цикл -&gt; </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">s'</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -10878,7 +10877,7 @@ f1 cancelled (уже виконується): False
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Задача B (рахує):   пул процесів  -&gt; 0.26s  (послідовно 1.13s)
+<pre>Задача B (рахує):   пул процесів  -&gt; 0.28s  (послідовно 1.04s)
 </pre>
 </div>
 </div>
@@ -10910,9 +10909,9 @@ f1 cancelled (уже виконується): False
 <h2 id="_23">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_23">¶</a></h2>
 <p>Максим перевіряє, чи Анна тепер відрізняє процес від потоку:</p>
 <ol>
-<li>Чому <code>shared_data</code> після потоку змінився, а після процесу лишився порожнім?</li>
-<li>Чому два потоки не пришвидшили <code>heavy_math</code>, а два процеси — пришвидшили?</li>
-<li>Чому пул процесів програв пулу потоків на <code>sum</code> маленьких списків?</li>
+<li>Чому <code>night_orders</code> після потоку змінився, а після процесу лишився порожнім?</li>
+<li>Чому два потоки не пришвидшили <code>night_recount</code>, а два процеси — пришвидшили?</li>
+<li>Чому пул процесів програв пулу потоків на <code>sum_bills</code> для 200 змін?</li>
 <li>Чому <code>max_workers</code> значно більший за <code>os.cpu_count()</code> сповільнює задачу, що рахує?</li>
 <li>Чому <code>multiprocessing.Value</code> без <code>get_lock()</code> губить збільшення, хоча в кожного процесу свій GIL?</li>
 </ol>

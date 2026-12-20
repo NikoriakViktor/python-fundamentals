@@ -8566,7 +8566,7 @@
 <hr/>
 <h2 id="3-case">3. Пастки: голе ім'я в <code>case</code><a class="anchor-link headerlink" href="#3-case">¶</a></h2>
 <p>У <code>case</code> <strong>літерал</strong> (<code>"субота"</code>, <code>404</code>) порівнюється зі значенням. А <strong>голе ім'я</strong> (<code>case other:</code>, <code>case FREE:</code>) — ні: воно <strong>захоплює</strong> будь-яке значення і записує його в цю змінну. Така гілка спрацьовує завжди.</p>
-<p>Якщо після неї є інші гілки, Python навіть не запустить код:</p>
+<p>Анна якось написала розбір команд планшета з такою гілкою першою — щоб «спіймати все незрозуміле». Якщо після неї є інші гілки, Python навіть не запустить код:</p>
 </div>
 </div>
 </div>
@@ -8580,11 +8580,11 @@
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">code_text</span> <span class="o">=</span> <span class="s2">"""</span>
-<span class="s2">match status:</span>
+<span class="s2">match command:</span>
 <span class="s2">    case other:</span>
-<span class="s2">        print(other)</span>
-<span class="s2">    case 200:</span>
-<span class="s2">        print("OK")</span>
+<span class="s2">        print("не розумію:", other)</span>
+<span class="s2">    case "рахунок":</span>
+<span class="s2">        print("показуємо рахунок")</span>
 <span class="s2">"""</span>
 
 <span class="k">try</span><span class="p">:</span>
@@ -8942,7 +8942,7 @@ FREE тепер: 60 грн
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="53">5.3. Об'єкти класів<a class="anchor-link headerlink" href="#53">¶</a></h3>
-<p>Зразок <code>Point(x=0, y=y)</code> перевіряє, що об'єкт — <code>Point</code> і його <code>x</code> дорівнює <code>0</code>, а <code>y</code> захоплює. <code>@dataclass</code> створює простий клас з полями; класи розбиратимемо в розділі <a href="https://nikoriak.dev/python-fundamentals/05_oop/01_classes/">Класи</a>.</p>
+<p>Замовлення в касі можна описати й класом з полями: номер столика (<code>0</code> — замовлення з собою) і сума. Зразок <code>Order(table=0, total=total)</code> перевіряє, що об'єкт — <code>Order</code> і його <code>table</code> дорівнює <code>0</code>, а <code>total</code> захоплює. <code>@dataclass</code> створює простий клас з полями; класи розбиратимемо в розділі <a href="https://nikoriak.dev/python-fundamentals/05_oop/01_classes/">Класи</a>.</p>
 </div>
 </div>
 </div>
@@ -8959,19 +8959,19 @@ FREE тепер: 60 грн
 
 
 <span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Point</span><span class="p">:</span>
-    <span class="n">x</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="n">y</span><span class="p">:</span> <span class="nb">int</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Order</span><span class="p">:</span>
+    <span class="n">table</span><span class="p">:</span> <span class="nb">int</span>      <span class="c1"># 0 — замовлення з собою</span>
+    <span class="n">total</span><span class="p">:</span> <span class="nb">int</span>      <span class="c1"># сума, грн</span>
 
 
-<span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="p">[</span><span class="n">Point</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">Point</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">Point</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">7</span><span class="p">)]:</span>
-    <span class="k">match</span> <span class="n">point</span><span class="p">:</span>
-        <span class="k">case</span> <span class="n">Point</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="s2">"→ кафе (початок координат)"</span><span class="p">)</span>
-        <span class="k">case</span> <span class="n">Point</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">):</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"→ на головній вулиці, </span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2"> км від кафе"</span><span class="p">)</span>
-        <span class="k">case</span> <span class="n">Point</span><span class="p">():</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="s2">"→ десь у місті"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">order</span> <span class="ow">in</span> <span class="p">[</span><span class="n">Order</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">125</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">540</span><span class="p">)]:</span>
+    <span class="k">match</span> <span class="n">order</span><span class="p">:</span>
+        <span class="k">case</span> <span class="n">Order</span><span class="p">(</span><span class="n">table</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">total</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="s2">"→ порожнє замовлення з собою"</span><span class="p">)</span>
+        <span class="k">case</span> <span class="n">Order</span><span class="p">(</span><span class="n">table</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">total</span><span class="o">=</span><span class="n">total</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"→ з собою, до сплати </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2"> грн"</span><span class="p">)</span>
+        <span class="k">case</span> <span class="n">Order</span><span class="p">():</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="s2">"→ замовлення в залі"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -8984,9 +8984,9 @@ FREE тепер: 60 грн
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Point(x=0, y=0) → кафе (початок координат)
-Point(x=0, y=5) → на головній вулиці, 5 км від кафе
-Point(x=3, y=7) → десь у місті
+<pre>Order(table=0, total=0) → порожнє замовлення з собою
+Order(table=0, total=125) → з собою, до сплати 125 грн
+Order(table=7, total=540) → замовлення в залі
 </pre>
 </div>
 </div>

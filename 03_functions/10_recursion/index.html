@@ -9136,7 +9136,7 @@
 <li><strong>рекурсивний випадок</strong> — задачу зводимо до <strong>меншої</strong> задачі того самого виду й використовуємо її відповідь.</li>
 </ul>
 <h3 id="11">Приклад 1.1. Стек викликів: вхід і вихід<a class="anchor-link headerlink" href="#11">¶</a></h3>
-<p>Найменша рекурсія — зворотний відлік. Друкуємо рядок <strong>до</strong> рекурсивного виклику і <strong>після</strong> нього, з відступом за глибиною.</p>
+<p>Перш ніж братися за меню, Анна ставить найменший дослід — без страв і поїздок, щоб побачити сам механізм. Найменша рекурсія — зворотний відлік. Друкуємо рядок <strong>до</strong> рекурсивного виклику і <strong>після</strong> нього, з відступом за глибиною.</p>
 </div>
 </div>
 </div>
@@ -9522,7 +9522,7 @@ None
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Для «Піци» всі гілки повернули <code>None</code>, і верхній виклик теж повернув <code>None</code>.</p>
-<p>Меню — не єдине дерево, яке обходять рекурсією. HTML-сторінка влаштована так само: теги вкладені в теги на невідому глибину. Бібліотека BeautifulSoup шукає теги рекурсивно за замовчуванням — <code>find_all("p")</code> заходить у кожен вкладений <code>div</code>. Параметр <code>recursive=False</code> обмежує пошук прямими нащадками. (Пакет <code>beautifulsoup4</code> — не зі стандартної бібліотеки; у Colab він уже встановлений, локально — <code>pip install beautifulsoup4</code>.)</p>
+<p>Меню — не єдине дерево, яке обходять рекурсією. Сторінка меню на сайті кафе влаштована так само: теги вкладені в теги на невідому глибину. Бібліотека BeautifulSoup шукає теги рекурсивно за замовчуванням — <code>find_all("p")</code> заходить у кожен вкладений <code>div</code>. Параметр <code>recursive=False</code> обмежує пошук прямими нащадками. (Пакет <code>beautifulsoup4</code> — не зі стандартної бібліотеки; у Colab він уже встановлений, локально — <code>pip install beautifulsoup4</code>.)</p>
 </div>
 </div>
 </div>
@@ -9538,22 +9538,22 @@ None
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bs4</span><span class="w"> </span><span class="kn">import</span> <span class="n">BeautifulSoup</span>
 
 <span class="n">html</span> <span class="o">=</span> <span class="s2">"""</span>
-<span class="s2">&lt;div class="container"&gt;</span>
-<span class="s2">    &lt;p&gt;Прямий нащадок&lt;/p&gt;</span>
-<span class="s2">    &lt;div class="inner"&gt;</span>
-<span class="s2">        &lt;p&gt;Вкладений нащадок&lt;/p&gt;</span>
+<span class="s2">&lt;div class="menu"&gt;</span>
+<span class="s2">    &lt;p&gt;Борщ — 95 грн&lt;/p&gt;</span>
+<span class="s2">    &lt;div class="drinks"&gt;</span>
+<span class="s2">        &lt;p&gt;Узвар — 35 грн&lt;/p&gt;</span>
 <span class="s2">    &lt;/div&gt;</span>
 <span class="s2">&lt;/div&gt;</span>
 <span class="s2">"""</span>
 
 <span class="n">soup</span> <span class="o">=</span> <span class="n">BeautifulSoup</span><span class="p">(</span><span class="n">html</span><span class="p">,</span> <span class="s2">"html.parser"</span><span class="p">)</span>
-<span class="n">container</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"div"</span><span class="p">,</span> <span class="n">class_</span><span class="o">=</span><span class="s2">"container"</span><span class="p">)</span>
+<span class="n">menu</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"div"</span><span class="p">,</span> <span class="n">class_</span><span class="o">=</span><span class="s2">"menu"</span><span class="p">)</span>
 
-<span class="c1"># Знайде обидва теги &lt;p&gt; (recursive=True за замовчуванням)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">container</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="s2">"p"</span><span class="p">)))</span>  <span class="c1"># 2</span>
+<span class="c1"># Знайде обидві страви (recursive=True за замовчуванням)</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">p</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">menu</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="s2">"p"</span><span class="p">)])</span>
 
-<span class="c1"># Знайде лише перший тег &lt;p&gt; без занурення у &lt;div class="inner"&gt;</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">container</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">recursive</span><span class="o">=</span><span class="kc">False</span><span class="p">)))</span>  <span class="c1"># 1</span>
+<span class="c1"># Знайде лише борщ — без занурення в &lt;div class="drinks"&gt;</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">p</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">menu</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">recursive</span><span class="o">=</span><span class="kc">False</span><span class="p">)])</span>
 </code></pre></div>
 </div>
 </div>
@@ -9566,8 +9566,8 @@ None
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>2
-1
+<pre>['Борщ — 95 грн', 'Узвар — 35 грн']
+['Борщ — 95 грн']
 </pre>
 </div>
 </div>
@@ -9579,7 +9579,7 @@ None
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Два абзаци проти одного: рекурсивний пошук знайшов і вкладений <code>&lt;p&gt;</code>, а з <code>recursive=False</code> пошук не спустився в <code>&lt;div class="inner"&gt;</code>.</p>
+<p>Дві страви проти однієї: рекурсивний пошук знайшов і вкладений <code>&lt;p&gt;</code> з узваром, а з <code>recursive=False</code> пошук не спустився в <code>&lt;div class="drinks"&gt;</code>.</p>
 </div>
 </div>
 </div>
@@ -9897,20 +9897,21 @@ countdown(-1): RecursionError
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="110">Приклад 1.10. Рекурсивний пошук файлу у вкладених теках<a class="anchor-link headerlink" href="#110">¶</a></h3>
-<p>Меню — не єдине дерево невідомої глибини. Тека з файлами влаштована так само: у теці є файли (як страви) і теки (як категорії). Тут рекурсія шукає файл у вкладених теках, а знайдений Jupyter Notebook (<code>.ipynb</code>) відкриває й читає як JSON.</p>
+<p>Меню — не єдине дерево невідомої глибини. Ірина просить: «Знайди серпневі замовлення доставки. Вони десь в архіві, але я не пам'ятаю, в якій теці». Архів влаштований так само, як меню: у теці є файли (як страви) і теки (як категорії). Тут рекурсія шукає файл у вкладених теках, а знайдений файл замовлень (<code>.json</code>) відкриває й читає.</p>
 <h4 id="1_1">1. Яку проблему розв'язуємо?<a class="anchor-link headerlink" href="#1_1">¶</a></h4>
-<p>Уявімо проєкт із такою структурою (нижче збудуємо її копію в тимчасовій теці, щоб приклад працював будь-де):</p>
-<div class="highlight"><pre><span></span>python-fundamentals/
+<p>Архів доставки має таку структуру (нижче збудуємо її копію в тимчасовій теці, щоб приклад працював будь-де):</p>
+<div class="highlight"><pre><span></span>smachno-delivery/
 ├── data/
-├── docs/
-│   ├── 01_start/
-│   ├── 02_basics/
-│   └── 03_functions/
-│       ├── 09_iterators_advanced.ipynb
-│       └── 10_recursion.ipynb
-└── projects/
+├── reports/
+│   ├── 2024_06/
+│   ├── 2024_07/
+│   └── 2024_08/
+│       ├── couriers.json
+│       └── orders.json
+└── scripts/
+    └── daily_report.py
 </pre></div>
-<p>Потрібно знайти файл <code>10_recursion.ipynb</code>, не знаючи заздалегідь, у якій саме папці та на якій глибині він розташований.</p>
+<p>Потрібно знайти файл <code>orders.json</code>, не знаючи заздалегідь, у якій саме папці та на якій глибині він розташований.</p>
 <p>Звичайний цикл <code>for</code> може перебрати елементи однієї папки. Але що робити, якщо всередині неї є інші папки, а в них — ще папки?</p>
 <p><strong>Рішення — рекурсія:</strong> функція заходить у кожну знайдену папку, викликаючи саму себе.</p>
 <h4 id="2-find_file">2. Як працює функція <code>find_file()</code>?<a class="anchor-link headerlink" href="#2-find_file">¶</a></h4>
@@ -9935,9 +9936,9 @@ countdown(-1): RecursionError
 <ol>
 <li>Виводимо його шлях.</li>
 <li>Відкриваємо файл за допомогою <code>item.open()</code>.</li>
-<li>Використовуємо <code>json.load(f)</code>, щоб прочитати структуру Jupyter Notebook.</li>
-<li>Перебираємо комірки <code>notebook["cells"]</code>.</li>
-<li>Виводимо тип та текст кожної комірки.</li>
+<li>Використовуємо <code>json.load(f)</code>, щоб прочитати замовлення.</li>
+<li>Перебираємо замовлення <code>data["orders"]</code>.</li>
+<li>Виводимо номер, район і суму кожного замовлення.</li>
 <li>Повертаємо <code>True</code>, щоб завершити пошук.</li>
 </ol>
 <p><strong>Крок 3. Рекурсивний виклик</strong></p>
@@ -9957,20 +9958,20 @@ countdown(-1): RecursionError
 <p>Це означає, що Python повертається до попереднього виклику й продовжує пошук в інших папках.</p>
 <h4 id="3">3. Як працює стек викликів?<a class="anchor-link headerlink" href="#3">¶</a></h4>
 <p>Кожен рекурсивний виклик додає новий запис до <strong>стеку викликів (Call Stack)</strong>.</p>
-<p>Припустимо, пошук проходить таким шляхом:</p>
-<div class="highlight"><pre><span></span>find_file(python-fundamentals)
+<p>Пошук проходить таким шляхом:</p>
+<div class="highlight"><pre><span></span>find_file(smachno-delivery)
     │
-    └── find_file(docs)
+    └── find_file(reports)
             │
-            └── find_file(03_functions)
+            └── find_file(2024_08)
                     │
                     └── ✅ ФАЙЛ ЗНАЙДЕНО!
 </pre></div>
 <p>У момент знаходження файлу в стеку перебувають три виклики функції.</p>
 <p>Після <code>return True</code> виклики завершуються у зворотному порядку:</p>
-<div class="highlight"><pre><span></span>03_functions        → True
-docs                → True
-python-fundamentals → True
+<div class="highlight"><pre><span></span>2024_08          → True
+reports          → True
+smachno-delivery → True
 </pre></div>
 <p>Це принцип <strong>LIFO (Last In, First Out)</strong> — останній виклик завершується першим.</p>
 <p>Зверни увагу: повідомлення <code>⬅️ Повертаємось із:</code> у нашому коді друкується лише тоді, коли в поточній папці файл не знайдено. Під час успішного пошуку <code>return True</code> завершує функцію раніше, тому ці повідомлення можуть не з'явитися, хоча повернення через стек відбувається.</p>
@@ -9997,30 +9998,24 @@ python-fundamentals → True
 </tr>
 </tbody>
 </table>
-<p>У нашій функції <code>print()</code> показує процес пошуку та вміст файлу, а <code>return True</code> повідомляє попередньому виклику, що пошук завершено успішно.</p>
+<p>У нашій функції <code>print()</code> показує процес пошуку та замовлення з файлу, а <code>return True</code> повідомляє попередньому виклику, що пошук завершено успішно.</p>
 <h4 id="5-json">5. Чому тут використовується <code>json</code>?<a class="anchor-link headerlink" href="#5-json">¶</a></h4>
-<p>Jupyter Notebook (<code>.ipynb</code>) — це файл у форматі JSON. Його структура містить список комірок:</p>
+<p>Файл замовлень записаний у форматі JSON (у тому самому форматі, до речі, зберігається й Jupyter Notebook <code>.ipynb</code>). Його структура містить список замовлень:</p>
 <div class="highlight"><pre><span></span><span class="p">{</span>
-<span class="w">  </span><span class="nt">"cells"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"cell_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"markdown"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"# Рекурсія"</span><span class="p">]</span>
-<span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">"cell_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"code"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"print('Hello, Python!')"</span><span class="p">]</span>
-<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="nt">"orders"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">101</span><span class="p">,</span><span class="w"> </span><span class="nt">"district"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Поділ"</span><span class="p">,</span><span class="w"> </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="mi">230</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">102</span><span class="p">,</span><span class="w"> </span><span class="nt">"district"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Оболонь"</span><span class="p">,</span><span class="w"> </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </pre></div>
 <p>Тому:</p>
-<div class="highlight"><pre><span></span><span class="n">notebook</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 </pre></div>
-<p>перетворює JSON на об'єкти Python, а:</p>
-<div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">cell</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">notebook</span><span class="p">[</span><span class="s2">"cells"</span><span class="p">],</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cell</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+<p>перетворює JSON на об'єкти Python (словник зі списком словників), а:</p>
+<div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">order</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"orders"</span><span class="p">],</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="n">order</span><span class="p">[</span><span class="s2">"district"</span><span class="p">],</span> <span class="n">order</span><span class="p">[</span><span class="s2">"total"</span><span class="p">])</span>
 </pre></div>
-<p>дозволяє прочитати текст усіх комірок.</p>
+<p>дозволяє прочитати кожне замовлення.</p>
 </div>
 </div>
 </div>
@@ -10039,21 +10034,29 @@ python-fundamentals → True
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
-<span class="c1"># Будуємо невелике дерево тек у тимчасовій папці — так приклад не залежить від того, де лежить книга</span>
-<span class="n">project</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">())</span> <span class="o">/</span> <span class="s2">"python-fundamentals"</span>
-<span class="k">for</span> <span class="n">folder</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"data"</span><span class="p">,</span> <span class="s2">"docs/01_start"</span><span class="p">,</span> <span class="s2">"docs/02_basics"</span><span class="p">,</span> <span class="s2">"docs/03_functions"</span><span class="p">,</span> <span class="s2">"projects"</span><span class="p">]:</span>
-    <span class="p">(</span><span class="n">project</span> <span class="o">/</span> <span class="n">folder</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="c1"># Будуємо копію архіву доставки в тимчасовій папці — так приклад не залежить від того, де лежить книга</span>
+<span class="n">archive</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">())</span> <span class="o">/</span> <span class="s2">"smachno-delivery"</span>
+<span class="k">for</span> <span class="n">folder</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"data"</span><span class="p">,</span> <span class="s2">"reports/2024_06"</span><span class="p">,</span> <span class="s2">"reports/2024_07"</span><span class="p">,</span> <span class="s2">"reports/2024_08"</span><span class="p">,</span> <span class="s2">"scripts"</span><span class="p">]:</span>
+    <span class="p">(</span><span class="n">archive</span> <span class="o">/</span> <span class="n">folder</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-<span class="n">mini_notebook</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"cells"</span><span class="p">:</span> <span class="p">[</span>
-    <span class="p">{</span><span class="s2">"cell_type"</span><span class="p">:</span> <span class="s2">"markdown"</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"# Рекурсія"</span><span class="p">]},</span>
-    <span class="p">{</span><span class="s2">"cell_type"</span><span class="p">:</span> <span class="s2">"code"</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"print('Hello, Python!')"</span><span class="p">]},</span>
+<span class="n">august_orders</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"orders"</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">101</span><span class="p">,</span> <span class="s2">"district"</span><span class="p">:</span> <span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"total"</span><span class="p">:</span> <span class="mi">230</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">102</span><span class="p">,</span> <span class="s2">"district"</span><span class="p">:</span> <span class="s2">"Оболонь"</span><span class="p">,</span> <span class="s2">"total"</span><span class="p">:</span> <span class="mi">150</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">103</span><span class="p">,</span> <span class="s2">"district"</span><span class="p">:</span> <span class="s2">"Печерськ"</span><span class="p">,</span> <span class="s2">"total"</span><span class="p">:</span> <span class="mi">270</span><span class="p">},</span>
 <span class="p">]}</span>
-<span class="p">(</span><span class="n">project</span> <span class="o">/</span> <span class="s2">"docs/03_functions/10_recursion.ipynb"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">mini_notebook</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-<span class="p">(</span><span class="n">project</span> <span class="o">/</span> <span class="s2">"docs/03_functions/09_iterators_advanced.ipynb"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"cells"</span><span class="p">:</span> <span class="p">[]}),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-<span class="p">(</span><span class="n">project</span> <span class="o">/</span> <span class="s2">"projects/recursion.py"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s1">'print("Привіт з recursion.py!")</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<span class="p">(</span><span class="n">archive</span> <span class="o">/</span> <span class="s2">"reports/2024_08/orders.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">august_orders</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<span class="p">(</span><span class="n">archive</span> <span class="o">/</span> <span class="s2">"reports/2024_08/couriers.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"couriers"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"D-1"</span><span class="p">,</span> <span class="s2">"D-2"</span><span class="p">,</span> <span class="s2">"D-3"</span><span class="p">]}),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<span class="p">(</span><span class="n">archive</span> <span class="o">/</span> <span class="s2">"scripts/daily_report.py"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+    <span class="s2">"import json</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"from pathlib import Path</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"orders_file = Path(__file__).parent.parent / 'reports' / '2024_08' / 'orders.json'</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"orders = json.loads(orders_file.read_text(encoding='utf-8'))['orders']</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="s2">"print(f'Звіт доставки за серпень: {len(orders)} замовлення, {sum(o[</span><span class="se">\"</span><span class="s2">total</span><span class="se">\"</span><span class="s2">] for o in orders)} грн')</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span>
+    <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span>
+<span class="p">)</span>
 
-<span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">parent</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">archive</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">archive</span><span class="o">.</span><span class="n">parent</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -10066,15 +10069,15 @@ python-fundamentals → True
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>python-fundamentals/data
-python-fundamentals/docs
-python-fundamentals/docs/01_start
-python-fundamentals/docs/02_basics
-python-fundamentals/docs/03_functions
-python-fundamentals/docs/03_functions/09_iterators_advanced.ipynb
-python-fundamentals/docs/03_functions/10_recursion.ipynb
-python-fundamentals/projects
-python-fundamentals/projects/recursion.py
+<pre>smachno-delivery/data
+smachno-delivery/reports
+smachno-delivery/reports/2024_06
+smachno-delivery/reports/2024_07
+smachno-delivery/reports/2024_08
+smachno-delivery/reports/2024_08/couriers.json
+smachno-delivery/reports/2024_08/orders.json
+smachno-delivery/scripts
+smachno-delivery/scripts/daily_report.py
 </pre>
 </div>
 </div>
@@ -10095,18 +10098,15 @@ python-fundamentals/projects/recursion.py
     <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">folder</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()):</span>
 
         <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">filename</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">✅ ЗНАЙДЕНО: </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">✅ ЗНАЙДЕНО: </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">archive</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
 
-            <span class="c1"># Відкриваємо Jupyter Notebook</span>
+            <span class="c1"># Відкриваємо файл замовлень</span>
             <span class="k">with</span> <span class="n">item</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"r"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-                <span class="n">notebook</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+                <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 
-            <span class="c1"># Друкуємо всі комірки</span>
-            <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">cell</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">notebook</span><span class="p">[</span><span class="s2">"cells"</span><span class="p">],</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="s1">'='</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">50</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"КОМІРКА </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">cell</span><span class="p">[</span><span class="s1">'cell_type'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-                <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
-                <span class="nb">print</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cell</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+            <span class="c1"># Друкуємо всі замовлення</span>
+            <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">order</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"orders"</span><span class="p">],</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">. замовлення </span><span class="si">{</span><span class="n">order</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">order</span><span class="p">[</span><span class="s1">'district'</span><span class="p">]</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">order</span><span class="p">[</span><span class="s1">'total'</span><span class="p">]</span><span class="si">}</span><span class="s2"> грн"</span><span class="p">)</span>
 
             <span class="k">return</span> <span class="kc">True</span>
 
@@ -10130,7 +10130,7 @@ python-fundamentals/projects/recursion.py
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[22]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">result</span> <span class="o">=</span> <span class="n">find_file</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="s2">"10_recursion.ipynb"</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">result</span> <span class="o">=</span> <span class="n">find_file</span><span class="p">(</span><span class="n">archive</span><span class="p">,</span> <span class="s2">"orders.json"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Результат пошуку:"</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -10144,28 +10144,21 @@ python-fundamentals/projects/recursion.py
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>📂 Перевіряємо: python-fundamentals
+<pre>📂 Перевіряємо: smachno-delivery
 📂 Перевіряємо: data
 ⬅️ Повертаємось із: data
-📂 Перевіряємо: docs
-📂 Перевіряємо: 01_start
-⬅️ Повертаємось із: 01_start
-📂 Перевіряємо: 02_basics
-⬅️ Повертаємось із: 02_basics
-📂 Перевіряємо: 03_functions
+📂 Перевіряємо: reports
+📂 Перевіряємо: 2024_06
+⬅️ Повертаємось із: 2024_06
+📂 Перевіряємо: 2024_07
+⬅️ Повертаємось із: 2024_07
+📂 Перевіряємо: 2024_08
 
-✅ ЗНАЙДЕНО: python-fundamentals/docs/03_functions/10_recursion.ipynb
+✅ ЗНАЙДЕНО: smachno-delivery/reports/2024_08/orders.json
 
-
-==================================================
-КОМІРКА 1 | markdown
-==================================================
-# Рекурсія
-
-==================================================
-КОМІРКА 2 | code
-==================================================
-print('Hello, Python!')
+1. замовлення 101 | Поділ | 230 грн
+2. замовлення 102 | Оболонь | 150 грн
+3. замовлення 103 | Печерськ | 270 грн
 
 Результат пошуку: True
 </pre>
@@ -10181,7 +10174,7 @@ print('Hello, Python!')
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h4 id="_3">Висновок<a class="anchor-link headerlink" href="#_3">¶</a></h4>
 <p><strong>Рекурсія дозволяє обробляти вкладені структури без необхідності заздалегідь знати їхню глибину.</strong></p>
-<p>У цьому прикладі кожна папка — це нова задача того самого типу: знайти файл серед її елементів і вкладених папок.</p>
+<p>У цьому прикладі кожна папка архіву — це нова задача того самого типу: знайти файл серед її елементів і вкладених папок.</p>
 <p>Python використовує стек викликів, щоб зберігати незавершені виклики й повертатися до них після виконання вкладених функцій.</p>
 </div>
 </div>
@@ -10235,10 +10228,10 @@ print('Hello, Python!')
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[24]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">found</span> <span class="o">=</span> <span class="n">find_file</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="s2">"recursion.py"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Шлях:"</span><span class="p">,</span> <span class="n">found</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">parent</span><span class="p">))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">found</span> <span class="o">=</span> <span class="n">find_file</span><span class="p">(</span><span class="n">archive</span><span class="p">,</span> <span class="s2">"daily_report.py"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Шлях:"</span><span class="p">,</span> <span class="n">found</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">archive</span><span class="o">.</span><span class="n">parent</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Неіснуючий файл:"</span><span class="p">,</span> <span class="n">find_file</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="s2">"missing.txt"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Замовлення 2019 року:"</span><span class="p">,</span> <span class="n">find_file</span><span class="p">(</span><span class="n">archive</span><span class="p">,</span> <span class="s2">"orders_2019.json"</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -10251,24 +10244,24 @@ print('Hello, Python!')
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>    📂 python-fundamentals
+<pre>    📂 smachno-delivery
         📂 data
-        📂 docs
-            📂 01_start
-            📂 02_basics
-            📂 03_functions
-        📂 projects
-        ✅ ЗНАЙДЕНО: recursion.py
-Шлях: python-fundamentals/projects/recursion.py
+        📂 reports
+            📂 2024_06
+            📂 2024_07
+            📂 2024_08
+        📂 scripts
+        ✅ ЗНАЙДЕНО: daily_report.py
+Шлях: smachno-delivery/scripts/daily_report.py
 
-    📂 python-fundamentals
+    📂 smachno-delivery
         📂 data
-        📂 docs
-            📂 01_start
-            📂 02_basics
-            📂 03_functions
-        📂 projects
-Неіснуючий файл: None
+        📂 reports
+            📂 2024_06
+            📂 2024_07
+            📂 2024_08
+        📂 scripts
+Замовлення 2019 року: None
 </pre>
 </div>
 </div>
@@ -10280,8 +10273,8 @@ print('Hello, Python!')
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Для неіснуючого файлу функція обходить усе дерево й на кожному рівні повертає <code>None</code> — саме це значення й піднімається до першого виклику.</p>
-<p>Знайдений шлях можна не лише прочитати, а й <strong>виконати</strong> як Python-модуль: <code>runpy.run_path</code> запускає файл так, ніби його викликали командою <code>python recursion.py</code>.</p>
+<p>Файлу <code>orders_2019.json</code> в архіві немає: для нього функція обходить усе дерево й на кожному рівні повертає <code>None</code> — саме це значення й піднімається до першого виклику.</p>
+<p>Знайдений шлях можна не лише прочитати, а й <strong>виконати</strong> як Python-модуль: <code>runpy.run_path</code> запускає файл так, ніби його викликали командою <code>python daily_report.py</code>. Скрипт сам читає серпневі замовлення й друкує підсумок для Ірини.</p>
 </div>
 </div>
 </div>
@@ -10324,7 +10317,7 @@ print('Hello, Python!')
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[26]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">open_file</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="s2">"recursion.py"</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">open_file</span><span class="p">(</span><span class="n">archive</span><span class="p">,</span> <span class="s2">"daily_report.py"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10338,18 +10331,18 @@ print('Hello, Python!')
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>🔎 Починаємо пошук...
-    📂 python-fundamentals
+    📂 smachno-delivery
         📂 data
-        📂 docs
-            📂 01_start
-            📂 02_basics
-            📂 03_functions
-        📂 projects
-        ✅ ЗНАЙДЕНО: recursion.py
+        📂 reports
+            📂 2024_06
+            📂 2024_07
+            📂 2024_08
+        📂 scripts
+        ✅ ЗНАЙДЕНО: daily_report.py
 
-🚀 ЗАПУСКАЄМО: recursion.py
+🚀 ЗАПУСКАЄМО: daily_report.py
 
-Привіт з recursion.py!
+Звіт доставки за серпень: 3 замовлення, 650 грн
 
 ✅ Виконання модуля завершено
 </pre>
@@ -10364,7 +10357,7 @@ print('Hello, Python!')
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h4 id="_5">Усі файли з потрібним розширенням<a class="anchor-link headerlink" href="#_5">¶</a></h4>
-<p>Щоб знайти <strong>всі</strong> файли, пошук не зупиняється на першому збігу: кожен виклик збирає список зі своєї теки й додає до нього списки, які повернули вкладені виклики. Словник <code>stats</code> рахує, скільки тек перевірено.</p>
+<p>Ірина питає, які взагалі JSON-файли лежать в архіві. Щоб знайти <strong>всі</strong> файли, пошук не зупиняється на першому збігу: кожен виклик збирає список зі своєї теки й додає до нього списки, які повернули вкладені виклики. Словник <code>stats</code> рахує, скільки тек перевірено.</p>
 </div>
 </div>
 </div>
@@ -10389,7 +10382,7 @@ print('Hello, Python!')
 
 
 <span class="n">stats</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"folders"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">find_all</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="s2">".ipynb"</span><span class="p">,</span> <span class="n">stats</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">find_all</span><span class="p">(</span><span class="n">archive</span><span class="p">,</span> <span class="s2">".json"</span><span class="p">,</span> <span class="n">stats</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Перевірено тек:"</span><span class="p">,</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"folders"</span><span class="p">])</span>
 </code></pre></div>
 </div>
@@ -10403,7 +10396,7 @@ print('Hello, Python!')
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>['09_iterators_advanced.ipynb', '10_recursion.ipynb']
+<pre>['couriers.json', 'orders.json']
 Перевірено тек: 7
 </pre>
 </div>
@@ -10416,9 +10409,9 @@ print('Hello, Python!')
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Це той самий шаблон, що й <code>count_dishes</code>: базовий випадок — файл, рекурсивний — тека, а відповідь теки складається з відповідей її частин. 7 тек — це корінь, <code>data</code>, <code>docs</code> з трьома підтеками і <code>projects</code>.</p>
+<p>Це той самий шаблон, що й <code>count_dishes</code>: базовий випадок — файл, рекурсивний — тека, а відповідь теки складається з відповідей її частин. 7 тек — це корінь, <code>data</code>, <code>reports</code> з трьома місячними підтеками і <code>scripts</code>.</p>
 <blockquote>
-<p>На Windows шлях до своєї теки записують raw-рядком: <code>Path(r"C:\Users\user\python-fundamentals")</code>. У звичайному рядку <code>"C:\Users\..."</code> послідовність <code>\U</code> Python читає як початок escape-коду і падає з <code>SyntaxError</code>.</p>
+<p>На Windows шлях до своєї теки записують raw-рядком: <code>Path(r"C:\Users\anna\smachno-delivery")</code>. У звичайному рядку <code>"C:\Users\..."</code> послідовність <code>\U</code> Python читає як початок escape-коду і падає з <code>SyntaxError</code>.</p>
 </blockquote>
 <p>Тимчасове дерево більше не потрібне — прибираємо його.</p>
 </div>
@@ -10433,8 +10426,8 @@ print('Hello, Python!')
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[28]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Тимчасову теку видалено:"</span><span class="p">,</span> <span class="ow">not</span> <span class="n">project</span><span class="o">.</span><span class="n">exists</span><span class="p">())</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">archive</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Тимчасову теку видалено:"</span><span class="p">,</span> <span class="ow">not</span> <span class="n">archive</span><span class="o">.</span><span class="n">exists</span><span class="p">())</span>
 </code></pre></div>
 </div>
 </div>
@@ -10509,8 +10502,10 @@ print('Hello, Python!')
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[30]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">counter</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">merge</span><span class="p">([</span><span class="mi">150</span><span class="p">,</span> <span class="mi">230</span><span class="p">,</span> <span class="mi">270</span><span class="p">],</span> <span class="p">[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">410</span><span class="p">],</span> <span class="n">counter</span><span class="p">),</span> <span class="s2">"| порівнянь:"</span><span class="p">,</span> <span class="n">counter</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">morning_trips</span> <span class="o">=</span> <span class="p">[</span><span class="mi">150</span><span class="p">,</span> <span class="mi">230</span><span class="p">,</span> <span class="mi">270</span><span class="p">]</span>       <span class="c1"># ціни ранкових поїздок, уже відсортовані</span>
+<span class="n">evening_trips</span> <span class="o">=</span> <span class="p">[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">410</span><span class="p">]</span>       <span class="c1"># ціни вечірніх поїздок, уже відсортовані</span>
+<span class="n">counter</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">merge</span><span class="p">(</span><span class="n">morning_trips</span><span class="p">,</span> <span class="n">evening_trips</span><span class="p">,</span> <span class="n">counter</span><span class="p">),</span> <span class="s2">"| порівнянь:"</span><span class="p">,</span> <span class="n">counter</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 </code></pre></div>
 </div>
 </div>
@@ -10535,7 +10530,7 @@ print('Hello, Python!')
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>5 порівнянь на 6 елементів: щойно <code>left</code> закінчився, 410 дописано без порівнянь. Злиття проходить кожен елемент <strong>один раз</strong> — <code>O(n)</code>.</p>
+<p>5 порівнянь на 6 поїздок: щойно ранкові поїздки (<code>left</code>) закінчились, 410 дописано без порівнянь. Злиття проходить кожен елемент <strong>один раз</strong> — <code>O(n)</code>.</p>
 <h3 id="22">Приклад 2.2. Сортування злиттям<a class="anchor-link headerlink" href="#22">¶</a></h3>
 </div>
 </div>
@@ -10570,9 +10565,9 @@ print('Hello, Python!')
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[32]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">fares</span> <span class="o">=</span> <span class="p">[</span><span class="mi">230</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">270</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">410</span><span class="p">,</span> <span class="mi">150</span><span class="p">]</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">trip_prices</span> <span class="o">=</span> <span class="p">[</span><span class="mi">230</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">270</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">410</span><span class="p">,</span> <span class="mi">150</span><span class="p">]</span>
 <span class="n">counter</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">merge_sort</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="n">counter</span><span class="p">),</span> <span class="n">counter</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">merge_sort</span><span class="p">(</span><span class="n">trip_prices</span><span class="p">,</span> <span class="n">counter</span><span class="p">),</span> <span class="n">counter</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 </code></pre></div>
 </div>
 </div>
@@ -10637,7 +10632,7 @@ print('Hello, Python!')
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[34]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">sorted_fares</span> <span class="o">=</span> <span class="n">merge_sort_traced</span><span class="p">(</span><span class="n">fares</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">sorted_prices</span> <span class="o">=</span> <span class="n">merge_sort_traced</span><span class="p">(</span><span class="n">trip_prices</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10740,10 +10735,10 @@ print('Hello, Python!')
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">2000</span><span class="p">,</span> <span class="mi">4000</span><span class="p">]:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>         <span class="c1"># зворотний порядок — найгірший випадок вставки</span>
+    <span class="n">trip_prices_desc</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>   <span class="c1"># ціни у зворотному порядку — найгірший випадок вставки</span>
     <span class="n">slow</span><span class="p">,</span> <span class="n">fast</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">insertion_sort</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">slow</span><span class="p">)</span>
-    <span class="n">merge_sort</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">fast</span><span class="p">)</span>
+    <span class="n">insertion_sort</span><span class="p">(</span><span class="n">trip_prices_desc</span><span class="p">,</span> <span class="n">slow</span><span class="p">)</span>
+    <span class="n">merge_sort</span><span class="p">(</span><span class="n">trip_prices_desc</span><span class="p">,</span> <span class="n">fast</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">slow</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">fast</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 </code></pre></div>
 </div>
@@ -10811,12 +10806,12 @@ print('Hello, Python!')
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[37]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">max_fare</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">counter</span><span class="p">):</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">max_trip_price</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">counter</span><span class="p">):</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="n">middle</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
-    <span class="n">left</span> <span class="o">=</span> <span class="n">max_fare</span><span class="p">(</span><span class="n">items</span><span class="p">[:</span><span class="n">middle</span><span class="p">],</span> <span class="n">counter</span><span class="p">)</span>
-    <span class="n">right</span> <span class="o">=</span> <span class="n">max_fare</span><span class="p">(</span><span class="n">items</span><span class="p">[</span><span class="n">middle</span><span class="p">:],</span> <span class="n">counter</span><span class="p">)</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">max_trip_price</span><span class="p">(</span><span class="n">items</span><span class="p">[:</span><span class="n">middle</span><span class="p">],</span> <span class="n">counter</span><span class="p">)</span>
+    <span class="n">right</span> <span class="o">=</span> <span class="n">max_trip_price</span><span class="p">(</span><span class="n">items</span><span class="p">[</span><span class="n">middle</span><span class="p">:],</span> <span class="n">counter</span><span class="p">)</span>
     <span class="n">counter</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
     <span class="k">return</span> <span class="n">left</span> <span class="k">if</span> <span class="n">left</span> <span class="o">&gt;=</span> <span class="n">right</span> <span class="k">else</span> <span class="n">right</span>
 </code></pre></div>
@@ -10834,7 +10829,7 @@ print('Hello, Python!')
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">counter</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">max_fare</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="n">counter</span><span class="p">),</span> <span class="s2">"| порівнянь:"</span><span class="p">,</span> <span class="n">counter</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"| max():"</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">fares</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">max_trip_price</span><span class="p">(</span><span class="n">trip_prices</span><span class="p">,</span> <span class="n">counter</span><span class="p">),</span> <span class="s2">"| порівнянь:"</span><span class="p">,</span> <span class="n">counter</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"| max():"</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">trip_prices</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -10971,7 +10966,7 @@ sorted: [('Піца Поділ', 120), ('Вареники 24/7', 120), ('Бор�
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[41]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">voucher_sets</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">voucher_sets</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
     <span class="n">found</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">calls</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
@@ -10980,9 +10975,9 @@ sorted: [('Піца Поділ', 120), ('Вареники 24/7', 120), ('Бор�
         <span class="k">if</span> <span class="n">total</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
             <span class="n">found</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">chosen</span><span class="p">))</span>
             <span class="k">return</span>
-        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fares</span><span class="p">)):</span>
-            <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-            <span class="n">explore</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">total</span> <span class="o">+</span> <span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">trips</span><span class="p">)):</span>
+            <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">explore</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">total</span> <span class="o">+</span> <span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
             <span class="n">chosen</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
 
     <span class="n">explore</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">)</span>
@@ -11044,16 +11039,16 @@ sorted: [('Піца Поділ', 120), ('Вареники 24/7', 120), ('Бор�
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[43]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">voucher_traced</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">voucher_traced</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">total</span><span class="p">,</span> <span class="n">depth</span><span class="p">):</span>
         <span class="n">pad</span> <span class="o">=</span> <span class="s2">"    "</span> <span class="o">*</span> <span class="n">depth</span>
         <span class="n">mark</span> <span class="o">=</span> <span class="s2">"  ✔ рівно!"</span> <span class="k">if</span> <span class="n">total</span> <span class="o">==</span> <span class="n">target</span> <span class="k">else</span> <span class="p">(</span><span class="s2">"  ✘ забагато"</span> <span class="k">if</span> <span class="n">total</span> <span class="o">&gt;</span> <span class="n">target</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pad</span><span class="si">}{</span><span class="n">chosen</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">total</span><span class="si">}{</span><span class="n">mark</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">total</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
             <span class="k">return</span>
-        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fares</span><span class="p">)):</span>
-            <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-            <span class="n">explore</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">total</span> <span class="o">+</span> <span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">trips</span><span class="p">)):</span>
+            <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">explore</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">total</span> <span class="o">+</span> <span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
             <span class="n">chosen</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
 
     <span class="n">explore</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
@@ -11071,7 +11066,8 @@ sorted: [('Піца Поділ', 120), ('Вареники 24/7', 120), ('Бор�
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[44]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">voucher_traced</span><span class="p">([</span><span class="mi">230</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">270</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span> <span class="mi">500</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">four_trips</span> <span class="o">=</span> <span class="p">[</span><span class="mi">230</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">270</span><span class="p">,</span> <span class="mi">120</span><span class="p">]</span>
+<span class="n">voucher_traced</span><span class="p">(</span><span class="n">four_trips</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11215,8 +11211,8 @@ sorted: [('Піца Поділ', 120), ('Вареники 24/7', 120), ('Бор�
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[47]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">voucher_sets_pruned</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
-    <span class="n">fares</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">fares</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">voucher_sets_pruned</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">trips</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">trips</span><span class="p">)</span>
     <span class="n">found</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">calls</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
@@ -11225,11 +11221,11 @@ sorted: [('Піца Поділ', 120), ('Вареники 24/7', 120), ('Бор�
         <span class="k">if</span> <span class="n">total</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
             <span class="n">found</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">chosen</span><span class="p">))</span>
             <span class="k">return</span>
-        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fares</span><span class="p">)):</span>
-            <span class="k">if</span> <span class="n">total</span> <span class="o">+</span> <span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">target</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">trips</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">total</span> <span class="o">+</span> <span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">target</span><span class="p">:</span>
                 <span class="k">break</span>
-            <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-            <span class="n">explore</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">total</span> <span class="o">+</span> <span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">explore</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">total</span> <span class="o">+</span> <span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
             <span class="n">chosen</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
 
     <span class="n">explore</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">)</span>
@@ -11306,18 +11302,18 @@ sorted: [('Піца Поділ', 120), ('Вареники 24/7', 120), ('Бор�
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[49]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">voucher_sets_unsorted_break</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">voucher_sets_unsorted_break</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
     <span class="n">found</span> <span class="o">=</span> <span class="p">[]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">total</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">total</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
             <span class="n">found</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">chosen</span><span class="p">))</span>
             <span class="k">return</span>
-        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fares</span><span class="p">)):</span>
-            <span class="k">if</span> <span class="n">total</span> <span class="o">+</span> <span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">target</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">trips</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">total</span> <span class="o">+</span> <span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">target</span><span class="p">:</span>
                 <span class="k">break</span>                      <span class="c1"># «наступні теж не влізуть» — але список не відсортовано!</span>
-            <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-            <span class="n">explore</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">total</span> <span class="o">+</span> <span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">explore</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">total</span> <span class="o">+</span> <span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
             <span class="n">chosen</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
 
     <span class="n">explore</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">)</span>
@@ -11378,8 +11374,8 @@ sorted: [('Піца Поділ', 120), ('Вареники 24/7', 120), ('Бор�
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[51]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">voucher_sets_limited</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">max_trips</span><span class="p">):</span>
-    <span class="n">fares</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">fares</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">voucher_sets_limited</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">max_trips</span><span class="p">):</span>
+    <span class="n">trips</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">trips</span><span class="p">)</span>
     <span class="n">found</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">calls</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
@@ -11390,11 +11386,11 @@ sorted: [('Піца Поділ', 120), ('Вареники 24/7', 120), ('Бор�
             <span class="k">return</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">chosen</span><span class="p">)</span> <span class="o">==</span> <span class="n">max_trips</span><span class="p">:</span>       <span class="c1"># гілка вичерпала ліміт поїздок — далі не йдемо</span>
             <span class="k">return</span>
-        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fares</span><span class="p">)):</span>
-            <span class="k">if</span> <span class="n">total</span> <span class="o">+</span> <span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">target</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">trips</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">total</span> <span class="o">+</span> <span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">target</span><span class="p">:</span>
                 <span class="k">break</span>
-            <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-            <span class="n">explore</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">total</span> <span class="o">+</span> <span class="n">fares</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">explore</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">chosen</span><span class="p">,</span> <span class="n">total</span> <span class="o">+</span> <span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
             <span class="n">chosen</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
 
     <span class="n">explore</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">)</span>
@@ -11413,9 +11409,9 @@ sorted: [('Піца Поділ', 120), ('Вареники 24/7', 120), ('Бор�
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[52]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">12</span><span class="p">):</span>
-    <span class="n">found</span><span class="p">,</span> <span class="n">calls</span> <span class="o">=</span> <span class="n">voucher_sets_limited</span><span class="p">(</span><span class="n">big_shift</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"не більше </span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2"> поїздок: наборів — </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">)</span><span class="si">}</span><span class="s2">, викликів — </span><span class="si">{</span><span class="n">calls</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">for</span> <span class="n">max_trips</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">12</span><span class="p">):</span>
+    <span class="n">found</span><span class="p">,</span> <span class="n">calls</span> <span class="o">=</span> <span class="n">voucher_sets_limited</span><span class="p">(</span><span class="n">big_shift</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="n">max_trips</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"не більше </span><span class="si">{</span><span class="n">max_trips</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2"> поїздок: наборів — </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">)</span><span class="si">}</span><span class="s2">, викликів — </span><span class="si">{</span><span class="n">calls</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11455,7 +11451,7 @@ sorted: [('Піца Поділ', 120), ('Вареники 24/7', 120), ('Бор�
 <hr/>
 <h2 id="4">4. Коли рекурсія повторює роботу<a class="anchor-link headerlink" href="#4">¶</a></h2>
 <p><strong>Максим:</strong> «Рекурсія гарно працює, коли частини задачі різні. А що, як ті самі підзадачі трапляються знову і знову?»</p>
-<p>Рекурсія природна, коли підзадачі <strong>незалежні</strong>: ліва й права половина злиття, різні категорії меню. Але якщо ті самі підзадачі трапляються знову і знову, рекурсія перераховує їх щоразу. Класичний приклад — числа Фібоначчі: <code>fib(n) = fib(n - 1) + fib(n - 2)</code>.</p>
+<p>Рекурсія природна, коли підзадачі <strong>незалежні</strong>: ліва й права половина злиття, різні категорії меню. Але якщо ті самі підзадачі трапляються знову і знову, рекурсія перераховує їх щоразу. У меню таких повторів немає, тому Анна перевіряє це на класичному досліді — числах Фібоначчі, де повтори видно одразу: <code>fib(n) = fib(n - 1) + fib(n - 2)</code>. Числа тут канонічні: саме на них зручно рахувати повтори.</p>
 <h3 id="41-fib20">Приклад 4.1. Скільки викликів робить <code>fib(20)</code><a class="anchor-link headerlink" href="#41-fib20">¶</a></h3>
 </div>
 </div>

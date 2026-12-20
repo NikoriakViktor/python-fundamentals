@@ -9294,7 +9294,7 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="bfs-dfs-neo4j">Графи: BFS, DFS, алгоритм Дейкстри та Neo4j<a class="anchor-link headerlink" href="#bfs-dfs-neo4j">¶</a></h1>
-<p>Анна вже вміє зберігати дерево, але Ірина приносить задачу, яка в дерево не влазить: як довезти вільну машину до клієнта, якщо прямого маршруту немає? Своєї карти зон у диспетчерській «Смачно + Таксі» поки немає, тому Максим пропонує взяти номери зон таксі Нью-Йорка, з якими Анна вже працювала в лабораторіях. Диспетчер отримав заявку: клієнт у зоні 132, а вільна машина — у зоні 3. Прямого маршруту між ними в журналі немає, зате є поїздки 132 → 138, 138 → 3, 132 → 11, 11 → 92, 92 → 3… Зони не стоять у черзі, як елементи списку, і не підпорядковані одна одній, як вузли дерева: будь-яка може бути пов'язана з будь-якою, і до тієї самої зони ведуть різні шляхи.</p>
+<p>Анна вже вміє зберігати дерево, але Ірина приносить задачу, яка в дерево не влазить: як довезти вільну машину до клієнта, якщо прямого маршруту немає? Максим пропонує почати з малого: намалювати на папері шість районів Києва, між якими машини «Смачно + Таксі» їздять щодня. Диспетчер отримав заявку: вільна машина стоїть на Подолі, а клієнт чекає на Голосієві. Прямого маршруту між ними в журналі немає, зате є поїздки Поділ → Вокзал, Вокзал → Голосіїв, Поділ → Печерськ, Печерськ → Хрещатик, Хрещатик → Голосіїв… Райони не стоять у черзі, як елементи списку, і не підпорядковані одна одній, як вузли дерева: будь-який може бути пов'язаний з будь-яким, і до того самого району ведуть різні шляхи.</p>
 <blockquote>
 <p><strong>Головне питання розділу:</strong> як знайти маршрут у такій мережі — і чи буде маршрут з найменшою кількістю пересадок також найдешевшим?</p>
 </blockquote>
@@ -9449,27 +9449,29 @@
 <span class="c1"># Найпростіша реалізація — словник списків (adjacency list)</span>
 <span class="c1"># Кожен ключ = вузол, значення = список сусідів</span>
 
-<span class="c1"># Граф зон NYC Taxi — неспрямований, незважений</span>
-<span class="c1"># Ребро означає: між цими двома зонами є хоча б одна поїздка</span>
-<span class="n">taxi_graph_simple</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="mi">132</span><span class="p">:</span> <span class="p">[</span><span class="mi">138</span><span class="p">,</span> <span class="mi">236</span><span class="p">,</span> <span class="mi">11</span><span class="p">],</span>   <span class="c1"># Midtown -&gt; JFK, Upper West Side, Brooklyn Heights</span>
-    <span class="mi">138</span><span class="p">:</span> <span class="p">[</span><span class="mi">132</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span>          <span class="c1"># JFK -&gt; Midtown, Bronx</span>
-    <span class="mi">236</span><span class="p">:</span> <span class="p">[</span><span class="mi">132</span><span class="p">,</span> <span class="mi">92</span><span class="p">],</span>         <span class="c1"># Upper West Side -&gt; Midtown, Jackson Heights</span>
-    <span class="mi">11</span><span class="p">:</span>  <span class="p">[</span><span class="mi">132</span><span class="p">,</span> <span class="mi">92</span><span class="p">],</span>         <span class="c1"># Brooklyn Heights -&gt; Midtown, Jackson Heights</span>
-    <span class="mi">92</span><span class="p">:</span>  <span class="p">[</span><span class="mi">236</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span>      <span class="c1"># Jackson Heights -&gt; UWS, Brooklyn, Bronx</span>
-    <span class="mi">3</span><span class="p">:</span>   <span class="p">[</span><span class="mi">138</span><span class="p">,</span> <span class="mi">92</span><span class="p">],</span>         <span class="c1"># Bronx -&gt; JFK, Jackson Heights</span>
+<span class="c1"># Карта районів «Смачно + Таксі» — неспрямований, незважений граф</span>
+<span class="c1"># Ребро означає: між цими двома районами машини диспетчерської вже їздили</span>
+<span class="n">district_graph</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Поділ"</span><span class="p">:</span>      <span class="p">[</span><span class="s2">"Вокзал"</span><span class="p">,</span> <span class="s2">"Лук'янівка"</span><span class="p">,</span> <span class="s2">"Печерськ"</span><span class="p">],</span>
+    <span class="s2">"Вокзал"</span><span class="p">:</span>     <span class="p">[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Голосіїв"</span><span class="p">],</span>
+    <span class="s2">"Лук'янівка"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Хрещатик"</span><span class="p">],</span>
+    <span class="s2">"Печерськ"</span><span class="p">:</span>   <span class="p">[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Хрещатик"</span><span class="p">],</span>
+    <span class="s2">"Хрещатик"</span><span class="p">:</span>   <span class="p">[</span><span class="s2">"Лук'янівка"</span><span class="p">,</span> <span class="s2">"Печерськ"</span><span class="p">,</span> <span class="s2">"Голосіїв"</span><span class="p">],</span>
+    <span class="s2">"Голосіїв"</span><span class="p">:</span>   <span class="p">[</span><span class="s2">"Вокзал"</span><span class="p">,</span> <span class="s2">"Хрещатик"</span><span class="p">],</span>
 <span class="p">}</span>
 
 <span class="c1"># Вузли (V) та ребра (E)</span>
-<span class="n">V</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">taxi_graph_simple</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+<span class="n">V</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">district_graph</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
 <span class="n">E</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">neighbors</span> <span class="ow">in</span> <span class="n">taxi_graph_simple</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">neighbors</span> <span class="ow">in</span> <span class="n">district_graph</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="k">for</span> <span class="n">neighbor</span> <span class="ow">in</span> <span class="n">neighbors</span><span class="p">:</span>
         <span class="c1"># frozenset щоб не дублювати ребра (A,B) і (B,A)</span>
         <span class="n">E</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">frozenset</span><span class="p">([</span><span class="n">node</span><span class="p">,</span> <span class="n">neighbor</span><span class="p">]))</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Вузлів |V| = </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">V</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">V</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ребер  |E| = </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">E</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="p">[</span><span class="nb">sorted</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">E</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ребер  |E| = </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">E</span><span class="p">)</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">edge</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">E</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"  "</span><span class="p">,</span> <span class="s2">" — "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">edge</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -9482,8 +9484,15 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Вузлів |V| = 6: [3, 11, 92, 132, 138, 236]
-Ребер  |E| = 7: [[132, 236], [11, 92], [132, 138], [11, 132], [3, 92], [92, 236], [3, 138]]
+<pre>Вузлів |V| = 6: ['Вокзал', 'Голосіїв', "Лук'янівка", 'Печерськ', 'Поділ', 'Хрещатик']
+Ребер  |E| = 7:
+   Вокзал — Голосіїв
+   Вокзал — Поділ
+   Голосіїв — Хрещатик
+   Лук'янівка — Поділ
+   Лук'янівка — Хрещатик
+   Печерськ — Поділ
+   Печерськ — Хрещатик
 </pre>
 </div>
 </div>
@@ -9497,7 +9506,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2">Частина 2: типи ребер — направлені, ненаправлені, зважені<a class="anchor-link headerlink" href="#2">¶</a></h2>
 <h3 id="21-undirected-graph">2.1 Неспрямований граф (Undirected Graph)<a class="anchor-link headerlink" href="#21-undirected-graph">¶</a></h3>
-<p>Ребро <code>{u, v}</code> — <strong>симетричне</strong>. Якщо Аліса друг Боба → Боб друг Аліси.</p>
+<p>Ребро <code>{u, v}</code> — <strong>симетричне</strong>. Якщо з Подолу можна доїхати на Печерськ → з Печерська можна доїхати на Поділ.</p>
 <p>Приклади:</p>
 <ul>
 <li>Facebook-дружба (обидві сторони погоджуються)</li>
@@ -9524,7 +9533,7 @@
 <li><strong>GPS</strong>: вага = відстань у км або час у хвилинах</li>
 <li><strong>Фінанси</strong>: вага = вартість транзакції або відсоткова ставка</li>
 <li><strong>Соціальні мережі</strong>: вага = частота комунікації</li>
-<li><strong>NYC Taxi</strong>: вага = середня вартість поїздки між двома зонами</li>
+<li><strong>«Смачно + Таксі»</strong>: вага = вартість поїздки між двома районами, грн</li>
 </ul>
 <p>Без ваг — BFS знаходить <strong>найменшу кількість переходів</strong>.<br/>
 З вагами — Dijkstra/A* знаходять <strong>найдешевший/найшвидший маршрут</strong>.</p>
@@ -9542,24 +9551,24 @@
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ── Частина 2: зважений спрямований граф ──────────────────────────────────</span>
 <span class="c1"># Структура: {вузол: [(сусід, вага), ...]}</span>
-<span class="c1"># Вага = середня вартість поїздки між зонами (USD)</span>
+<span class="c1"># Вага = вартість поїздки між районами, грн (туди й назад — трохи по-різному: затори)</span>
 
-<span class="n">taxi_graph_weighted</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="mi">132</span><span class="p">:</span> <span class="p">[(</span><span class="mi">138</span><span class="p">,</span> <span class="mf">45.3</span><span class="p">),</span> <span class="p">(</span><span class="mi">236</span><span class="p">,</span> <span class="mf">12.1</span><span class="p">),</span> <span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">24.7</span><span class="p">)],</span>
-    <span class="mi">138</span><span class="p">:</span> <span class="p">[(</span><span class="mi">132</span><span class="p">,</span> <span class="mf">44.8</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">38.2</span><span class="p">)],</span>
-    <span class="mi">236</span><span class="p">:</span> <span class="p">[(</span><span class="mi">132</span><span class="p">,</span> <span class="mf">11.9</span><span class="p">),</span> <span class="p">(</span><span class="mi">92</span><span class="p">,</span> <span class="mf">28.5</span><span class="p">)],</span>
-    <span class="mi">11</span><span class="p">:</span>  <span class="p">[(</span><span class="mi">132</span><span class="p">,</span> <span class="mf">23.9</span><span class="p">),</span> <span class="p">(</span><span class="mi">92</span><span class="p">,</span> <span class="mf">15.4</span><span class="p">)],</span>
-    <span class="mi">92</span><span class="p">:</span>  <span class="p">[(</span><span class="mi">236</span><span class="p">,</span> <span class="mf">27.8</span><span class="p">),</span> <span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">16.1</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">19.8</span><span class="p">)],</span>
-    <span class="mi">3</span><span class="p">:</span>   <span class="p">[(</span><span class="mi">138</span><span class="p">,</span> <span class="mf">37.6</span><span class="p">),</span> <span class="p">(</span><span class="mi">92</span><span class="p">,</span> <span class="mf">20.1</span><span class="p">)],</span>
+<span class="n">fare_graph</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Поділ"</span><span class="p">:</span>      <span class="p">[(</span><span class="s2">"Вокзал"</span><span class="p">,</span> <span class="mi">225</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Лук'янівка"</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Печерськ"</span><span class="p">,</span> <span class="mi">125</span><span class="p">)],</span>
+    <span class="s2">"Вокзал"</span><span class="p">:</span>     <span class="p">[(</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="mi">225</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Голосіїв"</span><span class="p">,</span> <span class="mi">190</span><span class="p">)],</span>
+    <span class="s2">"Лук'янівка"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Хрещатик"</span><span class="p">,</span> <span class="mi">145</span><span class="p">)],</span>
+    <span class="s2">"Печерськ"</span><span class="p">:</span>   <span class="p">[(</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Хрещатик"</span><span class="p">,</span> <span class="mi">75</span><span class="p">)],</span>
+    <span class="s2">"Хрещатик"</span><span class="p">:</span>   <span class="p">[(</span><span class="s2">"Лук'янівка"</span><span class="p">,</span> <span class="mi">140</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Печерськ"</span><span class="p">,</span> <span class="mi">80</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Голосіїв"</span><span class="p">,</span> <span class="mi">100</span><span class="p">)],</span>
+    <span class="s2">"Голосіїв"</span><span class="p">:</span>   <span class="p">[(</span><span class="s2">"Вокзал"</span><span class="p">,</span> <span class="mi">190</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Хрещатик"</span><span class="p">,</span> <span class="mi">100</span><span class="p">)],</span>
 <span class="p">}</span>
 
 <span class="c1"># Перевірка: вивести всі ребра з вагами</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Зважений граф зон NYC Taxi:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Від'</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="s1">'До'</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="s1">'Вартість (USD)'</span><span class="si">:</span><span class="s2">&gt;14</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">35</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">source</span><span class="p">,</span> <span class="n">edges</span> <span class="ow">in</span> <span class="n">taxi_graph_weighted</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="k">for</span> <span class="n">dest</span><span class="p">,</span> <span class="n">cost</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Zone </span><span class="si">{</span><span class="n">source</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> → Zone </span><span class="si">{</span><span class="n">dest</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2">  $</span><span class="si">{</span><span class="n">cost</span><span class="si">:</span><span class="s2">&gt;12.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Зважений граф районів «Смачно + Таксі»:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Звідки'</span><span class="si">:</span><span class="s2">&gt;11</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="s1">'Куди'</span><span class="si">:</span><span class="s2">&lt;11</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'грн'</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">32</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">source</span><span class="p">,</span> <span class="n">edges</span> <span class="ow">in</span> <span class="n">fare_graph</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">dest</span><span class="p">,</span> <span class="n">fare</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">source</span><span class="si">:</span><span class="s2">&gt;11</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">dest</span><span class="si">:</span><span class="s2">&lt;11</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">fare</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9572,23 +9581,23 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Зважений граф зон NYC Taxi:
-   Від →     До  Вартість (USD)
------------------------------------
-Zone 132 → Zone 138  $        45.3
-Zone 132 → Zone 236  $        12.1
-Zone 132 → Zone  11  $        24.7
-Zone 138 → Zone 132  $        44.8
-Zone 138 → Zone   3  $        38.2
-Zone 236 → Zone 132  $        11.9
-Zone 236 → Zone  92  $        28.5
-Zone  11 → Zone 132  $        23.9
-Zone  11 → Zone  92  $        15.4
-Zone  92 → Zone 236  $        27.8
-Zone  92 → Zone  11  $        16.1
-Zone  92 → Zone   3  $        19.8
-Zone   3 → Zone 138  $        37.6
-Zone   3 → Zone  92  $        20.1
+<pre>Зважений граф районів «Смачно + Таксі»:
+     Звідки → Куди          грн
+--------------------------------
+      Поділ → Вокзал        225
+      Поділ → Лук'янівка     60
+      Поділ → Печерськ      125
+     Вокзал → Поділ         225
+     Вокзал → Голосіїв      190
+ Лук'янівка → Поділ          60
+ Лук'янівка → Хрещатик      145
+   Печерськ → Поділ         120
+   Печерськ → Хрещатик       75
+   Хрещатик → Лук'янівка    140
+   Хрещатик → Печерськ       80
+   Хрещатик → Голосіїв      100
+   Голосіїв → Вокзал        190
+   Голосіїв → Хрещатик      100
 </pre>
 </div>
 </div>
@@ -9643,7 +9652,7 @@ Zone   3 → Zone  92  $        20.1
 </ul>
 <p><strong>Мінуси:</strong></p>
 <ul>
-<li>Пам'ять: <span class="arithmatex">\(O(|V|^2)\)</span> — якщо 1M користувачів = <strong>1 трильйон комірок</strong></li>
+<li>Пам'ять: <span class="arithmatex">\(O(|V|^2)\)</span> — якщо мільйон адрес клієнтів = <strong>1 трильйон комірок</strong></li>
 <li>Реальні мережі <strong>розріджені</strong> (sparse): більшість комірок = 0</li>
 <li>Непрактична для великих графів</li>
 </ul>
@@ -9680,8 +9689,10 @@ Zone   3 → Zone  92  $        20.1
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
 
-<span class="c1"># Симулюємо невеликий граф з 10 вузлів і 15 ребер (sparse)</span>
-<span class="n">N</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="c1"># Десять районів, між якими є 15 прямих маршрутів (граф розріджений)</span>
+<span class="n">districts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">,</span> <span class="s2">"Печерськ"</span><span class="p">,</span> <span class="s2">"Вокзал"</span><span class="p">,</span> <span class="s2">"Хрещатик"</span><span class="p">,</span>
+             <span class="s2">"Лук'янівка"</span><span class="p">,</span> <span class="s2">"Троєщина"</span><span class="p">,</span> <span class="s2">"Позняки"</span><span class="p">,</span> <span class="s2">"Голосіїв"</span><span class="p">,</span> <span class="s2">"Виноградар"</span><span class="p">]</span>
+<span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">districts</span><span class="p">)</span>
 <span class="n">edges_list</span> <span class="o">=</span> <span class="p">[</span>
     <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">5</span><span class="p">),</span>
     <span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="mi">7</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">8</span><span class="p">),</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="mi">9</span><span class="p">),</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="mi">9</span><span class="p">),</span>
@@ -9697,25 +9708,26 @@ Zone   3 → Zone  92  $        20.1
 <span class="c1"># Список суміжності: O(V + E)</span>
 <span class="n">adj_list</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">edges_list</span><span class="p">:</span>
-    <span class="n">adj_list</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
-    <span class="n">adj_list</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+    <span class="n">adj_list</span><span class="p">[</span><span class="n">districts</span><span class="p">[</span><span class="n">u</span><span class="p">]]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">districts</span><span class="p">[</span><span class="n">v</span><span class="p">])</span>
+    <span class="n">adj_list</span><span class="p">[</span><span class="n">districts</span><span class="p">[</span><span class="n">v</span><span class="p">]]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">districts</span><span class="p">[</span><span class="n">u</span><span class="p">])</span>
 
 <span class="n">matrix_size</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">matrix</span><span class="p">)</span>
 <span class="n">adj_size</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">adj_list</span><span class="p">)</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">adj_list</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Граф: </span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s2"> вузлів, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">edges_list</span><span class="p">)</span><span class="si">}</span><span class="s2"> ребер"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Граф: </span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s2"> районів, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">edges_list</span><span class="p">)</span><span class="si">}</span><span class="s2"> маршрутів"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Сусіди Подолу: </span><span class="si">{</span><span class="n">adj_list</span><span class="p">[</span><span class="s1">'Поділ'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Матриця суміжності:  </span><span class="si">{</span><span class="n">matrix_size</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2"> байт"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Список суміжності:   </span><span class="si">{</span><span class="n">adj_size</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2"> байт"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Ефективність матриці: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">edges_list</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">N</span><span class="o">*</span><span class="n">N</span><span class="si">}</span><span class="s2"> = "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">edges_list</span><span class="p">)</span><span class="o">*</span><span class="mi">2</span><span class="o">/</span><span class="n">N</span><span class="o">**</span><span class="mi">2</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% комірок використано"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"→ Решта 0s — чиста витрата пам'яті"</span><span class="p">)</span>
 
-<span class="c1"># Екстраполяція на реальну соціальну мережу</span>
-<span class="n">users</span> <span class="o">=</span> <span class="mi">1_000_000</span>
-<span class="n">avg_friends</span> <span class="o">=</span> <span class="mi">200</span>  <span class="c1"># Facebook: ~338 друзів, беремо 200</span>
-<span class="n">matrix_gb</span> <span class="o">=</span> <span class="p">(</span><span class="n">users</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1024</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># 1 байт на комірку</span>
-<span class="n">adj_gb</span> <span class="o">=</span> <span class="p">(</span><span class="n">users</span> <span class="o">+</span> <span class="n">users</span> <span class="o">*</span> <span class="n">avg_friends</span><span class="p">)</span> <span class="o">*</span> <span class="mi">8</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1024</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># 8 байт на pointer</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">--- Екстраполяція: </span><span class="si">{</span><span class="n">users</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> користувачів ---"</span><span class="p">)</span>
+<span class="c1"># Максим питає: а якщо вузлами стануть не райони, а адреси клієнтів?</span>
+<span class="n">addresses</span> <span class="o">=</span> <span class="mi">1_000_000</span>
+<span class="n">avg_neighbors</span> <span class="o">=</span> <span class="mi">200</span>   <span class="c1"># з кожної адреси реально їздять до ~200 інших</span>
+<span class="n">matrix_gb</span> <span class="o">=</span> <span class="p">(</span><span class="n">addresses</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1024</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># 1 байт на комірку</span>
+<span class="n">adj_gb</span> <span class="o">=</span> <span class="p">(</span><span class="n">addresses</span> <span class="o">+</span> <span class="n">addresses</span> <span class="o">*</span> <span class="n">avg_neighbors</span><span class="p">)</span> <span class="o">*</span> <span class="mi">8</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1024</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># 8 байт на pointer</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">--- Екстраполяція: </span><span class="si">{</span><span class="n">addresses</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> адрес ---"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Матриця: </span><span class="si">{</span><span class="n">matrix_gb</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> GB"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Список:  </span><span class="si">{</span><span class="n">adj_gb</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> GB"</span><span class="p">)</span>
 </code></pre></div>
@@ -9730,15 +9742,16 @@ Zone   3 → Zone  92  $        20.1
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Граф: 10 вузлів, 15 ребер
+<pre>Граф: 10 районів, 15 маршрутів
+Сусіди Подолу: ['Оболонь', 'Вокзал', 'Виноградар']
 
 Матриця суміжності:    1544 байт
-Список суміжності:     1240 байт
+Список суміжності:     1160 байт
 
 Ефективність матриці: 30/100 = 30.0% комірок використано
 → Решта 0s — чиста витрата пам'яті
 
---- Екстраполяція: 1,000,000 користувачів ---
+--- Екстраполяція: 1,000,000 адрес ---
 Матриця: 931 GB
 Список:  1.50 GB
 </pre>
@@ -9793,7 +9806,7 @@ Zone   3 → Zone  92  $        20.1
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="5-bfs">Частина 5: BFS — обхід у ширину<a class="anchor-link headerlink" href="#5-bfs">¶</a></h2>
-<p>Як знайти маршрут з 132 до 3 з найменшою кількістю переходів? Анна пропонує перебрати всі шляхи. Максим нагадує: кількість шляхів росте вибухово, а в графі з циклами перебір може ходити по колу. Він питає: «Що, коли спершу перевірити всі зони за <strong>один</strong> перехід від старту, потім за два, потім за три?» Тоді перша ж зустріч із ціллю і буде найкоротшим шляхом.</p>
+<p>Як довезти машину з Подолу на Голосіїв з найменшою кількістю переходів між районами? Анна пропонує перебрати всі шляхи. Максим нагадує: кількість шляхів росте вибухово, а в графі з циклами перебір може ходити по колу. Він питає: «Що, коли спершу перевірити всі райони за <strong>один</strong> перехід від старту, потім за два, потім за три?» Тоді перша ж зустріч із ціллю і буде найкоротшим шляхом.</p>
 <h3 id="_6">Теорія<a class="anchor-link headerlink" href="#_6">¶</a></h3>
 <p>BFS досліджує граф як <strong>хвиля, що розповсюджується від джерела</strong>.
 Алгоритм спочатку відвідує всіх <strong>безпосередніх сусідів</strong> стартового вузла,
@@ -9821,8 +9834,8 @@ Zone   3 → Zone  92  $        20.1
 <li>Crawling вебсторінок</li>
 </ul>
 <h3 id="neo4j-cypher-bfs">Neo4j Cypher — еквівалент BFS:<a class="anchor-link headerlink" href="#neo4j-cypher-bfs">¶</a></h3>
-<div class="highlight"><pre><span></span><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">source</span><span class="p">:</span><span class="n">Zone</span><span class="w"> </span><span class="p">{</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="m">132</span><span class="p">}),</span><span class="w"> </span><span class="p">(</span><span class="n">target</span><span class="p">:</span><span class="n">Zone</span><span class="w"> </span><span class="p">{</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="m">3</span><span class="p">})</span>
-<span class="k">MATCH</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">shortestPath</span><span class="p">((</span><span class="n">source</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">TRIP</span><span class="p">*</span><span class="m">1</span><span class="p">..</span><span class="m">10</span><span class="o">]-</span><span class="p">(</span><span class="n">target</span><span class="p">))</span>
+<div class="highlight"><pre><span></span><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">source</span><span class="p">:</span><span class="n">District</span><span class="w"> </span><span class="p">{</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Поділ"</span><span class="p">}),</span><span class="w"> </span><span class="p">(</span><span class="n">target</span><span class="p">:</span><span class="n">District</span><span class="w"> </span><span class="p">{</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Голосіїв"</span><span class="p">})</span>
+<span class="k">MATCH</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">shortestPath</span><span class="p">((</span><span class="n">source</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">ROUTE</span><span class="p">*</span><span class="m">1</span><span class="p">..</span><span class="m">10</span><span class="o">]-</span><span class="p">(</span><span class="n">target</span><span class="p">))</span>
 <span class="k">RETURN</span><span class="w"> </span><span class="n">p</span>
 </pre></div>
 <p>Neo4j виконує BFS під капотом — оптимізований двонаправлений BFS.
@@ -9842,9 +9855,9 @@ Zone   3 → Zone  92  $        20.1
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ── Частина 5: BFS — повна реалізація ──────────────────────────────────────</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">bfs_shortest_path</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">goal</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">bfs_shortest_path</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">goal</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Знаходить найкоротший шлях (мін. переходів) між двома зонами.</span>
+<span class="sd">    Знаходить найкоротший шлях (мін. переходів) між двома районами.</span>
 <span class="sd">    Повертає список вузлів на шляху або None якщо шлях не існує.</span>
 <span class="sd">    """</span>
     <span class="c1"># Черга зберігає ШЛЯХИ, а не просто вузли</span>
@@ -9879,7 +9892,7 @@ Zone   3 → Zone  92  $        20.1
     <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># цільовий вузол недосяжний</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">bfs_all_distances</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">bfs_all_distances</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Повертає відстань (кількість хопів) від start до всіх вузлів."""</span>
     <span class="n">distances</span> <span class="o">=</span> <span class="p">{</span><span class="n">start</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
     <span class="n">queue</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="n">start</span><span class="p">])</span>
@@ -9898,17 +9911,17 @@ Zone   3 → Zone  92  $        20.1
     <span class="k">return</span> <span class="n">distances</span>
 
 
-<span class="c1"># ── Тест ──────────────────────────────────────────────────────────────────</span>
-<span class="n">path_132_to_3</span> <span class="o">=</span> <span class="n">bfs_shortest_path</span><span class="p">(</span><span class="n">taxi_graph_simple</span><span class="p">,</span> <span class="mi">132</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="n">all_dist</span> <span class="o">=</span> <span class="n">bfs_all_distances</span><span class="p">(</span><span class="n">taxi_graph_simple</span><span class="p">,</span> <span class="mi">132</span><span class="p">)</span>
+<span class="c1"># ── Тест: вільна машина на Подолі, клієнт на Голосієві ─────────────────────</span>
+<span class="n">route_bfs</span> <span class="o">=</span> <span class="n">bfs_shortest_path</span><span class="p">(</span><span class="n">district_graph</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Голосіїв"</span><span class="p">)</span>
+<span class="n">all_dist</span> <span class="o">=</span> <span class="n">bfs_all_distances</span><span class="p">(</span><span class="n">district_graph</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"=== BFS Dispatch: пошук маршруту від Zone 132 до Zone 3 ==="</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Найкоротший шлях: </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">path_132_to_3</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Кількість переходів: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">path_132_to_3</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"=== BFS: маршрут машини з Подолу до клієнта на Голосієві ==="</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Найкоротший шлях: </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">route_bfs</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Кількість переходів: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">route_bfs</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"=== Відстань (хопи) від Zone 132 до всіх зон ==="</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">zone</span><span class="p">,</span> <span class="n">hops</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">all_dist</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Zone </span><span class="si">{</span><span class="n">zone</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">hops</span><span class="si">}</span><span class="s2"> хоп(ів)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"=== Скільки переходів від Подолу до кожного району ==="</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">district</span><span class="p">,</span> <span class="n">hops</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">all_dist</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">item</span><span class="p">:</span> <span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">item</span><span class="p">[</span><span class="mi">0</span><span class="p">])):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">district</span><span class="si">:</span><span class="s2">&lt;11</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">hops</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9921,17 +9934,17 @@ Zone   3 → Zone  92  $        20.1
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>=== BFS Dispatch: пошук маршруту від Zone 132 до Zone 3 ===
-Найкоротший шлях: 132 → 138 → 3
+<pre>=== BFS: маршрут машини з Подолу до клієнта на Голосієві ===
+Найкоротший шлях: Поділ → Вокзал → Голосіїв
 Кількість переходів: 2
 
-=== Відстань (хопи) від Zone 132 до всіх зон ===
-  Zone   3: 2 хоп(ів)
-  Zone  11: 1 хоп(ів)
-  Zone  92: 2 хоп(ів)
-  Zone 132: 0 хоп(ів)
-  Zone 138: 1 хоп(ів)
-  Zone 236: 1 хоп(ів)
+=== Скільки переходів від Подолу до кожного району ===
+  Поділ       0
+  Вокзал      1
+  Лук'янівка  1
+  Печерськ    1
+  Голосіїв    2
+  Хрещатик    2
 </pre>
 </div>
 </div>
@@ -9983,7 +9996,7 @@ Zone   3 → Zone  92  $        20.1
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ── Частина 6: DFS — ітеративна та рекурсивна реалізація ──────────────────</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">dfs_iterative</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">dfs_iterative</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Ітеративний DFS — використовує явний стек."""</span>
     <span class="n">visited</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
     <span class="n">traversal_order</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># порядок обходу</span>
@@ -10004,7 +10017,7 @@ Zone   3 → Zone  92  $        20.1
         <span class="k">if</span> <span class="n">neighbors</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">neighbors</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">):</span>
             <span class="n">neighbors</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">neighbors</span><span class="p">]</span>
 
-        <span class="c1"># reverse() щоб менший сусід оброблявся першим (порядок виглядає природно)</span>
+        <span class="c1"># reversed() — щоб перший сусід зі списку оброблявся першим (порядок виглядає природно)</span>
         <span class="k">for</span> <span class="n">neighbor</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">neighbors</span><span class="p">):</span>
             <span class="k">if</span> <span class="n">neighbor</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">visited</span><span class="p">:</span>
                 <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">neighbor</span><span class="p">)</span>
@@ -10012,7 +10025,7 @@ Zone   3 → Zone  92  $        20.1
     <span class="k">return</span> <span class="n">traversal_order</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">dfs_find_all_paths</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">goal</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">dfs_find_all_paths</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">goal</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
                         <span class="n">path</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">all_paths</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Рекурсивний DFS — знаходить ВСІ можливі шляхи між двома вузлами."""</span>
     <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -10038,18 +10051,18 @@ Zone   3 → Zone  92  $        20.1
 
 
 <span class="c1"># ── Тест ──────────────────────────────────────────────────────────────────</span>
-<span class="n">dfs_order</span> <span class="o">=</span> <span class="n">dfs_iterative</span><span class="p">(</span><span class="n">taxi_graph_simple</span><span class="p">,</span> <span class="mi">132</span><span class="p">)</span>
-<span class="n">all_paths</span> <span class="o">=</span> <span class="n">dfs_find_all_paths</span><span class="p">(</span><span class="n">taxi_graph_simple</span><span class="p">,</span> <span class="mi">132</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">dfs_order</span> <span class="o">=</span> <span class="n">dfs_iterative</span><span class="p">(</span><span class="n">district_graph</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">)</span>
+<span class="n">all_paths</span> <span class="o">=</span> <span class="n">dfs_find_all_paths</span><span class="p">(</span><span class="n">district_graph</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Голосіїв"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"=== DFS порядок обходу від Zone 132 ==="</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">" → "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">dfs_order</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"=== DFS: порядок обходу від Подолу ==="</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">" → "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dfs_order</span><span class="p">))</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Всі шляхи від Zone 132 до Zone 3 (DFS) ==="</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Усі маршрути Поділ → Голосіїв (DFS) ==="</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">all_paths</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Шлях </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">))</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s2"> переходів)"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Маршрут </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s2"> переходи)"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">BFS гарантує НАЙКОРОТШИЙ: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">bfs_shortest_path</span><span class="p">(</span><span class="n">taxi_graph_simple</span><span class="p">,</span><span class="w"> </span><span class="mi">132</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">))</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s2"> переходів"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DFS знаходить ВСІ </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">all_paths</span><span class="p">)</span><span class="si">}</span><span class="s2"> можливих маршрутів"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">BFS гарантує НАЙКОРОТШИЙ: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">bfs_shortest_path</span><span class="p">(</span><span class="n">district_graph</span><span class="p">,</span><span class="w"> </span><span class="s1">'Поділ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Голосіїв'</span><span class="p">))</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s2"> переходи"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DFS знаходить УСІ </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">all_paths</span><span class="p">)</span><span class="si">}</span><span class="s2"> можливі маршрути"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10062,16 +10075,16 @@ Zone   3 → Zone  92  $        20.1
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>=== DFS порядок обходу від Zone 132 ===
-132 → 138 → 3 → 92 → 236 → 11
+<pre>=== DFS: порядок обходу від Подолу ===
+Поділ → Вокзал → Голосіїв → Хрещатик → Лук'янівка → Печерськ
 
-=== Всі шляхи від Zone 132 до Zone 3 (DFS) ===
-  Шлях 1: 132 → 138 → 3 (2 переходів)
-  Шлях 2: 132 → 236 → 92 → 3 (3 переходів)
-  Шлях 3: 132 → 11 → 92 → 3 (3 переходів)
+=== Усі маршрути Поділ → Голосіїв (DFS) ===
+  Маршрут 1: Поділ → Вокзал → Голосіїв (2 переходи)
+  Маршрут 2: Поділ → Лук'янівка → Хрещатик → Голосіїв (3 переходи)
+  Маршрут 3: Поділ → Печерськ → Хрещатик → Голосіїв (3 переходи)
 
-BFS гарантує НАЙКОРОТШИЙ: 2 переходів
-DFS знаходить ВСІ 3 можливих маршрутів
+BFS гарантує НАЙКОРОТШИЙ: 2 переходи
+DFS знаходить УСІ 3 можливі маршрути
 </pre>
 </div>
 </div>
@@ -10106,11 +10119,11 @@ DFS знаходить ВСІ 3 можливих маршрутів
 Жадібна стратегія «зафіксувати відстань при першому відвіданні» ламається
 якщо пізніший шлях через від'ємне ребро дає меншу відстань.</p>
 <h3 id="neo4j-cypher">Neo4j Cypher — Дейкстра:<a class="anchor-link headerlink" href="#neo4j-cypher">¶</a></h3>
-<div class="highlight"><pre><span></span><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">source</span><span class="p">:</span><span class="n">Zone</span><span class="w"> </span><span class="p">{</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="m">132</span><span class="p">}),</span><span class="w"> </span><span class="p">(</span><span class="n">target</span><span class="p">:</span><span class="n">Zone</span><span class="w"> </span><span class="p">{</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="m">3</span><span class="p">})</span>
-<span class="k">CALL</span><span class="w"> </span><span class="n">gds</span><span class="p">.</span><span class="n">shortestPath</span><span class="p">.</span><span class="n">dijkstra</span><span class="p">.</span><span class="n">stream</span><span class="p">(</span><span class="s">'taxiGraph'</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<div class="highlight"><pre><span></span><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">source</span><span class="p">:</span><span class="n">District</span><span class="w"> </span><span class="p">{</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Поділ"</span><span class="p">}),</span><span class="w"> </span><span class="p">(</span><span class="n">target</span><span class="p">:</span><span class="n">District</span><span class="w"> </span><span class="p">{</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Голосіїв"</span><span class="p">})</span>
+<span class="k">CALL</span><span class="w"> </span><span class="n">gds</span><span class="p">.</span><span class="n">shortestPath</span><span class="p">.</span><span class="n">dijkstra</span><span class="p">.</span><span class="n">stream</span><span class="p">(</span><span class="s">'cityGraph'</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="n">sourceNode</span><span class="p">:</span><span class="w"> </span><span class="n">source</span><span class="p">,</span>
 <span class="w">  </span><span class="n">targetNode</span><span class="p">:</span><span class="w"> </span><span class="n">target</span><span class="p">,</span>
-<span class="w">  </span><span class="n">relationshipWeightProperty</span><span class="p">:</span><span class="w"> </span><span class="s">'avg_cost'</span>
+<span class="w">  </span><span class="n">relationshipWeightProperty</span><span class="p">:</span><span class="w"> </span><span class="s">'fare'</span>
 <span class="p">})</span>
 <span class="k">YIELD</span><span class="w"> </span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">totalCost</span>
 <span class="k">RETURN</span><span class="w"> </span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">totalCost</span>
@@ -10125,7 +10138,7 @@ DFS знаходить ВСІ 3 можливих маршрутів
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Ірина рахує не пересадки, а гроші.</p>
-<p>🤔 <strong>Як думаєш:</strong> BFS знайшов маршрут 132 → 138 → 3 — лише 2 переходи. Чи буде він і <strong>найдешевшим</strong>, якщо взяти вартості з частини 2?</p>
+<p>🤔 <strong>Як думаєш:</strong> BFS знайшов маршрут Поділ → Вокзал → Голосіїв — лише 2 переходи. Чи буде він і <strong>найдешевшим</strong>, якщо взяти вартості з частини 2?</p>
 <ul>
 <li>а) так — менше переходів, менше платити;</li>
 <li>б) ні — дешевший маршрут має більше переходів.</li>
@@ -10145,7 +10158,7 @@ DFS знаходить ВСІ 3 можливих маршрутів
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ── Частина 7: алгоритм Дейкстри ──────────────────────────────────────────</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">dijkstra</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">dijkstra</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Знаходить найдешевший маршрут від start до всіх вузлів.</span>
 
@@ -10185,7 +10198,7 @@ DFS знаходить ВСІ 3 можливих маршрутів
     <span class="k">return</span> <span class="n">distances</span><span class="p">,</span> <span class="n">predecessors</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">reconstruct_path</span><span class="p">(</span><span class="n">predecessors</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">goal</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">reconstruct_path</span><span class="p">(</span><span class="n">predecessors</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">goal</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Відновлює маршрут зі словника попередників."""</span>
     <span class="n">path</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">current</span> <span class="o">=</span> <span class="n">goal</span>
@@ -10197,19 +10210,18 @@ DFS знаходить ВСІ 3 можливих маршрутів
 
 
 <span class="c1"># ── Тест ──────────────────────────────────────────────────────────────────</span>
-<span class="n">distances</span><span class="p">,</span> <span class="n">predecessors</span> <span class="o">=</span> <span class="n">dijkstra</span><span class="p">(</span><span class="n">taxi_graph_weighted</span><span class="p">,</span> <span class="mi">132</span><span class="p">)</span>
-<span class="n">optimal_path</span> <span class="o">=</span> <span class="n">reconstruct_path</span><span class="p">(</span><span class="n">predecessors</span><span class="p">,</span> <span class="mi">132</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">fares</span><span class="p">,</span> <span class="n">predecessors</span> <span class="o">=</span> <span class="n">dijkstra</span><span class="p">(</span><span class="n">fare_graph</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">)</span>
+<span class="n">route_cheapest</span> <span class="o">=</span> <span class="n">reconstruct_path</span><span class="p">(</span><span class="n">predecessors</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Голосіїв"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"=== Dijkstra: найдешевший маршрут від Zone 132 ==="</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Зона'</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="s1">'Мін. вартість ($)'</span><span class="si">:</span><span class="s2">&gt;18</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="s1">'Маршрут'</span><span class="si">:</span><span class="s2">&lt;30</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">60</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">zone</span><span class="p">,</span> <span class="n">cost</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">distances</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
-    <span class="n">path</span> <span class="o">=</span> <span class="n">reconstruct_path</span><span class="p">(</span><span class="n">predecessors</span><span class="p">,</span> <span class="mi">132</span><span class="p">,</span> <span class="n">zone</span><span class="p">)</span>
-    <span class="n">path_str</span> <span class="o">=</span> <span class="s2">" → "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">path</span><span class="p">))</span> <span class="k">if</span> <span class="n">path</span> <span class="k">else</span> <span class="s2">"недосяжно"</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Zone </span><span class="si">{</span><span class="n">zone</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2">  $</span><span class="si">{</span><span class="n">cost</span><span class="si">:</span><span class="s2">&gt;16.1f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">path_str</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"=== Дейкстра: найдешевший маршрут з Подолу ==="</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Район'</span><span class="si">:</span><span class="s2">&lt;11</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="s1">'грн'</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2">  Маршрут"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">55</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">district</span><span class="p">,</span> <span class="n">fare</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">fares</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">item</span><span class="p">:</span> <span class="n">item</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">reconstruct_path</span><span class="p">(</span><span class="n">predecessors</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">,</span> <span class="n">district</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">district</span><span class="si">:</span><span class="s2">&lt;11</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">fare</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">✅ Найдешевший маршрут 132→3: </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">optimal_path</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"   Загальна вартість: $</span><span class="si">{</span><span class="n">distances</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">✅ Найдешевший маршрут Поділ → Голосіїв: </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">route_cheapest</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"   Разом: </span><span class="si">{</span><span class="n">fares</span><span class="p">[</span><span class="s1">'Голосіїв'</span><span class="p">]</span><span class="si">}</span><span class="s2"> грн"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10222,18 +10234,18 @@ DFS знаходить ВСІ 3 можливих маршрутів
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>=== Dijkstra: найдешевший маршрут від Zone 132 ===
-  Зона   Мін. вартість ($)  Маршрут                       
-------------------------------------------------------------
-Zone   3  $            59.9  132 → 11 → 92 → 3
-Zone  11  $            24.7  132 → 11
-Zone  92  $            40.1  132 → 11 → 92
-Zone 132  $             0.0  132
-Zone 138  $            45.3  132 → 138
-Zone 236  $            12.1  132 → 236
+<pre>=== Дейкстра: найдешевший маршрут з Подолу ===
+Район          грн  Маршрут
+-------------------------------------------------------
+Поділ            0  Поділ
+Лук'янівка      60  Поділ → Лук'янівка
+Печерськ       125  Поділ → Печерськ
+Хрещатик       200  Поділ → Печерськ → Хрещатик
+Вокзал         225  Поділ → Вокзал
+Голосіїв       300  Поділ → Печерськ → Хрещатик → Голосіїв
 
-✅ Найдешевший маршрут 132→3: 132 → 11 → 92 → 3
-   Загальна вартість: $59.9
+✅ Найдешевший маршрут Поділ → Голосіїв: Поділ → Печерськ → Хрещатик → Голосіїв
+   Разом: 300 грн
 </pre>
 </div>
 </div>
@@ -10248,17 +10260,17 @@ Zone 236  $            12.1  132 → 236
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">weights</span> <span class="o">=</span> <span class="p">{(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span> <span class="n">w</span> <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">edges</span> <span class="ow">in</span> <span class="n">taxi_graph_weighted</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">}</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">weights</span> <span class="o">=</span> <span class="p">{(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span> <span class="n">w</span> <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">edges</span> <span class="ow">in</span> <span class="n">fare_graph</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">}</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">route_cost</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Сума ваг ребер уздовж шляху."""</span>
+<span class="w">    </span><span class="sd">"""Сума вартостей поїздок уздовж маршруту, грн."""</span>
     <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">weights</span><span class="p">[(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">)]</span> <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">path</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
 
 
-<span class="n">bfs_route</span> <span class="o">=</span> <span class="n">bfs_shortest_path</span><span class="p">(</span><span class="n">taxi_graph_weighted</span><span class="p">,</span> <span class="mi">132</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BFS     : </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">bfs_route</span><span class="p">))</span><span class="si">}</span><span class="s2">  переходів </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">bfs_route</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, вартість $</span><span class="si">{</span><span class="n">route_cost</span><span class="p">(</span><span class="n">bfs_route</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Dijkstra: </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">optimal_path</span><span class="p">))</span><span class="si">}</span><span class="s2">  переходів </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">optimal_path</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, вартість $</span><span class="si">{</span><span class="n">distances</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">route_bfs</span> <span class="o">=</span> <span class="n">bfs_shortest_path</span><span class="p">(</span><span class="n">fare_graph</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"Голосіїв"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BFS     : </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">route_bfs</span><span class="p">)</span><span class="si">}</span><span class="s2">  переходів </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">route_bfs</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">route_cost</span><span class="p">(</span><span class="n">route_bfs</span><span class="p">)</span><span class="si">}</span><span class="s2"> грн"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Дейкстра: </span><span class="si">{</span><span class="s1">' → '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">route_cheapest</span><span class="p">)</span><span class="si">}</span><span class="s2">  переходів </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">route_cheapest</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">fares</span><span class="p">[</span><span class="s1">'Голосіїв'</span><span class="p">]</span><span class="si">}</span><span class="s2"> грн"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10271,8 +10283,8 @@ Zone 236  $            12.1  132 → 236
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>BFS     : 132 → 138 → 3  переходів 2, вартість $83.5
-Dijkstra: 132 → 11 → 92 → 3  переходів 3, вартість $59.9
+<pre>BFS     : Поділ → Вокзал → Голосіїв  переходів 2, 415 грн
+Дейкстра: Поділ → Печерськ → Хрещатик → Голосіїв  переходів 3, 300 грн
 </pre>
 </div>
 </div>
@@ -10286,7 +10298,7 @@ Dijkstra: 132 → 11 → 92 → 3  переходів 3, вартість $59.9
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Перевір себе</summary>
-<p>б). Маршрут BFS — 2 переходи, але $83.5 (45.3 + 38.2): обидва ребра йдуть через дорогий аеропорт 138. Дейкстра знайшов 132 → 11 → 92 → 3 — на перехід більше, зате $59.9, на $23.6 дешевше. BFS рахує ребра, Дейкстра — суму ваг. «Найкоротший» має сенс лише разом з відповіддю на питання «за якою мірою?».</p>
+<p>б). Маршрут BFS — 2 переходи, але 415 грн (225 + 190): обидва ребра йдуть через Вокзал, де вічні затори. Дейкстра знайшов Поділ → Печерськ → Хрещатик → Голосіїв — на перехід більше, зате 300 грн, на 115 грн дешевше. BFS рахує ребра, Дейкстра — суму ваг. «Найкоротший» має сенс лише разом з відповіддю на питання «за якою мірою?».</p>
 </details>
 </div>
 </div>
@@ -10356,11 +10368,11 @@ Dijkstra: 132 → 11 → 92 → 3  переходів 3, вартість $59.9
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_11">Перевіримо: Дейкстра на від'ємному ребрі<a class="anchor-link headerlink" href="#_11">¶</a></h3>
-<p>Ірина вигадала промоакцію: поїздка C → B дає знижку, вага −4. Максим питає Анну, чи впорається з цим Дейкстра. Найдешевше до D — шлях A → C → B → D: 5 − 4 + 1 = 2.</p>
-<p>🤔 <strong>Як думаєш:</strong> що поверне <code>dijkstra</code> для вузла D?</p>
+<p>Ірина вигадала промоакцію: машина, що повертається з Троєщини на Поділ, бере попутне замовлення і приносить диспетчерській 250 грн. Для диспетчерської ця поїздка не коштує, а заробляє: вага ребра Троєщина → Поділ — −250. Максим питає Анну, чи впорається з цим Дейкстра. Машина стоїть на Вокзалі, клієнт чекає на Оболоні. Найдешевше — Вокзал → Троєщина → Поділ → Оболонь: 300 − 250 + 80 = 130 грн.</p>
+<p>🤔 <strong>Як думаєш:</strong> що поверне <code>dijkstra</code> для Оболоні?</p>
 <ul>
-<li>а) 2 — правильну відповідь;</li>
-<li>б) 3;</li>
+<li>а) 130 — правильну відповідь;</li>
+<li>б) 200;</li>
 <li>в) впаде з помилкою на від'ємній вазі.</li>
 </ul>
 </div>
@@ -10376,14 +10388,14 @@ Dijkstra: 132 → 11 → 92 → 3  переходів 3, вартість $59.9
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">promo_graph</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"A"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"B"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"C"</span><span class="p">,</span> <span class="mi">5</span><span class="p">)],</span>
-    <span class="s2">"B"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"D"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span>
-    <span class="s2">"C"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"B"</span><span class="p">,</span> <span class="o">-</span><span class="mi">4</span><span class="p">)],</span>       <span class="c1"># знижка</span>
-    <span class="s2">"D"</span><span class="p">:</span> <span class="p">[],</span>
+    <span class="s2">"Вокзал"</span><span class="p">:</span>   <span class="p">[(</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Троєщина"</span><span class="p">,</span> <span class="mi">300</span><span class="p">)],</span>
+    <span class="s2">"Поділ"</span><span class="p">:</span>    <span class="p">[(</span><span class="s2">"Оболонь"</span><span class="p">,</span> <span class="mi">80</span><span class="p">)],</span>
+    <span class="s2">"Троєщина"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="o">-</span><span class="mi">250</span><span class="p">)],</span>      <span class="c1"># попутне замовлення: заробіток</span>
+    <span class="s2">"Оболонь"</span><span class="p">:</span>  <span class="p">[],</span>
 <span class="p">}</span>
 
-<span class="n">dist_dijkstra</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">dijkstra</span><span class="p">(</span><span class="n">promo_graph</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Дейкстра:"</span><span class="p">,</span> <span class="n">dist_dijkstra</span><span class="p">)</span>
+<span class="n">promo_fares</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">dijkstra</span><span class="p">(</span><span class="n">promo_graph</span><span class="p">,</span> <span class="s2">"Вокзал"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Дейкстра:"</span><span class="p">,</span> <span class="n">promo_fares</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10396,7 +10408,7 @@ Dijkstra: 132 → 11 → 92 → 3  переходів 3, вартість $59.9
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Дейкстра: {'A': 0, 'B': 1, 'C': 5, 'D': 3}
+<pre>Дейкстра: {'Вокзал': 0, 'Поділ': 50, 'Троєщина': 300, 'Оболонь': 200}
 </pre>
 </div>
 </div>
@@ -10410,7 +10422,7 @@ Dijkstra: 132 → 11 → 92 → 3  переходів 3, вартість $59.9
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Перевір себе</summary>
-<p>б) 3 — і жодної помилки, просто хибна відповідь. Дейкстра взяв B першим (вартість 2 &lt; 5), позначив його відвіданим і порахував D = 2 + 1 = 3. Пізніше він знайшов дешевший шлях до B через C (5 − 4 = 1) і навіть записав <code>B: 1</code>, але B уже оброблений — ребро B → D вдруге не розслаблюється, і D лишається 3. Жадібне «зафіксувати при першому відвіданні» спирається на те, що шлях від додавання ребра не дешевшає. Від'ємна вага це ламає.</p>
+<p>б) 200 — і жодної помилки, просто хибна відповідь. Дейкстра взяв Поділ першим (120 &lt; 300), позначив його відвіданим і порахував Оболонь = 120 + 80 = 200. Пізніше він знайшов дешевший шлях на Поділ через Троєщину (300 − 250 = 50) і навіть записав <code>'Поділ': 50</code>, але Поділ уже оброблений — ребро Поділ → Оболонь вдруге не розслаблюється, і Оболонь лишається 200. Жадібне «зафіксувати при першому відвіданні» спирається на те, що шлях від додавання ребра не дешевшає. Від'ємна вага це ламає.</p>
 </details>
 <p>Беллман — Форд нічого не фіксує: він <code>|V| - 1</code> разів проходить <strong>по всіх ребрах</strong> і розслаблює кожне. Найкоротший шлях без циклів має не більше <code>|V| - 1</code> ребер, тож після стількох проходів усі відстані правильні.</p>
 </div>
@@ -10453,11 +10465,16 @@ Dijkstra: 132 → 11 → 92 → 3  переходів 3, вартість $59.9
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"Беллман — Форд:"</span><span class="p">,</span> <span class="n">bellman_ford</span><span class="p">(</span><span class="n">promo_graph</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"Беллман — Форд:"</span><span class="p">,</span> <span class="n">bellman_ford</span><span class="p">(</span><span class="n">promo_graph</span><span class="p">,</span> <span class="s2">"Вокзал"</span><span class="p">))</span>
 
-<span class="n">loop_graph</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"A"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"B"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span> <span class="s2">"B"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"C"</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">)],</span> <span class="s2">"C"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"B"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]}</span>   <span class="c1"># B → C → B: 1 - 2 &lt; 0</span>
+<span class="c1"># Ірина додала другу акцію — і коло Поділ → Троєщина → Поділ стало приносити гроші</span>
+<span class="n">loop_graph</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Вокзал"</span><span class="p">:</span>   <span class="p">[(</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="mi">100</span><span class="p">)],</span>
+    <span class="s2">"Поділ"</span><span class="p">:</span>    <span class="p">[(</span><span class="s2">"Троєщина"</span><span class="p">,</span> <span class="o">-</span><span class="mi">150</span><span class="p">)],</span>   <span class="c1"># друга акція</span>
+    <span class="s2">"Троєщина"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"Поділ"</span><span class="p">,</span> <span class="mi">100</span><span class="p">)],</span>       <span class="c1"># -150 + 100 &lt; 0</span>
+<span class="p">}</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">bellman_ford</span><span class="p">(</span><span class="n">loop_graph</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">)</span>
+    <span class="n">bellman_ford</span><span class="p">(</span><span class="n">loop_graph</span><span class="p">,</span> <span class="s2">"Вокзал"</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"цикл:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
 </code></pre></div>
@@ -10472,8 +10489,8 @@ Dijkstra: 132 → 11 → 92 → 3  переходів 3, вартість $59.9
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Беллман — Форд: {'A': 0, 'B': 1, 'C': 5, 'D': 2}
-цикл: від'ємний цикл через ребро B → C
+<pre>Беллман — Форд: {'Вокзал': 0, 'Поділ': 50, 'Троєщина': 300, 'Оболонь': 130}
+цикл: від'ємний цикл через ребро Поділ → Троєщина
 </pre>
 </div>
 </div>
@@ -10485,7 +10502,7 @@ Dijkstra: 132 → 11 → 92 → 3  переходів 3, вартість $59.9
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Беллман — Форд дав D = 2. А на графі з від'ємним циклом B → C → B (−2 + 1 = −1 за коло) «найдешевшого» шляху не існує: кожне коло зменшує вартість ще на 1. Зайвий <code>|V|</code>-й прохід це помічає — відстань усе ще зменшується — і функція відмовляється відповідати, замість повернути безглузде число. Ціна — <code>O(|V| × |E|)</code> замість <code>O((|V| + |E|) log |V|)</code>.</p>
+<p>Беллман — Форд дав Оболонь = 130. А коли Ірина додала другу акцію, коло Поділ → Троєщина → Поділ (−150 + 100 = −50 грн за коло) стало приносити гроші, і «найдешевшого» маршруту більше не існує: кожне коло зменшує вартість ще на 50. Зайвий <code>|V|</code>-й прохід це помічає — відстань усе ще зменшується — і функція відмовляється відповідати, замість повернути безглузде число. Для Ірини це сигнал, що дві акції разом ламають тарифи. Ціна перевірки — <code>O(|V| × |E|)</code> замість <code>O((|V| + |E|) log |V|)</code>.</p>
 </div>
 </div>
 </div>
@@ -10679,9 +10696,9 @@ Dijkstra: 132 → 11 → 92 → 3  переходів 3, вартість $59.9
 <span class="k">RETURN</span><span class="w"> </span><span class="n">suspect</span><span class="p">.</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">device</span><span class="p">.</span><span class="n">id</span>
 </pre></div>
 <p><strong>Додати вузол та ребро:</strong></p>
-<div class="highlight"><pre><span></span><span class="k">CREATE</span><span class="w"> </span><span class="p">(</span><span class="n">z</span><span class="p">:</span><span class="n">Zone</span><span class="w"> </span><span class="p">{</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="m">132</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Midtown"</span><span class="p">,</span><span class="w"> </span><span class="n">borough</span><span class="p">:</span><span class="w"> </span><span class="s">"Manhattan"</span><span class="p">})</span>
-<span class="k">CREATE</span><span class="w"> </span><span class="p">(</span><span class="n">z2</span><span class="p">:</span><span class="n">Zone</span><span class="w"> </span><span class="p">{</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="m">138</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"JFK Airport"</span><span class="p">})</span>
-<span class="k">CREATE</span><span class="w"> </span><span class="p">(</span><span class="n">z</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">TRIP</span><span class="w"> </span><span class="p">{</span><span class="n">avg_cost</span><span class="p">:</span><span class="w"> </span><span class="m">45</span><span class="p">.</span><span class="m">3</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="m">1500</span><span class="p">}</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">z2</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><span class="k">CREATE</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="p">:</span><span class="n">District</span><span class="w"> </span><span class="p">{</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Поділ"</span><span class="p">,</span><span class="w"> </span><span class="n">city</span><span class="p">:</span><span class="w"> </span><span class="s">"Київ"</span><span class="p">})</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="n">District</span><span class="w"> </span><span class="p">{</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Вокзал"</span><span class="p">,</span><span class="w"> </span><span class="n">city</span><span class="p">:</span><span class="w"> </span><span class="s">"Київ"</span><span class="p">})</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">ROUTE</span><span class="w"> </span><span class="p">{</span><span class="n">fare</span><span class="p">:</span><span class="w"> </span><span class="m">225</span><span class="p">,</span><span class="w"> </span><span class="n">trips</span><span class="p">:</span><span class="w"> </span><span class="m">1500</span><span class="p">}</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -10783,8 +10800,8 @@ Neo4j <strong>зберігає</strong> мережу як вона є і <strong
 <li>Чому перший раз, коли BFS дістається цілі, — це шлях з найменшою кількістю переходів?</li>
 <li>Навіщо BFS і DFS множина <code>visited</code>, якої не було в обходах дерева?</li>
 <li>Максим питає: чому Дейкстрі потрібна купа, а не звичайна черга, як у BFS?</li>
-<li>Ірина питає: «Чому програма показала D = 3, якщо зі знижкою виходить 2?» Чому Дейкстра повернув D = 3 на графі зі знижкою, а Беллман — Форд — 2?</li>
-<li>Чому для мережі зон чи друзів обирають список суміжності, а не матрицю?</li>
+<li>Ірина питає: «Чому програма показала до Оболоні 200 грн, якщо з попутним замовленням виходить 130?» Чому Дейкстра повернув 200, а Беллман — Форд — 130?</li>
+<li>Чому для мережі районів чи адрес обирають список суміжності, а не матрицю?</li>
 </ol>
 <details>
 <summary>Відповіді</summary>
@@ -10792,8 +10809,8 @@ Neo4j <strong>зберігає</strong> мережу як вона є і <strong
 <li>Черга FIFO видає вузли в порядку відстані від старту: спершу всі за 1 перехід, потім усі за 2… Коли черга дійшла до цілі, всі ближчі вузли вже перевірені.</li>
 <li>У дереві до кожного вузла веде один шлях, а в графі — багато, і бувають цикли. Без <code>visited</code> обхід заходив би у вузли знову й знову або ходив би по колу без кінця.</li>
 <li>Черга видає вузли в порядку <strong>кількості</strong> ребер, а Дейкстрі треба найменшу <strong>суму ваг</strong>. Купа щоразу віддає вузол з найменшою поточною вартістю за <code>O(log n)</code>.</li>
-<li>Дейкстра фіксує вузол при першому відвіданні: B оброблено з вартістю 2, і дешевший шлях через від'ємне ребро вже не дійшов до D. Беллман — Форд розслаблює всі ребра <code>|V| - 1</code> разів і нічого не фіксує.</li>
-<li>Реальні мережі розріджені: у кожної зони кілька сусідів, а не тисячі. Матриця займає <code>|V|²</code> комірок, переважно нулів; список суміжності — <code>|V| + |E|</code>, лише реальні зв'язки.</li>
+<li>Дейкстра фіксує вузол при першому відвіданні: Поділ оброблено з вартістю 120, і дешевший шлях через від'ємне ребро вже не дійшов до Оболоні. Беллман — Форд розслаблює всі ребра <code>|V| - 1</code> разів і нічого не фіксує.</li>
+<li>Реальні мережі розріджені: у кожного району кілька сусідів, а не тисячі. Матриця займає <code>|V|²</code> комірок, переважно нулів; список суміжності — <code>|V| + |E|</code>, лише реальні зв'язки.</li>
 </ol>
 </details>
 <h2 id="_17">Практика<a class="anchor-link headerlink" href="#_17">¶</a></h2>

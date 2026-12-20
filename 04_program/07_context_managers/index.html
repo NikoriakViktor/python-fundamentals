@@ -9889,7 +9889,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Перевіримо в <strong>окремому процесі</strong> — щоб не зачепити саме ядро ноутбука. Процес знижує собі ліміт відкритих файлів до 256 (щоб дійти до нього за мить), відкриває той самий файл знову й знову, не закриваючи, а потім робить те саме 10 000 разів через <code>with</code>. Модуль <code>resource</code> є в Linux і macOS (зокрема в Colab), у Windows його немає.</p>
+<p>Перевіримо в <strong>окремому процесі</strong> — щоб не зачепити саме ядро ноутбука. Процес знижує собі ліміт відкритих файлів до 256 (щоб дійти до нього за мить), відкриває той самий файл каси знову й знову, не закриваючи, а потім робить те саме 10 000 разів через <code>with</code>. Модуль <code>resource</code> є в Linux і macOS (зокрема в Colab), у Windows його немає.</p>
 </div>
 </div>
 </div>
@@ -9914,7 +9914,7 @@
 <span class="s2">    resource.setrlimit(resource.RLIMIT_NOFILE, (256, hard))</span>
 
 <span class="s2">    with tempfile.TemporaryDirectory() as folder:</span>
-<span class="s2">        path = os.path.join(folder, "report.txt")</span>
+<span class="s2">        path = os.path.join(folder, "kasa_2024_07.txt")</span>
 <span class="s2">        open(path, "w").close()</span>
 
 <span class="s2">        forgotten = []</span>
@@ -9978,9 +9978,9 @@
 <h3 id="_3">Пояснення: Крихкість ручного управління ресурсами<a class="anchor-link headerlink" href="#_3">¶</a></h3>
 <p>У традиційному підході (без контекстних менеджерів) управління ресурсами є <strong>багатослівним і крихким</strong>.
 Розробники змушені явно контролювати життєвий цикл ресурсу через блок <code>try...finally</code>:</p>
-<div class="highlight"><pre><span></span><span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'hello.txt'</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'report_2024_07.txt'</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'привіт, світ!'</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'Виторг за липень: 3040.0 грн'</span><span class="p">)</span>
 <span class="k">finally</span><span class="p">:</span>
     <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>  <span class="c1"># Виконається ЗАВЖДИ — навіть якщо write() викличе виняток</span>
 </pre></div>
@@ -9999,8 +9999,8 @@
 <hr/>
 <h3 id="with">Рішення: <code>with</code><a class="anchor-link headerlink" href="#with">¶</a></h3>
 <p>Інструкція <code>with</code> замінює цей шаблон, <strong>інкапсулюючи управління ресурсом у самому об’єкті</strong>:</p>
-<div class="highlight"><pre><span></span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'hello.txt'</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'привіт, світ!'</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'report_2024_07.txt'</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'Виторг за липень: 3040.0 грн'</span><span class="p">)</span>
 <span class="c1"># Файл гарантовано закрито тут, навіть якщо виник виняток</span>
 </pre></div>
 <p>Що відбувається під капотом:</p>
@@ -10058,28 +10058,28 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 
-<span class="n">demo_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s2">"demo.txt"</span><span class="p">)</span>   <span class="c1"># файл у тимчасовій теці</span>
+<span class="n">report_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s2">"report_2024_07.txt"</span><span class="p">)</span>   <span class="c1"># звіт у тимчасовій теці</span>
 
 <span class="c1"># --- Ручний код ---</span>
-<span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">demo_path</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span>
+<span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">report_path</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'рядок 1</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'Звіт кафе «Смачно» за липень</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
     <span class="c1"># Уявімо: тут стався виняток</span>
     <span class="c1"># Без finally — f.close() ніколи не викличеться!</span>
 <span class="k">finally</span><span class="p">:</span>
     <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'Файл закрито вручну (try/finally)'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Звіт закрито вручну (try/finally)'</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s1">'---'</span><span class="p">)</span>
 
 <span class="c1"># --- Безпечний код через with ---</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">demo_path</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'рядок 1</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
-    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'рядок 2</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">report_path</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'Звіт кафе «Смачно» за липень</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'Виторг: 3040.0 грн</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
 <span class="c1"># Тут Python автоматично викликав f.__exit__() → f.close()</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Файл закрито? </span><span class="si">{</span><span class="n">f</span><span class="o">.</span><span class="n">closed</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>  <span class="c1"># True — гарантовано</span>
-<span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">demo_path</span><span class="p">)</span>                <span class="c1"># прибираємо за собою</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Звіт закрито? </span><span class="si">{</span><span class="n">f</span><span class="o">.</span><span class="n">closed</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>  <span class="c1"># True — гарантовано</span>
+<span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">report_path</span><span class="p">)</span>              <span class="c1"># прибираємо за собою</span>
 </code></pre></div>
 </div>
 </div>
@@ -10092,9 +10092,9 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Файл закрито вручну (try/finally)
+<pre>Звіт закрито вручну (try/finally)
 ---
-Файл закрито? True
+Звіт закрито? True
 </pre>
 </div>
 </div>
@@ -10243,6 +10243,7 @@ Python обчислює <code>expression</code>, отримуючи об’єк�
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Анна моделює зміну на касі: відкрили зміну, пробили чек, закрили. Найпростіший менеджер лише друкує, коли Python його викликає.</p>
 <p>🤔 <strong>Як думаєш:</strong> у другому сценарії нижче всередині блоку <code>with</code> виникає <code>ValueError</code>. Що буде з <code>__exit__</code>?</p>
 <ul>
 <li>не викличеться: виняток перериває блок;</li>
@@ -10263,32 +10264,32 @@ Python обчислює <code>expression</code>, отримуючи об’єк�
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Мінімальний клас-менеджер контексту — «оголена механіка»</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">SimpleContext</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Демонструє послідовність викликів __enter__ та __exit__."""</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">KasaShift</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Зміна на касі: показує послідовність викликів __enter__ та __exit__."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="c1"># Фаза SETUP: тут захоплюємо ресурс</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s1">'__enter__: входимо в контекст'</span><span class="p">)</span>
+        <span class="c1"># Фаза SETUP: тут захоплюємо ресурс (відкриваємо зміну)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'__enter__: входимо в контекст — зміну відкрито'</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span>  <span class="c1"># Повертаємо self → присвоюється змінній після 'as'</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc_val</span><span class="p">,</span> <span class="n">exc_tb</span><span class="p">):</span>
-        <span class="c1"># Фаза TEARDOWN: тут звільняємо ресурс</span>
+        <span class="c1"># Фаза TEARDOWN: тут звільняємо ресурс (закриваємо зміну)</span>
         <span class="c1"># exc_type, exc_val, exc_tb = None, None, None — якщо помилок не було</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'__exit__: виходимо з контексту'</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'__exit__: виходимо з контексту — зміну закрито'</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  exc_type=</span><span class="si">{</span><span class="n">exc_type</span><span class="si">}</span><span class="s1">, exc_val=</span><span class="si">{</span><span class="n">exc_val</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
         <span class="k">return</span> <span class="kc">False</span>  <span class="c1"># Не пригнічуємо виняток — нехай розповсюджується</span>
 
 
 <span class="nb">print</span><span class="p">(</span><span class="s1">'=== Нормальне завершення ==='</span><span class="p">)</span>
-<span class="k">with</span> <span class="n">SimpleContext</span><span class="p">()</span> <span class="k">as</span> <span class="n">ctx</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  всередині блоку, ctx=</span><span class="si">{</span><span class="n">ctx</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">KasaShift</span><span class="p">()</span> <span class="k">as</span> <span class="n">shift</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  всередині блоку: пробиваємо чек на 540 грн, shift=</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">shift</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'=== Завершення з винятком ==='</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="k">with</span> <span class="n">SimpleContext</span><span class="p">()</span> <span class="k">as</span> <span class="n">ctx</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s1">'  робимо щось...'</span><span class="p">)</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'щось пішло не так!'</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">KasaShift</span><span class="p">()</span> <span class="k">as</span> <span class="n">shift</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'  пробиваємо чек...'</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'сума чека має бути більшою за 0, а маємо -120.0'</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  виняток перехоплено зовні: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 </code></pre></div>
@@ -10304,17 +10305,17 @@ Python обчислює <code>expression</code>, отримуючи об’єк�
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>=== Нормальне завершення ===
-__enter__: входимо в контекст
-  всередині блоку, ctx=&lt;__main__.SimpleContext object at 0x7b3d1c757ef0&gt;
-__exit__: виходимо з контексту
+__enter__: входимо в контекст — зміну відкрито
+  всередині блоку: пробиваємо чек на 540 грн, shift=KasaShift
+__exit__: виходимо з контексту — зміну закрито
   exc_type=None, exc_val=None
 
 === Завершення з винятком ===
-__enter__: входимо в контекст
-  робимо щось...
-__exit__: виходимо з контексту
-  exc_type=&lt;class 'ValueError'&gt;, exc_val=щось пішло не так!
-  виняток перехоплено зовні: щось пішло не так!
+__enter__: входимо в контекст — зміну відкрито
+  пробиваємо чек...
+__exit__: виходимо з контексту — зміну закрито
+  exc_type=&lt;class 'ValueError'&gt;, exc_val=сума чека має бути більшою за 0, а маємо -120.0
+  виняток перехоплено зовні: сума чека має бути більшою за 0, а маємо -120.0
 </pre>
 </div>
 </div>
@@ -10328,7 +10329,7 @@ __exit__: виходимо з контексту
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Перевір себе</summary>
-<p><code>__exit__</code> викликається <strong>до</strong> того, як виняток дійде до зовнішнього <code>except</code>: спершу рядок <code>__exit__: виходимо з контексту</code> з <code>exc_type=&lt;class 'ValueError'&gt;</code>, лише потім <code>виняток перехоплено зовні</code>. <code>__exit__</code> повернув <code>False</code>, тож виняток полетів далі.</p>
+<p><code>__exit__</code> викликається <strong>до</strong> того, як виняток дійде до зовнішнього <code>except</code>: спершу рядок <code>__exit__: виходимо з контексту — зміну закрито</code> з <code>exc_type=&lt;class 'ValueError'&gt;</code>, лише потім <code>виняток перехоплено зовні</code>. <code>__exit__</code> повернув <code>False</code>, тож виняток полетів далі.</p>
 </details>
 </div>
 </div>
@@ -10530,6 +10531,67 @@ ROLLBACK: помилка RuntimeError — оригінал збережено
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e7ba8880">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Числа <code>[1, 2, 3]</code> показують механіку найкоротше. Тепер те саме на касі: офіціант дописує в чек столика каву й сирник, а термінал втрачає зв'язок посеред запису. Чек має або оновитися повністю, або лишитися таким, як був.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2175935e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">check</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'борщ'</span><span class="p">,</span> <span class="s1">'вареники'</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Чек столика 5 до: </span><span class="si">{</span><span class="n">check</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">ListTransaction</span><span class="p">(</span><span class="n">check</span><span class="p">)</span> <span class="k">as</span> <span class="n">draft</span><span class="p">:</span>
+    <span class="n">draft</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'кава'</span><span class="p">)</span>
+    <span class="n">draft</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'сирник'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Після оплати: </span><span class="si">{</span><span class="n">check</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">()</span>
+
+<span class="n">check</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'борщ'</span><span class="p">,</span> <span class="s1">'вареники'</span><span class="p">]</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">ListTransaction</span><span class="p">(</span><span class="n">check</span><span class="p">)</span> <span class="k">as</span> <span class="n">draft</span><span class="p">:</span>
+        <span class="n">draft</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'кава'</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ConnectionError</span><span class="p">(</span><span class="s1">'термінал втратив зв</span><span class="se">\'</span><span class="s1">язок'</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ConnectionError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Офіціант бачить: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Чек столика 5 після збою: </span><span class="si">{</span><span class="n">check</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Чек столика 5 до: ['борщ', 'вареники']
+COMMIT: зміни зафіксовано
+Після оплати: ['борщ', 'вареники', 'кава', 'сирник']
+
+ROLLBACK: помилка ConnectionError — оригінал збережено
+Офіціант бачить: термінал втратив зв'язок
+Чек столика 5 після збою: ['борщ', 'вареники']
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-12">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -10595,7 +10657,7 @@ ROLLBACK: помилка RuntimeError — оригінал збережено
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
@@ -10630,15 +10692,15 @@ ROLLBACK: помилка RuntimeError — оригінал збережено
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Перехоплюємо вивід у рядок замість терміналу</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Анна перехоплює надрукований звіт у рядок, щоб переслати його Ірині</span>
 <span class="n">buffer</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()</span>
 
 <span class="k">with</span> <span class="n">RedirectStdout</span><span class="p">(</span><span class="n">buffer</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'Це піде в буфер, а не в термінал'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'І це теж'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Звіт кафе «Смачно» за липень'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Виторг: 3040.0 грн, чеків: 4'</span><span class="p">)</span>
 
 <span class="c1"># Після виходу з блоку — stdout відновлено</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'А це вже знову в термінал!'</span><span class="p">)</span>
@@ -10651,7 +10713,7 @@ ROLLBACK: помилка RuntimeError — оригінал збережено
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">redirect_stdout</span>
 <span class="n">buf2</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()</span>
 <span class="k">with</span> <span class="n">redirect_stdout</span><span class="p">(</span><span class="n">buf2</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'Стандартна бібліотека робить те саме!'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Пропущено рядків каси: 5'</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'buf2: </span><span class="si">{</span><span class="nb">repr</span><span class="p">(</span><span class="n">buf2</span><span class="o">.</span><span class="n">getvalue</span><span class="p">())</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -10666,8 +10728,8 @@ ROLLBACK: помилка RuntimeError — оригінал збережено
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>А це вже знову в термінал!
-Вміст буфера: 'Це піде в буфер, а не в термінал\nІ це теж\n'
-buf2: 'Стандартна бібліотека робить те саме!\n'
+Вміст буфера: 'Звіт кафе «Смачно» за липень\nВиторг: 3040.0 грн, чеків: 4\n'
+buf2: 'Пропущено рядків каси: 5\n'
 </pre>
 </div>
 </div>
@@ -10776,7 +10838,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
@@ -10798,11 +10860,13 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">end</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1"> сек'</span><span class="p">)</span>
 
 
-<span class="c1"># Використання:</span>
-<span class="k">with</span> <span class="n">timethis</span><span class="p">(</span><span class="s1">'Зворотний відлік'</span><span class="p">):</span>
-    <span class="n">n</span> <span class="o">=</span> <span class="mi">5_000_000</span>
-    <span class="k">while</span> <span class="n">n</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">n</span> <span class="o">-=</span> <span class="mi">1</span>
+<span class="c1"># Використання: скільки триває підсумок 5 000 000 чеків</span>
+<span class="n">bills</span> <span class="o">=</span> <span class="p">[</span><span class="mf">540.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">5_000_000</span>
+<span class="k">with</span> <span class="n">timethis</span><span class="p">(</span><span class="s1">'Виторг за 5 000 000 чеків'</span><span class="p">):</span>
+    <span class="n">revenue</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">bill</span> <span class="ow">in</span> <span class="n">bills</span><span class="p">:</span>
+        <span class="n">revenue</span> <span class="o">+=</span> <span class="n">bill</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Виторг: </span><span class="si">{</span><span class="n">revenue</span><span class="si">:</span><span class="s1">.0f</span><span class="si">}</span><span class="s1"> грн'</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10815,7 +10879,8 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Зворотний відлік: 0.1567 сек
+<pre>Виторг за 5 000 000 чеків: 0.1489 сек
+Виторг: 2700000000 грн
 </pre>
 </div>
 </div>
@@ -10827,10 +10892,11 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
 
 <span class="nd">@contextmanager</span>
@@ -10843,18 +10909,17 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
     <span class="k">finally</span><span class="p">:</span>
         <span class="c1"># === __exit__: ЗАВЖДИ закриваємо файл ===</span>
         <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Файл "</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">" закрито гарантовано'</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Файл "</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s1">" закрито гарантовано'</span><span class="p">)</span>
 
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 
-<span class="n">output_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s1">'output.txt'</span><span class="p">)</span>
-<span class="k">with</span> <span class="n">managed_file</span><span class="p">(</span><span class="n">output_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'привіт, світ!</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
-    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'а тепер, бувай!</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+<span class="n">report_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s1">'report_2024_07.txt'</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">managed_file</span><span class="p">(</span><span class="n">report_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'Звіт кафе «Смачно» за липень</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'Виторг: 3040.0 грн, чеків: 4</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
 
-<span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">output_path</span><span class="p">)</span>   <span class="c1"># прибираємо тимчасовий файл</span>
+<span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">report_path</span><span class="p">)</span>   <span class="c1"># прибираємо тимчасовий файл</span>
 </code></pre></div>
 </div>
 </div>
@@ -10867,7 +10932,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Файл "/tmp/output.txt" закрито гарантовано
+<pre>Файл "report_2024_07.txt" закрито гарантовано
 </pre>
 </div>
 </div>
@@ -10893,7 +10958,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[11]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># === Що відбувається, коли НЕМАЄ try/finally? ===</span>
@@ -10912,10 +10977,10 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
     <span class="nb">print</span><span class="p">(</span><span class="s1">'Цей рядок не виконається при помилці!'</span><span class="p">)</span>
 
 
-<span class="n">danger_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s1">'danger.txt'</span><span class="p">)</span>
+<span class="n">danger_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">(),</span> <span class="s1">'report_2024_08.txt'</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="k">with</span> <span class="n">dangerous_managed_file</span><span class="p">(</span><span class="n">danger_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'записуємо...</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'Звіт кафе «Смачно» за серпень</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
         <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span><span class="s1">'Симуляція збою диска!'</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">IOError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Помилка: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
@@ -11069,13 +11134,13 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 </pre></div>
 <hr/>
 <h3 id="race-condition">⚠️ Проблема без м’ютекса (race condition)<a class="anchor-link headerlink" href="#race-condition">¶</a></h3>
-<div class="highlight"><pre><span></span><span class="n">balance</span> <span class="o">=</span> <span class="mi">100</span>
+<div class="highlight"><pre><span></span><span class="n">tips_jar</span> <span class="o">=</span> <span class="mi">100</span>            <span class="c1"># спільна скринька чайових</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">withdraw</span><span class="p">():</span>
-    <span class="k">global</span> <span class="n">balance</span>
-    <span class="n">temp</span> <span class="o">=</span> <span class="n">balance</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">take_tip</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">tips_jar</span>
+    <span class="n">temp</span> <span class="o">=</span> <span class="n">tips_jar</span>
     <span class="n">temp</span> <span class="o">-=</span> <span class="mi">10</span>
-    <span class="n">balance</span> <span class="o">=</span> <span class="n">temp</span>
+    <span class="n">tips_jar</span> <span class="o">=</span> <span class="n">temp</span>
 </pre></div>
 <p>При паралельному виконанні:
 → значення може стати некоректним</p>
@@ -11083,10 +11148,10 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <h3 id="_30">✔️ Рішення<a class="anchor-link headerlink" href="#_30">¶</a></h3>
 <div class="highlight"><pre><span></span><span class="n">lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">withdraw</span><span class="p">():</span>
-    <span class="k">global</span> <span class="n">balance</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">take_tip</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">tips_jar</span>
     <span class="k">with</span> <span class="n">lock</span><span class="p">:</span>
-        <span class="n">balance</span> <span class="o">-=</span> <span class="mi">10</span>
+        <span class="n">tips_jar</span> <span class="o">-=</span> <span class="mi">10</span>
 </pre></div>
 <p>→ операція стає <strong>захищеною (thread-safe)</strong></p>
 <hr/>
@@ -11164,14 +11229,14 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[11]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[12]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">SharedCounter</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Потокобезпечний лічильник через контекстний менеджер."""</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">OrderCounter</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Потокобезпечний лічильник замовлень через контекстний менеджер."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_value</span> <span class="o">=</span> <span class="mi">0</span>
@@ -11190,16 +11255,16 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_value</span>
 
 
-<span class="c1"># Тест: 5 потоків по 1000 інкрементів = рівно 5000</span>
-<span class="n">counter</span> <span class="o">=</span> <span class="n">SharedCounter</span><span class="p">()</span>
-<span class="n">threads</span> <span class="o">=</span> <span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">[</span><span class="n">counter</span><span class="o">.</span><span class="n">increment</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">)])</span>
-           <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span>
-<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span>
+<span class="c1"># Тест: 5 терміналів диспетчерської по 1000 замовлень = рівно 5000</span>
+<span class="n">orders_today</span> <span class="o">=</span> <span class="n">OrderCounter</span><span class="p">()</span>
+<span class="n">terminals</span> <span class="o">=</span> <span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">[</span><span class="n">orders_today</span><span class="o">.</span><span class="n">increment</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">)])</span>
+             <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">terminals</span><span class="p">:</span>
     <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">terminals</span><span class="p">:</span>
     <span class="n">t</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Результат: </span><span class="si">{</span><span class="n">counter</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>  <span class="c1"># Завжди 5000 — race condition виключено</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Замовлень прийнято: </span><span class="si">{</span><span class="n">orders_today</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>  <span class="c1"># Завжди 5000 — race condition виключено</span>
 </code></pre></div>
 </div>
 </div>
@@ -11212,7 +11277,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Результат: 5000
+<pre>Замовлень прийнято: 5000
 </pre>
 </div>
 </div>
@@ -11224,7 +11289,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[12]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[13]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
@@ -11260,28 +11325,28 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <span class="c1"># Тест: навіть якщо потоки просять блокування в різному порядку,</span>
 <span class="c1"># acquire() примусово впорядковує їх → deadlock неможливий</span>
 
-<span class="n">x</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
-<span class="n">y</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+<span class="n">kitchen</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>   <span class="c1"># черга кухні</span>
+<span class="n">couriers</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>  <span class="c1"># список вільних кур'єрів</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">worker1</span><span class="p">():</span>
-    <span class="k">with</span> <span class="n">acquire</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Потік 1 захопив x, y"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">dispatcher_1</span><span class="p">():</span>
+    <span class="k">with</span> <span class="n">acquire</span><span class="p">(</span><span class="n">kitchen</span><span class="p">,</span> <span class="n">couriers</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Диспетчер 1 захопив кухню, кур'єрів"</span><span class="p">)</span>
         <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>          <span class="c1"># тримаємо блокування трохи часу</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">worker2</span><span class="p">():</span>
-    <span class="k">with</span> <span class="n">acquire</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Потік 2 захопив y, x"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">dispatcher_2</span><span class="p">():</span>
+    <span class="k">with</span> <span class="n">acquire</span><span class="p">(</span><span class="n">couriers</span><span class="p">,</span> <span class="n">kitchen</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Диспетчер 2 захопив кур'єрів, кухню"</span><span class="p">)</span>
         <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
 
-<span class="n">t1</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">worker1</span><span class="p">)</span>
-<span class="n">t2</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">worker2</span><span class="p">)</span>
+<span class="n">t1</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">dispatcher_1</span><span class="p">)</span>
+<span class="n">t2</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">dispatcher_2</span><span class="p">)</span>
 
 <span class="n">t1</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 <span class="n">t2</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 
 <span class="n">t1</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 <span class="n">t2</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Обидва потоки завершилися — взаємного блокування немає"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Обидва диспетчери завершили — взаємного блокування немає"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11294,21 +11359,15 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Потік 1 захопив x, y
+<pre>Диспетчер 1 захопив кухню, кур'єрів
+Диспетчер 2 захопив кур'єрів, кухню
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Потік 2 захопив y, x
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Обидва потоки завершилися — взаємного блокування немає
+<pre>Обидва диспетчери завершили — взаємного блокування немає
 </pre>
 </div>
 </div>
@@ -11418,7 +11477,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[13]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[14]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">reserved</span> <span class="o">=</span> <span class="p">[]</span>
@@ -11482,7 +11541,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[14]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[15]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
@@ -11573,7 +11632,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_41">Пояснення: Булевий перемикач — «пропустити» чи «придушити»<a class="anchor-link headerlink" href="#_41">¶</a></h3>
-<p>Максим питає: «<code>__exit__</code> отримує виняток. А чи може він вирішити, що це не біда і програма має йти далі?»</p>
+<p>Максим питає: «<code>__exit__</code> отримує виняток. Скажімо, середній чек за зміну, на якій не було жодного гостя, — це ділення на нуль. А чи може він вирішити, що це не біда і програма має йти далі?»</p>
 <p>Коли всередині блоку <code>with</code> виникає виняток, Python <strong>не піднімає його одразу</strong>.
 Спочатку він викликає <code>__exit__</code>, передаючи інформацію про помилку:</p>
 <blockquote>
@@ -11667,7 +11726,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[15]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[16]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ErrorSuppressor</span><span class="p">:</span>
@@ -11697,10 +11756,11 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 
 
 <span class="c1"># === Випадок 1: придушення ZeroDivisionError ===</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'=== Випадок 1: ділення на нуль ==='</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'=== Випадок 1: зміна без гостей ==='</span><span class="p">)</span>
+<span class="n">revenue</span><span class="p">,</span> <span class="n">guests</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
 <span class="k">with</span> <span class="n">ErrorSuppressor</span><span class="p">(</span><span class="ne">ZeroDivisionError</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'Обчислення...'</span><span class="p">)</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">/</span> <span class="mi">0</span>          <span class="c1"># Виняток!</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Рахуємо середній чек...'</span><span class="p">)</span>
+    <span class="n">average</span> <span class="o">=</span> <span class="n">revenue</span> <span class="o">/</span> <span class="n">guests</span>          <span class="c1"># Виняток!</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">'Цей рядок ніколи не виконається'</span><span class="p">)</span>  <span class="c1"># Пропущено</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Програма продовжується після блоку — виняток знищено!</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
 
@@ -11708,7 +11768,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <span class="nb">print</span><span class="p">(</span><span class="s1">'=== Випадок 2: ValueError — не придушуємо ==='</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="k">with</span> <span class="n">ErrorSuppressor</span><span class="p">(</span><span class="ne">ZeroDivisionError</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Невідома помилка!'</span><span class="p">)</span>
+        <span class="nb">float</span><span class="p">(</span><span class="s1">'540,00'</span><span class="p">)</span>                 <span class="c1"># кома в рядку каси</span>
 <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  ValueError впав назовні: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 </code></pre></div>
@@ -11723,9 +11783,9 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>=== Випадок 1: ділення на нуль ===
+<pre>=== Випадок 1: зміна без гостей ===
 Входимо в контекст...
-Обчислення...
+Рахуємо середній чек...
 Виходимо з контексту (exc_type=&lt;class 'ZeroDivisionError'&gt;)
   [ПРИДУШЕНО] ZeroDivisionError: division by zero
 Програма продовжується після блоку — виняток знищено!
@@ -11733,7 +11793,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 === Випадок 2: ValueError — не придушуємо ===
 Входимо в контекст...
 Виходимо з контексту (exc_type=&lt;class 'ValueError'&gt;)
-  ValueError впав назовні: Невідома помилка!
+  ValueError впав назовні: could not convert string to float: '540,00'
 </pre>
 </div>
 </div>
@@ -11819,7 +11879,7 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[16]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[17]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
@@ -11843,22 +11903,23 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 
 
 <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">PermissionError</span><span class="p">):</span>
-    <span class="n">remove_protected</span><span class="p">(</span><span class="s1">'/srv/protected_file.txt'</span><span class="p">)</span>
+    <span class="n">remove_protected</span><span class="p">(</span><span class="s1">'/srv/cafe/kasa_archive.txt'</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">'цей рядок не виконається'</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Ніяких падінь, навіть при відмові доступу'</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># decimal.localcontext() — тимчасова точність без зміни глобальних налаштувань</span>
+<span class="c1"># 100 грн чайових ділимо на трьох офіціантів</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">decimal</span>
 
 <span class="k">with</span> <span class="n">decimal</span><span class="o">.</span><span class="n">localcontext</span><span class="p">()</span> <span class="k">as</span> <span class="n">ctx</span><span class="p">:</span>
     <span class="n">ctx</span><span class="o">.</span><span class="n">prec</span> <span class="o">=</span> <span class="mi">50</span>  <span class="c1"># Встановлюємо локальну точність на 50 знаків</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">decimal</span><span class="o">.</span><span class="n">Decimal</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">decimal</span><span class="o">.</span><span class="n">Decimal</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Локальна точність (50 знаків): </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="n">share</span> <span class="o">=</span> <span class="n">decimal</span><span class="o">.</span><span class="n">Decimal</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="o">/</span> <span class="n">decimal</span><span class="o">.</span><span class="n">Decimal</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Локальна точність (50 знаків): </span><span class="si">{</span><span class="n">share</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 
 <span class="c1"># Після виходу — глобальна точність відновлена</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Глобальна точність: </span><span class="si">{</span><span class="n">decimal</span><span class="o">.</span><span class="n">Decimal</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">decimal</span><span class="o">.</span><span class="n">Decimal</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Глобальна точність: </span><span class="si">{</span><span class="n">decimal</span><span class="o">.</span><span class="n">Decimal</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">decimal</span><span class="o">.</span><span class="n">Decimal</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11875,8 +11936,8 @@ buf2: 'Стандартна бібліотека робить те саме!\n'
 
 Ніяких падінь, навіть при відмові доступу
 
-Локальна точність (50 знаків): 0.33333333333333333333333333333333333333333333333333
-Глобальна точність: 0.3333333333333333333333333333
+Локальна точність (50 знаків): 33.333333333333333333333333333333333333333333333333
+Глобальна точність: 33.33333333333333333333333333
 </pre>
 </div>
 </div>

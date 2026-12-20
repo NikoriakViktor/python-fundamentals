@@ -8517,7 +8517,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="1">1. Основний механізм: крок за кроком<a class="anchor-link headerlink" href="#1">¶</a></h2>
-<p>Перш ніж писати декоратори з <code>@</code>, розберемо механізм <strong>вручну</strong> — без синтаксичного цукру.</p>
+<p>Перш ніж писати декоратори з <code>@</code>, розберемо механізм <strong>вручну</strong> — без синтаксичного цукру. Анна бере найменшу функцію сервісу доставки — сповіщення кур'єрові — і загортає її руками.</p>
 </div>
 </div>
 </div>
@@ -8544,14 +8544,14 @@
     <span class="k">return</span> <span class="n">wrapper</span>
 
 <span class="c1"># Визначаємо оригінальну функцію</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">say_hi</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Привіт!"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">notify_courier</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"🚕 Остапе, нове замовлення на Поділ!"</span><span class="p">)</span>
 
 <span class="c1"># Крок 4: Замінюємо оригінальну функцію — вручну, без @</span>
-<span class="n">say_hi</span> <span class="o">=</span> <span class="n">my_decorator</span><span class="p">(</span><span class="n">say_hi</span><span class="p">)</span>
+<span class="n">notify_courier</span> <span class="o">=</span> <span class="n">my_decorator</span><span class="p">(</span><span class="n">notify_courier</span><span class="p">)</span>
 
-<span class="c1"># Тепер say_hi — це wrapper, а не оригінальна функція!</span>
-<span class="n">say_hi</span><span class="p">()</span>
+<span class="c1"># Тепер notify_courier — це wrapper, а не оригінальна функція!</span>
+<span class="n">notify_courier</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -8565,7 +8565,7 @@
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>--- ДО ВИКЛИКУ ---
-Привіт!
+🚕 Остапе, нове замовлення на Поділ!
 --- ПІСЛЯ ВИКЛИКУ ---
 </pre>
 </div>
@@ -8579,12 +8579,12 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>💬 Пояснення: 4 кроки механізму</strong></p>
-<pre><code>1. my_decorator(say_hi)  → отримує функцію як об'єкт
-2. def wrapper()         → створює нову функцію в пам'яті
-3. return wrapper        → повертає новий об'єкт (не результат!)
-4. say_hi = ...          → замінює ім'я на нову функцію
+<pre><code>1. my_decorator(notify_courier) → отримує функцію як об'єкт
+2. def wrapper()                → створює нову функцію в пам'яті
+3. return wrapper               → повертає новий об'єкт (не результат!)
+4. notify_courier = ...         → замінює ім'я на нову функцію
 </code></pre>
-<p>Після кроку 4 ім'я <code>say_hi</code> <strong>більше не вказує на оригінал</strong>. Воно вказує на <code>wrapper</code>. Оригінальна функція жива — але досяжна лише через замикання всередині wrapper.</p>
+<p>Після кроку 4 ім'я <code>notify_courier</code> <strong>більше не вказує на оригінал</strong>. Воно вказує на <code>wrapper</code>. Оригінальна функція жива — але досяжна лише через замикання всередині wrapper.</p>
 </div>
 </div>
 </div>
@@ -8612,21 +8612,21 @@
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Ось два записи — ідентичні за поведінкою:</span>
 
 <span class="c1"># ─── Запис 1: без @ (явний) ───────────────────────────────────────────</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">say_bye</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Бувай!"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">notify_kitchen</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"🍳 Кухня, готуйте борщ для замовлення #17"</span><span class="p">)</span>
 
-<span class="n">say_bye</span> <span class="o">=</span> <span class="n">my_decorator</span><span class="p">(</span><span class="n">say_bye</span><span class="p">)</span>  <span class="c1"># замінюємо вручну</span>
-<span class="n">say_bye</span><span class="p">()</span>
+<span class="n">notify_kitchen</span> <span class="o">=</span> <span class="n">my_decorator</span><span class="p">(</span><span class="n">notify_kitchen</span><span class="p">)</span>  <span class="c1"># замінюємо вручну</span>
+<span class="n">notify_kitchen</span><span class="p">()</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"---"</span><span class="p">)</span>
 
 <span class="c1"># ─── Запис 2: з @ (скорочений) ────────────────────────────────────────</span>
 <span class="nd">@my_decorator</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">say_thanks</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Дякую!"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">thank_client</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Дякуємо за замовлення! Смачного 🥟"</span><span class="p">)</span>
 
-<span class="c1"># say_thanks вже замінено на wrapper у момент читання @</span>
-<span class="n">say_thanks</span><span class="p">()</span>
+<span class="c1"># thank_client вже замінено на wrapper у момент читання @</span>
+<span class="n">thank_client</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -8640,11 +8640,11 @@
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>--- ДО ВИКЛИКУ ---
-Бувай!
+🍳 Кухня, готуйте борщ для замовлення #17
 --- ПІСЛЯ ВИКЛИКУ ---
 ---
 --- ДО ВИКЛИКУ ---
-Дякую!
+Дякуємо за замовлення! Смачного 🥟
 --- ПІСЛЯ ВИКЛИКУ ---
 </pre>
 </div>
@@ -8670,7 +8670,7 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>🐛 Дебаг 1: зламаний декоратор — дві помилки</strong></p>
-<p>Наївна обгортка, яку пише кожен, хто вперше бачить декоратор: <code>wrapper</code> без параметрів. Клітинка нижче навмисно падає, тому виклик загорнуто в <code>try</code>.</p>
+<p>Анна хоче, щоб SMS клієнтам ішли великими літерами, — їх так легше помітити на екрані блокування. Наївна обгортка, яку пише кожен, хто вперше бачить декоратор: <code>wrapper</code> без параметрів. Клітинка нижче навмисно падає, тому виклик загорнуто в <code>try</code>.</p>
 </div>
 </div>
 </div>
@@ -8691,12 +8691,12 @@
 
 
 <span class="nd">@uppercase_decorator</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"Hello, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sms_text</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, ваше замовлення в дорозі"</span>
 
 
 <span class="k">try</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">greet</span><span class="p">(</span><span class="s2">"Alice"</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">sms_text</span><span class="p">(</span><span class="s2">"Олена"</span><span class="p">))</span>
 <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"TypeError:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
 </code></pre></div>
@@ -8723,7 +8723,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Зверни увагу на текст помилки: скаржиться не <code>greet</code>, а <code>wrapper</code> — бо ім'я <code>greet</code> уже вказує на обгортку.</p>
+<p>Зверни увагу на текст помилки: скаржиться не <code>sms_text</code>, а <code>wrapper</code> — бо ім'я <code>sms_text</code> уже вказує на обгортку.</p>
 <p>💡 <strong>Як виправити:</strong> wrapper має бути <strong>прозорим тунелем</strong> — приймати будь-які аргументи й передавати їх далі через <code>*args, **kwargs</code>. Виправлений варіант — після дебагу 2.</p>
 </div>
 </div>
@@ -8757,13 +8757,13 @@
 
 
 <span class="nd">@timer_decorator</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">slow_func</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Працюю..."</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_daily_report</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Збираю денний звіт для Ірини..."</span><span class="p">)</span>
 
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"slow_func ="</span><span class="p">,</span> <span class="n">slow_func</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"build_daily_report ="</span><span class="p">,</span> <span class="n">build_daily_report</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">slow_func</span><span class="p">()</span>
+    <span class="n">build_daily_report</span><span class="p">()</span>
 <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"TypeError:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
 </code></pre></div>
@@ -8778,7 +8778,7 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>slow_func = None
+<pre>build_daily_report = None
 TypeError: 'NoneType' object is not callable
 </pre>
 </div>
@@ -8791,7 +8791,7 @@ TypeError: 'NoneType' object is not callable
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>💡 <strong>Пояснення:</strong> якщо <code>return wrapper</code> відсутній, <code>timer_decorator</code> повертає <code>None</code>. Тоді <code>slow_func = None</code> — це видно в першому рядку виводу, — і виклик <code>slow_func()</code> падає.</p>
+<p>💡 <strong>Пояснення:</strong> якщо <code>return wrapper</code> відсутній, <code>timer_decorator</code> повертає <code>None</code>. Тоді <code>build_daily_report = None</code> — це видно в першому рядку виводу, — і виклик <code>build_daily_report()</code> падає.</p>
 </div>
 </div>
 </div>
@@ -8812,11 +8812,11 @@ TypeError: 'NoneType' object is not callable
     <span class="k">return</span> <span class="n">wrapper</span>                      <span class="c1"># ← ОБОВ'ЯЗКОВО! повертаємо функцію, не результат</span>
 
 <span class="nd">@uppercase_decorator</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"Hello, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sms_text</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, ваше замовлення в дорозі"</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">greet</span><span class="p">(</span><span class="s2">"Alice"</span><span class="p">))</span>         <span class="c1"># HELLO, ALICE</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">greet</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Bob"</span><span class="p">))</span>      <span class="c1"># HELLO, BOB  (kwargs теж працюють)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sms_text</span><span class="p">(</span><span class="s2">"Олена"</span><span class="p">))</span>          <span class="c1"># ОЛЕНА, ВАШЕ ЗАМОВЛЕННЯ В ДОРОЗІ</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sms_text</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Богдан"</span><span class="p">))</span>    <span class="c1"># БОГДАН, ...  (kwargs теж працюють)</span>
 </code></pre></div>
 </div>
 </div>
@@ -8829,8 +8829,8 @@ TypeError: 'NoneType' object is not callable
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>HELLO, ALICE
-HELLO, BOB
+<pre>ОЛЕНА, ВАШЕ ЗАМОВЛЕННЯ В ДОРОЗІ
+БОГДАН, ВАШЕ ЗАМОВЛЕННЯ В ДОРОЗІ
 </pre>
 </div>
 </div>
@@ -8843,17 +8843,17 @@ HELLO, BOB
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>💬 Мнемонічна схема: стек викликів у декораторі</strong></p>
-<pre><code>greet("Alice")
+<pre><code>sms_text("Олена")
     ↓
-wrapper("Alice")          ← викликається замість greet
+wrapper("Олена")          ← викликається замість sms_text
     ↓
-    func("Alice")         ← оригінальна функція всередині
+    func("Олена")         ← оригінальна функція всередині
     ↓
-    result = "Hello, Alice"
+    result = "Олена, ваше замовлення в дорозі"
     ↓
     return result.upper() ← модифікований вихід
     ↓
-"HELLO, ALICE"
+"ОЛЕНА, ВАШЕ ЗАМОВЛЕННЯ В ДОРОЗІ"
 </code></pre>
 <blockquote>
 <p>🏗️ <strong>Архітектурний принцип:</strong>
@@ -8875,10 +8875,10 @@ wrapper("Alice")          ← викликається замість greet
 <p><strong>Правильний підхід:</strong> написати один <code>@log_action</code> декоратор.</p>
 <div class="jp-Mermaid"><pre class="mermaid">
 flowchart TD
-    Call["📞 Виклик функції&lt;br&gt;calculate(5, 4)"] --&gt; Logger["🔲 @log_action&lt;br&gt;логує назву + аргументи"]
-    Logger --&gt; Original["🎯 calculate(a, b)&lt;br&gt;бізнес-логіка"]
+    Call["📞 Виклик функції&lt;br&gt;delivery_cost(6, 12)"] --&gt; Logger["🔲 @log_action&lt;br&gt;логує назву + аргументи"]
+    Logger --&gt; Original["🎯 delivery_cost(km, per_km)&lt;br&gt;бізнес-логіка"]
     Original --&gt; Result["📊 Результат"]
-    Logger --&gt; Log["📝 Лог: 'calculate(5, 4)'"]
+    Logger --&gt; Log["📝 Лог: 'delivery_cost(6, 12)'"]
     classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
     classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
     classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
@@ -8915,17 +8915,17 @@ flowchart TD
 
 <span class="c1"># Застосовуємо до будь-якої функції — не чіпаємо її код</span>
 <span class="nd">@log_action</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">multiply</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">a</span> <span class="o">*</span> <span class="n">b</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">delivery_cost</span><span class="p">(</span><span class="n">distance_km</span><span class="p">,</span> <span class="n">per_km</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">distance_km</span> <span class="o">*</span> <span class="n">per_km</span>
 
 <span class="nd">@log_action</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">greeting</span><span class="o">=</span><span class="s2">"Привіт"</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">greet_client</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">greeting</span><span class="o">=</span><span class="s2">"Привіт"</span><span class="p">):</span>
     <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">greeting</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">!"</span>
 
 
-<span class="n">multiply</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">delivery_cost</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"---"</span><span class="p">)</span>
-<span class="n">greet</span><span class="p">(</span><span class="s2">"Вікторе"</span><span class="p">,</span> <span class="n">greeting</span><span class="o">=</span><span class="s2">"Вітаю"</span><span class="p">)</span>
+<span class="n">greet_client</span><span class="p">(</span><span class="s2">"Олено"</span><span class="p">,</span> <span class="n">greeting</span><span class="o">=</span><span class="s2">"Вітаю"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -8938,18 +8938,18 @@ flowchart TD
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>📞 Виклик: multiply(args=(5, 4), kwargs={})
-✅ Результат: 20
+<pre>📞 Виклик: delivery_cost(args=(6, 12), kwargs={})
+✅ Результат: 72
 ---
-📞 Виклик: greet(args=('Вікторе',), kwargs={'greeting': 'Вітаю'})
-✅ Результат: Вітаю, Вікторе!
+📞 Виклик: greet_client(args=('Олено',), kwargs={'greeting': 'Вітаю'})
+✅ Результат: Вітаю, Олено!
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"><span class="md-visually-hidden">Out </span>[6]</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>'Вітаю, Вікторе!'</pre>
+<pre>'Вітаю, Олено!'</pre>
 </div>
 </div>
 </div>
@@ -8962,9 +8962,9 @@ flowchart TD
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Приклад: <code>@timer_log</code></strong></p>
 <p>Декоратор <code>timer_log</code> логує <strong>час виконання</strong> функції в мілісекундах у такому форматі:</p>
-<pre><code>⏱ [slow_sum] виконано за 23.45 мс
+<pre><code>⏱ [day_revenue] виконано за 23.45 мс
 </code></pre>
-<p><code>time.perf_counter()</code> повертає секунди (з високою точністю), тож різницю множимо на 1000.</p>
+<p>Анна перевіряє його на мільйоні чеків — приблизно стільки кафе з доставкою набирає за кілька років. <code>time.perf_counter()</code> повертає секунди (з високою точністю), тож різницю множимо на 1000.</p>
 </div>
 </div>
 </div>
@@ -8992,10 +8992,11 @@ flowchart TD
     <span class="k">return</span> <span class="n">wrapper</span>
 
 <span class="nd">@timer_log</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">slow_sum</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
-    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">day_revenue</span><span class="p">(</span><span class="n">checks</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">checks</span><span class="p">)</span>
 
-<span class="n">slow_sum</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">)</span>
+<span class="n">checks</span> <span class="o">=</span> <span class="p">[</span><span class="mi">55</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">540</span><span class="p">]</span> <span class="o">*</span> <span class="mi">250_000</span>   <span class="c1"># мільйон чеків: кава, сирник, вареники, обід</span>
+<span class="n">day_revenue</span><span class="p">(</span><span class="n">checks</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9008,14 +9009,14 @@ flowchart TD
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>⏱ [slow_sum] виконано за 7.26 мс
+<pre>⏱ [day_revenue] виконано за 2.97 мс
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"><span class="md-visually-hidden">Out </span>[7]</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>499999500000</pre>
+<pre>196250000</pre>
 </div>
 </div>
 </div>
@@ -9026,7 +9027,7 @@ flowchart TD
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Обгортка засікає час до й після виклику, а результат повертає без змін — тому <code>slow_sum</code> поводиться так само, як без декоратора, лише з рядком журналу. Точне число мілісекунд щоразу трохи інше.</p>
+<p>Обгортка засікає час до й після виклику, а результат повертає без змін — тому <code>day_revenue</code> поводиться так само, як без декоратора, лише з рядком журналу. Точне число мілісекунд щоразу трохи інше.</p>
 </div>
 </div>
 </div>
@@ -9067,7 +9068,7 @@ flowchart TD
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Глобальний контекст поточного користувача (в реальному застосунку — з токена або сесії)</span>
-<span class="n">USER_CONTEXT</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"guest"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Анонім"</span><span class="p">}</span>
+<span class="n">USER_CONTEXT</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"guest"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Олена"</span><span class="p">}</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">requires_admin</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
@@ -9083,26 +9084,26 @@ flowchart TD
 
 
 <span class="nd">@requires_admin</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">delete_all_data</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"🗑️ Дані видалено!"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">delete_all_orders</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"🗑️ Усі замовлення видалено!"</span><span class="p">)</span>
 
 <span class="nd">@requires_admin</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">view_reports</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"📊 Звіти доступні."</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">view_revenue_report</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"📊 Звіт про виторг доступний."</span><span class="p">)</span>
 
 
-<span class="c1"># Тест 1: гість намагається отримати доступ</span>
+<span class="c1"># Тест 1: гостя Олена намагається отримати доступ</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">delete_all_data</span><span class="p">()</span>
+    <span class="n">delete_all_orders</span><span class="p">()</span>
 <span class="k">except</span> <span class="ne">PermissionError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"---"</span><span class="p">)</span>
 
-<span class="c1"># Тест 2: змінюємо роль на адміна</span>
-<span class="n">USER_CONTEXT</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"admin"</span>
-<span class="n">delete_all_data</span><span class="p">()</span>  <span class="c1"># тепер проходить</span>
-<span class="n">view_reports</span><span class="p">()</span>
+<span class="c1"># Тест 2: заходить Ірина з роллю адміна</span>
+<span class="n">USER_CONTEXT</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">role</span><span class="o">=</span><span class="s2">"admin"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Ірина"</span><span class="p">)</span>
+<span class="n">delete_all_orders</span><span class="p">()</span>  <span class="c1"># тепер проходить</span>
+<span class="n">view_revenue_report</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -9117,8 +9118,8 @@ flowchart TD
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>🚫 Доступ заборонено. Роль 'guest' не має прав адміністратора.
 ---
-🗑️ Дані видалено!
-📊 Звіти доступні.
+🗑️ Усі замовлення видалено!
+📊 Звіт про виторг доступний.
 </pre>
 </div>
 </div>
@@ -9156,18 +9157,18 @@ flowchart TD
 
 
 <span class="nd">@requires_role</span><span class="p">(</span><span class="s2">"admin"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">admin_panel</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Admin panel"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">edit_tariffs</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Тарифи доставки змінено"</span><span class="p">)</span>
 
 <span class="nd">@requires_role</span><span class="p">(</span><span class="s2">"moderator"</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">moderate_content</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Moderating..."</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">moderate_reviews</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Модерую відгуки клієнтів..."</span><span class="p">)</span>
 
 
-<span class="n">USER_CONTEXT</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"moderator"</span>
-<span class="n">moderate_content</span><span class="p">()</span>
+<span class="n">USER_CONTEXT</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">role</span><span class="o">=</span><span class="s2">"moderator"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Марія"</span><span class="p">)</span>   <span class="c1"># офіціантка веде відгуки</span>
+<span class="n">moderate_reviews</span><span class="p">()</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">admin_panel</span><span class="p">()</span>
+    <span class="n">edit_tariffs</span><span class="p">()</span>
 <span class="k">except</span> <span class="ne">PermissionError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
 </code></pre></div>
@@ -9182,7 +9183,7 @@ flowchart TD
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Moderating...
+<pre>Модерую відгуки клієнтів...
 🚫 Потрібна роль 'admin', а маємо 'moderator'
 </pre>
 </div>
@@ -9208,15 +9209,16 @@ flowchart TD
 <hr/>
 <h2 id="6-3-middleware">6. Патерн 3: ланцюжок middleware — стек декораторів<a class="anchor-link headerlink" href="#6-3-middleware">¶</a></h2>
 <p>Декоратори можна <strong>стекувати</strong> — як шари цибулини або middleware у вебфреймворках.</p>
+<p>Анна оформлює назви страв у меню на сайті: жирний, курсив, підкреслення.</p>
 <p><strong>🔮 Передбачення:</strong> У якому порядку застосуються теги, якщо написати <code>@bold</code> над <code>@italic</code>?</p>
 <div class="jp-Mermaid"><pre class="mermaid">
 flowchart TD
-    Input["📥 Вхід&lt;br&gt;'Python'"] --&gt; Bold["🔲 @bold&lt;br&gt;обгортає в bold"]
+    Input["📥 Вхід&lt;br&gt;'Борщ'"] --&gt; Bold["🔲 @bold&lt;br&gt;обгортає в bold"]
     Bold --&gt; Italic["🔲 @italic&lt;br&gt;обгортає в italic"]
-    Italic --&gt; Core["🎯 format_text()&lt;br&gt;повертає текст"]
+    Italic --&gt; Core["🎯 format_dish()&lt;br&gt;повертає текст"]
     Core --&gt; Italic2["↩ italic wrapper&lt;br&gt;додає теги"]
     Italic2 --&gt; Bold2["↩ bold wrapper&lt;br&gt;додає теги"]
-    Bold2 --&gt; Output["📤 Вихід&lt;br&gt;'#lt;b#gt;#lt;i#gt;Python#lt;/i#gt;#lt;/b#gt;'"]
+    Bold2 --&gt; Output["📤 Вихід&lt;br&gt;'#lt;b#gt;#lt;i#gt;Борщ#lt;/i#gt;#lt;/b#gt;'"]
     classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
     classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
     classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
@@ -9255,25 +9257,25 @@ flowchart TD
 
 
 <span class="c1"># Декоратори застосовуються знизу вгору:</span>
-<span class="c1"># f = bold(italic(format_text))</span>
+<span class="c1"># f = bold(italic(format_dish))</span>
 <span class="c1"># тобто спочатку italic, потім bold огортає italic</span>
 <span class="nd">@bold</span>
 <span class="nd">@italic</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">format_text</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">text</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">format_dish</span><span class="p">(</span><span class="n">dish</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">dish</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">format_text</span><span class="p">(</span><span class="s2">"Python"</span><span class="p">))</span>  <span class="c1"># &lt;b&gt;&lt;i&gt;Python&lt;/i&gt;&lt;/b&gt;</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">format_dish</span><span class="p">(</span><span class="s2">"Борщ"</span><span class="p">))</span>  <span class="c1"># &lt;b&gt;&lt;i&gt;Борщ&lt;/i&gt;&lt;/b&gt;</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"---"</span><span class="p">)</span>
 
-<span class="c1"># Три шари</span>
+<span class="c1"># Три шари — для страви дня</span>
 <span class="nd">@bold</span>
 <span class="nd">@italic</span>
 <span class="nd">@underline</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">format_triple</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">text</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">format_dish_of_day</span><span class="p">(</span><span class="n">dish</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">dish</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">format_triple</span><span class="p">(</span><span class="s2">"Middleware"</span><span class="p">))</span>  <span class="c1"># &lt;b&gt;&lt;i&gt;&lt;u&gt;Middleware&lt;/u&gt;&lt;/i&gt;&lt;/b&gt;</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">format_dish_of_day</span><span class="p">(</span><span class="s2">"Вареники з вишнею"</span><span class="p">))</span>  <span class="c1"># &lt;b&gt;&lt;i&gt;&lt;u&gt;Вареники з вишнею&lt;/u&gt;&lt;/i&gt;&lt;/b&gt;</span>
 </code></pre></div>
 </div>
 </div>
@@ -9286,9 +9288,9 @@ flowchart TD
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>&lt;b&gt;&lt;i&gt;Python&lt;/i&gt;&lt;/b&gt;
+<pre>&lt;b&gt;&lt;i&gt;Борщ&lt;/i&gt;&lt;/b&gt;
 ---
-&lt;b&gt;&lt;i&gt;&lt;u&gt;Middleware&lt;/u&gt;&lt;/i&gt;&lt;/b&gt;
+&lt;b&gt;&lt;i&gt;&lt;u&gt;Вареники з вишнею&lt;/u&gt;&lt;/i&gt;&lt;/b&gt;
 </pre>
 </div>
 </div>
@@ -9325,7 +9327,7 @@ flowchart TD
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="7">7. Фабрики декораторів — декоратори з аргументами<a class="anchor-link headerlink" href="#7">¶</a></h2>
-<p>Іноді потрібно передати параметр у декоратор: <code>@repeat(times=3)</code> або <code>@censor(words=["spam"])</code>.
+<p>Іноді потрібно передати параметр у декоратор: <code>@repeat(times=3)</code> або <code>@censor(words=["відстій"])</code>.
 Це неможливо зробити з простим декоратором. Потрібна <strong>фабрика декораторів</strong> — ще один рівень.</p>
 <p><strong>🔮 Передбачення:</strong> Що саме повертає <code>repeat(times=3)</code>? Це декоратор чи wrapper?</p>
 </div>
@@ -9360,15 +9362,15 @@ flowchart TD
 
 <span class="nd">@repeat</span><span class="p">(</span><span class="n">times</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">ring_bell</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"🔔 Дзінь!"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"🔔 Дзінь! Замовлення готове"</span><span class="p">)</span>
 
 <span class="nd">@repeat</span><span class="p">(</span><span class="n">times</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">greet</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Привіт, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">!"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">remind_courier</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, забери замовлення #17!"</span><span class="p">)</span>
 
 <span class="n">ring_bell</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"---"</span><span class="p">)</span>
-<span class="n">greet</span><span class="p">(</span><span class="s2">"Вікторе"</span><span class="p">)</span>
+<span class="n">remind_courier</span><span class="p">(</span><span class="s2">"Остапе"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9381,12 +9383,12 @@ flowchart TD
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>🔔 Дзінь!
-🔔 Дзінь!
-🔔 Дзінь!
+<pre>🔔 Дзінь! Замовлення готове
+🔔 Дзінь! Замовлення готове
+🔔 Дзінь! Замовлення готове
 ---
-Привіт, Вікторе!
-Привіт, Вікторе!
+Остапе, забери замовлення #17!
+Остапе, забери замовлення #17!
 </pre>
 </div>
 </div>
@@ -9422,18 +9424,18 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Приклад: фабрика <code>@censor(banned_words)</code></strong></p>
-<p>Фабрика декораторів <code>censor(banned_words)</code>:</p>
+<p>Клієнти пишуть відгуки на сайті, і Ірина не хоче бачити там лайку. Фабрика декораторів <code>censor(banned_words)</code>:</p>
 <ol>
 <li>приймає список заборонених слів;</li>
 <li>перед викликом оригінальної функції замінює заборонені слова в першому аргументі на <code>"***"</code>;</li>
 <li>передає очищений текст у функцію.</li>
 </ol>
-<div class="highlight"><pre><span></span><span class="nd">@censor</span><span class="p">(</span><span class="n">banned_words</span><span class="o">=</span><span class="p">[</span><span class="s2">"spam"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">])</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">publish_post</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><span class="nd">@censor</span><span class="p">(</span><span class="n">banned_words</span><span class="o">=</span><span class="p">[</span><span class="s2">"відстій"</span><span class="p">,</span> <span class="s2">"гидота"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">publish_review</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Публікуємо: </span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="n">publish_post</span><span class="p">(</span><span class="s2">"This is bad spam content"</span><span class="p">)</span>
-<span class="c1"># Публікуємо: This is *** *** content</span>
+<span class="n">publish_review</span><span class="p">(</span><span class="s2">"Борщ — відстій, а кава гидота"</span><span class="p">)</span>
+<span class="c1"># Публікуємо: Борщ — ***, а кава ***</span>
 </pre></div>
 </div>
 </div>
@@ -9457,11 +9459,11 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
     <span class="k">return</span> <span class="n">real_decorator</span>
 
 
-<span class="nd">@censor</span><span class="p">(</span><span class="n">banned_words</span><span class="o">=</span><span class="p">[</span><span class="s2">"spam"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">])</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">publish_post</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+<span class="nd">@censor</span><span class="p">(</span><span class="n">banned_words</span><span class="o">=</span><span class="p">[</span><span class="s2">"відстій"</span><span class="p">,</span> <span class="s2">"гидота"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">publish_review</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Публікуємо: </span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="n">publish_post</span><span class="p">(</span><span class="s2">"This is bad spam content"</span><span class="p">)</span>
+<span class="n">publish_review</span><span class="p">(</span><span class="s2">"Борщ — відстій, а кава гидота"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9474,7 +9476,7 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Публікуємо: This is *** *** content
+<pre>Публікуємо: Борщ — ***, а кава ***
 </pre>
 </div>
 </div>
@@ -9486,7 +9488,7 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Список <code>banned_words</code> живе в замиканні першого рівня, а <code>wrapper</code> змінює лише аргумент перед викликом — сама <code>publish_post</code> нічого не знає про цензуру.</p>
+<p>Список <code>banned_words</code> живе в замиканні першого рівня, а <code>wrapper</code> змінює лише аргумент перед викликом — сама <code>publish_review</code> нічого не знає про цензуру.</p>
 </div>
 </div>
 </div>
@@ -9499,7 +9501,7 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <hr/>
 <h2 id="8-functoolswraps">8. <code>functools.wraps</code> — збереження метаданих<a class="anchor-link headerlink" href="#8-functoolswraps">¶</a></h2>
 <p>Є одна проблема з декораторами: після огортання функція <strong>втрачає своє ім'я і документацію</strong>.</p>
-<p><strong>🔮 Передбачення:</strong> Що виведе <code>complex_math.__name__</code> після застосування декоратора?</p>
+<p><strong>🔮 Передбачення:</strong> Що виведе <code>delivery_cost.__name__</code> після застосування декоратора?</p>
 </div>
 </div>
 </div>
@@ -9521,12 +9523,12 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
     <span class="k">return</span> <span class="n">wrapper</span>
 
 <span class="nd">@simple_decorator</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">complex_math</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Виконує складну математику."""</span>
-    <span class="k">return</span> <span class="n">x</span> <span class="o">**</span> <span class="n">y</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">delivery_cost</span><span class="p">(</span><span class="n">distance_km</span><span class="p">,</span> <span class="n">per_km</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Рахує вартість доставки за кілометраж."""</span>
+    <span class="k">return</span> <span class="n">distance_km</span> <span class="o">*</span> <span class="n">per_km</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">complex_math</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>  <span class="c1"># 'wrapper' ← НЕПРАВИЛЬНО! Мало бути 'complex_math'</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">complex_math</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">)</span>   <span class="c1"># 'Це рядок документації WRAPPER...' ← неправильно!</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_cost</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>  <span class="c1"># 'wrapper' ← НЕПРАВИЛЬНО! Мало бути 'delivery_cost'</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_cost</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">)</span>   <span class="c1"># 'Це рядок документації WRAPPER...' ← неправильно!</span>
 
 <span class="c1"># Це ламає: дебагінг, sphinx-документацію, pytest, FastAPI auto-docs</span>
 </code></pre></div>
@@ -9569,12 +9571,12 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
     <span class="k">return</span> <span class="n">wrapper</span>
 
 <span class="nd">@proper_decorator</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">complex_math</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Виконує складну математику."""</span>
-    <span class="k">return</span> <span class="n">x</span> <span class="o">**</span> <span class="n">y</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">delivery_cost</span><span class="p">(</span><span class="n">distance_km</span><span class="p">,</span> <span class="n">per_km</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Рахує вартість доставки за кілометраж."""</span>
+    <span class="k">return</span> <span class="n">distance_km</span> <span class="o">*</span> <span class="n">per_km</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">complex_math</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>  <span class="c1"># 'complex_math' ✅</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">complex_math</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">)</span>   <span class="c1"># 'Виконує складну математику.' ✅</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_cost</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>  <span class="c1"># 'delivery_cost' ✅</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_cost</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">)</span>   <span class="c1"># 'Рахує вартість доставки за кілометраж.' ✅</span>
 
 <span class="c1"># ─── ПРАВИЛО: завжди додавай @functools.wraps(func) у production декораторах ───</span>
 </code></pre></div>
@@ -9589,8 +9591,8 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>complex_math
-Виконує складну математику.
+<pre>delivery_cost
+Рахує вартість доставки за кілометраж.
 </pre>
 </div>
 </div>
@@ -9604,7 +9606,7 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="9-functoolslru_cache">9. <code>functools.lru_cache</code> — кешування як декоратор<a class="anchor-link headerlink" href="#9-functoolslru_cache">¶</a></h2>
-<p>Стандартна бібліотека Python містить готові декоратори. <code>@lru_cache</code> кешує результати функції — це мемоізація без жодного додаткового коду.</p>
+<p>Стандартна бібліотека Python містить готові декоратори. <code>@lru_cache</code> кешує результати функції — це мемоізація без жодного додаткового коду. Перш ніж ставити кеш на функції сервісу, Анна з Максимом заміряють його на класичному прикладі — рекурсивних числах Фібоначчі, де повторних обчислень мільйони.</p>
 <p><strong>🔮 Передбачення:</strong> Без кешу <code>fibonacci(35)</code> робить мільйони рекурсивних викликів. Що станеться з <code>@lru_cache</code>?</p>
 </div>
 </div>
@@ -9659,10 +9661,10 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>9227465
-⏱ Без кешу: 545.9 мс
+⏱ Без кешу: 622.8 мс
 ---
 9227465
-⏱ З кешом: 0.044 мс
+⏱ З кешом: 0.049 мс
 CacheInfo(hits=33, misses=36, maxsize=None, currsize=36)
 </pre>
 </div>
@@ -9730,7 +9732,7 @@ flowchart TD
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 
 <span class="c1"># ─── Контекст ─────────────────────────────────────────────────────────</span>
-<span class="n">USER_CONTEXT</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"admin"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Олена"</span><span class="p">}</span>
+<span class="n">USER_CONTEXT</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"admin"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Ірина"</span><span class="p">}</span>
 
 
 <span class="c1"># ─── Декоратор 1: Логування ────────────────────────────────────────────</span>
@@ -9774,7 +9776,7 @@ flowchart TD
 <span class="nd">@requires_admin</span>
 <span class="nd">@validate_type</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">process_payment</span><span class="p">(</span><span class="n">amount</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Обробляє платіж у системі."""</span>
+<span class="w">    </span><span class="sd">"""Обробляє оплату доставки карткою."""</span>
     <span class="c1"># Тут лише бізнес-логіка — без логування, авторизації, валідації</span>
     <span class="n">commission</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">amount</span> <span class="o">*</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
     <span class="n">net</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">amount</span> <span class="o">-</span> <span class="n">commission</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
@@ -9792,7 +9794,7 @@ flowchart TD
     <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Тест 3: недостатньо прав ==="</span><span class="p">)</span>
-<span class="n">USER_CONTEXT</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"guest"</span>
+<span class="n">USER_CONTEXT</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">role</span><span class="o">=</span><span class="s2">"guest"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Олена"</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">process_payment</span><span class="p">(</span><span class="mf">50.0</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">PermissionError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
@@ -9972,16 +9974,16 @@ flowchart TD
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ─── Приклад 1: FastAPI — @app.get() ──────────────────────────────────</span>
 <span class="c1"># Що відбувається насправді:</span>
 <span class="c1">#</span>
-<span class="c1"># @app.get("/users/{id}")   ← це фабрика декораторів!</span>
-<span class="c1"># def get_user(id: int):    ← функція реєструється як обробник маршруту</span>
+<span class="c1"># @app.get("/orders/{id}")  ← це фабрика декораторів!</span>
+<span class="c1"># def get_order(id: int):   ← функція реєструється як обробник маршруту</span>
 <span class="c1">#     return {"id": id}</span>
 <span class="c1">#</span>
 <span class="c1"># Еквівалентно:</span>
-<span class="c1"># get_user = app.get("/users/{id}")(get_user)</span>
+<span class="c1"># get_order = app.get("/orders/{id}")(get_order)</span>
 <span class="c1">#</span>
-<span class="c1"># Декоратор: перехоплює HTTP-запит, парсить URL, викликає get_user,</span>
+<span class="c1"># Декоратор: перехоплює HTTP-запит, парсить URL, викликає get_order,</span>
 <span class="c1"># серіалізує результат у JSON-відповідь.</span>
-<span class="c1"># Бізнес-логіка (get_user) — чиста.</span>
+<span class="c1"># Бізнес-логіка (get_order) — чиста.</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Шаблон FastAPI — див. коментар вище"</span><span class="p">)</span>
 
@@ -10005,18 +10007,20 @@ flowchart TD
 <span class="nb">print</span><span class="p">(</span><span class="s2">"---"</span><span class="p">)</span>
 
 <span class="c1"># ─── Приклад 3: @property ─────────────────────────────────────────────</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Circle</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">radius</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_radius</span> <span class="o">=</span> <span class="n">radius</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">DeliveryZone</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Зона доставки кухні — коло навколо неї."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">radius_km</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_radius_km</span> <span class="o">=</span> <span class="n">radius_km</span>
 
     <span class="nd">@property</span>              <span class="c1"># перетворює метод на атрибут (getter)</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">area</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Площа кола — обчислюється, а не зберігається."""</span>
-        <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
-        <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_radius</span> <span class="o">**</span> <span class="mi">2</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">area_km2</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Площа зони — обчислюється, а не зберігається."""</span>
+        <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_radius_km</span> <span class="o">**</span> <span class="mi">2</span>
 
-<span class="n">c</span> <span class="o">=</span> <span class="n">Circle</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Площа: </span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">area</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># доступ як до атрибута, а не метода!</span>
+<span class="n">podil_zone</span> <span class="o">=</span> <span class="n">DeliveryZone</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Площа зони доставки Подолу: </span><span class="si">{</span><span class="n">podil_zone</span><span class="o">.</span><span class="n">area_km2</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> км²"</span><span class="p">)</span>  <span class="c1"># доступ як до атрибута, а не метода!</span>
 </code></pre></div>
 </div>
 </div>
@@ -10034,7 +10038,7 @@ flowchart TD
 Payment(amount=100.5, currency='UAH', status='pending')
 Payment(amount=100.5, currency='UAH', status='pending')
 ---
-Площа: 78.54
+Площа зони доставки Подолу: 78.54 км²
 </pre>
 </div>
 </div>

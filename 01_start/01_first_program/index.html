@@ -8448,13 +8448,14 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Якщо Python спершу перекладає файл у байткод, виникає питання: а що саме він робить на цьому кроці — просто переписує текст іншими літерами чи вже щось обчислює?</p>
-<p>🤔 <strong>Як думаєш:</strong> у рядку <code>60 * 60 * 24</code> (секунд у добі) множення відбувається…</p>
+<p>Анна перевіряє це на першому ж замовленні, яке колись рахуватиме каса Ірини: кава за 55 грн і сирник за 70.</p>
+<p>🤔 <strong>Як думаєш:</strong> у рядку <code>55 + 70</code> додавання відбувається…</p>
 <ol>
 <li>щоразу, коли програма доходить до цього рядка;</li>
 <li>ще під час перекладу в байткод, до запуску;</li>
 <li>лише якщо результат надрукувати.</li>
 </ol>
-<p>Анна ставить на перший варіант: множити ж треба тоді, коли програма дійде до рядка. А ти?</p>
+<p>Анна ставить на перший варіант: додавати ж треба тоді, коли програма дійде до рядка. А ти?</p>
 <p>Модуль <code>dis</code> показує байткод — ті самі інструкції, які виконає віртуальна машина. Подивимось.</p>
 </div>
 </div>
@@ -8470,7 +8471,7 @@
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">dis</span>
 
-<span class="n">dis</span><span class="o">.</span><span class="n">dis</span><span class="p">(</span><span class="nb">compile</span><span class="p">(</span><span class="s2">"60 * 60 * 24"</span><span class="p">,</span> <span class="s2">"&lt;рядок&gt;"</span><span class="p">,</span> <span class="s2">"eval"</span><span class="p">))</span>
+<span class="n">dis</span><span class="o">.</span><span class="n">dis</span><span class="p">(</span><span class="nb">compile</span><span class="p">(</span><span class="s2">"55 + 70"</span><span class="p">,</span> <span class="s2">"&lt;рядок&gt;"</span><span class="p">,</span> <span class="s2">"eval"</span><span class="p">))</span>   <span class="c1"># кава + сирник</span>
 </code></pre></div>
 </div>
 </div>
@@ -8485,7 +8486,7 @@
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>  0           0 RESUME                   0
 
-  1           2 RETURN_CONST             0 (86400)
+  1           2 RETURN_CONST             0 (125)
 </pre>
 </div>
 </div>
@@ -8499,7 +8500,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Перевір себе</summary>
-<p>Правильна відповідь — 2, і Анна тут помилилася. У байткоді немає жодного множення: є готова константа <code>86400</code>. Python помітив, що обидва числа відомі заздалегідь, і порахував вираз <strong>під час компіляції</strong> в байткод. Програмі лишається тільки повернути готове число.</p>
+<p>Правильна відповідь — 2, і Анна тут помилилася. У байткоді немає жодного додавання: є готова константа <code>125</code> — сума чека за каву й сирник. Python помітив, що обидва числа відомі заздалегідь, і порахував вираз <strong>під час компіляції</strong> в байткод. Програмі лишається тільки повернути готове число.</p>
 </details>
 <p>Звідси важливий висновок для всього розділу: перед виконанням Python читає й перекладає <strong>весь</strong> файл (або всю клітинку). Тому одна незакрита лапка зупиняє програму ще до першого <code>print()</code> — до цього ми повернемося в кінці.</p>
 </div>
@@ -8620,6 +8621,7 @@ loud.py → '4\n'
 <li><code>\n</code> — новий рядок;</li>
 <li><code>\t</code> — символ табуляції (вирівнює до наступної позиції, кратної 8, а не просто «додає 4 пробіли» — це важливо в прикладі з літерами O та H наприкінці розділу).</li>
 </ul>
+<p>Анна перевіряє кожен параметр на замовленні, яке колись друкуватиме каса: кава, сирник, борщ.</p>
 </div>
 </div>
 </div>
@@ -8632,12 +8634,12 @@ loud.py → '4\n'
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[4]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"one"</span><span class="p">,</span> <span class="s2">"two"</span><span class="p">,</span> <span class="s2">"three"</span><span class="p">)</span>                 <span class="c1"># sep за замовчуванням — пробіл</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"one"</span><span class="p">,</span> <span class="s2">"two"</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s2">", "</span><span class="p">)</span>                 <span class="c1"># sep замінює пробіл між аргументами</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"one"</span><span class="p">,</span> <span class="s2">"two"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"..."</span><span class="p">)</span>                <span class="c1"># end замінює перехід на новий рядок</span>
-<span class="nb">print</span><span class="p">()</span>                                        <span class="c1"># порожній print — просто переносить рядок</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"A</span><span class="se">\t</span><span class="s2">B"</span><span class="p">)</span>                                  <span class="c1"># таб між A і B</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"A</span><span class="se">\n</span><span class="s2">B"</span><span class="p">)</span>                                  <span class="c1"># новий рядок між A і B</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"кава"</span><span class="p">,</span> <span class="s2">"сирник"</span><span class="p">,</span> <span class="s2">"борщ"</span><span class="p">)</span>              <span class="c1"># sep за замовчуванням — пробіл</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"кава"</span><span class="p">,</span> <span class="s2">"сирник"</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s2">", "</span><span class="p">)</span>             <span class="c1"># sep замінює пробіл між аргументами</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"кава"</span><span class="p">,</span> <span class="s2">"сирник"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"..."</span><span class="p">)</span>            <span class="c1"># end замінює перехід на новий рядок</span>
+<span class="nb">print</span><span class="p">()</span>                                       <span class="c1"># порожній print — просто переносить рядок</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Кава</span><span class="se">\t</span><span class="s2">55"</span><span class="p">)</span>                             <span class="c1"># таб між назвою і ціною</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Кава</span><span class="se">\n</span><span class="s2">Сирник"</span><span class="p">)</span>                         <span class="c1"># новий рядок між стравами</span>
 </code></pre></div>
 </div>
 </div>
@@ -8650,12 +8652,12 @@ loud.py → '4\n'
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>one two three
-one, two
-one two...
-A	B
-A
-B
+<pre>кава сирник борщ
+кава, сирник
+кава сирник...
+Кава	55
+Кава
+Сирник
 </pre>
 </div>
 </div>
@@ -8670,10 +8672,10 @@ B
 <h3 id="4">🔮 Передбач і перевір — 4 раунди<a class="anchor-link headerlink" href="#4">¶</a></h3>
 <p>Перед тим як запускати кожен рядок нижче, запиши (усно чи в коментарі), що саме буде надруковано:</p>
 <ol>
-<li><code>print("one", "two", "three")</code></li>
-<li><code>print("one", "two", sep="-&gt;")</code></li>
-<li><code>print("one", "two", end="...")</code></li>
-<li>Порівняй <code>"A\tB"</code> і <code>"A\nB"</code> — чим відрізняється результат?</li>
+<li><code>print("кава", "сирник", "борщ")</code></li>
+<li><code>print("кава", "сирник", sep="-&gt;")</code></li>
+<li><code>print("кава", "сирник", end="...")</code></li>
+<li>Порівняй <code>"Кава\t55"</code> і <code>"Кава\n55"</code> — чим відрізняється результат?</li>
 </ol>
 <p>Потім запусти клітинку вище ще раз і звір із власним прогнозом.</p>
 </div>
@@ -8699,9 +8701,9 @@ B
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[5]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Це коментар — Python його не виконує</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Це виконається"</span><span class="p">)</span>  <span class="c1"># а це виконається, коментар після коду теж ігнорується</span>
-<span class="c1"># print("А це — ні, весь рядок закоментовано")</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Нотатка Анни: ціни взято з меню «Смачно» — Python цей рядок не виконує</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Разом: 125 грн"</span><span class="p">)</span>  <span class="c1"># а це виконається, коментар після коду теж ігнорується</span>
+<span class="c1"># print("Знижка 10 %")  — Ірина ще не вирішила про знижку, тому весь рядок закоментовано</span>
 </code></pre></div>
 </div>
 </div>
@@ -8714,7 +8716,7 @@ B
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Це виконається
+<pre>Разом: 125 грн
 </pre>
 </div>
 </div>
@@ -8781,7 +8783,7 @@ print(*args, sep=' ', end='\n', file=None, flush=False)
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="6">6. Прочитати першу помилку без паніки<a class="anchor-link headerlink" href="#6">¶</a></h2>
 <p><code>SyntaxError</code> означає, що Python не зміг навіть <strong>прочитати</strong> твій код — не те що виконати. Повідомлення показує файл, рядок і стрілку біля проблемного місця.</p>
-<p>Саме так Анна зіпсувала свій перший файл. Нижче — навмисно зламаний рядок: у ньому не закрито лапку. Клітинка <strong>впаде з <code>SyntaxError</code></strong> — так і задумано: подивись, як Python показує рядок і місце помилки.</p>
+<p>Саме так Анна зіпсувала свій перший файл. Нижче — навмисно зламаний рядок з її майбутнього рахунку: у подяці гостям не закрито лапку. Клітинка <strong>впаде з <code>SyntaxError</code></strong> — так і задумано: подивись, як Python показує рядок і місце помилки.</p>
 <p>🧭 Чому не виконується навіть правильний перший рядок — <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_01_start_print.html#syntax">сценарій «② SyntaxError»</a>.</p>
 </div>
 </div>
@@ -8795,7 +8797,7 @@ print(*args, sep=' ', end='\n', file=None, flush=False)
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"Незакритий рядок</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"Дякуємо, що завітали!</span>
 </code></pre></div>
 </div>
 </div>
@@ -8810,7 +8812,7 @@ print(*args, sep=' ', end='\n', file=None, flush=False)
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
 <pre>
   <span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[7]</span><span class="ansi-green-fg">, line 1</span>
-<span class="ansi-red-fg">    </span><span class="ansi-red-fg">print("Незакритий рядок</span>
+<span class="ansi-red-fg">    </span><span class="ansi-red-fg">print("Дякуємо, що завітали!</span>
           ^
 <span class="ansi-red-fg">SyntaxError</span><span class="ansi-red-fg">:</span> unterminated string literal (detected at line 1)
 </pre>
@@ -9131,32 +9133,32 @@ print(*args, sep=' ', end='\n', file=None, flush=False)
 <summary>Відповідь</summary>
 <p>b) <code>.py</code></p>
 </details>
-<p><strong>7.</strong> Що надрукує <code>print("one", "two", sep=", ", end="...")</code>?</p>
+<p><strong>7.</strong> Що надрукує <code>print("кава", "сирник", sep=", ", end="...")</code>?</p>
 <ul>
-<li>a) <code>one two...</code></li>
-<li>b) <code>one, two...</code></li>
-<li>c) <code>one, two</code></li>
-<li>d) <code>"one", "two"...</code></li>
+<li>a) <code>кава сирник...</code></li>
+<li>b) <code>кава, сирник...</code></li>
+<li>c) <code>кава, сирник</code></li>
+<li>d) <code>"кава", "сирник"...</code></li>
 </ul>
 <details>
 <summary>Відповідь</summary>
-<p>b) <code>one, two...</code></p>
+<p>b) <code>кава, сирник...</code></p>
 </details>
-<p><strong>8.</strong> Який виклик друкує рівно два рядки — спочатку <code>A</code>, потім <code>B</code>?</p>
+<p><strong>8.</strong> Який виклик друкує рівно два рядки — спочатку <code>Кава</code>, потім <code>Сирник</code>?</p>
 <ul>
-<li>a) <code>print("A\tB")</code></li>
-<li>b) <code>print("A\nB")</code></li>
-<li>c) <code>print("A", "B")</code></li>
-<li>d) <code>print("A" "B")</code></li>
+<li>a) <code>print("Кава\tСирник")</code></li>
+<li>b) <code>print("Кава\nСирник")</code></li>
+<li>c) <code>print("Кава", "Сирник")</code></li>
+<li>d) <code>print("Кава" "Сирник")</code></li>
 </ul>
 <details>
 <summary>Відповідь</summary>
-<p>b) <code>print("A\nB")</code></p>
+<p>b) <code>print("Кава\nСирник")</code></p>
 </details>
-<p><strong>9.</strong> Що Python робить із рядком <code># print("Hello")</code>?</p>
+<p><strong>9.</strong> Що Python робить із рядком <code># print("Знижка 10 %")</code>?</p>
 <ul>
-<li>a) Друкує <code>Hello</code></li>
-<li>b) Друкує <code># print("Hello")</code></li>
+<li>a) Друкує <code>Знижка 10 %</code></li>
+<li>b) Друкує <code># print("Знижка 10 %")</code></li>
 <li>c) Нічого — усе після <code>#</code> у цьому рядку коментар</li>
 <li>d) Викликає <code>SyntaxError</code></li>
 </ul>
@@ -9228,7 +9230,7 @@ print(*args, sep=' ', end='\n', file=None, flush=False)
 <ul>
 <li><a href="https://docs.python.org/uk/3/tutorial/introduction.html">docs.python.org/uk/3/tutorial/introduction.html</a> — неформальний вступ українською: Python як калькулятор, перші рядки й <code>print()</code>.</li>
 <li><a href="https://docs.python.org/3/builtins/functions.html">docs.python.org/3/builtins/functions.html</a> — опис <code>print()</code> (параметри <code>sep</code>, <code>end</code>, <code>file</code>, <code>flush</code>) і <code>help()</code> серед вбудованих функцій.</li>
-<li><a href="https://docs.python.org/3/library/dis.html">docs.python.org/3/library/dis.html</a> — модуль <code>dis</code>: як прочитати байткод, який ми бачили на прикладі <code>60 * 60 * 24</code>.</li>
+<li><a href="https://docs.python.org/3/library/dis.html">docs.python.org/3/library/dis.html</a> — модуль <code>dis</code>: як прочитати байткод, який ми бачили на прикладі <code>55 + 70</code>.</li>
 <li><a href="https://docs.python.org/3/using/cmdline.html">docs.python.org/3/using/cmdline.html</a> — як запускати <code>python script.py</code>, інтерактивний режим і корисні прапорці командного рядка.</li>
 </ul>
 </div>

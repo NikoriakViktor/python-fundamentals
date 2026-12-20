@@ -10260,7 +10260,7 @@ unsupported operand type(s) for +: 'Money' and 'int'
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><code>print</code> і f-рядок беруть <code>__str__</code> (<code>95 грн</code>), а <code>!r</code> — <code>__repr__</code>. Список друкує свої елементи через <code>repr</code>: <code>[Money(95), Money(40)]</code>. Тому <code>__repr__</code> пишуть завжди, а <code>__str__</code> — коли для людини потрібен інший вигляд. Без <code>__str__</code> Python використав би <code>__repr__</code>.</p>
 <h3 id="23-notimplemented">Приклад 2.3. <code>NotImplemented</code> — не помилка, а сигнал<a class="anchor-link headerlink" href="#23-notimplemented">¶</a></h3>
-<p>Викличемо <code>__add__</code> напряму — без оператора <code>+</code>.</p>
+<p>Викличемо <code>__add__</code> напряму — без оператора <code>+</code>: до ціни борщу додаємо 5 грн за упаковку, а потім — голе число 60.</p>
 </div>
 </div>
 </div>
@@ -10273,8 +10273,9 @@ unsupported operand type(s) for +: 'Money' and 'int'
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[17]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)</span><span class="o">.</span><span class="fm">__add__</span><span class="p">(</span><span class="n">Money</span><span class="p">(</span><span class="mi">5</span><span class="p">)))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)</span><span class="o">.</span><span class="fm">__add__</span><span class="p">(</span><span class="mi">60</span><span class="p">))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">borshch_price</span> <span class="o">=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">borshch_price</span><span class="o">.</span><span class="fm">__add__</span><span class="p">(</span><span class="n">Money</span><span class="p">(</span><span class="mi">5</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">borshch_price</span><span class="o">.</span><span class="fm">__add__</span><span class="p">(</span><span class="mi">60</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="bp">NotImplemented</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -10398,7 +10399,8 @@ NotImplementedType
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[20]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">([</span><span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">),</span> <span class="n">Money</span><span class="p">(</span><span class="mi">60</span><span class="p">),</span> <span class="n">Money</span><span class="p">(</span><span class="mi">40</span><span class="p">)]))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">prices</span> <span class="o">=</span> <span class="p">[</span><span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">),</span> <span class="n">Money</span><span class="p">(</span><span class="mi">60</span><span class="p">),</span> <span class="n">Money</span><span class="p">(</span><span class="mi">40</span><span class="p">)]</span>   <span class="c1"># ті самі ціни, що в прикладі 2.4, але нового класу</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">prices</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="mi">0</span> <span class="o">+</span> <span class="n">Money</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="mi">5</span> <span class="o">+</span> <span class="n">Money</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
@@ -10430,9 +10432,9 @@ unsupported operand type(s) for +: 'int' and 'Money'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>0 + Money(10)</code>: <code>int.__add__</code> повернув <code>NotImplemented</code>, і Python викликав <code>Money(10).__radd__(0)</code> — він повернув самі гроші. <code>5 + Money(10)</code> і далі помилка: п'ять чого — гривень, хвилин?</p>
+<p>Список <code>prices</code> довелося створити заново: старі об'єкти належать попередній версії класу <code>Money</code>, без <code>__radd__</code>. <code>0 + Money(10)</code>: <code>int.__add__</code> повернув <code>NotImplemented</code>, і Python викликав <code>Money(10).__radd__(0)</code> — він повернув самі гроші. <code>5 + Money(10)</code> і далі помилка: п'ять чого — гривень, хвилин?</p>
 <h3 id="26-__mul__-__rmul__">Приклад 2.6. <code>__mul__</code> і <code>__rmul__</code>: ціна × кількість<a class="anchor-link headerlink" href="#26-__mul__-__rmul__">¶</a></h3>
-<p>Два борщі — це <code>Money(95) * 2</code>. А хтось напише <code>2 * Money(95)</code> — для цього потрібне дзеркальне <code>__rmul__</code>.</p>
+<p>Два борщі — це <code>borshch_price * 2</code>. А хтось напише <code>2 * borshch_price</code> — для цього потрібне дзеркальне <code>__rmul__</code>.</p>
 </div>
 </div>
 </div>
@@ -10467,9 +10469,10 @@ unsupported operand type(s) for +: 'int' and 'Money'
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[22]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)</span> <span class="o">*</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">borshch_price</span> <span class="o">=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">borshch_price</span> <span class="o">*</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">borshch_price</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)</span> <span class="o">*</span> <span class="n">Money</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">borshch_price</span> <span class="o">*</span> <span class="n">Money</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
 </code></pre></div>
@@ -10630,6 +10633,7 @@ unsupported operand type(s) for *: 'Money' and 'Money'
 <hr/>
 <h2 id="3">3. Рівність, хеш, порядок, виклик<a class="anchor-link headerlink" href="#3">¶</a></h2>
 <h3 id="31-__eq__-__hash__">Приклад 3.1. <code>__eq__</code> забирає <code>__hash__</code><a class="anchor-link headerlink" href="#31-__eq__-__hash__">¶</a></h3>
+<p>Ірина хоче знати, які різні суми чеків були за вечір, — множина сум.</p>
 <p>🔮 <strong>Прогноз:</strong> чи можна покласти два <code>Money(95)</code> у множину?</p>
 </div>
 </div>
@@ -10644,7 +10648,7 @@ unsupported operand type(s) for *: 'Money' and 'Money'
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
-    <span class="p">{</span><span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">),</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)}</span>
+    <span class="n">check_totals</span> <span class="o">=</span> <span class="p">{</span><span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">),</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)}</span>   <span class="c1"># два чеки по 95 грн</span>
 <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">Money</span><span class="o">.</span><span class="fm">__hash__</span><span class="p">)</span>
@@ -10736,6 +10740,7 @@ None
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Тепер два <code>Money(95)</code> — один елемент множини, а гроші можна брати ключем словника: <code>Money(95)</code>, створений заново, знаходить запис.</p>
 <h3 id="33">Приклад 3.3. Монета, що загубилась у множині<a class="anchor-link headerlink" href="#33">¶</a></h3>
+<p>Купюру поклали в банку для чайових <code>tip_jar</code> (множину), а потім хтось змінив її суму.</p>
 <p>🔮 <strong>Прогноз:</strong> монету змінили після того, як поклали в множину. Чи знайде її <code>in</code>?</p>
 </div>
 </div>
@@ -10749,10 +10754,10 @@ None
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[29]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">wallet</span> <span class="o">=</span> <span class="p">{</span><span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)}</span>
-<span class="n">coin</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">wallet</span><span class="p">))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">tip_jar</span> <span class="o">=</span> <span class="p">{</span><span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)}</span>
+<span class="n">coin</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">tip_jar</span><span class="p">))</span>
 <span class="n">coin</span><span class="o">.</span><span class="n">amount</span> <span class="o">=</span> <span class="mi">100</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="ow">in</span> <span class="n">wallet</span><span class="p">,</span> <span class="n">coin</span> <span class="ow">in</span> <span class="n">wallet</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">wallet</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="ow">in</span> <span class="n">tip_jar</span><span class="p">,</span> <span class="n">coin</span> <span class="ow">in</span> <span class="n">tip_jar</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">tip_jar</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -11073,13 +11078,14 @@ Delivery(№1, 35 хв)
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[38]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">evening_fn</span> <span class="o">=</span> <span class="n">make_surge</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">trip_fare</span> <span class="o">=</span> <span class="mi">120</span>                      <span class="c1"># поїздка за денним тарифом, грн</span>
+<span class="n">evening_fn</span> <span class="o">=</span> <span class="n">make_surge</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span>
 <span class="n">evening</span> <span class="o">=</span> <span class="n">Surge</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">evening_fn</span><span class="p">(</span><span class="mi">120</span><span class="p">),</span> <span class="n">evening</span><span class="p">(</span><span class="mi">120</span><span class="p">),</span> <span class="nb">callable</span><span class="p">(</span><span class="n">evening</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">evening_fn</span><span class="p">(</span><span class="n">trip_fare</span><span class="p">),</span> <span class="n">evening</span><span class="p">(</span><span class="n">trip_fare</span><span class="p">),</span> <span class="nb">callable</span><span class="p">(</span><span class="n">evening</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">evening</span><span class="p">,</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">80</span><span class="p">])))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">evening</span><span class="p">)</span>
 <span class="n">evening</span><span class="o">.</span><span class="n">factor</span> <span class="o">=</span> <span class="mi">2</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">evening</span><span class="p">,</span> <span class="n">evening</span><span class="p">(</span><span class="mi">120</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">evening</span><span class="p">,</span> <span class="n">evening</span><span class="p">(</span><span class="n">trip_fare</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -11555,6 +11561,7 @@ AttributeError
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>У класі <code>Tip</code> під іменем <code>percent</code> лежить об'єкт типу <code>property</code>, який знає дві функції. Синтаксис <code>@property</code> / <code>@percent.setter</code> будує той самий об'єкт. Об'єкт у класі, що перехоплює читання й запис атрибута, називають <strong>дескриптором</strong> — про них розділ 5.</p>
 <h3 id="47-cached_property">Приклад 4.7. <code>cached_property</code>: порахувати один раз<a class="anchor-link headerlink" href="#47-cached_property">¶</a></h3>
+<p>Маршрут кур'єра — кілометрові позначки зупинок уздовж однієї вулиці: кафе на 0 км, далі 4, 1 і 7 км. Довжину маршруту диспетчер читає часто, а рахувати її щоразу не хочеться.</p>
 <p>🔮 <strong>Прогноз:</strong> скільки разів надрукується «рахую маршрут…»?</p>
 </div>
 </div>
@@ -11593,10 +11600,10 @@ AttributeError
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[52]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">route</span> <span class="o">=</span> <span class="n">Route</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">route</span><span class="p">))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_route</span> <span class="o">=</span> <span class="n">Route</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">])</span>   <span class="c1"># зупинки кур'єра, км</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">delivery_route</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -11626,7 +11633,7 @@ AttributeError
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <details>
 <summary>Відповідь</summary>
-<p>Один: результат ліг в атрибут екземпляра — <code>vars(route)</code> тепер містить <code>'length': 13</code>, і наступне читання знаходить його там, не викликаючи функцію.</p>
+<p>Один: результат ліг в атрибут екземпляра — <code>vars(delivery_route)</code> тепер містить <code>'length': 13</code>, і наступне читання знаходить його там, не викликаючи функцію.</p>
 </details>
 <h3 id="48">Приклад 4.8. Ціна кешу — застарілість<a class="anchor-link headerlink" href="#48">¶</a></h3>
 <p>Що буде, якщо після першого читання змінити зупинки?</p>
@@ -11642,12 +11649,12 @@ AttributeError
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[53]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">route</span> <span class="o">=</span> <span class="n">Route</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
-<span class="n">route</span><span class="o">.</span><span class="n">stops</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"після зміни:"</span><span class="p">,</span> <span class="n">route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
-<span class="k">del</span> <span class="n">route</span><span class="o">.</span><span class="n">length</span>                     <span class="c1"># прибрати кеш з екземпляра</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"після del:"</span><span class="p">,</span> <span class="n">route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_route</span> <span class="o">=</span> <span class="n">Route</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
+<span class="n">delivery_route</span><span class="o">.</span><span class="n">stops</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>               <span class="c1"># кур'єр поїхав одразу на 10-й км</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"після зміни:"</span><span class="p">,</span> <span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
+<span class="k">del</span> <span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span>                    <span class="c1"># прибрати кеш з екземпляра</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"після del:"</span><span class="p">,</span> <span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11676,7 +11683,7 @@ AttributeError
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Після зміни <code>stops</code> довжина лишилась старою — 13, а не 10. Лише <code>del route.length</code> прибрав збережене значення, і наступне читання порахувало заново.</p>
+<p>Після зміни <code>stops</code> довжина лишилась старою — 13, а не 10. Лише <code>del delivery_route.length</code> прибрав збережене значення, і наступне читання порахувало заново.</p>
 <p><strong>Правило:</strong> <code>property</code> — рахує щоразу й не застаріває; <code>cached_property</code> — один раз, тому лише для даних, що не змінюються.</p>
 </div>
 </div>
@@ -12023,7 +12030,7 @@ fare(10) після del: 160
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>per_km</code> лишився 12: data-дескриптор стоїть <strong>перед</strong> словником екземпляра, тож запис у <code>vars(day)</code> нічого не зламав. А метод <code>fare</code> — non-data, і функція в екземплярі його перекрила, поки ми її не видалили. Те саме з <code>cached_property</code> у прикладі 4.7: записавши результат у <code>vars(route)</code>, він більше не викликається.</p>
+<p><code>per_km</code> лишився 12: data-дескриптор стоїть <strong>перед</strong> словником екземпляра, тож запис у <code>vars(day)</code> нічого не зламав. А метод <code>fare</code> — non-data, і функція в екземплярі його перекрила, поки ми її не видалили. Те саме з <code>cached_property</code> у прикладі 4.7: записавши результат у <code>vars(delivery_route)</code>, він більше не викликається.</p>
 <blockquote>
 <p>🧭 Покроково: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_attribute_lookup.html#setdesc">day.per_km = -5 у схемі пошуку атрибута</a>.</p>
 </blockquote>
@@ -12161,8 +12168,9 @@ fare(10) після del: 160
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">PAYMENTS</span><span class="p">)</span>
+<span class="n">order_total</span> <span class="o">=</span> <span class="mi">340</span>
 <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"card"</span><span class="p">,</span> <span class="s2">"cash"</span><span class="p">]:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">PAYMENTS</span><span class="p">[</span><span class="n">code</span><span class="p">]()</span><span class="o">.</span><span class="n">pay</span><span class="p">(</span><span class="mi">340</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">PAYMENTS</span><span class="p">[</span><span class="n">code</span><span class="p">]()</span><span class="o">.</span><span class="n">pay</span><span class="p">(</span><span class="n">order_total</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -12239,10 +12247,11 @@ fare(10) після del: 160
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">DISCOUNTS</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">DISCOUNTS</span><span class="p">[</span><span class="s2">"student"</span><span class="p">]()</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="mi">340</span><span class="p">),</span> <span class="n">DISCOUNTS</span><span class="p">[</span><span class="s2">"night"</span><span class="p">]()</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="mi">30</span><span class="p">))</span>
+<span class="n">order_total</span><span class="p">,</span> <span class="n">small_order</span> <span class="o">=</span> <span class="mi">340</span><span class="p">,</span> <span class="mi">30</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">DISCOUNTS</span><span class="p">[</span><span class="s2">"student"</span><span class="p">]()</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">order_total</span><span class="p">),</span> <span class="n">DISCOUNTS</span><span class="p">[</span><span class="s2">"night"</span><span class="p">]()</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">small_order</span><span class="p">))</span>
 <span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">DISCOUNTS</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"student"</span><span class="p">,</span> <span class="s2">"night"</span><span class="p">}</span>
-<span class="k">assert</span> <span class="n">DISCOUNTS</span><span class="p">[</span><span class="s2">"student"</span><span class="p">]()</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="mi">340</span><span class="p">)</span> <span class="o">==</span> <span class="mi">306</span>
-<span class="k">assert</span> <span class="n">DISCOUNTS</span><span class="p">[</span><span class="s2">"night"</span><span class="p">]()</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">DISCOUNTS</span><span class="p">[</span><span class="s2">"student"</span><span class="p">]()</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">order_total</span><span class="p">)</span> <span class="o">==</span> <span class="mi">306</span>
+<span class="k">assert</span> <span class="n">DISCOUNTS</span><span class="p">[</span><span class="s2">"night"</span><span class="p">]()</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">small_order</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
 <span class="k">assert</span> <span class="n">StudentDiscount</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"StudentDiscount"</span><span class="p">,</span> <span class="s2">"декоратор має повернути клас"</span>
 </code></pre></div>
 </div>
@@ -12269,7 +12278,7 @@ fare(10) після del: 160
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Студентська знижка дає 306 із 340, нічна не опускає ціну нижче нуля. Остання перевірка показує, що після декорування <code>StudentDiscount</code> — і далі той самий клас.</p>
+<p>Студентська знижка дає 306 із 340, нічна не опускає ціну малого замовлення (30 грн) нижче нуля. Остання перевірка показує, що після декорування <code>StudentDiscount</code> — і далі той самий клас.</p>
 <h3 id="63">Приклад 6.3. Декоратор, що дописує метод<a class="anchor-link headerlink" href="#63">¶</a></h3>
 <p>Декоратор може не лише зареєструвати клас, а й <strong>доповнити</strong> його. <code>auto_repr</code> додає <code>__repr__</code>, зібраний з атрибутів екземпляра.</p>
 </div>
@@ -12312,7 +12321,8 @@ fare(10) після del: 160
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[67]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">Driver</span><span class="p">(</span><span class="s2">"Тарас"</span><span class="p">,</span> <span class="s2">"Skoda"</span><span class="p">,</span> <span class="s2">"AA1234BB"</span><span class="p">))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">courier</span> <span class="o">=</span> <span class="n">Driver</span><span class="p">(</span><span class="s2">"Олег"</span><span class="p">,</span> <span class="s2">"Skoda"</span><span class="p">,</span> <span class="s2">"AA1234BB"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">courier</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">([</span><span class="n">Driver</span><span class="p">(</span><span class="s2">"Остап"</span><span class="p">,</span> <span class="s2">"Kia"</span><span class="p">,</span> <span class="s2">"KA0001AA"</span><span class="p">)])</span>
 </code></pre></div>
 </div>
@@ -12326,7 +12336,7 @@ fare(10) після del: 160
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Driver(name='Тарас', car='Skoda', plate='AA1234BB')
+<pre>Driver(name='Олег', car='Skoda', plate='AA1234BB')
 [Driver(name='Остап', car='Kia', plate='KA0001AA')]
 </pre>
 </div>
@@ -12513,11 +12523,11 @@ None
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[73]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">a</span> <span class="o">==</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">),</span> <span class="n">a</span> <span class="o">&lt;</span> <span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="nb">len</span><span class="p">({</span><span class="n">a</span><span class="p">,</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)}))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">borshch_price</span> <span class="o">=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">borshch_price</span><span class="p">),</span> <span class="n">borshch_price</span> <span class="o">==</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">),</span> <span class="n">borshch_price</span> <span class="o">&lt;</span> <span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="nb">len</span><span class="p">({</span><span class="n">borshch_price</span><span class="p">,</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)}))</span>
 <span class="nb">print</span><span class="p">([</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"__init__"</span><span class="p">,</span> <span class="s2">"__repr__"</span><span class="p">,</span> <span class="s2">"__eq__"</span><span class="p">,</span> <span class="s2">"__lt__"</span><span class="p">,</span> <span class="s2">"__hash__"</span><span class="p">)</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">Money</span><span class="p">)])</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">a</span><span class="o">.</span><span class="n">amount</span> <span class="o">=</span> <span class="mi">100</span>
+    <span class="n">borshch_price</span><span class="o">.</span><span class="n">amount</span> <span class="o">=</span> <span class="mi">100</span>
 <span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
 </code></pre></div>
@@ -12680,8 +12690,8 @@ FrozenInstanceError
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[77]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">office</span> <span class="o">=</span> <span class="n">Point</span><span class="p">(</span><span class="mf">50.45</span><span class="p">,</span> <span class="mf">30.52</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">office</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_address</span> <span class="o">=</span> <span class="n">Point</span><span class="p">(</span><span class="mf">50.45</span><span class="p">,</span> <span class="mf">30.52</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_address</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">Point</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
@@ -12745,8 +12755,8 @@ FrozenInstanceError
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[79]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">slots</span> <span class="o">=</span> <span class="p">[</span><span class="n">Slot</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="n">Slot</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="s2">"біля під'їзду"</span><span class="p">),</span> <span class="n">Slot</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">slots</span><span class="p">))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_slots</span> <span class="o">=</span> <span class="p">[</span><span class="n">Slot</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="n">Slot</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="s2">"біля під'їзду"</span><span class="p">),</span> <span class="n">Slot</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">delivery_slots</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">Slot</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">45</span><span class="p">)</span> <span class="o">==</span> <span class="n">Slot</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="s2">"інша примітка"</span><span class="p">),</span> <span class="n">Slot</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">45</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">Slot</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
 </code></pre></div>
 </div>
@@ -13143,7 +13153,13 @@ True доставлене
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>3 True 230 грн
+<pre>3</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre> True 230 грн
 CartItem(dish='Борщ', price=Money(amount=95), qty=2)
 кількість має бути від 1, а маємо 0
 3

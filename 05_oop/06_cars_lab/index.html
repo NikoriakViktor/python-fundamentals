@@ -9456,6 +9456,7 @@
 <h2 id="_3">🧠 Рішення — створюємо об'єкти<a class="anchor-link headerlink" href="#_3">¶</a></h2>
 <p>Тепер автомобіль — це не рядок таблиці.<br/>
 Це <strong>об'єкт з поведінкою</strong>.</p>
+<p>Анна починає з однієї машини-кандидатки в автопарк доставки — змінна <code>delivery_car</code>. Ірина питатиме про неї: «скільки миль на галон?» і «скільки вона важить?».</p>
 <p>Але Максим одразу питає:<br/>
 як зробити так, щоб дані всередині об'єкта <strong>неможливо було зіпсувати</strong>?</p>
 <hr/>
@@ -9473,6 +9474,8 @@
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Car</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Машина-кандидатка в автопарк доставки «Смачно + Таксі»."""</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">mpg</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">origin</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">=</span> <span class="n">mpg</span>          <span class="c1"># protected — домовленість не чіпати напряму</span>
@@ -9495,18 +9498,18 @@
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[4]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Перевіряємо</span>
-<span class="n">car</span> <span class="o">=</span> <span class="n">Car</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="mi">2601</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">info</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">_mpg</span><span class="p">)</span>        <span class="c1"># доступно, але "не рекомендовано"</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Перша кандидатка в автопарк доставки</span>
+<span class="n">delivery_car</span> <span class="o">=</span> <span class="n">Car</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="mi">2601</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">info</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">_mpg</span><span class="p">)</span>        <span class="c1"># доступно, але "не рекомендовано"</span>
 
 <span class="k">try</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">__weight</span><span class="p">)</span>  <span class="c1"># Python ховає це</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">__weight</span><span class="p">)</span>  <span class="c1"># Python ховає це</span>
 <span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"AttributeError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Name mangling — як насправді зберігається __weight</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">_Car__weight</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">_Car__weight</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9580,6 +9583,7 @@ AttributeError: 'Car' object has no attribute '__weight'
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="3">❌ Проблема 3 — ми можемо зламати об'єкт<a class="anchor-link headerlink" href="#3">¶</a></h2>
+<p>Максим питає: «А що, як хтось, готуючи звіт для Ірини, просто перепише <code>_mpg</code>?»</p>
 </div>
 </div>
 </div>
@@ -9592,11 +9596,11 @@ AttributeError: 'Car' object has no attribute '__weight'
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[5]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">car</span> <span class="o">=</span> <span class="n">Car</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="mi">2601</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_car</span> <span class="o">=</span> <span class="n">Car</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="mi">2601</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
 
 <span class="c1"># Нічого не зупиняє нас від цього:</span>
-<span class="n">car</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mpg після злому: </span><span class="si">{</span><span class="n">car</span><span class="o">.</span><span class="n">_mpg</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -100 — логіка зламана</span>
+<span class="n">delivery_car</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mpg після злому: </span><span class="si">{</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">_mpg</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -100 — логіка зламана</span>
 </code></pre></div>
 </div>
 </div>
@@ -9640,16 +9644,17 @@ AttributeError: 'Car' object has no attribute '__weight'
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Демонструємо катастрофу:</span>
 <span class="c1"># базова формула: efficiency = mpg / 10</span>
-<span class="n">broken</span> <span class="o">=</span> <span class="n">Car</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="mi">2601</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
+<span class="n">delivery_car</span> <span class="o">=</span> <span class="n">Car</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="mi">2601</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"До злому:  efficiency ="</span><span class="p">,</span> <span class="n">broken</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"До злому:  efficiency ="</span><span class="p">,</span> <span class="n">delivery_car</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
 
-<span class="n">broken</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span>  <span class="c1"># "злам"</span>
+<span class="n">delivery_car</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span>  <span class="c1"># "злам"</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Після злому: efficiency ="</span><span class="p">,</span> <span class="n">broken</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Після злому: efficiency ="</span><span class="p">,</span> <span class="n">delivery_car</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Від'ємна ефективність — це не edge-case."</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Це відсутність контролю над станом об'єкта."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"У звіті для Ірини машина доставки виглядала б як така, що «повертає» пальне."</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9667,6 +9672,7 @@ AttributeError: 'Car' object has no attribute '__weight'
 
 Від'ємна ефективність — це не edge-case.
 Це відсутність контролю над станом об'єкта.
+У звіті для Ірини машина доставки виглядала б як така, що «повертає» пальне.
 </pre>
 </div>
 </div>
@@ -9712,6 +9718,8 @@ AttributeError: 'Car' object has no attribute '__weight'
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Car</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Машина-кандидатка в автопарк доставки: mpg міняємо лише через set_mpg()."""</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">mpg</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">origin</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">=</span> <span class="n">mpg</span>
@@ -9745,18 +9753,18 @@ AttributeError: 'Car' object has no attribute '__weight'
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">car</span> <span class="o">=</span> <span class="n">Car</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="mi">2601</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_car</span> <span class="o">=</span> <span class="n">Car</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="mi">2601</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
 
 <span class="c1"># Спроба зламати — тепер заблокована</span>
-<span class="n">car</span><span class="o">.</span><span class="n">set_mpg</span><span class="p">(</span><span class="o">-</span><span class="mi">50</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mpg після спроби злому: </span><span class="si">{</span><span class="n">car</span><span class="o">.</span><span class="n">_mpg</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># залишається 18.0</span>
+<span class="n">delivery_car</span><span class="o">.</span><span class="n">set_mpg</span><span class="p">(</span><span class="o">-</span><span class="mi">50</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mpg після спроби злому: </span><span class="si">{</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">_mpg</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># залишається 18.0</span>
 
 <span class="c1"># Правильний спосіб змінити</span>
-<span class="n">car</span><span class="o">.</span><span class="n">set_mpg</span><span class="p">(</span><span class="mf">20.0</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mpg після правильного оновлення: </span><span class="si">{</span><span class="n">car</span><span class="o">.</span><span class="n">_mpg</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">delivery_car</span><span class="o">.</span><span class="n">set_mpg</span><span class="p">(</span><span class="mf">20.0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mpg після правильного оновлення: </span><span class="si">{</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">_mpg</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Доступ до private через getter</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Вага: </span><span class="si">{</span><span class="n">car</span><span class="o">.</span><span class="n">get_weight</span><span class="p">()</span><span class="si">}</span><span class="s2"> фунтів"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Вага: </span><span class="si">{</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">get_weight</span><span class="p">()</span><span class="si">}</span><span class="s2"> фунтів"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9830,24 +9838,24 @@ mpg після правильного оновлення: 20.0
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Створюємо автомобіль</span>
-<span class="n">car</span> <span class="o">=</span> <span class="n">Car_1</span><span class="p">(</span><span class="s2">"Toyota Corolla"</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">1200</span><span class="p">,</span> <span class="s2">"Japan"</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Друга кандидатка в автопарк доставки</span>
+<span class="n">delivery_car</span> <span class="o">=</span> <span class="n">Car_1</span><span class="p">(</span><span class="s2">"Toyota Corolla"</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">1200</span><span class="p">,</span> <span class="s2">"Japan"</span><span class="p">)</span>
 
 <span class="c1"># Читаємо значення через getter</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">get_mpg</span><span class="p">())</span>       <span class="c1"># 32</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">get_weight</span><span class="p">())</span>    <span class="c1"># 1200</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">get_mpg</span><span class="p">())</span>       <span class="c1"># 32</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">get_weight</span><span class="p">())</span>    <span class="c1"># 1200</span>
 
 <span class="c1"># Змінюємо значення через setter</span>
-<span class="n">car</span><span class="o">.</span><span class="n">set_mpg</span><span class="p">(</span><span class="mi">38</span><span class="p">)</span>
-<span class="n">car</span><span class="o">.</span><span class="n">set_weight</span><span class="p">(</span><span class="mi">1250</span><span class="p">)</span>
+<span class="n">delivery_car</span><span class="o">.</span><span class="n">set_mpg</span><span class="p">(</span><span class="mi">38</span><span class="p">)</span>
+<span class="n">delivery_car</span><span class="o">.</span><span class="n">set_weight</span><span class="p">(</span><span class="mi">1250</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">get_mpg</span><span class="p">())</span>       <span class="c1"># 38</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">get_weight</span><span class="p">())</span>    <span class="c1"># 1250</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">get_mpg</span><span class="p">())</span>       <span class="c1"># 38</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">get_weight</span><span class="p">())</span>    <span class="c1"># 1250</span>
 
-<span class="c1"># car.set_mpg(-5)</span>
+<span class="c1"># delivery_car.set_mpg(-5)</span>
 <span class="c1"># Перевірка валідації</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">car</span><span class="o">.</span><span class="n">set_mpg</span><span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">delivery_car</span><span class="o">.</span><span class="n">set_mpg</span><span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ValueError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
@@ -9931,23 +9939,23 @@ ValueError: MPG має бути &gt; 0
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[12]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Створюємо автомобіль</span>
-<span class="n">car</span> <span class="o">=</span> <span class="n">Car_2</span><span class="p">(</span><span class="s2">"Toyota Corolla"</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">1200</span><span class="p">,</span> <span class="s2">"Japan"</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Та сама кандидатка в автопарк доставки, але з @property</span>
+<span class="n">delivery_car</span> <span class="o">=</span> <span class="n">Car_2</span><span class="p">(</span><span class="s2">"Toyota Corolla"</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">1200</span><span class="p">,</span> <span class="s2">"Japan"</span><span class="p">)</span>
 
 <span class="c1"># Getter викликається автоматично</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">mpg</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">weight</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">mpg</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">weight</span><span class="p">)</span>
 
 <span class="c1"># Setter викликається автоматично</span>
-<span class="n">car</span><span class="o">.</span><span class="n">mpg</span> <span class="o">=</span> <span class="mi">38</span>
-<span class="n">car</span><span class="o">.</span><span class="n">weight</span> <span class="o">=</span> <span class="mi">1250</span>
+<span class="n">delivery_car</span><span class="o">.</span><span class="n">mpg</span> <span class="o">=</span> <span class="mi">38</span>
+<span class="n">delivery_car</span><span class="o">.</span><span class="n">weight</span> <span class="o">=</span> <span class="mi">1250</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">mpg</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">weight</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">mpg</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">weight</span><span class="p">)</span>
 
 <span class="c1"># Перевірка валідації</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">car</span><span class="o">.</span><span class="n">mpg</span> <span class="o">=</span> <span class="o">-</span><span class="mi">5</span>
+    <span class="n">delivery_car</span><span class="o">.</span><span class="n">mpg</span> <span class="o">=</span> <span class="o">-</span><span class="mi">5</span>
 <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ValueError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
@@ -10019,20 +10027,20 @@ ValueError: MPG має бути &gt; 0
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
-    <span class="n">car</span> <span class="o">=</span> <span class="n">Car_3</span><span class="p">(</span><span class="o">-</span><span class="mi">32</span><span class="p">)</span>      <span class="c1"># Setter → ValueError, об'єкт не створено</span>
+    <span class="n">delivery_car</span> <span class="o">=</span> <span class="n">Car_3</span><span class="p">(</span><span class="o">-</span><span class="mi">32</span><span class="p">)</span>      <span class="c1"># Setter → ValueError, об'єкт не створено</span>
 <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ValueError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">car</span> <span class="o">=</span> <span class="n">Car_3</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span>       <span class="c1"># Setter → зберігає 32</span>
+<span class="n">delivery_car</span> <span class="o">=</span> <span class="n">Car_3</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span>       <span class="c1"># Setter → зберігає 32</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">mpg</span><span class="p">)</span>      <span class="c1"># Getter → 32</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">mpg</span><span class="p">)</span>      <span class="c1"># Getter → 32</span>
 
-<span class="n">car</span><span class="o">.</span><span class="n">mpg</span> <span class="o">=</span> <span class="mi">40</span>        <span class="c1"># Setter → зберігає 40</span>
+<span class="n">delivery_car</span><span class="o">.</span><span class="n">mpg</span> <span class="o">=</span> <span class="mi">40</span>        <span class="c1"># Setter → зберігає 40</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">mpg</span><span class="p">)</span>      <span class="c1"># Getter → 40</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">mpg</span><span class="p">)</span>      <span class="c1"># Getter → 40</span>
 
-<span class="k">del</span> <span class="n">car</span><span class="o">.</span><span class="n">mpg</span>         <span class="c1"># Deleter → видаляє _mpg</span>
+<span class="k">del</span> <span class="n">delivery_car</span><span class="o">.</span><span class="n">mpg</span>         <span class="c1"># Deleter → видаляє _mpg</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">car</span><span class="o">.</span><span class="n">mpg</span><span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">delivery_car</span><span class="o">.</span><span class="n">mpg</span><span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"AttributeError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
@@ -10070,8 +10078,8 @@ AttributeError: 'Car_3' object has no attribute '_mpg'
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_4">🔒 Інкапсуляція — підсумок<a class="anchor-link headerlink" href="#_4">¶</a></h3>
-<pre><code>car._mpg = -100        ❌  зламали логіку
-car.set_mpg(-100)      ✅  об'єкт захистив себе
+<pre><code>delivery_car._mpg = -100        ❌  зламали логіку
+delivery_car.set_mpg(-100)      ✅  об'єкт захистив себе
 </code></pre>
 <p>У головному класі <code>Car</code> далі лишаємо явні методи <code>get_*</code> / <code>set_*</code>: читач коду одразу бачить, де є захист.<br/>
 <code>Car_2</code> і <code>Car_3</code> показали те саме через <code>@property</code> — перевірка спрацьовує на звичайному присвоєнні; цей шлях продовжує лабораторна <a href="https://nikoriak.dev/python-fundamentals/05_oop/08_descriptors_lab/">«Від ручного контролю до автоматичного»</a>.</p>
@@ -10138,6 +10146,7 @@ car.set_mpg(-100)      ✅  об'єкт захистив себе
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="5">Розділ 5 — Поліморфізм: різні двигуни, різна логіка<a class="anchor-link headerlink" href="#5">¶</a></h2>
+<p>Ірина питає: «Бензин, дизель чи електро — що вигідніше для доставки?» Анна бере по одній машині кожного типу — список <code>delivery_candidates</code>.</p>
 <p><strong>Поліморфізм</strong> — здатність одного виклику <code>car.efficiency()</code> запускати <strong>різну логіку</strong> залежно від типу об'єкта.</p>
 <p>Базовий клас задає <strong>інтерфейс</strong> (назву методу).<br/>
 Підкласи надають <strong>конкретну реалізацію</strong>.</p>
@@ -10183,7 +10192,7 @@ car.set_mpg(-100)      ✅  об'єкт захистив себе
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[16]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">cars</span> <span class="o">=</span> <span class="p">[</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_candidates</span> <span class="o">=</span> <span class="p">[</span>
     <span class="n">GasolineCar</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span>   <span class="mf">18.0</span><span class="p">,</span> <span class="mi">2601</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">),</span>
     <span class="n">DieselCar</span><span class="p">(</span>  <span class="s2">"VW Rabbit"</span><span class="p">,</span>    <span class="mf">30.0</span><span class="p">,</span> <span class="mi">1925</span><span class="p">,</span> <span class="s2">"europe"</span><span class="p">),</span>
     <span class="n">ElectricCar</span><span class="p">(</span><span class="s2">"Tesla Model S"</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mi">4647</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">),</span>
@@ -10191,7 +10200,7 @@ car.set_mpg(-100)      ✅  об'єкт захистив себе
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Модель'</span><span class="si">:</span><span class="s2">&lt;20</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'Тип'</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'Ефективність'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">48</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="n">cars</span><span class="p">:</span>
+<span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="n">delivery_candidates</span><span class="p">:</span>
     <span class="n">car_type</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">car</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">car</span><span class="o">.</span><span class="n">info</span><span class="p">()</span><span class="si">:</span><span class="s2">&lt;20</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">car_type</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">car</span><span class="o">.</span><span class="n">efficiency</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
@@ -10223,7 +10232,7 @@ Tesla Model S (usa)  ElectricCar  250.0
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_5">🔥 Поліморфізм — підсумок<a class="anchor-link headerlink" href="#_5">¶</a></h3>
-<div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="n">cars</span><span class="p">:</span>
+<div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="n">delivery_candidates</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">efficiency</span><span class="p">())</span>   <span class="c1"># один виклик → різна логіка</span>
 </pre></div>
 <p>Python сам вирішує, яку версію <code>efficiency()</code> викликати — залежно від типу об'єкта.<br/>
@@ -10255,11 +10264,11 @@ Tesla Model S (usa)  ElectricCar  250.0
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Що ми бачимо без дандерів?</span>
-<span class="n">car</span> <span class="o">=</span> <span class="n">GasolineCar</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="mi">2601</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
+<span class="n">delivery_car</span> <span class="o">=</span> <span class="n">GasolineCar</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span> <span class="mf">18.0</span><span class="p">,</span> <span class="mi">2601</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>          <span class="c1"># &lt;__main__.GasolineCar object at 0x...&gt;</span>
-<span class="nb">print</span><span class="p">([</span><span class="n">car</span><span class="p">])</span>        <span class="c1"># [&lt;__main__.GasolineCar object at 0x...&gt;]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">car</span> <span class="o">==</span> <span class="n">car</span><span class="p">)</span>   <span class="c1"># True (порівняння за адресою пам'яті, не за значенням)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="p">)</span>                  <span class="c1"># &lt;__main__.GasolineCar object at 0x...&gt;</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">delivery_car</span><span class="p">])</span>                <span class="c1"># [&lt;__main__.GasolineCar object at 0x...&gt;]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span> <span class="o">==</span> <span class="n">delivery_car</span><span class="p">)</span>  <span class="c1"># True (порівняння за адресою пам'яті, не за значенням)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10272,8 +10281,8 @@ Tesla Model S (usa)  ElectricCar  250.0
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>&lt;__main__.GasolineCar object at 0x77954772f8f0&gt;
-[&lt;__main__.GasolineCar object at 0x77954772f8f0&gt;]
+<pre>&lt;__main__.GasolineCar object at 0x7e01914c7530&gt;
+[&lt;__main__.GasolineCar object at 0x7e01914c7530&gt;]
 True
 </pre>
 </div>
@@ -10344,6 +10353,8 @@ True
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Car</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Машина-кандидатка в автопарк доставки, яку Python уміє друкувати й порівнювати."""</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">mpg</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">origin</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">=</span> <span class="n">mpg</span>
@@ -10432,7 +10443,7 @@ True
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[20]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">cars</span> <span class="o">=</span> <span class="p">[</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_candidates</span> <span class="o">=</span> <span class="p">[</span>
     <span class="n">GasolineCar</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span>    <span class="mf">18.0</span><span class="p">,</span> <span class="mi">2601</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">),</span>
     <span class="n">DieselCar</span><span class="p">(</span>  <span class="s2">"VW Rabbit"</span><span class="p">,</span>     <span class="mf">30.0</span><span class="p">,</span> <span class="mi">1925</span><span class="p">,</span> <span class="s2">"europe"</span><span class="p">),</span>
     <span class="n">GasolineCar</span><span class="p">(</span><span class="s2">"Toyota Corolla"</span><span class="p">,</span><span class="mf">34.0</span><span class="p">,</span> <span class="mi">2200</span><span class="p">,</span> <span class="s2">"japan"</span><span class="p">),</span>
@@ -10441,15 +10452,15 @@ True
 
 <span class="c1"># __str__ — гарний print</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"--- print(car) ---"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="n">cars</span><span class="p">:</span>
+<span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="n">delivery_candidates</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># __repr__ — debug view</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"--- repr(car) ---"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">cars</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">cars</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">delivery_candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 </code></pre></div>
 </div>
 </div>
@@ -10502,7 +10513,7 @@ Ford Pinto — 18.0 mpg [usa]
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>🤔 <strong>Як думаєш:</strong> у наступній клітинці бензинову Honda Civic порівнюють з дизельним VW Rabbit — в обох 30 mpg. Що дасть <code>a == b</code>?</p>
+<p>🤔 <strong>Як думаєш:</strong> у наступній клітинці бензинову Honda Civic порівнюють з дизельним VW Rabbit — в обох 30 mpg. Що дасть <code>civic == rabbit</code>?</p>
 <ul>
 <li>а) <code>False</code> — різні класи, різні машини;</li>
 <li>б) <code>True</code>;</li>
@@ -10521,19 +10532,19 @@ Ford Pinto — 18.0 mpg [usa]
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># __lt__ + sorted() — магія</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"--- sorted(cars) — від найменш до найбільш ефективного ---"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cars</span><span class="p">):</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"--- sorted(delivery_candidates) — від найменш до найбільш ефективного ---"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">delivery_candidates</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">()</span>
 
 <span class="c1"># __eq__</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">GasolineCar</span><span class="p">(</span><span class="s2">"Honda Civic"</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">,</span> <span class="mi">1800</span><span class="p">,</span> <span class="s2">"japan"</span><span class="p">)</span>
-<span class="n">b</span> <span class="o">=</span> <span class="n">DieselCar</span><span class="p">(</span>  <span class="s2">"VW Rabbit"</span><span class="p">,</span>   <span class="mf">30.0</span><span class="p">,</span> <span class="mi">1925</span><span class="p">,</span> <span class="s2">"europe"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a == b (однаковий mpg, різний тип): </span><span class="si">{</span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">civic</span>  <span class="o">=</span> <span class="n">GasolineCar</span><span class="p">(</span><span class="s2">"Honda Civic"</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">,</span> <span class="mi">1800</span><span class="p">,</span> <span class="s2">"japan"</span><span class="p">)</span>
+<span class="n">rabbit</span> <span class="o">=</span> <span class="n">DieselCar</span><span class="p">(</span>  <span class="s2">"VW Rabbit"</span><span class="p">,</span>   <span class="mf">30.0</span><span class="p">,</span> <span class="mi">1925</span><span class="p">,</span> <span class="s2">"europe"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"civic == rabbit (однаковий mpg, різний тип): </span><span class="si">{</span><span class="n">civic</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">rabbit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># __len__</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"len(cars[0]) — вага Ford Pinto: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">cars</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2"> фунтів"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"len(delivery_candidates[0]) — вага Ford Pinto: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">delivery_candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2"> фунтів"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10546,14 +10557,14 @@ Ford Pinto — 18.0 mpg [usa]
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>--- sorted(cars) — від найменш до найбільш ефективного ---
+<pre>--- sorted(delivery_candidates) — від найменш до найбільш ефективного ---
 Ford Pinto — 18.0 mpg [usa]
 VW Rabbit — 30.0 mpg [europe]
 Toyota Corolla — 34.0 mpg [japan]
 Tesla Model S — 100.0 mpg [usa]
 
-a == b (однаковий mpg, різний тип): True
-len(cars[0]) — вага Ford Pinto: 2601 фунтів
+civic == rabbit (однаковий mpg, різний тип): True
+len(delivery_candidates[0]) — вага Ford Pinto: 2601 фунтів
 </pre>
 </div>
 </div>
@@ -10589,7 +10600,7 @@ len(cars[0]) — вага Ford Pinto: 2601 фунтів
 <blockquote>
 <p>Дандер-методи — це не магія. Це <strong>контракт з Python Runtime</strong>.</p>
 </blockquote>
-<div class="highlight"><pre><span></span><span class="nb">sorted</span><span class="p">(</span><span class="n">cars</span><span class="p">)</span>   <span class="c1"># Python викликає car.__lt__(other) для кожної пари</span>
+<div class="highlight"><pre><span></span><span class="nb">sorted</span><span class="p">(</span><span class="n">delivery_candidates</span><span class="p">)</span>   <span class="c1"># Python викликає car.__lt__(other) для кожної пари</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>     <span class="c1"># Python викликає car.__str__()</span>
 <span class="nb">len</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>       <span class="c1"># Python викликає car.__len__()</span>
 </pre></div>
@@ -10616,7 +10627,7 @@ len(cars[0]) — вага Ford Pinto: 2601 фунтів
 <li><strong>мати розмір</strong> (через <code>__len__</code>)</li>
 </ul>
 <p>Але що якщо ми хочемо <strong>"запустити" машину</strong>?<br/>
-Наприклад — порахувати витрати пального на задану дистанцію.</p>
+Наприклад — порахувати витрати пального на задану дистанцію. Саме це питає Ірина: «Скільки пального з'їсть машина за день доставок, за два дні, за тиждень?»</p>
 <blockquote>
 <p>Тоді об'єкт може поводитись як функція — через <code>__call__</code>.</p>
 </blockquote>
@@ -10668,7 +10679,7 @@ len(cars[0]) — вага Ford Pinto: 2601 фунтів
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">distance_km</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Дозволяє викликати об'єкт як функцію:</span>
-<span class="sd">        car(distance_km) -&gt; скільки літрів пального потрібно</span>
+<span class="sd">        car(distance_km) -&gt; скільки літрів пального потрібно на доставки</span>
 
 <span class="sd">        Наприклад:</span>
 <span class="sd">        car(100) -&gt; витрати на 100 км</span>
@@ -10762,17 +10773,20 @@ len(cars[0]) — вага Ford Pinto: 2601 фунтів
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[23]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Демонстрація __call__</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Демонстрація __call__: пробіг доставок за день, два дні й тиждень</span>
 <span class="n">gasoline</span> <span class="o">=</span> <span class="n">GasolineCar</span><span class="p">(</span><span class="s2">"Toyota Corolla"</span><span class="p">,</span> <span class="mf">34.0</span><span class="p">,</span> <span class="mi">2200</span><span class="p">,</span> <span class="s2">"japan"</span><span class="p">)</span>
 <span class="n">diesel</span>   <span class="o">=</span> <span class="n">DieselCar</span><span class="p">(</span>  <span class="s2">"VW Rabbit"</span><span class="p">,</span>      <span class="mf">30.0</span><span class="p">,</span> <span class="mi">1925</span><span class="p">,</span> <span class="s2">"europe"</span><span class="p">)</span>
 <span class="n">electric</span> <span class="o">=</span> <span class="n">ElectricCar</span><span class="p">(</span><span class="s2">"Tesla Model S"</span><span class="p">,</span>  <span class="mf">100.0</span><span class="p">,</span> <span class="mi">4647</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
+<span class="n">delivery_km</span> <span class="o">=</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">250</span><span class="p">,</span> <span class="mi">500</span><span class="p">]</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Модель'</span><span class="si">:</span><span class="s2">&lt;22</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'100 км'</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'250 км'</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'500 км'</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'Одиниці'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">header</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">km</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s1">' км'</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> "</span> <span class="k">for</span> <span class="n">km</span> <span class="ow">in</span> <span class="n">delivery_km</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Модель'</span><span class="si">:</span><span class="s2">&lt;22</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">header</span><span class="si">}{</span><span class="s1">'Одиниці'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">68</span><span class="p">)</span>
 
 <span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="p">[</span><span class="n">gasoline</span><span class="p">,</span> <span class="n">diesel</span><span class="p">,</span> <span class="n">electric</span><span class="p">]:</span>
     <span class="n">unit</span> <span class="o">=</span> <span class="s2">"кВт·год"</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">car</span><span class="p">,</span> <span class="n">ElectricCar</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"л"</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">car</span><span class="o">.</span><span class="n">info</span><span class="p">()</span><span class="si">:</span><span class="s2">&lt;22</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">car</span><span class="p">(</span><span class="mi">100</span><span class="p">))</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">car</span><span class="p">(</span><span class="mi">250</span><span class="p">))</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">car</span><span class="p">(</span><span class="mi">500</span><span class="p">))</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">unit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">fuel</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">car</span><span class="p">(</span><span class="n">km</span><span class="p">))</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> "</span> <span class="k">for</span> <span class="n">km</span> <span class="ow">in</span> <span class="n">delivery_km</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">car</span><span class="o">.</span><span class="n">info</span><span class="p">()</span><span class="si">:</span><span class="s2">&lt;22</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">fuel</span><span class="si">}{</span><span class="n">unit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10809,7 +10823,7 @@ Tesla Model S (usa)    15.0         37.5         75.0         кВт·год
 <li><code>DieselCar(100)</code> → літри дизеля (менше!)</li>
 <li><code>ElectricCar(100)</code> → кВт·год</li>
 </ul>
-<div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="n">cars</span><span class="p">:</span>
+<div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="n">delivery_candidates</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="p">(</span><span class="mi">100</span><span class="p">))</span>   <span class="c1"># Python викликає car.__call__(100)</span>
 </pre></div>
 <p>Один виклик — різна логіка — <strong>поліморфізм + callable</strong> разом.</p>
@@ -10827,7 +10841,7 @@ Tesla Model S (usa)    15.0         37.5         75.0         кВт·год
 <h2 id="7-carfleet">Розділ 7 — Клас <code>CarFleet</code>: збираємо систему<a class="anchor-link headerlink" href="#7-carfleet">¶</a></h2>
 <p>Один автомобіль — це об'єкт.<br/>
 Парк автомобілів — це <strong>система</strong>.</p>
-<p>Ми будуємо <code>CarFleet</code> — клас, що керує колекцією машин і сам поводиться як колекція.</p>
+<p>Ми будуємо <code>CarFleet</code> — клас, що керує колекцією машин і сам поводиться як колекція. Ірині потрібна одна відповідь: «Яку машину брати в доставку першою?»</p>
 </div>
 </div>
 </div>
@@ -10841,6 +10855,8 @@ Tesla Model S (usa)    15.0         37.5         75.0         кВт·год
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">CarFleet</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Автопарк доставки: колекція машин з бізнес-логікою."""</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cars</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">cars</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">cars</span><span class="p">)</span>
 
@@ -10876,16 +10892,16 @@ Tesla Model S (usa)    15.0         37.5         75.0         кВт·год
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[25]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">fleet</span> <span class="o">=</span> <span class="n">CarFleet</span><span class="p">(</span><span class="n">cars</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_fleet</span> <span class="o">=</span> <span class="n">CarFleet</span><span class="p">(</span><span class="n">delivery_candidates</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Розмір парку: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">fleet</span><span class="p">)</span><span class="si">}</span><span class="s2"> машини"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Перша машина: </span><span class="si">{</span><span class="n">fleet</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Остання машина: </span><span class="si">{</span><span class="n">fleet</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Розмір парку: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">delivery_fleet</span><span class="p">)</span><span class="si">}</span><span class="s2"> машини"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Перша машина: </span><span class="si">{</span><span class="n">delivery_fleet</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Остання машина: </span><span class="si">{</span><span class="n">delivery_fleet</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Найефективніша: </span><span class="si">{</span><span class="n">fleet</span><span class="o">.</span><span class="n">most_efficient</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Найефективніша: </span><span class="si">{</span><span class="n">delivery_fleet</span><span class="o">.</span><span class="n">most_efficient</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Всі машини за ефективністю:"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="n">fleet</span><span class="o">.</span><span class="n">sorted_by_efficiency</span><span class="p">():</span>
+<span class="k">for</span> <span class="n">car</span> <span class="ow">in</span> <span class="n">delivery_fleet</span><span class="o">.</span><span class="n">sorted_by_efficiency</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">car</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -10925,9 +10941,9 @@ Tesla Model S (usa)    15.0         37.5         75.0         кВт·год
 <h3 id="_6">💡 Це вже не список<a class="anchor-link headerlink" href="#_6">¶</a></h3>
 <p><code>CarFleet</code> не просто обгортає <code>list</code>.<br/>
 Це <strong>інтерфейс до системи</strong>.</p>
-<div class="highlight"><pre><span></span><span class="nb">len</span><span class="p">(</span><span class="n">fleet</span><span class="p">)</span>                <span class="c1"># Python викликає fleet.__len__()</span>
-<span class="n">fleet</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                  <span class="c1"># Python викликає fleet.__getitem__(0)</span>
-<span class="n">fleet</span><span class="o">.</span><span class="n">most_efficient</span><span class="p">()</span>    <span class="c1"># бізнес-логіка через систему</span>
+<div class="highlight"><pre><span></span><span class="nb">len</span><span class="p">(</span><span class="n">delivery_fleet</span><span class="p">)</span>                <span class="c1"># Python викликає delivery_fleet.__len__()</span>
+<span class="n">delivery_fleet</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                  <span class="c1"># Python викликає delivery_fleet.__getitem__(0)</span>
+<span class="n">delivery_fleet</span><span class="o">.</span><span class="n">most_efficient</span><span class="p">()</span>    <span class="c1"># бізнес-логіка через систему</span>
 </pre></div>
 <p>Зовнішній код не знає, як саме зберігаються машини всередині.<br/>
 Він лише використовує <strong>поведінку</strong>.</p>
@@ -11068,6 +11084,7 @@ Tesla Model S (usa)    15.0         37.5         75.0         кВт·год
 <blockquote>
 <p>Ці помилки — <strong>не просто баги</strong>. Вони показують де саме ламається мислення.</p>
 </blockquote>
+<p>Кожну з них Анна могла б зробити в коді автопарку доставки — тому всі приклади на машинах-кандидатках.</p>
 </div>
 </div>
 </div>
@@ -11081,11 +11098,11 @@ Tesla Model S (usa)    15.0         37.5         75.0         кВт·год
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ❌ Помилка 1 — лізуть напряму в _mpg</span>
-<span class="n">car</span> <span class="o">=</span> <span class="n">GasolineCar</span><span class="p">(</span><span class="s2">"Ford"</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mi">2000</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
-<span class="n">car</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span>  <span class="c1"># "зламали"</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ефективність після злому: </span><span class="si">{</span><span class="n">car</span><span class="o">.</span><span class="n">efficiency</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">delivery_car</span> <span class="o">=</span> <span class="n">GasolineCar</span><span class="p">(</span><span class="s2">"Ford"</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mi">2000</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
+<span class="n">delivery_car</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span>  <span class="c1"># "зламали"</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ефективність після злому: </span><span class="si">{</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">efficiency</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"✅ Правильно: car.set_mpg(-100)  →  перевірка всередині класу"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"✅ Правильно: delivery_car.set_mpg(-100)  →  перевірка всередині класу"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11100,7 +11117,7 @@ Tesla Model S (usa)    15.0         37.5         75.0         кВт·год
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Ефективність після злому: -100.0
 
-✅ Правильно: car.set_mpg(-100)  →  перевірка всередині класу
+✅ Правильно: delivery_car.set_mpg(-100)  →  перевірка всередині класу
 </pre>
 </div>
 </div>
@@ -11116,15 +11133,15 @@ Tesla Model S (usa)    15.0         37.5         75.0         кВт·год
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># ❌ Помилка 2 — думають що __weight доступний напряму</span>
-<span class="n">car</span> <span class="o">=</span> <span class="n">GasolineCar</span><span class="p">(</span><span class="s2">"Ford"</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mi">2000</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
+<span class="n">delivery_car</span> <span class="o">=</span> <span class="n">GasolineCar</span><span class="p">(</span><span class="s2">"Ford"</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mi">2000</span><span class="p">,</span> <span class="s2">"usa"</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">car</span><span class="o">.</span><span class="n">__weight</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">__weight</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"AttributeError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Name mangling</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"✅ Правильно: car._Car__weight = </span><span class="si">{</span><span class="n">car</span><span class="o">.</span><span class="n">_Car__weight</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"або: car.get_weight()"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"✅ Правильно: delivery_car._Car__weight = </span><span class="si">{</span><span class="n">delivery_car</span><span class="o">.</span><span class="n">_Car__weight</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"або: delivery_car.get_weight()"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11138,8 +11155,8 @@ Tesla Model S (usa)    15.0         37.5         75.0         кВт·год
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>AttributeError: 'GasolineCar' object has no attribute '__weight'
-✅ Правильно: car._Car__weight = 2000
-або: car.get_weight()
+✅ Правильно: delivery_car._Car__weight = 2000
+або: delivery_car.get_weight()
 </pre>
 </div>
 </div>
@@ -11169,9 +11186,9 @@ Tesla Model S (usa)    15.0         37.5         75.0         кВт·год
 <span class="w">    </span><span class="sd">"""✅ Поліморфізм — логіка у класі"""</span>
     <span class="k">return</span> <span class="n">car</span><span class="o">.</span><span class="n">efficiency</span><span class="p">()</span>
 
-<span class="n">test_car</span> <span class="o">=</span> <span class="n">DieselCar</span><span class="p">(</span><span class="s2">"VW"</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">,</span> <span class="mi">1925</span><span class="p">,</span> <span class="s2">"europe"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"bad:  </span><span class="si">{</span><span class="n">bad_efficiency</span><span class="p">(</span><span class="n">test_car</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"good: </span><span class="si">{</span><span class="n">good_efficiency</span><span class="p">(</span><span class="n">test_car</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">delivery_car</span> <span class="o">=</span> <span class="n">DieselCar</span><span class="p">(</span><span class="s2">"VW"</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">,</span> <span class="mi">1925</span><span class="p">,</span> <span class="s2">"europe"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"bad:  </span><span class="si">{</span><span class="n">bad_efficiency</span><span class="p">(</span><span class="n">delivery_car</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"good: </span><span class="si">{</span><span class="n">good_efficiency</span><span class="p">(</span><span class="n">delivery_car</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11207,9 +11224,9 @@ good: 36.0
     <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">_mpg</span>  <span class="c1"># падає якщо other не має _mpg</span>
 
-<span class="n">bc</span> <span class="o">=</span> <span class="n">BadCar</span><span class="p">(</span><span class="mf">30.0</span><span class="p">)</span>
+<span class="n">bad_delivery_car</span> <span class="o">=</span> <span class="n">BadCar</span><span class="p">(</span><span class="mf">30.0</span><span class="p">)</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">bc</span> <span class="o">==</span> <span class="s2">"not a car"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">bad_delivery_car</span> <span class="o">==</span> <span class="s2">"Ford Pinto"</span><span class="p">)</span>   <span class="c1"># машину порівняли з її назвою</span>
 <span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"AttributeError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
@@ -11250,9 +11267,9 @@ good: 36.0
         <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_mpg</span> <span class="o">=</span> <span class="n">mpg</span>
 
-<span class="n">cars_bad</span> <span class="o">=</span> <span class="p">[</span><span class="n">CarWithoutLt</span><span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">),</span> <span class="n">CarWithoutLt</span><span class="p">(</span><span class="s2">"B"</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">)]</span>
+<span class="n">delivery_cars_bad</span> <span class="o">=</span> <span class="p">[</span><span class="n">CarWithoutLt</span><span class="p">(</span><span class="s2">"Ford Pinto"</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">),</span> <span class="n">CarWithoutLt</span><span class="p">(</span><span class="s2">"VW Rabbit"</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">)]</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="nb">sorted</span><span class="p">(</span><span class="n">cars_bad</span><span class="p">)</span>
+    <span class="nb">sorted</span><span class="p">(</span><span class="n">delivery_cars_bad</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TypeError: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
@@ -11629,11 +11646,11 @@ CarFleet → система з поведінкою
 <h2 id="_10">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_10">¶</a></h2>
 <p>Питання Максима після лабораторної. Спершу відповідай сам, потім розгортай відповіді.</p>
 <ol>
-<li>Чому після <code>set_mpg</code> з перевіркою рядок <code>car._mpg = -100</code> усе ще «ламає» машину? Що змінює <code>@property</code> у <code>Car_2</code>?</li>
-<li>Чому <code>sorted(cars)</code> запрацював, щойно в <code>Car</code> з'явився <code>__lt__</code>, а для <code>CarWithoutLt</code> — <code>TypeError</code>?</li>
+<li>Чому після <code>set_mpg</code> з перевіркою рядок <code>delivery_car._mpg = -100</code> усе ще «ламає» машину? Що змінює <code>@property</code> у <code>Car_2</code>?</li>
+<li>Чому <code>sorted(delivery_candidates)</code> запрацював, щойно в <code>Car</code> з'явився <code>__lt__</code>, а для <code>CarWithoutLt</code> — <code>TypeError</code>?</li>
 <li>Чому <code>BadCar.__eq__</code> падає з <code>AttributeError</code> при порівнянні з рядком, а <code>Car.__eq__</code> — ні?</li>
-<li>Чому новий тип двигуна можна додати, не змінивши цикл <code>for car in cars: car.efficiency()</code>?</li>
-<li>Чому <code>len(cars[0])</code> повертає вагу — і чому такий вибір варто робити обережно?</li>
+<li>Чому новий тип двигуна можна додати, не змінивши цикл <code>for car in delivery_candidates: car.efficiency()</code>?</li>
+<li>Чому <code>len(delivery_candidates[0])</code> повертає вагу — і чому такий вибір варто робити обережно?</li>
 </ol>
 <details>
 <summary>Відповіді</summary>

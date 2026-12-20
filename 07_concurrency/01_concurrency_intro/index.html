@@ -9297,7 +9297,7 @@
 <hr/>
 <h2 id="0">0. Чекати чи рахувати<a class="anchor-link headerlink" href="#0">¶</a></h2>
 <p>Функції для <strong>процесів</strong> мають жити у <strong>файлі</strong>: на Windows і macOS процес-працівник імпортує їх заново, а клітинку ноутбука імпортувати не можна. Тому запишемо їх у модуль <code>district_stats.py</code>.</p>
-<p>Щоб не засмічувати робочу папку, модуль кладемо в тимчасову папку системи (<code>tempfile.gettempdir()</code>) і додаємо її до <code>sys.path</code>: звідти його імпортують і ноутбук, і процеси-працівники. Наприкінці розділу папку приберемо.</p>
+<p>Щоб не засмічувати робочу папку, модуль кладемо в тимчасову папку системи (<code>tempfile.gettempdir()</code>): переходимо в неї (<code>os.chdir</code>) і додаємо її до <code>sys.path</code>, звідти його імпортують і ноутбук, і процеси-працівники. Наприкінці розділу повернемося назад і папку приберемо.</p>
 </div>
 </div>
 </div>
@@ -9310,15 +9310,18 @@
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[1]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
+<span class="n">HOME_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>                                   <span class="c1"># куди повернемося наприкінці</span>
 <span class="n">WORK</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">())</span> <span class="o">/</span> <span class="s2">"pf_district_stats"</span>
 <span class="n">WORK</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">WORK</span><span class="p">)</span>                                          <span class="c1"># працюємо в тимчасовій папці</span>
 <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">WORK</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"модуль ляже в:"</span><span class="p">,</span> <span class="n">WORK</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"модуль ляже в тимчасову папку:"</span><span class="p">,</span> <span class="n">WORK</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9331,7 +9334,7 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>модуль ляже в: /tmp/pf_district_stats
+<pre>модуль ляже в тимчасову папку: pf_district_stats
 </pre>
 </div>
 </div>
@@ -9343,7 +9346,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Клітинка з <code>%%writefile</code> записує свій вміст у файл. Фігурні дужки <code>{WORK}</code> Jupyter підставляє зі змінної.</p>
+<p>Клітинка з <code>%%writefile</code> записує свій вміст у файл. Шлях відносний — файл ляже в поточну папку, тобто в ту тимчасову, куди ми щойно перейшли.</p>
 </div>
 </div>
 </div>
@@ -9356,7 +9359,7 @@
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[2]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="o">%%</span><span class="n">writefile</span> <span class="s2">"</span><span class="si">{WORK}</span><span class="s2">/district_stats.py"</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="o">%%</span><span class="n">writefile</span> <span class="n">district_stats</span><span class="o">.</span><span class="n">py</span>
 <span class="sd">"""Функції, які запускаємо в процесах: мають бути у файлі, щоб процеси могли їх імпортувати."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
@@ -9397,7 +9400,7 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Writing /tmp/pf_district_stats/district_stats.py
+<pre>Writing district_stats.py
 </pre>
 </div>
 </div>
@@ -10206,8 +10209,8 @@ map зупинився на: Суші Оболонь: сервер не відп
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>6 доставок за 0.6 с
-Тарас → ['піца', 'вареники', 'узвар']
-Марія → ['борщ', 'суші', 'шаурма']
+Тарас → ['борщ', 'суші', 'шаурма']
+Марія → ['піца', 'вареники', 'узвар']
 </pre>
 </div>
 </div>
@@ -10364,7 +10367,7 @@ map зупинився на: Суші Оболонь: сервер не відп
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Очікували 4000, на рахунку: 1001
+<pre>Очікували 4000, на рахунку: 1000
 </pre>
 </div>
 </div>
@@ -10923,15 +10926,15 @@ GIL увімкнено: True
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>процес ноутбука: 1623856
+<pre>процес ноутбука: 1727021
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>процеси-працівники: [1623964, 1623965, 1623966]
-скільки задач зробив кожен: {1623964: 3, 1623965: 3, 1623966: 3}
+<pre>процеси-працівники: [1727233, 1727234, 1727235]
+скільки задач зробив кожен: {1727233: 3, 1727234: 3, 1727235: 3}
 </pre>
 </div>
 </div>
@@ -11045,7 +11048,7 @@ orders у ноутбуці: []
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Працівник дописав три замовлення <strong>у свою копію</strong> списку (лічильник ріс 1, 2, 3). У ноутбуці список лишився порожнім: у процесів окрема пам'ять. Дані між процесами ходять лише <strong>аргументами й результатами</strong> — Python пакує їх через <code>pickle</code> і пересилає.</p>
 <h3 id="36">Приклад 3.6. Не все можна передати в процес<a class="anchor-link headerlink" href="#36">¶</a></h3>
-<p>Функція має бути <strong>на верхньому рівні модуля</strong>: lambda чи функцію, визначену всередині іншої функції, <code>pickle</code> не запакує. Відкритий файл чи з'єднання з базою теж не передаси — передавай шлях, а відкривай уже в працівнику.</p>
+<p>Функція має бути <strong>на верхньому рівні модуля</strong>: lambda чи функцію, визначену всередині іншої функції, <code>pickle</code> не запакує. Анна пробує віддати процесу коротку lambda, що додає до чеків 10 % за обслуговування. Відкритий файл чи з'єднання з базою теж не передаси — передавай шлях, а відкривай уже в працівнику.</p>
 </div>
 </div>
 </div>
@@ -11058,9 +11061,11 @@ orders у ноутбуці: []
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[42]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">add_service_fee</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">bill</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">bill</span> <span class="o">*</span> <span class="mf">1.1</span><span class="p">)</span>    <span class="c1"># +10 % за обслуговування</span>
+
+<span class="k">try</span><span class="p">:</span>
     <span class="k">with</span> <span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="n">n</span> <span class="o">*</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">add_service_fee</span><span class="p">,</span> <span class="p">[</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">910</span><span class="p">])))</span>
 <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="s2">"—"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
 </code></pre></div>
@@ -11075,7 +11080,7 @@ orders у ноутбуці: []
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>PicklingError — Can't pickle &lt;function &lt;lambda&gt; at 0x7d3b6c0d1440&gt;: attribute lookup &lt;lambda&gt; on __main__ failed
+<pre>PicklingError — Can't pickle &lt;function &lt;lambda&gt; at 0x70b31d6e7880&gt;: attribute lookup &lt;lambda&gt; on __main__ failed
 </pre>
 </div>
 </div>
@@ -11153,7 +11158,7 @@ orders у ноутбуці: []
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>послідовно: 0.0001 с
-у процесах: 0.0122 с — у 221 разів повільніше
+у процесах: 0.0126 с — у 229 разів повільніше
 </pre>
 </div>
 </div>
@@ -11408,7 +11413,13 @@ orders у ноутбуці: []
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>борщ: закінчив
+<pre>борщ: закінчив</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>
 </pre>
 </div>
 </div>
@@ -11817,7 +11828,13 @@ gather повернув у порядку запуску: ['Борщ і Ко', '
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>0.30 с  звіт готовий, чекаємо ресторан
-0.50 с  Борщ і Ко: відкрито
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>0.50 с  Борщ і Ко: відкрито
 </pre>
 </div>
 </div>
@@ -11879,14 +11896,14 @@ gather повернув у порядку запуску: ['Борщ і Ко', '
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>0.2 с  Піца Поділ (відповів за 0.2 с)
+0.4 с  Суші Оболонь (відповів за 0.4 с)
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>0.4 с  Суші Оболонь (відповів за 0.4 с)
-0.6 с  Борщ і Ко (відповів за 0.6 с)
+<pre>0.6 с  Борщ і Ко (відповів за 0.6 с)
 </pre>
 </div>
 </div>
@@ -11956,7 +11973,13 @@ gather повернув у порядку запуску: ['Борщ і Ко', '
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>без return_exceptions: Суші Оболонь: сервер не відповідає
 
-ok      Борщ і Ко: відкрито
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>ok      Борщ і Ко: відкрито
 ok      Піца Поділ: відкрито
 помилка Суші Оболонь: сервер не відповідає
 ok      Вареники 24/7: відкрито
@@ -12309,7 +12332,7 @@ ok      Шаурма Центр: відкрито
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>[13848, 13848, 13848, 13848]
-0.2 с — цикл подій тим часом був вільний
+0.1 с — цикл подій тим часом був вільний
 </pre>
 </div>
 </div>
@@ -12622,7 +12645,7 @@ ok      Шаурма Центр: відкрито
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Тимчасовий модуль <code>district_stats.py</code> більше не потрібен — прибираємо папку, куди його записали.</p>
+<p>Тимчасовий модуль <code>district_stats.py</code> більше не потрібен — повертаємося в робочу папку ноутбука і прибираємо тимчасову.</p>
 </div>
 </div>
 </div>
@@ -12635,7 +12658,8 @@ ok      Шаурма Центр: відкрито
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[82]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">WORK</span><span class="p">))</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">HOME_DIR</span><span class="p">)</span>                       <span class="c1"># повертаємося в робочу папку ноутбука</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">WORK</span><span class="p">))</span>
 <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">WORK</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"тимчасову папку видалено:"</span><span class="p">,</span> <span class="ow">not</span> <span class="n">WORK</span><span class="o">.</span><span class="n">exists</span><span class="p">())</span>
 </code></pre></div>
