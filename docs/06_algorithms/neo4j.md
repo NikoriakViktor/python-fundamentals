@@ -32,7 +32,7 @@ Cypher — це декларативна мова запитів Neo4j.
 
 ```cypher
 (:Zone)-[:CONNECTED_TO]->(:Zone)
-````
+```
 
 Це означає:
 
@@ -365,7 +365,7 @@ SELECT *
 FROM zones z
 JOIN trips t ON z.id = t.pickup_zone
 JOIN zones z2 ON t.dropoff_zone = z2.id;
-````
+```
 
 Тобто база повинна зіставити записи між таблицями.
 
