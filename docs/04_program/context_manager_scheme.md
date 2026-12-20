@@ -1,5 +1,9 @@
 # Схема роботи контекстного менеджера
 
+Коли Анна вперше написала власний `__exit__`, вона заплуталася, що за чим відбувається: хто викликає `__enter__`, коли спрацьовує `__exit__` і чому виняток то летить далі, то зникає. Максим намалював їй цю схему.
+
+> 🧭 **Інтерактивна схема:** [Життя блоку with](https://nikoriak.dev/python-fundamentals/interactive/flow_04_program_with.html) — та сама послідовність, яку можна прокрутити крок за кроком: сценарії [commit](https://nikoriak.dev/python-fundamentals/interactive/flow_04_program_with.html#commit), [rollback](https://nikoriak.dev/python-fundamentals/interactive/flow_04_program_with.html#rollback), [`suppress`](https://nikoriak.dev/python-fundamentals/interactive/flow_04_program_with.html#suppress) і [замовлення Ірини](https://nikoriak.dev/python-fundamentals/interactive/flow_04_program_with.html#order).
+
 Що саме робить Python, коли бачить `with manager as resource:`, — і в якій точці вирішується, полетить виняток далі чи буде придушений? Схема відповідає на це по кроках, а код до кожного кроку — у розділі [«Контекстні менеджери»](07_context_managers.ipynb).
 
 ## Візуальна модель виконання (`with`)

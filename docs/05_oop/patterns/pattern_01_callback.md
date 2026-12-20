@@ -3,6 +3,8 @@
 > **Рівень:** Beginner → Intermediate
 > **Розділ:** [Функції як об'єкти першого класу](../../03_functions/04_first_class_functions.ipynb) · **Інтерактивна версія:** [pattern_01_callback.html](../../interactive/pattern_01_callback.html)
 
+Ще в частині про функції Анна передавала функцію як аргумент — `key=` у `sorted`, обробники команд сервісу. Максим каже, що в цього прийому є назва — **зворотний виклик** (callback), і він ще не раз трапиться: у класах, потоках, веб-фреймворках. Приклад нижче навмисно абстрактний (обробка числа), щоб нічого не відволікало від самої ідеї.
+
 ---
 
 > 🧭 **Цей файл — не визначення. Це подорож.**
@@ -239,19 +241,23 @@ process_data("x", on_success=success, on_error=error)  # ❌ Помилка: ...
 
 ```mermaid
 flowchart TD
-    Client["👤 Викликач\n(знає що треба зробити)"]
-    Main["⚙️ process_data(data, handler)\n(знає коли викликати)"]
-    CB["🔧 handler(result)\n(знає як реагувати)"]
+    Client["👤 Викликач<br>(знає що треба зробити)"]
+    Main["⚙️ process_data(data, handler)<br>(знає коли викликати)"]
+    CB["🔧 handler(result)<br>(знає як реагувати)"]
     Result["✅ Готово"]
 
     Client -->|"передає функцію як аргумент"| Main
     Main -->|"handler(result) — коли готово"| CB
     CB --> Result
 
-    style Client fill:#3498db,color:#fff
-    style Main fill:#2ecc71,color:#fff
-    style CB fill:#e67e22,color:#fff
-    style Result fill:#27ae60,color:#fff
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Client decision
+    class Main,Result success
+    class CB warning
 ```
 
 ---
@@ -261,7 +267,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     Input["📥 process_data(data, on_success, on_error)"]
-    Try{"Обробка\nуспішна?"}
+    Try{"Обробка<br>успішна?"}
     S["✅ on_success(result)"]
     E["❌ on_error(message)"]
     End["🏁 Done"]
@@ -270,9 +276,14 @@ flowchart TD
     Try -->|"так"| S --> End
     Try -->|"ні"| E --> End
 
-    style Try fill:#f39c12,color:#fff
-    style S fill:#27ae60,color:#fff
-    style E fill:#e74c3c,color:#fff
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Try warning
+    class S success
+    class E error
 ```
 
 ---
@@ -363,29 +374,35 @@ Callbacks    → підключають конкретну поведінку
 
 ---
 
-## 🧩 Фінальне завдання
+## 🧩 Приклад: одна функція — три реакції
 
-Напиши функцію `process_number(n, callback)` і три callback-функції:
+`process_number(n, callback)` подвоює число й передає результат у callback. Три різні callback-функції реагують по-різному, а сама `process_number` не змінюється жодного разу:
 
 ```python
 def process_number(n, callback):
-    # обчисли щось з n і передай у callback
-    pass
+    result = n * 2
+    callback(result)
 
 def print_result(result):
-    # виведи результат
-    pass
+    print("Результат:", result)
 
 def square_result(result):
-    # виведи квадрат результату
-    pass
+    print("Квадрат:", result ** 2)
 
 def cube_result(result):
-    # виведи куб результату
-    pass
+    print("Куб:", result ** 3)
+
+for callback in (print_result, square_result, cube_result):
+    process_number(5, callback)
 ```
 
-Виклич `process_number` тричі — з кожним callback. Переконайся, що `process_number` жодного разу не змінюється.
+```text
+Результат: 10
+Квадрат: 100
+Куб: 1000
+```
+
+Чому працює: `process_number` знає, **коли** реагувати, а callback — **як**. Нова реакція — нова маленька функція, а не правка `process_number`.
 
 ---
 

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Як каса рахує чек</title>
+<meta name="description" content="Інтерактивна схема: як каса кафе «Смачно» перетворює текст з планшета на чек — strip і replace, float і копійки, накопичувач, список рядків, умова знижки, f-рядки і порядок умов в and.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Every output in this flow comes from a real run (Python 3.12) of Anna's till.py; file paths are shortened to «…».
+   ===================================================================== */
+const DATA = {
+  title: `Як каса рахує <span class="hl">чек</span>`,
+  subtitle: `Анна, каса кафе «Смачно»: текст з планшета → копійки → накопичувач → знижка → чек · <a href="https://nikoriak.dev/python-fundamentals/02_basics/01_variables_and_types/">розділи частини «Основи мови»</a>`,
+  canvas: {w: 960, h: 890},
+  kinds: {
+    you:   {fill: "#fff2e7", stroke: "#f08a45"},
+    tool:  {fill: "#e9f1ff", stroke: "#4b86f0"},
+    py:    {fill: "#e6f8ee", stroke: "#27a564"},
+    eng:   {fill: "#f2ecff", stroke: "#8b5cf6"},
+    lib:   {fill: "#e3f6f2", stroke: "#14a38b"},
+    out:   {fill: "#e6f8ee", stroke: "#1f9d55"},
+    err:   {fill: "#ffebee", stroke: "#e5484d"},
+    dec:   {fill: "#fff8db", stroke: "#e0b000"},
+  },
+  colors: {flow: "#2f6df0", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Як іде виконання програми"], ["ok", false, "Правильна гілка, результат"], ["bad", false, "Помилка або хибна гілка"],
+           ["back", true, "Повернення: наступна позиція, виправлення"], ["rel", true, "Дані, які бере інший блок"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Що відбувається між планшетом офіціанта і чеком?",
+    html: `<p>Ірина просить касу, яка з тексту на планшеті офіціанта зробить чек до копійки. Анна пише коротку програму, і в ній зустрічаються всі теми частини: типи, методи рядків, <code>float</code> і <code>int</code>, умови, список і цикл.</p><p>Натисни на <b>будь-який блок</b>, щоб побачити, що він робить, з кодом і справжнім виводом.</p><p>Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі). Сценарії ② ③ ④ — три пастки, у які Анна справді потрапила.</p>`,
+    example: `Столик 4, двоє гостей: борщ, вареники і дві кави, разом 540 грн. Назви страв — з розділу <a href="https://nikoriak.dev/python-fundamentals/02_basics/09_collections_cafe_story/">«Зміна в кафе»</a>, ціни Анна взяла з меню. Усі виводи — зі справжнього запуску (Python 3.12).`,
+  },
+  nodes: {
+  form:  {x: 340, y: 16,  w: 240, h: 62, kind: "you",  emoji: "📱", title: "Планшет офіціанта", sub: "form, regular, guests: усе — текст"},
+  loop:  {x: 345, y: 110, w: 230, h: 92, kind: "dec",  emoji: "🔁", title: "for … in form", sub: "ще є позиція?", diamond: true},
+  clean: {x: 340, y: 240, w: 240, h: 62, kind: "tool", emoji: "🧽", title: "strip / replace", sub: "прибрати пробіли, кома → крапка"},
+  conv:  {x: 340, y: 340, w: 240, h: 62, kind: "py",   emoji: "🔢", title: "float → копійки", sub: "round(price * 100) → int"},
+  err:   {x: 660, y: 340, w: 250, h: 62, kind: "err",  emoji: "❌", title: "ValueError", sub: "float(\"72,50\") — кома"},
+  acc:   {x: 340, y: 440, w: 240, h: 62, kind: "eng",  emoji: "➕", title: "total_kop += line_kop", sub: "накопичувач суми"},
+  items: {x: 340, y: 540, w: 240, h: 62, kind: "lib",  emoji: "🧾", title: "lines — список рядків", sub: "lines.append(f\"…\")"},
+  disc:  {x: 20,  y: 210, w: 250, h: 92, kind: "dec",  emoji: "❓", title: "if int(regular)", sub: "постійний гість?", diamond: true},
+  minus: {x: 20,  y: 350, w: 250, h: 62, kind: "eng",  emoji: "🏷️", title: "Знижка 10 %", sub: "total_kop * 90 // 100"},
+  out:   {x: 340, y: 660, w: 240, h: 62, kind: "out",  emoji: "🖨️", title: "print — чек", sub: "f-рядки з рівними колонками"},
+  guard: {x: 345, y: 760, w: 230, h: 96, kind: "dec",  emoji: "❓", title: "guests > 0 and …", sub: "понад 500 грн на гостя?", diamond: true},
+  big:   {x: 20,  y: 777, w: 250, h: 62, kind: "out",  emoji: "📣", title: "«Великий чек»", sub: "додатковий рядок у чеку"},
+  zero:  {x: 690, y: 777, w: 240, h: 62, kind: "err",  emoji: "❌", title: "ZeroDivisionError", sub: "ділення на 0 гостей"},
+  },
+  edges: {
+  form_loop:  {from: "form.b",  to: "loop.t",  kind: "flow"},
+  loop_clean: {from: "loop.b",  to: "clean.t", kind: "flow", label: "так"},
+  clean_conv: {from: "clean.b", to: "conv.t",  kind: "flow"},
+  conv_err:   {from: "conv.r",  to: "err.l",   kind: "bad", label: "кома"},
+  err_clean:  {from: "err.t",   to: "clean.r", kind: "back", label: "replace", lx: 785, ly: 300},
+  conv_acc:   {from: "conv.b",  to: "acc.t",   kind: "flow"},
+  acc_items:  {from: "acc.b",   to: "items.t", kind: "flow"},
+  items_loop: {from: "items.r", to: "loop.r",  kind: "back", via: [[945, 571], [945, 156]], label: "наступна позиція", lx: 945, ly: 470},
+  loop_disc:  {from: "loop.l",  to: "disc.t",  kind: "flow", label: "ні"},
+  disc_minus: {from: "disc.b",  to: "minus.t", kind: "flow", label: "так"},
+  disc_out:   {from: "disc.r",  to: "out.t@.25", kind: "flow", via: [[305, 256], [305, 630], [400, 630]], label: "ні", lx: 305, ly: 440},
+  minus_out:  {from: "minus.b", to: "out.l",   kind: "flow", via: [[145, 691]]},
+  items_out:  {from: "items.b@.75", to: "out.t@.75", kind: "rel", label: "рядки", lx: 520, ly: 631},
+  out_guard:  {from: "out.b",   to: "guard.t", kind: "flow"},
+  guard_big:  {from: "guard.l", to: "big.r",   kind: "ok", label: "так"},
+  guard_zero: {from: "guard.r", to: "zero.l",  kind: "bad", label: "÷ 0"},
+  },
+  info: {
+  form: {badge: "Вхідні дані", text: `<p>Офіціант набирає замовлення столика на планшеті. Кожна позиція — <b>кортеж</b> (незмінний запис у круглих дужках) з трьох значень: назва, ціна, кількість. Поруч — два поля: <code>regular</code> («постійний гість»: <code>"1"</code> чи <code>"0"</code>) і кількість гостей.</p><p>Усе, що приходить з форми чи з <code>input()</code>, — <b>рядки</b> (<code>str</code>), навіть <code>"185"</code>. Рахувати з ними не можна, доки не перетвориш на числа.</p>`,
+    code: `<span class="cm"># що прийшло з планшета офіціанта: усе — текст</span>\nform = [("борщ", " 185 ", "1"), ("вареники", "210", "1"), ("кава", "72.50", "2")]\nregular = "0"      <span class="cm"># поле «постійний гість»: "1" — так, "0" — ні</span>\nguests = 2\n\nprint(type(" 185 "))\n<span class="out">&lt;class 'str'&gt;</span>`,
+    tip: `Зайвий пробіл у <code>" 185 "</code> — не вигадка: так поле віддає планшет, коли офіціант ставить курсор не туди. Розділ <a href="https://nikoriak.dev/python-fundamentals/02_basics/01_variables_and_types/">«Змінні та типи»</a> пояснює, чому <code>"25" + 1</code> — це <code>TypeError</code>.`},
+  loop: {badge: "Цикл", text: `<p><code>for name, raw_price, raw_qty in form:</code> бере позиції списку <b>по одній</b> і розкладає кожен кортеж на три змінні (це називається <b>розпакування</b>). Тіло циклу — блоки нижче — виконується для кожної позиції.</p><p>Коли позицій більше немає, цикл закінчується, і програма йде далі — до знижки.</p>`,
+    lbl: "перша позиція після розпакування",
+    code: `name, raw_price, raw_qty = ("борщ", " 185 ", "1")\nprint(name, repr(raw_price), repr(raw_qty))\n<span class="out">борщ ' 185 ' '1'</span>`,
+    tip: `<code>repr()</code> показує рядок у лапках — так видно зайві пробіли. Цикл <code>while</code> з лічильником <code>i</code> робить те саме, лише довше: порівняй у <a href="https://nikoriak.dev/python-fundamentals/02_basics/04_bool_and_conditions/">«Умовах та циклах»</a>.`},
+  clean: {badge: "Методи рядка", text: `<p><b>Метод</b> — функція, яка належить об'єкту і викликається через крапку. Рядок незмінний, тому методи не правлять його, а повертають <b>новий</b> рядок:</p><ul><li><code>.strip()</code> прибирає пробіли й переноси з обох кінців;</li><li><code>.replace(",", ".")</code> міняє кому на крапку: <code>float()</code> розуміє лише крапку.</li></ul>`,
+    code: `print(repr(" 185 ".strip()), repr("72,50".replace(",", ".")))\n<span class="out">'185' '72.50'</span>`,
+    tip: `Методи можна ланцюжити: <code>raw_price.strip().replace(",", ".")</code> — спершу strip, потім replace над його результатом.`},
+  conv: {badge: "Числа", text: `<p><code>float("72.50")</code> перетворює текст на дробове число <code>72.5</code>. Але <code>float</code> зберігає дроби <b>трохи неточно</b>: <code>0.1 + 0.2</code> дає <code>0.30000000000000004</code>. На тисячах чеків такі хвости накопичуються.</p><p>Тому Анна одразу переводить ціну в <b>копійки</b> — ціле число <code>int</code>, яке Python зберігає точно. Множить на 100 і <b>округлює</b> через <code>round()</code>, а не відкидає дріб через <code>int()</code>:</p>`,
+    code: `print(0.29 * 100, int(0.29 * 100), round(0.29 * 100))\n<span class="out">28.999999999999996 28 29</span>`,
+    tip: `<code>int()</code> відкинув би копійку: 29 коп. стали б 28. Чому так — у розділі <a href="https://nikoriak.dev/python-fundamentals/02_basics/02_str_int_float_methods/">«Методи str, int, float»</a> (мільйон платежів по 10 копійок).`},
+  err: {badge: "Помилка", text: `<p><code>ValueError</code> означає: тип правильний (рядок), але <b>значення</b> перетворити неможливо. <code>float()</code> не знає коми як десяткового знака.</p><p>Програма зупиняється на цьому рядку, і чек не друкується зовсім.</p>`,
+    lbl: "справжній вивід: кава прийшла як \"72,50\", а Анна викликала лише strip()",
+    code: `<span class="er">Traceback (most recent call last):\n  File "…/till.py", line 9, in &lt;module&gt;\n    price = float(raw_price.strip())\n            ^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: could not convert string to float: '72,50'</span>`,
+    tip: `Читай помилку знизу вгору: остання строка — що сталося, вище — де саме.`},
+  acc: {badge: "Накопичувач", text: `<p><b>Накопичувач</b> — змінна, яка до циклу дорівнює нулю, а на кожному кроці до неї додається ще трохи. <code>total_kop += line_kop</code> — коротко від <code>total_kop = total_kop + line_kop</code>.</p><p><code>line_kop = price_kop * qty</code> — сума позиції: ціна в копійках на кількість (<code>int(raw_qty)</code>).</p>`,
+    lbl: "як росте total_kop: справжній вивід, Анна тимчасово додала print у цикл",
+    code: `<span class="out">борщ ' 185 ' → 185.0 → 18500 коп. × 1 → total_kop = 18500\nвареники '210' → 210.0 → 21000 коп. × 1 → total_kop = 39500\nкава '72.50' → 72.5 → 7250 коп. × 2 → total_kop = 54000</span>`,
+    tip: `<code>total_kop = 0</code> стоїть <b>перед</b> циклом. Постав його всередину — і сума обнулятиметься на кожній позиції.`},
+  items: {badge: "Список", text: `<p><b>Список</b> <code>lines</code> — упорядкований набір, який росте: <code>.append()</code> додає рядок чека в кінець. До циклу список порожній: <code>lines = []</code>.</p><p>Кожен рядок — <b>f-рядок</b>: у <code>{}</code> стоїть вираз, а після двокрапки — формат. <code>{name:&lt;10}</code> — ширина 10, вирівняти ліворуч; <code>{price:&gt;6.2f}</code> — праворуч, два знаки після крапки.</p>`,
+    code: `lines.append(f"{name:&lt;10}{qty:&gt;2} × {price:&gt;6.2f}{line_kop / 100:&gt;9.2f}")\n\nprint(lines)   <span class="cm"># після циклу</span>\n<span class="out">['борщ       1 × 185.00   185.00', 'вареники   1 × 210.00   210.00', 'кава       2 ×  72.50   145.00']</span>`,
+    tip: `Усі методи списку на замовленні столика 4 — у розділі <a href="https://nikoriak.dev/python-fundamentals/02_basics/09_collections_cafe_story/">«Зміна в кафе»</a>.`},
+  disc: {badge: "Умова", text: `<p><code>if</code> виконує тіло, лише коли умова <b>правдива</b>. Умовою може бути будь-яке значення: Python питає <code>bool(значення)</code>. Хибні лише «порожні»: <code>0</code>, <code>0.0</code>, <code>""</code>, <code>[]</code>, <code>{}</code>, <code>None</code>.</p><p>Тому <code>"0"</code> — непорожній рядок — <b>правдивий</b>. Перевіряти треба число: <code>int(regular)</code>.</p>`,
+    code: `regular = "0"\nprint(bool(regular), int(regular), bool(int(regular)))\n<span class="out">True 0 False</span>`,
+    tip: `Таблиця «правдиве / хибне» — у <a href="https://nikoriak.dev/python-fundamentals/02_basics/05_bool_logic_summary/">шпаргалці з булевої логіки</a>.`},
+  minus: {badge: "Знижка", text: `<p>Постійному гостю Ірина дає 10 %. Анна множить на 90 і ділить на 100 через <code>//</code> — <b>цілочисельне ділення</b>: результат лишається цілим числом копійок, без дробових хвостів.</p>`,
+    code: `print(54000 * 90 // 100, 48600 / 100)\n<span class="out">48600 486.0</span>`,
+    tip: `Звичайне <code>/</code> завжди дає <code>float</code>, навіть коли ділиться націло. У чеку Анна ділить на 100 лише для показу.`},
+  out: {badge: "Вивід", text: `<p>Наприкінці Анна склеює рядки чека через <code>"\\n".join(lines)</code> (перенос між рядками) і друкує підсумок. Копійки стають гривнями лише тут, для людини: <code>total_kop / 100</code> з форматом <code>.2f</code>.</p>`,
+    lbl: "справжній вивід: столик 4, regular = \"0\"",
+    code: `<span class="out">борщ       1 × 185.00   185.00\nвареники   1 × 210.00   210.00\nкава       2 ×  72.50   145.00\n-----------------------------\nРАЗОМ                  540.00</span>`,
+    tip: `Рахуй у копійках, показуй у гривнях: перетворення лише в момент друку.`},
+  guard: {badge: "Порядок умов", text: `<p>Ірина хоче бачити позначку, коли на гостя припадає понад 500 грн. Умова має дві частини через <code>and</code>. Python перевіряє їх <b>зліва направо</b> і зупиняється, щойно відповідь відома (<b>short-circuit</b>, укорочене обчислення): якщо <code>guests > 0</code> хибне, ділення праворуч не виконується зовсім.</p>`,
+    code: `if guests > 0 and total_kop / guests > 50_000:\n    print("Великий чек: понад 500 грн на гостя")`,
+    tip: `Дешеву перевірку, що «охороняє» небезпечну дію, став першою. <code>50_000</code> — це 50000 копійок; підкреслення лише для читабельності.`},
+  big: {badge: "Результат", text: `<p>Коли обидві частини умови правдиві, у чек додається рядок. Для двох гостей столика 4 це 270 грн на гостя — рядка немає. Для одного гостя з тим самим замовленням він з'являється:</p>`,
+    lbl: "справжній вивід, guests = 1",
+    code: `<span class="out">РАЗОМ                  540.00\nВеликий чек: понад 500 грн на гостя</span>`,
+    tip: `Ділення <code>total_kop / guests</code> дає <code>float</code>, але для порівняння «більше чи менше» неточність у 17-му знаку не заважає.`},
+  zero: {badge: "Помилка", text: `<p><code>ZeroDivisionError</code> — ділення на нуль. Python не повертає «нескінченність», а зупиняє програму.</p>`,
+    lbl: "справжній вивід: порожній вечір, ділення стоїть першим",
+    code: `<span class="er">Traceback (most recent call last):\n  File "…/till.py", line 22, in &lt;module&gt;\n    if total_kop / guests > 50_000 and guests > 0:\n       ~~~~~~~~~~^~~~~~~~\nZeroDivisionError: division by zero</span>`,
+    tip: `Перевірка <code>guests > 0</code> тут є, але стоїть <b>після</b> ділення — до неї черга не доходить.`},
+  },
+  scenarios: {
+  clean: {button: "① Чистий чек", tone: "ok", name: "Чистий чек: столик 4", steps: [
+    {node: "form", title: "Офіціант надіслав замовлення", text: `<p>Тарас набрав замовлення столика 4: борщ, вареники і дві кави. Двоє гостей, не постійні. На касу прийшов список кортежів, і всі значення в ньому — рядки.</p>`, code: "@form", tip: `Перший рядок програми, де щось рахується, — цикл. До нього Анна готує накопичувач <code>total_kop = 0</code> і порожній список <code>lines = []</code>.`},
+    {node: "loop", edge: "form_loop", title: "Цикл бере першу позицію", text: `<p><code>for</code> бере перший кортеж і розпаковує його: <code>name = "борщ"</code>, <code>raw_price = " 185 "</code>, <code>raw_qty = "1"</code>.</p>`, lbl: "@loop", code: "@loop", tip: `Пробіли в <code>' 185 '</code> видно лише завдяки <code>repr()</code>. <code>print(raw_price)</code> їх не показав би.`},
+    {node: "clean", edge: "loop_clean", title: "strip() прибирає пробіли", text: `<p><code>" 185 ".strip()</code> повертає новий рядок <code>"185"</code>. <code>.replace(",", ".")</code> тут нічого не змінює — коми немає, але рядок про всяк випадок пройде й через нього.</p>`, code: `price = float(raw_price.strip().replace(",", "."))`, tip: `Методи не змінюють <code>raw_price</code>: результат треба кудись записати або одразу передати далі.`},
+    {node: "conv", edge: "clean_conv", title: "Текст → гривні → копійки", text: `<p><code>float("185")</code> дає <code>185.0</code>, а <code>round(185.0 * 100)</code> — ціле <code>18500</code> копійок. <code>int("1")</code> — кількість.</p>`, code: `price = float(raw_price.strip().replace(",", "."))\nprice_kop = round(price * 100)\nqty = int(raw_qty)\nline_kop = price_kop * qty`, tip: "@conv"},
+    {node: "acc", edge: "conv_acc", title: "Накопичувач росте", text: `<p><code>total_kop += line_kop</code>: було 0, стало 18500.</p>`, code: `total_kop += line_kop\n<span class="out">борщ ' 185 ' → 185.0 → 18500 коп. × 1 → total_kop = 18500</span>`, tip: "@acc"},
+    {node: "items", edge: "acc_items", title: "Рядок чека — у список", text: `<p>f-рядок вирівнює назву, кількість, ціну й суму позиції в колонки, а <code>.append()</code> кладе його в кінець списку <code>lines</code>.</p>`, code: `lines.append(f"{name:&lt;10}{qty:&gt;2} × {price:&gt;6.2f}{line_kop / 100:&gt;9.2f}")\nprint(lines)\n<span class="out">['борщ       1 × 185.00   185.00']</span>`, tip: `Тіло циклу закінчилось. Python повертається до рядка <code>for</code> по наступну позицію.`},
+    {node: "loop", edge: "items_loop", title: "Ще дві позиції", text: `<p>Те саме тіло виконується ще двічі — для вареників і для кави. Накопичувач росте: 18500 → 39500 → 54000.</p>`, lbl: "справжній вивід трьох проходів (з тимчасовим print у циклі)", code: `<span class="out">борщ ' 185 ' → 185.0 → 18500 коп. × 1 → total_kop = 18500\nвареники '210' → 210.0 → 21000 коп. × 1 → total_kop = 39500\nкава '72.50' → 72.5 → 7250 коп. × 2 → total_kop = 54000</span>`, tip: `Код один, позицій три. Якщо замовлять десять страв, рядків коду не додасться.`},
+    {node: "disc", edge: "loop_disc", title: "Позицій немає — знижка?", text: `<p>Цикл закінчився. <code>regular = "0"</code>: <code>int("0")</code> — це <code>0</code>, а нуль хибний. Тіло <code>if</code> пропускається.</p>`, code: `if int(regular):\n    total_kop = total_kop * 90 // 100      <span class="cm"># −10 % постійному гостю</span>`, tip: `Чому тут <code>int()</code>, а не просто <code>if regular:</code> — у сценарії ③.`},
+    {node: "out", edge: "disc_out", also: ["items"], title: "Друк чека", text: `<p>Рядки зі списку, риска і підсумок. Копійки перетворюються на гривні лише тут.</p>`, lbl: "@out", code: "@out", tip: `540 грн — та сама сума, що в першому чеку п'ятниці в розділі <a href="https://nikoriak.dev/python-fundamentals/02_basics/09_collections_cafe_story/">«Зміна в кафе»</a>.`},
+    {node: "guard", edge: "out_guard", title: "Великий чек?", text: `<p><code>guests > 0</code> — <code>True</code>, тож Python рахує другу частину: 54000 / 2 = 27000 копійок, тобто 270 грн на гостя. Це не більше за 500 грн, рядок не друкується. Програма закінчилась.</p>`, code: `if guests > 0 and total_kop / guests > 50_000:\n    print("Великий чек: понад 500 грн на гостя")`, tip: `Натисни блок «Великий чек», щоб побачити, коли цей рядок з'являється.`},
+  ]},
+  comma: {button: "② Кома замість крапки ❌", tone: "err", name: "Кома замість крапки", steps: [
+    {node: "form", title: "Ціна кави — з комою", text: `<p>Наступного вечора Марія набрала ціну кави так, як пише від руки: <code>"72,50"</code>. В Україні десяткова кома — норма, а Python знає лише крапку.</p>`, code: `form = [("борщ", " 185 ", "1"), ("вареники", "210", "1"), ("кава", "72,50", "2")]`, tip: `Дані з людських рук завжди «брудні»: пробіли, регістр, кома.`},
+    {node: "loop", edge: "form_loop", title: "Борщ і вареники — без проблем", text: `<p>Перші дві позиції проходять цикл, як у сценарії ①: <code>total_kop</code> уже 39500. Третя позиція — кава.</p>`, code: `name, raw_price, raw_qty = ("кава", "72,50", "2")`, tip: `Помилка трапиться лише на третьому проході: до того програма працює.`},
+    {node: "clean", edge: "loop_clean", title: "Перша версія: лише strip()", text: `<p>У першій версії Анна прибирала тільки пробіли. Про кому вона не подумала.</p>`, code: `price = float(raw_price.strip())`, tip: `<code>"72,50".strip()</code> повертає той самий <code>"72,50"</code>: пробілів немає, а кома лишається.`},
+    {node: "conv", edge: "clean_conv", color: "bad", title: "float(\"72,50\")", text: `<p><code>float()</code> бачить рядок, у якому немає числа в записі Python.</p>`, code: `float("72,50")`, tip: `Тип правильний — це рядок. Не так саме значення.`},
+    {node: "err", edge: "conv_err", title: "ValueError — чек не надруковано", text: `<p>Справжній вивід. Програма зупинилась на кави, хоча борщ і вареники вже пораховані: чек так і не з'явився.</p>`, lbl: "@err", code: "@err", tip: `Максим питає: «Що зробити з рядком, перш ніж віддати його <code>float()</code>?»`},
+    {node: "clean", edge: "err_clean", color: "ok", title: "replace(\",\", \".\")", text: `<p>Анна додає в ланцюжок ще один метод: спершу прибрати пробіли, потім замінити кому на крапку.</p>`, code: `price = float(raw_price.strip().replace(",", "."))\n\nprint(repr("72,50".replace(",", ".")))\n<span class="out">'72.50'</span>`, tip: `Ще один спосіб — перевірити рядок перед перетворенням (розділ <a href="https://nikoriak.dev/python-fundamentals/02_basics/02_str_int_float_methods/">«Методи str, int, float»</a>, «Безпечне перетворення»). Перехоплювати помилки вчить розділ «Винятки» в частині 04.`},
+    {node: "conv", edge: "clean_conv", color: "ok", title: "72.5 → 7250 копійок", text: `<p>Тепер <code>float("72.50")</code> дає <code>72.5</code>, а <code>round(72.5 * 100)</code> — <code>7250</code>. Дві кави — 14500 копійок.</p>`, code: `<span class="out">кава '72,50' → 72.5 → 7250 коп. × 2 → total_kop = 54000</span>`, tip: `У виводі <code>'72,50'</code> — це сирий <code>raw_price</code>: сам рядок не змінився, змінилась лише копія, яку отримав <code>float()</code>.`},
+    {node: "out", edge: ["conv_acc", "acc_items", "items_loop", "loop_disc", "disc_out"], also: ["acc", "items", "loop", "disc"], color: "ok", title: "Чек — як у сценарії ①", text: `<p>Справжній вивід виправленої програми з <code>"72,50"</code> на вході:</p>`, code: "@out", tip: `Той самий чек, що й з <code>"72.50"</code>: програма тепер приймає обидва записи.`},
+  ]},
+  zero_str: {button: "③ Рядок \"0\" у знижці ❌", tone: "err", name: "Рядок \"0\" у полі «постійний гість»", steps: [
+    {node: "form", title: "Гість не постійний: \"0\"", text: `<p>Те саме замовлення столика 4. У полі «постійний гість» планшет надіслав <code>"0"</code> — тобто «ні».</p>`, code: `regular = "0"      <span class="cm"># "1" — так, "0" — ні</span>`, tip: `Значення прийшло з форми, тому це рядок, а не число.`},
+    {node: "acc", edge: ["form_loop", "loop_clean", "clean_conv", "conv_acc"], also: ["loop", "clean", "conv"], title: "Цикл рахує 540 грн", text: `<p>Три позиції проходять цикл, як у сценарії ①. Після циклу <code>total_kop = 54000</code>.</p>`, code: `<span class="out">кава '72.50' → 72.5 → 7250 коп. × 2 → total_kop = 54000</span>`, tip: `Поки все правильно. Помилка — в умові після циклу.`},
+    {node: "disc", edge: ["acc_items", "items_loop", "loop_disc"], also: ["items"], title: "Перша версія: if regular:", text: `<p>Анна написала умову «якщо гість постійний» найкоротше. Python питає <code>bool("0")</code> — і отримує <code>True</code>: рядок непорожній.</p>`, code: `if regular:                                <span class="cm"># bool("0") → True</span>\n    total_kop = total_kop * 90 // 100`, tip: `<code>bool("0")</code> не дивиться на зміст рядка — лише на те, чи він порожній.`},
+    {node: "minus", edge: "disc_minus", color: "bad", title: "Знижка, якої не мало бути", text: `<p>Тіло <code>if</code> виконується: 54000 → 48600 копійок.</p>`, code: `<span class="out">48600</span>`, tip: `Жодної помилки, жодного попередження. Програма «працює» і тихо дарує гроші.`},
+    {node: "out", edge: "minus_out", color: "bad", title: "Чек на 486 грн", text: `<p>Справжній вивід першої версії. Ірина помітила недостачу ввечері, і Анна годину шукала причину.</p>`, code: `<span class="out">кава       2 ×  72.50   145.00\n-----------------------------\nРАЗОМ                  486.00</span>`, tip: `Максим не підказує відповідь, а питає: «Що Python вважає правдою?»`},
+    {node: "disc", edge: "loop_disc", color: "ok", title: "Виправлення: int(regular)", text: `<p>Анна перевіряє не рядок, а число: <code>int("0")</code> — це <code>0</code>, а нуль хибний.</p>`, code: "@disc", tip: `Інший правильний варіант — порівняти явно: <code>if regular == "1":</code>.`},
+    {node: "out", edge: "disc_out", color: "ok", title: "Чек на 540 грн", text: `<p>Тепер тіло <code>if</code> пропускається, і чек правильний:</p>`, code: `<span class="out">РАЗОМ                  540.00</span>`, tip: `А для постійного гостя (<code>regular = "1"</code>) знижка спрацює: справжній вивід — <code>РАЗОМ 486.00</code>.`},
+  ]},
+  empty: {button: "④ Порожній вечір", name: "Порожній вечір: 0 гостей", steps: [
+    {node: "form", title: "Нікого не було", text: `<p>Злива, кафе відкрите, але жодного гостя. Каса закриває зміну з порожнім замовленням і <code>guests = 0</code>.</p>`, code: `form = []\nregular = "0"\nguests = 0`, tip: `Порожні дані — найчастіший крайовий випадок, і його легко забути.`},
+    {node: "loop", edge: "form_loop", title: "Цикл не виконується жодного разу", text: `<p><code>for</code> по порожньому списку одразу закінчується. Тіло не виконується, <code>total_kop</code> лишається <code>0</code>, <code>lines</code> — порожнім.</p>`, lbl: "справжній вивід: Анна порахувала проходи лічильником n", code: `n = 0\nfor name, raw_price, raw_qty in form:\n    n += 1\nprint("ітерацій:", n)\n<span class="out">ітерацій: 0</span>`, tip: `Тому накопичувач і список треба створити <b>до</b> циклу: інакше після порожнього циклу їх просто не існувало б.`},
+    {node: "disc", edge: "loop_disc", title: "Знижки немає", text: `<p><code>int("0")</code> — нуль, гілка «ні».</p>`, code: `if int(regular):`, tip: `0 копійок зі знижкою — теж 0, але гілка однаково пропускається.`},
+    {node: "out", edge: "disc_out", title: "Порожній чек", text: `<p><code>"\\n".join([])</code> — порожній рядок, тому перший рядок виводу порожній. Далі риска і нуль.</p>`, code: `<span class="out">\n-----------------------------\nРАЗОМ                    0.00</span>`, tip: `Поки все гаразд. Небезпечне місце — наступна умова.`},
+    {node: "guard", edge: "out_guard", title: "Перша версія: ділення першим", text: `<p>Спершу Анна написала частини умови в іншому порядку: середній чек, потім перевірка гостей.</p>`, code: `if total_kop / guests > 50_000 and guests > 0:`, tip: `Python рахує ліву частину <code>and</code> першою — тобто ділить на <code>guests</code>, який дорівнює нулю.`},
+    {node: "zero", edge: "guard_zero", title: "ZeroDivisionError", text: `<p>Справжній вивід: чек надрукувався, а потім програма впала.</p>`, lbl: "@zero", code: "@zero", tip: `Максим питає: «А якщо спершу спитати, чи були гості взагалі?»`},
+    {node: "guard", color: "ok", title: "Виправлення: спершу guests > 0", text: `<p>Ті самі дві частини, інший порядок. <code>guests > 0</code> — <code>False</code>, і <code>and</code> зупиняється: результат уже відомий, ділення не відбувається.</p>`, code: `print(guests > 0 and total_kop / guests > 50_000)\n<span class="out">False</span>`, tip: `Той самий приклад з <code>bill</code> і <code>guests</code> — у розділі <a href="https://nikoriak.dev/python-fundamentals/02_basics/04_bool_and_conditions/">«Умови та цикли»</a>.`},
+    {node: "out", title: "Зміна закрита без помилки", text: `<p>Справжній вивід виправленої програми для порожнього вечора — лише порожній чек, без помилки:</p>`, code: `<span class="out">\n-----------------------------\nРАЗОМ                    0.00</span>`, tip: `Порядок частин в <code>and</code> / <code>or</code> — не стиль, а захист.`},
+  ]},
+  },
+};
+
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const k = spec.indexOf("."), id = spec.slice(0, k), rest = spec.slice(k + 1);   // "node.side@.25"
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>

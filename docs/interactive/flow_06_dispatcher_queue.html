@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хто їде першим: Dispatcher зсередини</title>
+<meta name="description" content="Інтерактивна схема: як Dispatcher диспетчерської «Смачно + Таксі» вирішує, хто їде першим — черга deque, купа MinHeap з _sift_up, стек для undo і LRU-кеш цін на OrderedDict.">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #16203a;
+  --muted: #55607a;
+  --line: #dfe4ee;
+  --blue: #2f6df0;
+  --green: #1f9d55;
+  --red: #e5484d;
+  --purple: #8b5cf6;
+  --gray: #98a2b3;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .node:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: .9em; background: #eef1f7; border: 1px solid #e1e6ef; border-radius: 5px; padding: 0 4px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top { display: flex; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.brand h1 .hl { color: var(--green); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p a { color: var(--blue); }
+.scen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scen button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 13.5px; transition: background .15s, border-color .15s; }
+.scen button:hover { border-color: #b9c3d6; }
+.scen button[aria-pressed="true"] { background: #1f2a44; border-color: #1f2a44; color: #fff; }
+.scen button.err[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.scen button.ok[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+
+main { display: grid; grid-template-columns: 1fr 420px; min-height: 0; }
+.stage { position: relative; overflow: auto; min-height: 0;
+  background-image: radial-gradient(#d9dfeb 1px, transparent 1px); background-size: 22px 22px; }
+.fit { position: relative; margin: 16px auto 40px; }
+.canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hint { position: sticky; bottom: 14px; margin: 0 auto; width: max-content; background: #1f2a44; color: #fff; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: .92; pointer-events: none; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s, stroke .25s; }
+.wire.dash { stroke-dasharray: 7 6; }
+.wire.now { stroke-width: 3.4; stroke-dasharray: 9 7; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+.elabel { font: 700 11px var(--sans); }
+.elabel rect { stroke-width: 1.3; }
+.dim { opacity: .14; }
+
+.node { position: absolute; border-radius: 16px; border: 2px solid; padding: 9px 13px; cursor: pointer; text-align: left; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); transition: opacity .25s, box-shadow .2s, transform .2s; }
+.node:hover { box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 8px 22px rgba(16,24,40,.10); transform: translateY(-1px); }
+.node .t { font-weight: 800; font-size: 15px; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.node .s { color: #4a556c; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.3; }
+.node.cur { outline: 3px solid #16203a; outline-offset: 4px; }
+.node.diamond { border: 0; background: transparent; box-shadow: none; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.node.diamond:hover { box-shadow: none; }
+.node.diamond::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dstroke); }
+.node.diamond::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dfill); }
+.node.diamond .inner { position: relative; z-index: 1; }
+.node.diamond .t { justify-content: center; font-size: 14px; }
+.node.diamond.cur { outline: none; }
+.node.diamond.cur::before { background: #16203a; }
+
+
+aside.panel { background: var(--card); border-left: 1px solid var(--line); overflow: auto; min-height: 0; display: flex; flex-direction: column; }
+.stepbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.panel.scenario .stepbar { display: flex; }
+.stepbar button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 20px; font-weight: 700; line-height: 1; }
+.stepbar button:disabled { opacity: .35; cursor: default; }
+.stepbar .info { flex: 1; min-width: 0; }
+.stepbar .num { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stepbar .name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepbar .next { margin-left: auto; }
+.content { padding: 20px 22px 28px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #e9f1ff; color: #2856c7; }
+.content h2 { font-size: 22px; line-height: 1.25; margin: 12px 0 10px; font-weight: 800; }
+.content p { margin: 0 0 12px; }
+.content ul { margin: 0 0 12px; padding-left: 20px; }
+pre.code { background: #141a2b; color: #e6ebf5; border-radius: 12px; padding: 14px 16px; font: 13px/1.55 var(--mono); overflow-x: auto; margin: 4px 0 14px; white-space: pre; }
+pre.code .cm { color: #8b97b1; }
+pre.code .out { color: #9ee6b4; }
+pre.code .er { color: #ff9a9e; }
+.lbl { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; font-weight: 600; }
+.tip { background: #fff8db; border: 1px solid #f1dc8f; border-radius: 12px; padding: 11px 14px; font-size: 14px; }
+.tip::before { content: "💡 "; }
+.legend { list-style: none; padding: 0; margin: 16px 0; }
+.legend li { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 14px; }
+.legend svg { flex: none; }
+.example { background: #f6f8fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 18px; font-size: 14px; }
+.example h3 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.back { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 14px; }
+.dots span { width: 18px; height: 5px; border-radius: 3px; background: #dfe4ee; }
+.dots span.on { background: #1f2a44; }
+
+@media (max-width: 900px) {
+  .app { height: auto; display: block; }
+  header.top { padding: 10px 12px; }
+  .brand h1 { font-size: 17px; }
+  .scen { margin-left: 0; width: 100%; }
+  .scen button { padding: 7px 10px; font-size: 12.5px; }
+  main { display: block; }
+  .stage { overflow-x: auto; overflow-y: visible; }
+  .fit { margin: 10px 0 18px; }
+  .hint { display: none; }
+  aside.panel { border-left: 0; border-top: 1px solid var(--line); }
+  .panel.scenario { position: sticky; bottom: 0; max-height: 52vh; box-shadow: 0 -8px 24px rgba(16,24,40,.12); border-radius: 16px 16px 0 0; }
+  .content { padding: 14px 16px 20px; }
+  .content h2 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .wire.now { animation: none; } .node { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </div>
+    <nav class="scen" id="scen" aria-label="Сценарії"></nav>
+  </header>
+  <main>
+    <div class="stage" id="stage">
+      <div class="fit" id="fit">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">↕ прокрути, щоб побачити всю схему</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="stepbar">
+        <button id="prev" aria-label="Попередній крок">‹</button>
+        <div class="info"><div class="num" id="num"></div><div class="name" id="sname"></div></div>
+        <button id="next" class="next" aria-label="Наступний крок">›</button>
+      </div>
+      <div class="content" id="content"></div>
+    </aside>
+  </main>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   DATA — the only part to replace when you reuse this page for another flow.
+   Everything below DATA is generic rendering code.
+
+   DATA = {
+     title:    HTML of the <h1> (a <span class="hl"> is shown green),
+     subtitle: HTML of the line under the title,
+     canvas:   {w, h}        size of the diagram in px; blocks use these coordinates,
+     kinds:    {name: {fill, stroke}}   colours of blocks; a node picks one by `kind`,
+     colors:   {name: "#hex"}           colours of arrows; edge.kind / step.color pick one
+                                         (`base` is used for dimmed arrows),
+     legend:   [[colorName, dashed(bool), "text"], ...]   shown in the overview panel,
+     overview: {badge, title, html, example}   overview panel text (HTML),
+     nodes:    {id: {x, y, w, h, kind, emoji, title, sub, diamond?}}
+                 x, y = top-left corner on the canvas; sub may contain <br>;
+                 diamond: true draws a decision rhombus,
+     edges:    {id: {from: "node.side[@f]", to: "node.side[@f]", kind,
+                     label?, via?: [[x,y],...], lx?, ly?}}
+                 side: t | b | l | r; @f = position along the side, 0..1 (default .5);
+                 without `via` the arrow is routed with right angles automatically;
+                 lx, ly = label position; kind "back" draws a dashed return arrow
+                 (its label is rotated), "rel" a dashed gray relation,
+     info:     {nodeId: {badge, text, lbl?, code, tip}}   shown when a block is clicked;
+                 text/tip are HTML; code is HTML inside a dark <pre>
+                 (<span class="cm"> comment, "out" output, "er" error); lbl = caption above code,
+     scenarios: {id: {button, tone?: "ok"|"err", name, steps: [
+                 {node, title, text, code, tip, lbl?, edge?: id | [ids],
+                  also?: [nodeIds], color?: colorName}]}}
+                 a step highlights `node`, lights `edge` (animated now, solid later),
+                 `also` keeps extra nodes lit, `color` overrides the edge colour;
+                 any string field "@nodeId" means "take this field from info[nodeId]".
+                 The page opens a scenario from the URL hash: page.html#<scenario id>.
+   }
+   Code and outputs in this flow come from the dispatch package (projects/dispatch) and the chapter 17_data_structures_package, run with Python 3.12.
+   ===================================================================== */
+const DATA = {
+  title: `Хто їде першим: <span class="hl">Dispatcher</span> зсередини`,
+  subtitle: `Анна, диспетчерська «Смачно + Таксі»: черга, купа, стек і LRU-кеш у пакеті <code>dispatch</code> · <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/17_data_structures_package/">розділ «Структури даних диспетчерської»</a> · <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/07_stack_queue_deque/">розділ «Стек, черга й дек»</a>`,
+  canvas: {w: 960, h: 920},
+  kinds: {
+    you:   {fill: "#fff2e7", stroke: "#f08a45"},
+    svc:   {fill: "#e9f1ff", stroke: "#4b86f0"},
+    queue: {fill: "#e4f6fb", stroke: "#1f9fbf"},
+    heap:  {fill: "#f2ecff", stroke: "#8b5cf6"},
+    stack: {fill: "#fdf4d6", stroke: "#d4ad2e"},
+    cache: {fill: "#e3f6f2", stroke: "#14a38b"},
+    ext:   {fill: "#f2f4f7", stroke: "#667085"},
+    out:   {fill: "#e6f8ee", stroke: "#1f9d55"},
+    err:   {fill: "#ffebee", stroke: "#e5484d"},
+    dec:   {fill: "#fff8db", stroke: "#e0b000"},
+  },
+  colors: {flow: "#2f6df0", ok: "#1f9d55", bad: "#e5484d", back: "#8b5cf6", rel: "#98a2b3", base: "#b4bccb"},
+  legend: [["flow", false, "Замовлення рухається"], ["ok", false, "Видано кур'єру / ціна з кешу"], ["bad", false, "EmptyError: брати нічого"],
+           ["back", true, "Відповідь повертається"]],
+  overview: {
+    badge: "Інтерактивна схема",
+    title: "Чому одного list не досить?",
+    html: `<p>Диспетчерка «Смачно + Таксі» щодня ставить Анні кілька питань: обслужити клієнтів у порядку дзвінків, першим везти найтерміновіше, скасувати останнє призначення, не питати ціну того самого маршруту двічі. Анна зібрала відповіді в клас <code>Dispatcher</code>: кожне питання — окрема структура даних у його полях.</p><p>Натисни на <b>будь-який блок</b>, щоб побачити, що це за структура і її справжній код з пакета.</p><p>Або обери <b>сценарій угорі</b> і крокуй кнопками ‹ › (або стрілками ← → на клавіатурі).</p>`,
+    example: `Замовлення — з розділу книги: звичайні #101 (Оболонська, 12) і #102 (Хорива, 5), термінові #103 (Хрещатик, 22, до 09:40) і #104 (Хрещатик, 1, до 09:25). Кур'єри — Оксана, Тарас, Ігор, Марія. Код — справжній пакет <code>projects/dispatch</code>, виводи — зі справжнього запуску (Python 3.12).`,
+  },
+  nodes: {
+  order:    {x: 350, y: 16,  w: 260, h: 62, kind: "you",   emoji: "📞", title: "Нове замовлення", sub: "Order(101, \"Оболонська, 12\")"},
+  receive:  {x: 355, y: 104, w: 250, h: 112, kind: "dec",  emoji: "📥", title: "receive", sub: "urgent?", diamond: true},
+  regular:  {x: 20,  y: 290, w: 250, h: 66, kind: "queue", emoji: "🚶", title: "_regular: Queue", sub: "звичайні: хто раніше, той раніше"},
+  urgent:   {x: 355, y: 290, w: 250, h: 66, kind: "heap",  emoji: "⏰", title: "_urgent: MinHeap", sub: "термінові: найраніший дедлайн"},
+  returned: {x: 690, y: 290, w: 250, h: 66, kind: "stack", emoji: "↩️", title: "_returned: Stack", sub: "скасовані: видаються першими"},
+  next:     {x: 350, y: 430, w: 260, h: 74, kind: "svc",   emoji: "🔀", title: "next_order()", sub: "повернуте → термінове → звичайне"},
+  undo:     {x: 690, y: 430, w: 250, h: 66, kind: "svc",   emoji: "⏪", title: "undo()", sub: "скасувати останнє призначення"},
+  empty:    {x: 20,  y: 560, w: 230, h: 62, kind: "err",   emoji: "❌", title: "EmptyError", sub: "«немає замовлень»"},
+  assign:   {x: 350, y: 560, w: 260, h: 66, kind: "svc",   emoji: "🧾", title: "assign(courier)", sub: "бере next_order(), записує в історію"},
+  history:  {x: 690, y: 560, w: 250, h: 66, kind: "stack", emoji: "📚", title: "_history: Stack", sub: "(кур'єр, замовлення) для undo"},
+  courier:  {x: 350, y: 690, w: 260, h: 66, kind: "out",   emoji: "🛵", title: "Кур'єр", sub: "отримав замовлення"},
+  cache:    {x: 20,  y: 826, w: 250, h: 74, kind: "cache", emoji: "🧠", title: "_prices: LRUCache", sub: "OrderedDict, найсвіжіший — у кінці"},
+  route:    {x: 350, y: 826, w: 260, h: 74, kind: "svc",   emoji: "💰", title: "route_price(a, b)", sub: "спершу кеш, потім сервіс цін"},
+  pricefn:  {x: 690, y: 826, w: 250, h: 74, kind: "ext",   emoji: "🗺️", title: "Сервіс цін", sub: "price_function — повільний запит"},
+  },
+  edges: {
+  o_r:        {from: "order.b", to: "receive.t", kind: "flow"},
+  r_reg:      {from: "receive.l", to: "regular.t", kind: "flow", label: "ні: enqueue"},
+  r_urg:      {from: "receive.b", to: "urgent.t", kind: "flow", label: "так: push", lx: 480, ly: 252},
+  reg_next:   {from: "regular.b", to: "next.l@.3", kind: "flow", label: "3-й: dequeue", lx: 145, ly: 400},
+  urg_next:   {from: "urgent.b", to: "next.t", kind: "flow", label: "2-й: pop", lx: 480, ly: 393},
+  ret_next:   {from: "returned.l", to: "next.r@.3", kind: "flow", label: "1-й: pop", lx: 650, ly: 395},
+  next_empty: {from: "next.l@.8", to: "empty.r", kind: "bad", label: "усе порожнє", lx: 300, ly: 540},
+  next_assign:{from: "next.b", to: "assign.t", kind: "flow"},
+  assign_cour:{from: "assign.b", to: "courier.t", kind: "ok"},
+  assign_hist:{from: "assign.r", to: "history.l", kind: "flow", label: "push"},
+  hist_undo:  {from: "history.t", to: "undo.b", kind: "flow", label: "pop"},
+  undo_ret:   {from: "undo.t", to: "returned.b", kind: "flow", label: "push"},
+  route_cache:{from: "route.l@.3", to: "cache.r@.3", kind: "flow", label: "get"},
+  cache_route:{from: "cache.r@.75", to: "route.l@.75", kind: "ok", label: "влучання"},
+  route_fn:   {from: "route.r@.3", to: "pricefn.l@.3", kind: "flow", label: "промах"},
+  fn_route:   {from: "pricefn.l@.75", to: "route.r@.75", kind: "back", label: "ціна"},
+  },
+  info: {
+  order: {badge: "Замовлення", text: `<p><code>Order</code> — незмінний запис (<code>@dataclass(frozen=True)</code>): номер, адреса і, для термінових, дедлайн у форматі <code>"ГГ:ХХ"</code>. Такі рядки порівнюються як час: <code>"09:25" &lt; "09:40"</code>.</p>`,
+    code: `@dataclass(frozen=True)\nclass Order:\n    order_id: int\n    address: str\n    deadline: str | None = None\n\nprint(Order(104, "Хрещатик, 1", deadline="09:25"))\n<span class="out">#104 Хрещатик, 1 до 09:25</span>`,
+    tip: `<code>frozen=True</code> — замовлення не можна змінити після створення. Ніхто не перепише адресу, поки замовлення лежить у черзі.`},
+  receive: {badge: "Вхід", text: `<p><code>receive(order, urgent=False)</code> вирішує, куди покласти замовлення: звичайне — у чергу, термінове — у купу. Термінове без дедлайну приймати не можна.</p>`,
+    code: `def receive(self, order, urgent=False):\n    if urgent:\n        if order.deadline is None:\n            raise ValueError(f"термінове замовлення #{order.order_id} без дедлайну")\n        self._urgent.push(order)\n    else:\n        self._regular.enqueue(order)`,
+    tip: `Окремої логіки «хто важливіший» тут немає: порядок видачі задає сама структура, у яку поклали замовлення.`},
+  regular: {badge: "Черга (FIFO)", text: `<p><b>Черга</b> — FIFO (first in, first out): хто раніше прийшов, того раніше обслужать. Усередині — <code>collections.deque</code>: додати в кінець і взяти з початку коштує O(1).</p>`,
+    code: `class Queue:\n    def __init__(self, items=()):\n        self._items = deque(items)\n\n    def enqueue(self, item):\n        self._items.append(item)\n\n    def dequeue(self):\n        if not self._items:\n            raise EmptyError("черга порожня")\n        return self._items.popleft()`,
+    tip: `У звичайному <code>list</code> взяття з початку — <code>pop(0)</code> — зсуває всі елементи: O(n). Тому черга на <code>deque</code>.`},
+  urgent: {badge: "Купа", text: `<p><b>Купа</b> (heap) — список, у якому на позиції 0 завжди найменший елемент. Тут «найменший» — найраніший дедлайн (<code>key=lambda order: order.deadline</code>).</p><p>Нове замовлення кладеться в кінець і <b>спливає</b> (<code>_sift_up</code>): міняється з батьком на позиції <code>(i - 1) // 2</code>, доки батько більший.</p>`,
+    code: `def _sift_up(self, i):\n    while i > 0:\n        parent = (i - 1) // 2\n        if not self._less(i, parent):\n            break\n        self._items[i], self._items[parent] = self._items[parent], self._items[i]\n        i = parent`,
+    tip: `<code>push</code> і <code>pop</code> — O(log n), <code>peek</code> — O(1). Повного порядку купа не тримає: лише мінімум на вершині.`},
+  returned: {badge: "Стек (LIFO)", text: `<p><b>Стек</b> — LIFO (last in, first out): останнім поклали — першим узяли. Сюди <code>undo</code> кладе скасоване замовлення, і <code>next_order</code> перевіряє цей стек <b>першим</b>: клієнт, у якого вже раз забрали кур'єра, не має чекати знову.</p>`,
+    code: `class Stack:\n    def push(self, item):\n        self._items.append(item)\n\n    def pop(self):\n        if not self._items:\n            raise EmptyError("стек порожній")\n        return self._items.pop()`,
+    tip: `Вершина стеку — кінець списку: <code>append</code> і <code>pop()</code> там коштують O(1).`},
+  next: {badge: "Хто наступний", text: `<p><code>next_order()</code> — уся політика диспетчерської в трьох <code>if</code>: спершу повернуті, потім термінові, потім звичайні. Порожньо скрізь — <code>EmptyError</code>.</p>`,
+    code: `def next_order(self):\n    if self._returned:\n        return self._returned.pop()\n    if self._urgent:\n        return self._urgent.pop()\n    if self._regular:\n        return self._regular.dequeue()\n    raise EmptyError("немає замовлень")`,
+    tip: `<code>if self._returned:</code> працює, бо в кожної структури є <code>__bool__</code>: порожня — <code>False</code>.`},
+  empty: {badge: "Помилка", text: `<p><code>EmptyError</code> — одна помилка для всіх структур пакета: «спроба взяти елемент з порожньої структури». Вона наслідується від <code>LookupError</code>, тож її ловить і код, який уже ловить <code>IndexError</code> чи <code>KeyError</code>.</p>`,
+    code: `class EmptyError(LookupError):\n    """Спроба взяти елемент з порожньої структури."""`,
+    tip: `Замість загадкового <code>IndexError: pop from empty list</code> диспетчерка бачить зрозуміле «немає замовлень».`},
+  assign: {badge: "Призначення", text: `<p><code>assign(courier)</code> бере наступне замовлення, записує його кур'єру і кладе пару <code>(кур'єр, замовлення)</code> на стек історії — щоб дію можна було скасувати.</p>`,
+    code: `def assign(self, courier):\n    order = self.next_order()\n    self._assigned.setdefault(courier, []).append(order)\n    self._history.push((courier, order))\n    return order`,
+    tip: `Сервіс не наслідується від структур, а <b>складається</b> з них (композиція): кожне поле відповідає за одне питання.`},
+  history: {badge: "Стек історії", text: `<p><code>_history</code> — стек усіх призначень. «Скасувати» має відкотити саме <b>останню</b> дію — як Ctrl+Z у редакторі. Це LIFO, тобто стек.</p>`,
+    code: `self._history.push((courier, order))   <span class="cm"># в assign</span>\ncourier, order = self._history.pop()   <span class="cm"># в undo</span>`,
+    tip: `Скасувати частіше, ніж призначали, не вийде: порожній стек кине <code>EmptyError("стек порожній")</code>.`},
+  undo: {badge: "Скасування", text: `<p><code>undo()</code> знімає останнє призначення з історії, прибирає замовлення зі списку кур'єра і кладе його на стек <code>_returned</code> — звідти воно піде першим.</p>`,
+    code: `def undo(self):\n    courier, order = self._history.pop()\n    self._assigned[courier].remove(order)\n    self._returned.push(order)\n    return courier, order`,
+    tip: `Скасоване замовлення не губиться і не стає в кінець черги.`},
+  courier: {badge: "Результат", text: `<p>Кур'єр отримав замовлення. <code>assigned_to(courier)</code> показує, що зараз у нього.</p>`,
+    code: `print(f"Оксана ← {d.assign('Оксана')} | {d}")\n<span class="out">Оксана ← #104 Хрещатик, 1 до 09:25 | Dispatcher(очікують=3, адрес=4)</span>`,
+    tip: `<code>Dispatcher(очікують=…)</code> — це <code>__len__</code>: сума довжин трьох структур.`},
+  route: {badge: "Ціна маршруту", text: `<p><code>route_price</code> спершу питає кеш. Немає — питає сервіс цін і кладе відповідь у кеш. Сервіс цін Dispatcher отримує <b>параметром</b> <code>price_function=</code>, тож у ноутбуці замість нього можна підставити обгортку, що рахує виклики.</p>`,
+    code: `def route_price(self, origin, destination):\n    key = (origin, destination)\n    price = self._prices.get(key)\n    if price is None:\n        price = self._price_function(origin, destination)\n        self._prices.put(key, price)\n    return price`,
+    tip: `Ключ кешу — кортеж <code>(звідки, куди)</code>: кортеж незмінний, тож може бути ключем словника.`},
+  cache: {badge: "LRU-кеш", text: `<p><b>LRU</b> (least recently used) — коли місця немає, викидати запис, до якого <b>найдовше не зверталися</b>. <code>OrderedDict</code> пам'ятає порядок: на початку — найдавніший, у кінці — найсвіжіший.</p><ul><li><code>move_to_end(key)</code> — «щойно використали»;</li><li><code>popitem(last=False)</code> — викинути найдавніший.</li></ul>`,
+    code: `def get(self, key, default=None):\n    if key not in self._data:\n        self.misses += 1\n        return default\n    self.hits += 1\n    self._data.move_to_end(key)          <span class="cm"># щойно використаний — у кінець</span>\n    return self._data[key]`,
+    tip: `Без <code>move_to_end</code> кеш викидав би найдавніше <b>доданий</b> запис — це вже FIFO, і популярний маршрут вилітав би першим.`},
+  pricefn: {badge: "Зовнішній сервіс", text: `<p>Ціна поїздки між районами: посадка 60 грн + 15 грн/км. У справжньому сервісі тут був би повільний запит до картографічного API — тому результати кешують.</p>`,
+    code: `def estimate_price(origin, destination):\n    if origin == destination:\n        return 60\n    return 60 + 15 * DISTANCES_KM[frozenset({origin, destination})]`,
+    tip: `Поділ — Оболонь 7 км: 60 + 15 × 7 = 165 грн.`},
+  },
+  scenarios: {
+  fifo: {button: "① Звичайні: по черзі", name: "Звичайні замовлення: хто раніше, той раніше", steps: [
+    {node: "order", title: "Два дзвінки: #101, потім #102", text: `<p>Ранок, диспетчерська порожня. Першим дзвонить клієнт з Оболонської, за ним — з Хорива. Обидва замовлення звичайні.</p>`, code: `d = Dispatcher()\nd.receive(Order(101, "Оболонська, 12"))\nd.receive(Order(102, "Хорива, 5"))`, tip: `Максим питає: «Хто має поїхати першим — і чому це вирішує не <code>if</code>, а структура?»`},
+    {node: "receive", edge: "o_r", title: "receive: urgent=False", text: `<p>Прапорця <code>urgent</code> немає — замовлення йде в чергу звичайних.</p>`, code: "@receive", tip: "@receive"},
+    {node: "regular", edge: "r_reg", title: "enqueue: обидва в кінець черги", text: `<p>Черга тримає порядок надходження: #101 — голова, #102 — хвіст.</p>`, code: `print(d, d._regular)\n<span class="out">Dispatcher(очікують=2, адрес=0) Queue([Order(order_id=101, address='Оболонська, 12', deadline=None),\n  Order(order_id=102, address='Хорива, 5', deadline=None)])</span>`, tip: `<code>адрес=0</code> — у цьому Dispatcher не завантажено довідник адрес; для черги він не потрібен.`},
+    {node: "next", edge: "reg_next", title: "next_order: стек і купа порожні", text: `<p>Оксана вільна. <code>next_order</code> перевіряє <code>_returned</code> — порожньо, <code>_urgent</code> — порожньо, отже бере з черги: <code>dequeue()</code> → голова, #101.</p>`, code: "@next", tip: `<code>popleft()</code> у <code>deque</code> — O(1), хоч би скільки замовлень чекало.`},
+    {node: "assign", edge: "next_assign", title: "assign('Оксана')", text: `<p>Замовлення записується Оксані, а пара <code>('Оксана', #101)</code> — на стек історії.</p>`, code: "@assign", tip: "@assign"},
+    {node: "courier", edge: "assign_cour", also: ["history"], title: "Оксана ← #101", text: `<p>Справжній вивід. Наступна вільна — Тараса — отримує #102: друге за часом.</p>`, code: `print(f"Оксана ← {d.assign('Оксана')} | {d}")\nprint(f"Тарас ← {d.assign('Тарас')} | {d}")\n<span class="out">Оксана ← #101 Оболонська, 12 | Dispatcher(очікують=1, адрес=0)\nТарас ← #102 Хорива, 5 | Dispatcher(очікують=0, адрес=0)</span>`, tip: `FIFO: хто раніше подзвонив, того раніше й везуть. Ніхто не чекає «вічно».`},
+    {node: "history", edge: "assign_hist", title: "Історія: дві дії", text: `<p>Кожне призначення лежить у стеку історії — останнє зверху.</p>`, code: `print(d._history)\n<span class="out">Stack([('Оксана', Order(order_id=101, address='Оболонська, 12', deadline=None)),\n       ('Тарас', Order(order_id=102, address='Хорива, 5', deadline=None))])</span>`, tip: `Це знадобиться для «Скасувати» — сценарій ③.`},
+    {node: "empty", edge: "next_empty", title: "Ігор: «немає замовлень»", text: `<p>Ігор теж вільний, але все роздано. Усі три структури порожні — <code>next_order</code> кидає <code>EmptyError</code>.</p>`, code: `try:\n    d.assign("Ігор")\nexcept EmptyError as error:\n    print("EmptyError:", error)\n<span class="out">EmptyError: немає замовлень</span>`, tip: `<code>assign</code> нічого не записав в історію: помилка вилетіла раніше, ніж до цього дійшло.`},
+  ]},
+  heap: {button: "② Термінове обганяє", tone: "ok", name: "Термінове 09:25 обганяє 09:40", steps: [
+    {node: "order", title: "Чотири замовлення", text: `<p>Спершу прийшли звичайні #101 і #102, потім термінові: #103 до 09:40 і #104 до 09:25.</p>`, code: `d = Dispatcher(CITY)\nd.receive(Order(101, "Оболонська, 12"))\nd.receive(Order(102, "Хорива, 5"))\nd.receive(Order(103, "Хрещатик, 22", deadline="09:40"), urgent=True)\nd.receive(Order(104, "Хрещатик, 1", deadline="09:25"), urgent=True)`, tip: `🤔 Звичайні прийшли раніше за термінові. Кого отримає перший кур'єр?`},
+    {node: "regular", edge: ["o_r", "r_reg"], also: ["receive"], title: "#101, #102 — у черзі", text: `<p>Звичайні лягли в чергу в порядку надходження.</p>`, lbl: "вивід скорочено: … замість полів Order", code: `print(d._regular)\n<span class="out">Queue([Order(order_id=101, …), Order(order_id=102, …)])</span>`, tip: `Вони дочекаються, поки термінові не скінчаться.`},
+    {node: "urgent", edge: "r_urg", also: ["receive"], title: "push #103 (09:40)", text: `<p>Купа була порожня — #103 стає на позицію 0, вершину.</p>`, code: `print(d._urgent)\n<span class="out">MinHeap([Order(order_id=103, address='Хрещатик, 22', deadline='09:40')])</span>`, tip: `Вершина купи — завжди найраніший дедлайн серед тих, що чекають.`},
+    {node: "urgent", edge: "r_urg", title: "push #104 (09:25): _sift_up", text: `<p>#104 кладеться в кінець — на позицію 1. Його батько — позиція <code>(1 - 1) // 2 = 0</code>, там #103. Чи менший дедлайн у нового? <code>"09:25" &lt; "09:40"</code> — так, міняємо їх місцями.</p>`, code: `<span class="cm"># після append:        [103, 104]</span>\nparent = (1 - 1) // 2               <span class="cm"># 0</span>\nself._less(1, 0)                    <span class="cm"># "09:25" &lt; "09:40" → True</span>\n<span class="cm"># обмін → i = 0, цикл закінчено: [104, 103]</span>`, tip: `Термінове замовлення <b>спливає</b> над тими, у кого дедлайн пізніший, — за O(log n) обмінів.`},
+    {node: "urgent", title: "Вершина — #104", text: `<p>Справжній стан купи після двох <code>push</code>:</p>`, code: `print(d._urgent)\n<span class="out">MinHeap([Order(order_id=104, address='Хрещатик, 1', deadline='09:25'),\n         Order(order_id=103, address='Хрещатик, 22', deadline='09:40')])</span>`, tip: `Порядок надходження не важить: важить лише дедлайн.`},
+    {node: "next", edge: "urg_next", title: "next_order: стек порожній → купа", text: `<p>Повернутих немає, тож <code>next_order</code> бере вершину купи: <code>pop()</code> → #104.</p>`, code: "@next", tip: `<code>pop</code> купи ставить на вершину останній елемент і опускає його (<code>_sift_down</code>) — знову O(log n).`},
+    {node: "courier", edge: ["next_assign", "assign_cour"], also: ["assign"], title: "Оксана ← #104, Тарас ← #103", text: `<p>Справжній вивід трьох призначень:</p>`, code: `for courier in ["Оксана", "Тарас", "Ігор"]:\n    print(f"{courier} ← {d.assign(courier)} | {d}")\n<span class="out">Оксана ← #104 Хрещатик, 1 до 09:25 | Dispatcher(очікують=3, адрес=4)\nТарас ← #103 Хрещатик, 22 до 09:40 | Dispatcher(очікують=2, адрес=4)\nІгор ← #101 Оболонська, 12 | Dispatcher(очікують=1, адрес=4)</span>`, tip: `Термінові вийшли за дедлайном (09:25, потім 09:40), і лише тоді — черга звичайних (#101).`},
+    {node: "regular", edge: "reg_next", title: "Лише тепер — черга", text: `<p>Купа спорожніла, тож третій кур'єр (Ігор) отримав голову черги — #101. #102 ще чекає.</p>`, code: `<span class="out">Dispatcher(очікують=1, адрес=4)</span>`, tip: `Що буде, якщо диспетчерка помилилась і скасує призначення Ігоря? — сценарій ③.`},
+  ]},
+  undo: {button: "③ Скасувати", name: "Скасування: повернуте йде першим", steps: [
+    {node: "history", title: "Історія трьох призначень", text: `<p>Продовження сценарію ②: Оксана везе #104, Тарас — #103, Ігор — #101. Усі три дії — у стеку історії, остання зверху.</p>`, lbl: "вивід скорочено: … замість полів Order", code: `print(d._history)\n<span class="out">Stack([('Оксана', … #104 …), ('Тарас', … #103 …), ('Ігор', … #101 …)])</span>`, tip: `Диспетчерка помітила: Ігор далеко від Оболонської. Треба скасувати <b>останнє</b> призначення.`},
+    {node: "undo", edge: "hist_undo", title: "undo(): pop з історії", text: `<p>Зі стеку знімається верхня пара — <code>('Ігор', #101)</code>. Замовлення прибирається зі списку Ігоря.</p>`, code: "@undo", tip: `Стек дає саме останню дію — ні першу за день, ні випадкову.`},
+    {node: "returned", edge: "undo_ret", title: "#101 — на стек _returned", text: `<p>Справжній стан після скасування: повернуте замовлення лежить окремо, черга звичайних не змінилась.</p>`, lbl: "другий вивід скорочено: … замість полів Order", code: `print("скасовано:", *d.undo(), "|", d)\n<span class="out">скасовано: Ігор #101 Оболонська, 12 | Dispatcher(очікують=2, адрес=4)</span>\nprint(d._returned, d._regular)\n<span class="out">Stack([Order(order_id=101, …)]) Queue([Order(order_id=102, …)])</span>`, tip: `🤔 У черзі вже давно чекає #102. Кого отримає наступний кур'єр?`},
+    {node: "next", edge: "ret_next", title: "next_order: спершу _returned", text: `<p>Перший <code>if</code> у <code>next_order</code> — стек повернутих. Він не порожній, тож #101 іде першим.</p>`, code: "@next", tip: `Клієнт з Оболонської вже раз «отримав» кур'єра. Ставити його в кінець черги було б нечесно.`},
+    {node: "courier", edge: ["next_assign", "assign_cour"], also: ["assign"], title: "Марія ← #101", text: `<p>Справжній вивід. У Ігоря після <code>undo</code> нічого немає.</p>`, code: `print(f"Марія ← {d.assign('Марія')} | у Ігоря: {d.assigned_to('Ігор')}")\n<span class="out">Марія ← #101 Оболонська, 12 | у Ігоря: []</span>`, tip: `Лише наступний кур'єр отримає #102 з черги.`},
+    {node: "regular", edge: "reg_next", title: "Оксана ← #102", text: `<p>Повернутих і термінових більше немає — черга видає #102.</p>`, code: `print(f"Оксана ← {d.assign('Оксана')} | {d}")\n<span class="out">Оксана ← #102 Хорива, 5 | Dispatcher(очікують=0, адрес=4)</span>`, tip: `Усі чотири замовлення роздано.`},
+    {node: "undo", edge: ["hist_undo"], color: "bad", title: "Скасувати більше, ніж було", text: `<p>Анна натискає «Скасувати» знову й знову. Коли стек історії спорожніє, <code>undo</code> кидає <code>EmptyError</code>, а не ламає стан диспетчерської.</p>`, code: `<span class="er">EmptyError: стек порожній</span>`, tip: `Той самий клас помилки, що й «немає замовлень», — одна помилка для всіх структур.`},
+  ]},
+  lru: {button: "④ Ціна з кешу", tone: "ok", name: "Повторний маршрут: ціна з LRU-кешу", steps: [
+    {node: "route", title: "Кеш на 2 записи і лічильник", text: `<p>Анна хоче переконатися, що повторний маршрут не рахується вдруге. Замість справжнього сервісу цін вона передає обгортку, яка записує кожен виклик.</p>`, code: `calls = []\n\ndef counting_price(origin, destination):\n    calls.append((origin, destination))\n    return package_price(origin, destination)\n\nd = Dispatcher(price_function=counting_price, cache_size=2)`, tip: `Залежність передається параметром — Dispatcher не треба змінювати.`},
+    {node: "cache", edge: "route_cache", title: "Поділ → Оболонь: промах", text: `<p>Кеш порожній — <code>get</code> повертає <code>None</code>, <code>misses = 1</code>.</p>`, code: "@cache", tip: `Промах (miss) — ключа в кеші немає.`},
+    {node: "pricefn", edge: ["route_fn", "fn_route"], title: "Сервіс цін: 165 грн", text: `<p>Ціну рахує сервіс — перший справжній виклик. Відповідь кладеться в кеш.</p>`, code: `<span class="out">Поділ → Оболонь 165 грн | calls 1 | [('Поділ', 'Оболонь')]</span>`, tip: "@pricefn"},
+    {node: "pricefn", edge: ["route_cache", "route_fn", "fn_route"], title: "Центр → Поділ: ще один промах", text: `<p>Нового маршруту в кеші немає — другий виклик сервісу. Кеш заповнений: 2 записи, найсвіжіший у кінці.</p>`, code: `<span class="out">Центр → Поділ 105 грн | calls 2 | [('Поділ', 'Оболонь'), ('Центр', 'Поділ')]</span>`, tip: `Ліворуч — найдавніше використаний, праворуч — найсвіжіший.`},
+    {node: "cache", edge: "route_cache", title: "Знову Поділ → Оболонь", text: `<p>Ключ є в кеші: <code>hits += 1</code> і <code>move_to_end(key)</code> — маршрут стає найсвіжішим.</p>`, code: `self._data.move_to_end(key)   <span class="cm"># ('Поділ', 'Оболонь') — у кінець</span>`, tip: `Це той рядок, що робить кеш LRU, а не FIFO.`},
+    {node: "route", edge: "cache_route", title: "165 грн без виклику сервісу", text: `<p>Справжній вивід: лічильник викликів не змінився — <code>calls 2</code>. Порядок ключів помінявся.</p>`, code: `<span class="out">Поділ → Оболонь 165 грн | calls 2 | [('Центр', 'Поділ'), ('Поділ', 'Оболонь')]</span>`, tip: `Повільний сервіс не питали вдруге.`},
+    {node: "pricefn", edge: ["route_cache", "route_fn", "fn_route"], title: "Центр → Оболонь: місця немає", text: `<p>Новий маршрут — промах, третій виклик сервісу. Кеш на 2 записи переповнився: <code>popitem(last=False)</code> викидає найдавніше використаний — «Центр → Поділ». «Поділ → Оболонь» вижив, бо його щойно питали.</p>`, code: `<span class="out">Центр → Оболонь 195 грн | calls 3 | [('Поділ', 'Оболонь'), ('Центр', 'Оболонь')]</span>`, tip: `Без <code>move_to_end</code> вилетів би саме популярний «Поділ → Оболонь».`},
+    {node: "route", edge: ["route_cache", "route_fn", "fn_route"], also: ["cache", "pricefn"], title: "Підсумок: 5 запитів — 4 розрахунки", text: `<p>П'ятий запит — «Центр → Поділ» — знову рахувався: кеш його вже викинув. Справжній підсумок:</p>`, code: `print("справжніх розрахунків:", calls)\nprint(d.cache_stats)\n<span class="out">справжніх розрахунків: [('Поділ', 'Оболонь'), ('Центр', 'Поділ'), ('Центр', 'Оболонь'), ('Центр', 'Поділ')]\n{'hits': 1, 'misses': 4, 'size': 2}</span>`, tip: `Розмір кешу — компроміс: більший кеш — менше промахів, але більше пам'яті.`},
+  ]},
+  },
+};
+
+/* ===================== generic rendering code ===================== */
+const W = DATA.canvas.w, H = DATA.canvas.h, NODES = DATA.nodes, EDGES = DATA.edges, INFO = DATA.info, SCEN = DATA.scenarios, COLORS = DATA.colors;
+const $ = id => document.getElementById(id);
+function field(obj, key) {            // "@nodeId" → DATA.info[nodeId][key]
+  const v = obj[key];
+  return (typeof v === "string" && v[0] === "@" && INFO[v.slice(1)]) ? INFO[v.slice(1)][key] : v;
+}
+
+/* header */
+$("title").innerHTML = DATA.title;
+$("subtitle").innerHTML = DATA.subtitle;
+document.title = $("title").textContent;
+const nav = $("scen");
+function addButton(id, label, tone) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = id; b.textContent = label; b.setAttribute("aria-pressed", "false");
+  if (tone) b.className = tone;
+  b.addEventListener("click", () => setScen(id));
+  nav.appendChild(b);
+}
+addButton("", "🔭 Уся схема");
+for (const [id, s] of Object.entries(SCEN)) addButton(id, s.button, s.tone);
+
+/* geometry */
+function anchor(spec) {
+  const dot = spec.indexOf("."), id = spec.slice(0, dot), rest = spec.slice(dot + 1);
+  const [side, f] = rest.split("@");
+  const n = NODES[id], t = f ? parseFloat(f) : .5;
+  if (side === "t") return {x: n.x + n.w * t, y: n.y, d: "v"};
+  if (side === "b") return {x: n.x + n.w * t, y: n.y + n.h, d: "v"};
+  if (side === "l") return {x: n.x, y: n.y + n.h * t, d: "h"};
+  return {x: n.x + n.w, y: n.y + n.h * t, d: "h"};
+}
+function route(e) {
+  const p = anchor(e.from), q = anchor(e.to);
+  let pts = [[p.x, p.y]];
+  if (e.via) pts = pts.concat(e.via);
+  else if (p.d === "v" && q.d === "v") { if (p.x !== q.x) { const my = (p.y + q.y) / 2; pts.push([p.x, my], [q.x, my]); } }
+  else if (p.d === "h" && q.d === "h") { if (p.y !== q.y) { const mx = (p.x + q.x) / 2; pts.push([mx, p.y], [mx, q.y]); } }
+  else if (p.d === "v") pts.push([p.x, q.y]);
+  else pts.push([q.x, p.y]);
+  pts.push([q.x, q.y]);
+  return pts;
+}
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const l1 = Math.hypot(x1 - x0, y1 - y0), l2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = x1 - (x1 - x0) / l1 * rr, ay = y1 - (y1 - y0) / l1 * rr;
+    const bx = x1 + (x2 - x1) / l2 * rr, by = y1 + (y2 - y1) / l2 * rr;
+    d += ` L${ax},${ay} Q${x1},${y1} ${bx},${by}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]},${last[1]}`;
+}
+function labelPos(e, pts) {
+  if (e.lx != null) return [e.lx, e.ly];
+  let best = 0, at = [0, 0];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; }
+  }
+  return at;
+}
+
+/* build the diagram */
+const canvas = $("canvas"), svg = $("wires"), NS = "http://www.w3.org/2000/svg";
+canvas.style.width = W + "px"; canvas.style.height = H + "px";
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+const defs = document.createElementNS(NS, "defs");
+for (const [k, c] of Object.entries(COLORS)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "ar-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "8.5"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+svg.appendChild(defs);
+const wireEls = {};
+for (const [id, e] of Object.entries(EDGES)) {
+  const pts = route(e), g = document.createElementNS(NS, "g");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", rounded(pts, 12)); path.classList.add("wire");
+  if (e.kind === "back" || e.kind === "rel") path.classList.add("dash");
+  g.appendChild(path);
+  let lab = null;
+  if (e.label) {
+    const [lx, ly] = labelPos(e, pts);
+    lab = document.createElementNS(NS, "g"); lab.classList.add("elabel");
+    const txt = document.createElementNS(NS, "text"); txt.textContent = e.label;
+    txt.setAttribute("text-anchor", "middle"); txt.setAttribute("dominant-baseline", "central");
+    const wpx = e.label.length * 7.1 + 14;
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", -wpx / 2); rect.setAttribute("y", -10); rect.setAttribute("width", wpx); rect.setAttribute("height", 20); rect.setAttribute("rx", 10);
+    rect.setAttribute("fill", "#fff");
+    lab.appendChild(rect); lab.appendChild(txt);
+    lab.setAttribute("transform", `translate(${lx},${ly})` + (e.kind === "back" ? " rotate(-90)" : ""));
+    g.appendChild(lab);
+  }
+  svg.appendChild(g);
+  wireEls[id] = {g, path, lab, e};
+}
+const nodeEls = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const b = document.createElement("button"), k = DATA.kinds[n.kind];
+  b.type = "button"; b.className = "node" + (n.diamond ? " diamond" : ""); b.dataset.id = id;
+  Object.assign(b.style, {left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px"});
+  if (n.diamond) { b.style.setProperty("--dfill", k.fill); b.style.setProperty("--dstroke", k.stroke); }
+  else { b.style.background = k.fill; b.style.borderColor = k.stroke; }
+  b.innerHTML = `<div class="inner"><div class="t"><span>${n.emoji}</span><span>${n.title}</span></div><div class="s">${n.sub}</div></div>`;
+  b.setAttribute("aria-label", n.title);
+  b.addEventListener("click", () => onNode(id));
+  canvas.appendChild(b); nodeEls[id] = b;
+}
+
+/* panel and state */
+let scen = "", step = 0;
+const panel = $("panel"), content = $("content");
+function paintWire(w, color, mode) {
+  w.path.setAttribute("stroke", COLORS[color]);
+  w.path.setAttribute("marker-end", `url(#ar-${color})`);
+  w.path.classList.toggle("now", mode === "now");
+  w.g.classList.toggle("dim", mode === "dim");
+  if (w.lab) { w.lab.querySelector("rect").setAttribute("stroke", COLORS[color]); w.lab.querySelector("text").setAttribute("fill", COLORS[color]); }
+}
+function legend() {
+  const row = ([c, dash, t]) => `<li><svg width="44" height="10" aria-hidden="true"><line x1="2" y1="5" x2="42" y2="5" stroke="${COLORS[c]}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} stroke-linecap="round"/></svg>${t}</li>`;
+  return `<ul class="legend">${DATA.legend.map(row).join("")}</ul>`;
+}
+function codeBlock(c, lbl) { return (lbl ? `<div class="lbl">${lbl}</div>` : "") + `<pre class="code">${c}</pre>`; }
+function showOverview() {
+  scen = ""; panel.classList.remove("scenario");
+  for (const w of Object.values(wireEls)) paintWire(w, w.e.kind, "on");
+  for (const el of Object.values(nodeEls)) el.classList.remove("cur", "dim");
+  const o = DATA.overview;
+  content.innerHTML = `<span class="badge">${o.badge}</span><h2>${o.title}</h2>${o.html}${legend()}<div class="example"><h3>📝 Приклад на схемі</h3>${o.example}</div>`;
+}
+function showNode(id) {
+  const n = NODES[id], i = INFO[id];
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === id); el.classList.remove("dim"); }
+  content.innerHTML = `<span class="badge">${i.badge}</span><h2>${n.emoji} ${n.title}</h2>${i.text}${codeBlock(i.code, i.lbl)}<div class="tip">${i.tip}</div>
+    <p class="back">Щоб повернутися до пояснення схеми, натисни «🔭 Уся схема».</p>`;
+}
+function showStep() {
+  const S = SCEN[scen], st = S.steps[step];
+  panel.classList.add("scenario");
+  const seenN = new Set(), seenE = new Map();
+  let curE = [];
+  for (let i = 0; i <= step; i++) {
+    const x = S.steps[i]; seenN.add(x.node); (x.also || []).forEach(a => seenN.add(a));
+    const es = x.edge ? [].concat(x.edge) : [];
+    es.forEach(id => seenE.set(id, x.color || null));
+    if (i === step) curE = es;
+  }
+  for (const [k, el] of Object.entries(nodeEls)) { el.classList.toggle("cur", k === st.node); el.classList.toggle("dim", !seenN.has(k)); }
+  for (const [k, w] of Object.entries(wireEls)) {
+    if (!seenE.has(k)) { paintWire(w, "base", "dim"); continue; }
+    const col = seenE.get(k) || (w.e.kind === "rel" ? "flow" : w.e.kind);
+    paintWire(w, col, curE.includes(k) ? "now" : "on");
+  }
+  $("num").textContent = `Крок ${step + 1} / ${S.steps.length} · ${S.name}`;
+  $("sname").textContent = st.title;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === S.steps.length - 1;
+  const dots = S.steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("");
+  const n = NODES[st.node];
+  content.innerHTML = `<div class="dots" aria-hidden="true">${dots}</div><span class="badge">${INFO[st.node].badge}</span><h2>${n.emoji} ${st.title}</h2>${field(st, "text")}${codeBlock(field(st, "code"), field(st, "lbl"))}<div class="tip">${field(st, "tip")}</div>`;
+  panel.scrollTop = 0;
+  focusNode(st.node);
+}
+function focusNode(id) {
+  const stage = $("stage"), fit = $("fit"), n = NODES[id], s = scale;
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  const cx = fit.offsetLeft + (n.x + n.w / 2) * s, cy = (n.y + n.h / 2) * s;
+  if (narrow) {
+    stage.scrollTo({left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+    const top = stage.getBoundingClientRect().top + window.scrollY + fit.offsetTop + cy - window.innerHeight * .25;
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"});
+  } else {
+    stage.scrollTo({top: Math.max(0, fit.offsetTop + cy - stage.clientHeight / 2), left: Math.max(0, cx - stage.clientWidth / 2), behavior: "smooth"});
+  }
+}
+function setScen(s) {
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s)));
+  if (!s) { showOverview(); return; }
+  scen = s; step = 0; showStep();
+}
+function onNode(id) {
+  if (scen) { const i = SCEN[scen].steps.findIndex(x => x.node === id); if (i >= 0) { step = i; showStep(); return; } setScen(""); }
+  showNode(id);
+}
+$("prev").addEventListener("click", () => { if (scen && step > 0) { step--; showStep(); } });
+$("next").addEventListener("click", () => { if (scen && step < SCEN[scen].steps.length - 1) { step++; showStep(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight") $("next").click();
+  else if (ev.key === "ArrowLeft") $("prev").click();
+  else if (ev.key === "Escape") setScen("");
+});
+
+/* scale the diagram to the available width */
+let scale = 1;
+function fitCanvas() {
+  const stage = $("stage"), fit = $("fit");
+  const narrow = window.matchMedia("(max-width: 900px)").matches;
+  scale = Math.min(1, (stage.clientWidth - (narrow ? 12 : 32)) / W);
+  if (narrow) scale = Math.max(scale, .64);
+  canvas.style.transform = `scale(${scale})`;
+  fit.style.width = W * scale + "px"; fit.style.height = H * scale + "px";
+  if (narrow) fit.style.marginLeft = fit.style.marginRight = (W * scale < stage.clientWidth ? "auto" : "6px");
+}
+window.addEventListener("resize", fitCanvas);
+$("stage").addEventListener("scroll", () => $("hint").classList.add("gone"), {once: true});
+fitCanvas();
+const fromHash = location.hash.slice(1);
+setScen(SCEN[fromHash] ? fromHash : "");
+</script>
+</body>
+</html>

@@ -3,6 +3,8 @@
 > **Рівень:** Beginner → Intermediate
 > **Розділ:** [Функції як об'єкти першого класу](../../03_functions/04_first_class_functions.ipynb) · **Інтерактивна версія:** [pattern_05_pure_functions.html](../../interactive/pattern_05_pure_functions.html)
 
+Одна функція звіту кафе тихо змінила список замовлень, і наступна порахувала виторг уже з іншими даними. Максим назвав це **побічним ефектом** — коли функція, крім повернення результату, змінює щось поза собою, — і показав, як від нього захищаються.
+
 ---
 
 > 🧭 **Цей файл — не визначення. Це подорож.**
@@ -330,18 +332,18 @@ print(log)  # ['HELLO!', 'WORLD!'] — хтось накопичив стан т
 flowchart LR
     subgraph "❌ Impure"
         IIn["📥 input"]
-        IFunc["⚠️ func(data)\n.append() / global / print"]
+        IFunc["⚠️ func(data)<br>.append() / global / print"]
         IOut["📤 output"]
-        ISE["💥 Side Effect\n(змінений зовнішній стан)"]
+        ISE["💥 Side Effect<br>(змінений зовнішній стан)"]
         IIn --> IFunc --> IOut
         IFunc -.->|"тихо змінює"| ISE
     end
 
     subgraph "✅ Pure"
         PIn["📥 input"]
-        PFunc["✅ func(data)\nповертає новий об'єкт"]
+        PFunc["✅ func(data)<br>повертає новий об'єкт"]
         POut["📤 new output"]
-        POrig["📦 original\n(незмінений!)"]
+        POrig["📦 original<br>(незмінений!)"]
         PIn --> PFunc --> POut
         PIn -.->|"залишається"| POrig
     end
@@ -353,7 +355,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Input["📥 Input\n(користувач, API, файл)"]
+    Input["📥 Input<br>(користувач, API, файл)"]
 
     subgraph "Pure Core"
         F1["✅ validate(data)"]
@@ -374,12 +376,13 @@ flowchart TD
     Result --> SE2
     Result --> SE3
 
-    style F1 fill:#27ae60,color:#fff
-    style F2 fill:#27ae60,color:#fff
-    style F3 fill:#27ae60,color:#fff
-    style SE1 fill:#7f8c8d,color:#fff
-    style SE2 fill:#7f8c8d,color:#fff
-    style SE3 fill:#7f8c8d,color:#fff
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class F1,F2,F3 success
+    class SE1,SE2,SE3 step
 ```
 
 ---
@@ -389,10 +392,10 @@ flowchart TD
 ```mermaid
 flowchart TD
     Q["Функція..."]
-    Q1{"Змінює аргументи?\n.append() .sort() .pop()"}
+    Q1{"Змінює аргументи?<br>.append() .sort() .pop()"}
     Q2{"Читає/змінює global?"}
-    Q3{"Залежить від часу,\nвипадковості, I/O?"}
-    Q4{"Пише у консоль,\nфайл, мережу?"}
+    Q3{"Залежить від часу,<br>випадковості, I/O?"}
+    Q4{"Пише у консоль,<br>файл, мережу?"}
     Pure["✅ Pure Function"]
     Impure["❌ Impure — має Side Effects"]
 
@@ -406,13 +409,19 @@ flowchart TD
     Q4 -->|"так"| Impure
     Q4 -->|"ні"| Pure
 
-    style Pure fill:#27ae60,color:#fff
-    style Impure fill:#e74c3c,color:#fff
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Pure success
+    class Impure error
+    class Q1,Q2,Q3,Q4 decision
 ```
 
 ---
 
-## 🧩 Фінальне завдання
+## 🧩 Спробуй сам
 
 **Частина 1:** Визнач, яка з функцій чиста, яка — ні. Поясни чому.
 
@@ -437,6 +446,13 @@ def f5(a, b):
 def f6(items, new_item):
     return items + [new_item]
 ```
+
+<details>
+<summary>Перевір себе</summary>
+
+Чисті: `f1`, `f3`, `f6` — результат залежить лише від аргументів, і нічого поза функцією не змінюється (`f6` повертає **новий** список). Нечисті: `f2` змінює переданий список (`sort()` на місці), `f4` щоразу дає інше значення (випадковість), `f5` друкує в консоль — побічний ефект.
+
+</details>
 
 **Частина 2:** Виправ нечисті функції з частини 1 — зроби їх чистими (де це можливо).
 

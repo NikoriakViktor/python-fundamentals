@@ -1,15 +1,19 @@
 # Діаграми: алгоритми сортування
 
+Схеми до розділу [«Алгоритми сортування»](../10_sorting.ipynb) і до [лабораторії з сортуванням поїздок](../11_sorting_lab.ipynb). Кожна схема показує, як один алгоритм крок за кроком упорядковує короткий список, — ті самі сім сортувань, які Анна писала й міряла для вечірнього звіту Ірини.
+
+
 ---
 
 ## 1. Bubble Sort — «бульбашки» спливають вгору
 
 ```mermaid
 graph LR
-    classDef unsorted fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef swapped fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef sorted fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef pivot fill:#4e1f1f,stroke:#f44336,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph Pass1["Прохід 1: 8 «спливає» в кінець"]
         A1["5"] --> B1["2"] --> C1["1"] --> D1["8"] --> E1["4"]
@@ -24,12 +28,12 @@ graph LR
         A4["1"] --> B4["2"] --> C4["4"] --> D4["5"] --> E4["8"]
     end
 
-    class A1,B1,C1,D1,E1 unsorted
-    class A2,B2,C2,D2 unsorted
-    class E2 sorted
-    class A3,B3,C3,D3 unsorted
-    class E3,D4,E4 sorted
-    class A4,B4,C4 sorted
+    class A1,B1,C1,D1,E1 step
+    class A2,B2,C2,D2 step
+    class E2 success
+    class A3,B3,C3,D3 step
+    class E3,D4,E4 success
+    class A4,B4,C4 success
 ```
 
 **Головна проблема:** кожен swap = 3 операції запису в пам'ять (через Python tuple unpacking). Для $n=10^4$ до $10^8$ swap → **несумісно з продакшеном**.
@@ -40,9 +44,11 @@ graph LR
 
 ```mermaid
 graph LR
-    classDef unsorted fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef min_elem fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef sorted fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph Step1["Крок 1: мін=3, swap(0,2)"]
         s1_12["12"] -.->|swap| s1_3["3"]
@@ -70,14 +76,14 @@ graph LR
         r1["3 ✓"] --> r2["8 ✓"] --> r3["11 ✓"] --> r4["12 ✓"] --> r5["20 ✓"]
     end
 
-    class s1_12,s1_8,s1_20,s1_11 unsorted
-    class s1_3 min_elem
-    class s2_3,s2_8 sorted
-    class s2_12,s2_20,s2_11 unsorted
-    class s3_3,s3_8 sorted
-    class s3_12,s3_11 min_elem
-    class s3_20 unsorted
-    class r1,r2,r3,r4,r5 sorted
+    class s1_12,s1_8,s1_20,s1_11 step
+    class s1_3 warning
+    class s2_3,s2_8 success
+    class s2_12,s2_20,s2_11 step
+    class s3_3,s3_8 success
+    class s3_12,s3_11 warning
+    class s3_20 step
+    class r1,r2,r3,r4,r5 success
 ```
 
 **Переваги:** Мінімум swap — рівно $n-1$ незалежно від вхідних даних. Корисно коли операція **swap дорога** (наприклад, запис великих об'єктів на диск).
@@ -88,9 +94,11 @@ graph LR
 
 ```mermaid
 graph TD
-    classDef sorted fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef current fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef shifting fill:#263238,stroke:#90a4ae,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph Start["Початок: [9, 1, 15, 28, 6]"]
         i0["9 | 1 · 15 · 28 · 6"]
@@ -123,9 +131,11 @@ graph TD
 
 ```mermaid
 graph TD
-    classDef split fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef merge fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef leaf fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     A["[120, 45, 68, 250, 176]"]
     B["[120, 45]"]
@@ -160,10 +170,10 @@ graph TD
     M1 --> M4
     M3 --> M4
 
-    class A,B,C split
-    class D,E,F,H,I leaf
-    class M1,M2,M3,M4 merge
-    class G split
+    class A,B,C step
+    class D,E,F,H,I warning
+    class M1,M2,M3,M4 success
+    class G step
 ```
 
 **Складність:** $\log_2 n$ рівнів × $O(n)$ на злиття кожного рівня = $O(n \log n)$.  
@@ -175,10 +185,11 @@ graph TD
 
 ```mermaid
 graph TD
-    classDef root fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef internal fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef leaf fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef formula fill:#37474f,stroke:#64b5f6,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph MaxHeap["Max-Heap: [51, 12, 43, 8, 35]"]
         R["51<br/>idx=0 (корінь)"]
@@ -207,10 +218,10 @@ graph TD
         P1 --> P2 --> P3 --> P4
     end
 
-    class R root
-    class L,Ri internal
-    class LL,LR leaf
-    class F1,F2,F3 formula
+    class R error
+    class L,Ri step
+    class LL,LR success
+    class F1,F2,F3 decision
 ```
 
 **Чому повільніше Quicksort:** індекси `2i+1` і `2i+2` — це **стрибки** по масиву. Для великих $n$ ці стрибки виходять за межі L1/L2 cache → cache miss → звернення до RAM → 100+ нс затримка.
@@ -221,10 +232,11 @@ graph TD
 
 ```mermaid
 graph TD
-    classDef pivot fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef left fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef right fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef done fill:#37474f,stroke:#64b5f6,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph Partition["Partition(pivot=18): [22, 5, 1, 18, 99]"]
         direction LR
@@ -244,8 +256,8 @@ graph TD
 
     Partition --> Recurse --> Final
 
-    class A4 pivot
-    class B2 done
+    class A4 error
+    class B2 decision
 ```
 
 **Чому найшвидший:** партиція сканує масив **лінійно** двома вказівниками → CPU cache line 64 байти = 16 int32 завантажується за 1 RAM-запит, наступні 15 операцій — безкоштовно з кешу!
@@ -256,10 +268,11 @@ graph TD
 
 ```mermaid
 graph LR
-    classDef run fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef ins fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef merge fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef input fill:#37474f,stroke:#64b5f6,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     INPUT["Реальні дані<br/>[3,5,8,2,4,9,1,7,6]"]
 
@@ -284,10 +297,10 @@ graph LR
     R3 --> InsSort --> M2
     M1 --> M2
 
-    class INPUT input
-    class R1,R2,R3 run
-    class IS ins
-    class M1,M2 merge
+    class INPUT decision
+    class R1,R2,R3 step
+    class IS warning
+    class M1,M2 success
 ```
 
 **Стабільний + O(n) для реальних даних** = ідеальний вибір для мови загального призначення.
@@ -298,10 +311,11 @@ graph LR
 
 ```mermaid
 graph TD
-    classDef fast fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef medium fill:#263238,stroke:#90a4ae,color:#ffffff;
-    classDef slow fill:#4a3b00,stroke:#ff9800,color:#ffffff;
-    classDef very_slow fill:#4e1f1f,stroke:#f44336,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     REG["CPU Registers<br/>~0.25 нс · 1x<br/>≈ 64 біта"]
     L1["L1 Cache<br/>~1 нс · 4x<br/>32 KB"]
@@ -312,10 +326,10 @@ graph TD
 
     REG --> L1 --> L2 --> L3 --> RAM --> SSD
 
-    class REG,L1 fast
-    class L2,L3 medium
-    class RAM slow
-    class SSD very_slow
+    class REG,L1 success
+    class L2,L3 step
+    class RAM warning
+    class SSD error
 ```
 
 **Висновок:** Алгоритм, що читає **послідовно** (Quicksort partition, Insertion Sort) — майже завжди в L1/L2 кеші. Алгоритм, що «стрибає» (Heap Sort, деякі Merge операції) — постійні cache miss → звернення до RAM → 400x повільніше!
@@ -349,9 +363,11 @@ xychart-beta
 
 ```mermaid
 flowchart TD
-    classDef decision fill:#37474f,stroke:#64b5f6,color:#ffffff;
-    classDef action fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef warning fill:#4a3b00,stroke:#ff9800,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     START["Потрібно сортувати дані"] --> Q1{"Мова / рівень?"}
 
@@ -371,7 +387,7 @@ flowchart TD
 
     class START decision
     class Q1,Q2,Q3,Q4 decision
-    class PYTHON,QS,HS,MS,MS2,IS,TS action
+    class PYTHON,QS,HS,MS,MS2,IS,TS success
 ```
 
 ---
@@ -380,9 +396,11 @@ flowchart TD
 
 ```mermaid
 graph LR
-    classDef stable fill:#1b5e20,stroke:#4CAF50,color:#ffffff;
-    classDef unstable fill:#4e1f1f,stroke:#f44336,color:#ffffff;
-    classDef data fill:#263238,stroke:#90a4ae,color:#ffffff;
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
     subgraph Input["Вхід: logs відсортовані за time"]
         D1["500 | 10:00 | 'first 500'"]
@@ -410,11 +428,11 @@ graph LR
     Input --> StableSort
     Input --> UnstableSort
 
-    class S1,S2,S3,S4 stable
-    class S5 stable
-    class U1,U2,U3,U4 unstable
-    class U5 unstable
-    class D1,D2,D3,D4 data
+    class S1,S2,S3,S4 success
+    class S5 success
+    class U1,U2,U3,U4 error
+    class U5 error
+    class D1,D2,D3,D4 step
 ```
 
 **Правило:** Якщо ви сортуєте об'єкти за **кількома ключами послідовно** — завжди використовуйте стабільний алгоритм або `key=` з tuple.

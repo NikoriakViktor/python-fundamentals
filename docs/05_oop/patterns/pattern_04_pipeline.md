@@ -3,6 +3,8 @@
 > **Рівень:** Beginner → Intermediate
 > **Розділ:** [Функції як об'єкти першого класу](../../03_functions/04_first_class_functions.ipynb) · **Інтерактивна версія:** [pattern_04_pipeline.html](../../interactive/pattern_04_pipeline.html)
 
+Повідомлення клієнтів кафе треба почистити: прибрати зайві пробіли, привести до одного регістру, відкинути порожні. Анна писала все в одній довгій функції, поки Максим не показав, як з'єднати маленькі функції в конвеєр. Приклад нижче — саме обробка тексту.
+
 ---
 
 > 🧭 **Цей файл — не визначення. Це подорож.**
@@ -305,18 +307,21 @@ run_pipeline("  HELLO!  ", logged_pipeline)
 ```mermaid
 flowchart LR
     Raw["📦 '  HELLO!  '"]
-    F1["🔧 clean\nstrip()"]
-    F2["🔧 lower\nlower()"]
-    F3["🔧 no_punct\nreplace()"]
+    F1["🔧 clean<br>strip()"]
+    F2["🔧 lower<br>lower()"]
+    F3["🔧 no_punct<br>replace()"]
     Result["✅ 'hello'"]
 
     Raw --> F1 --> F2 --> F3 --> Result
 
-    style Raw fill:#7f8c8d,color:#fff
-    style F1 fill:#2980b9,color:#fff
-    style F2 fill:#2980b9,color:#fff
-    style F3 fill:#2980b9,color:#fff
-    style Result fill:#27ae60,color:#fff
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Raw step
+    class F1,F2,F3 decision
+    class Result success
 ```
 
 ---
@@ -338,8 +343,13 @@ flowchart TD
 
     Pipeline --> Runner --> S1 --> S2 --> S3 --> Final
 
-    style Runner fill:#8e44ad,color:#fff
-    style Final fill:#27ae60,color:#fff
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Runner decision
+    class Final success
 ```
 
 ---
@@ -348,11 +358,11 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Factory["🏭 Factory\nmake_replacer('!.')"]
-    Step["⚙️ Налаштований крок\nreplacer(text)"]
-    Pipeline["📋 Pipeline\n[clean, lower, replacer]"]
+    Factory["🏭 Factory<br>make_replacer('!.')"]
+    Step["⚙️ Налаштований крок<br>replacer(text)"]
+    Pipeline["📋 Pipeline<br>[clean, lower, replacer]"]
     Runner["⚡ run_pipeline(data, pipeline, on_step)"]
-    CB["🔧 Callback\non_step(name, result)"]
+    CB["🔧 Callback<br>on_step(name, result)"]
     Result["✅ Result"]
 
     Factory -->|"створює"| Step
@@ -361,10 +371,15 @@ flowchart TD
     Runner -->|"після кожного кроку"| CB
     Runner --> Result
 
-    style Factory fill:#8e44ad,color:#fff
-    style Runner fill:#2c3e50,color:#fff
-    style CB fill:#e67e22,color:#fff
-    style Result fill:#27ae60,color:#fff
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class Factory decision
+    class Runner step
+    class CB warning
+    class Result success
 ```
 
 ---
@@ -435,7 +450,7 @@ sort -rn  → сортує за кількістю
 ```mermaid
 flowchart LR
     subgraph "Extract"
-        E["📥 read_csv()\nread_db()"]
+        E["📥 read_csv()<br>read_db()"]
     end
     subgraph "Transform"
         T1["🔧 remove_nulls()"]
@@ -443,18 +458,23 @@ flowchart LR
         T3["🔧 encode_categories()"]
     end
     subgraph "Load"
-        L["📤 write_db()\nwrite_parquet()"]
+        L["📤 write_db()<br>write_parquet()"]
     end
 
     E --> T1 --> T2 --> T3 --> L
 
-    style E fill:#3498db,color:#fff
-    style L fill:#27ae60,color:#fff
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class E decision
+    class L success
 ```
 
 ---
 
-## 🧩 Фінальне завдання
+## 🧩 Спробуй сам
 
 ```python
 def reverse(text):
@@ -470,6 +490,17 @@ def capitalize_first(text):
 pipeline = [clean, lower, no_punct, reverse, capitalize_first]
 print(run_pipeline("  HELLO!  ", pipeline))   # ?
 ```
+
+<details>
+<summary>Перевір себе</summary>
+
+```text
+Olleh
+```
+
+`clean` → `"HELLO!"`, `lower` → `"hello!"`, `no_punct` → `"hello"`, `reverse` → `"olleh"`, `capitalize_first` → `"Olleh"`. Порядок у списку — це порядок кроків.
+
+</details>
 
 2. Побудуй **логований** пайплайн через декоратор `log` — щоб бачити кожен крок.
 

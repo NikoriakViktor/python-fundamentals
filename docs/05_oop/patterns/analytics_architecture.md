@@ -1,6 +1,8 @@
 # 🛒 ShopHub — Архітектура простого e-commerce додатку
 
-**Підсумковий проєкт розділу ООП (спрощена версія)** · ноутбук: [Проєкт: Mini E-commerce Analytics Engine](../09_analytics_engine_project.ipynb)
+**Підсумковий проєкт розділу ООП (спрощена версія)** · ноутбук: [Проєкт: міні-рушій аналітики інтернет-магазину](../09_analytics_engine_project.ipynb)
+
+Це спрощена версія першого фриланс-замовлення Анни. Знайомий власник інтернет-магазину хоче не лише звіт, а й простий сайт-каталог з фільтрами. Перш ніж писати код, Максим просить Анну намалювати, як дані течуть від CSV-файлу до сторінки в браузері, — ця схема нижче.
 
 ---
 
@@ -19,15 +21,15 @@
 ```mermaid
 flowchart TD
 
-    CSV["📁 amazon_ecommerce_1M.csv\n1M рядків"]
+    CSV["📁 amazon_ecommerce_1M.csv<br>1M рядків"]
 
-    DL["data_loader.py\nload_catalog()"]
+    DL["data_loader.py<br>load_catalog()"]
 
-    FILTER["apply_filters()\nфільтрація"]
+    FILTER["apply_filters()<br>фільтрація"]
 
-    AGG["groupby / mean / count\nагрегації"]
+    AGG["groupby / mean / count<br>агрегації"]
 
-    UI["app.py\nStreamlit UI"]
+    UI["app.py<br>Streamlit UI"]
 
     CSV --> DL
     DL --> FILTER
