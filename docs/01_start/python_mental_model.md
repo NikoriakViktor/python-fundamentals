@@ -46,7 +46,7 @@ python.exe
 
 ```
 python
-````
+```
 
 ---
 
@@ -56,7 +56,7 @@ python
 
 ```python
 print("Hello")
-````
+```
 
 інтерпретатор:
 

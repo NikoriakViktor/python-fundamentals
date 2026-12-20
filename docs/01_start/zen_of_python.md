@@ -12,7 +12,7 @@ Python — це не просто мова програмування.
 
 ```python
 import this
-````
+```
 
 Python виведе:
 
