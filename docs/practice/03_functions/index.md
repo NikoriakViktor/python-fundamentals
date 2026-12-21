@@ -1,6 +1,8 @@
 # Практика: Функції
 
-Короткі зошити до частини «Функції»: у кожному — нагадування, приклад і 5–6 завдань з автоматичною перевіркою та прихованим розв'язком. Відкривай у Colab або локально.
+Короткі зошити до частини [«Функції»](../../03_functions/01_functions.ipynb): у кожному — нагадування, приклад і 5–6 завдань з автоматичною перевіркою та прихованим розв'язком. Відкривай у Colab або локально.
+
+Сервіс доставки Анни вже вміє рахувати звіти функціями, розширюватися без `elif`, перевіряти права декораторами, читати потоки генераторами й обходити вкладене меню рекурсією. Перш ніж розкладати його на файли, перевір кожен із цих інструментів руками — у тому самому порядку, що й розділи частини.
 
 - [Функції й аргументи](01_functions_args.ipynb) — декомпозиція звіту кафе, `return`, параметри за замовчуванням, `*args` і keyword-only. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/01_functions_args.ipynb)
 - [Простори імен і LEGB](02_namespaces_legb.ipynb) — LEGB, `global`, `nonlocal`, затінення вбудованих імен, `eval` з власним простором імен. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/02_namespaces_legb.ipynb)
@@ -9,3 +11,7 @@
 - [Ітератори й генератори](05_iterators_generators.ipynb) — `yield`, генераторні фільтри й трансформери, `batched`, клас-ітератор з `peek`, ковзне середнє. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/05_iterators_generators.ipynb)
 - [Потокова обробка: генераторні конвеєри](06_streaming.ipynb) — читання NDJSON потоком, конвеєр генераторів, агрегація в один прохід, `groupby`, `.send()`. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/06_streaming.ipynb)
 - [Рекурсія](07_recursion.ipynb) — рекурсія по вкладеному меню, шлях до страви, `yield from`, бінарний пошук, перебір з поверненням. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/07_recursion.ipynb)
+
+## Далі
+
+Почни з першого зошита — [Функції й аргументи](01_functions_args.ipynb). Після останнього, «Рекурсія», книга переходить до частини «Програма: модулі, помилки, файли, тести»: сервіс Анни стає справжньою програмою з кількох файлів — [Модулі та стандартна бібліотека: кафе розкладає код на файли](../../04_program/01_modules_stdlib.ipynb).

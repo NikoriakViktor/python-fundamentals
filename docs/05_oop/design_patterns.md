@@ -6586,3 +6586,9 @@ Facade і Mediator — це закон Деметри на рівні підси
 - [UML 2.5.1 — специфікація OMG](https://www.omg.org/spec/UML/2.5.1/).
 - [PEP 544 — Protocols](https://peps.python.org/pep-0544/).
 - А. Кокберн. [Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture/).
+
+---
+
+## Далі
+
+Наступна сторінка меню — [Ієрархія пошуку атрибутів у Python](getattribute.md): Анна вже знає три джерела `obj.attr` (`__dict__`, `@property` і дескриптор), і Максим зводить їх в один алгоритм. Після неї — [карта патернів книги](patterns/index.md): по сторінці з UML на кожен клас Анни.

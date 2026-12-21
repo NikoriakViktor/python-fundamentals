@@ -1,5 +1,7 @@
 # Практика: Алгоритми та структури даних
 
+Диспетчерська «Смачно + Таксі» вже зібрана в пакет `dispatch`, і Анна знає, чому кожна її структура саме така. Тепер черга за руками: ті самі ідеї — без підказок у тексті, з перевіркою, що одразу каже, де помилка.
+
 Короткі зошити до [розділу «Алгоритми та структури даних»](../../06_algorithms/01_big_o.ipynb): у кожному — нагадування, приклад на задачах диспетчера таксі та 5–6 завдань з автоматичною перевіркою й прихованим розв'язком. Відкривай у Colab або локально.
 
 - [Big O: вимірювання й оцінка](01_big_o.ipynb) — лічильник кроків, дослід подвоєння, FizzBuzz, паліндром двома вказівниками, шифр Цезаря, заміна `O(n²)` на `O(n)`. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/06_algorithms/01_big_o.ipynb)
@@ -11,3 +13,7 @@
 - [Дерева: BST, DFS і BFS](07_trees.ipynb) — пошук у BST, висота, in-order, обхід по рівнях, перевірка інваріанта, збалансоване дерево. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/06_algorithms/07_trees.ipynb)
 - [Графи: BFS, DFS, Дейкстра](08_graphs.ipynb) — список суміжності, BFS-порядок, найкоротший шлях за переходами, DFS без рекурсії, компоненти, Дейкстра. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/06_algorithms/08_graphs.ipynb)
 - [Жадібні алгоритми й динамічне програмування](09_greedy_dp.ipynb) — мемоізація, сумісність інтервалів, жадібний розклад, `p(i)`, таблиця ДП і відновлення розкладу. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/06_algorithms/09_greedy_dp.ipynb)
+
+## Далі
+
+Структури даних готові, і програма відповідає швидко. Але щоранку диспетчерська довго *чекає*: опитує ресторани-партнери по черзі й рахує статистику по районах. Як робити кілька справ одночасно — наступна частина: [Потоки, процеси, asyncio: ранковий звіт диспетчерської](../../07_concurrency/01_concurrency_intro.ipynb).

@@ -203,4 +203,4 @@ def notify_client(order_id, phone, minutes):
 
 ---
 
-← [Патерн: шаблонний метод в аналітиці — `DatasetAnalyzer`](pattern_template_method_analytics.md) · [зміст](index.md)
+← [Патерн: шаблонний метод в аналітиці — `DatasetAnalyzer`](pattern_template_method_analytics.md) · [зміст](index.md) · [Практика частини «ООП і патерни»](../../practice/05_oop/index.md) →

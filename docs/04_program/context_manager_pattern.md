@@ -82,6 +82,10 @@ ROLLBACK: помилка ValueError — оригінал збережено
 - [With Statement Context Managers](https://docs.python.org/3/reference/datamodel.html#context-managers) — протокол `__enter__` / `__exit__` і значення, яке повертає `__exit__`.
 - [The `with` statement](https://docs.python.org/3/reference/compound_stmts.html#the-with-statement) — у який `try...finally` Python розгортає `with`.
 
+## Далі
+
+Наступна сторінка меню — [Схема роботи контекстного менеджера](context_manager_scheme.md): ті самі кроки `with` однією блок-схемою, з гілкою, де `__exit__` придушує виняток. Ця сторінка водночас входить у серію патернів частини ООП — стрілки нижче ведуть по ній, коли Анна дійде до класів.
+
 ---
 
 ← [Патерн: фасад — `Dispatcher`](../05_oop/patterns/pattern_01_facade.md) · [зміст](../05_oop/patterns/index.md) · [Патерн: шаблонний метод в аналітиці — `DatasetAnalyzer`](../05_oop/patterns/pattern_template_method_analytics.md) →
