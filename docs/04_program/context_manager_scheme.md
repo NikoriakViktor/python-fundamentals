@@ -51,3 +51,7 @@ flowchart TD
 - [The `with` statement](https://docs.python.org/3/reference/compound_stmts.html#the-with-statement) — ті самі кроки словами: `__enter__`, тіло, `__exit__` з інформацією про виняток.
 - [With Statement Context Managers](https://docs.python.org/3/reference/datamodel.html#context-managers) — що означає `True` або `False` з `__exit__`.
 - [`contextlib`](https://docs.python.org/3/library/contextlib.html) — готові менеджери стандартної бібліотеки, зокрема `suppress` (гілка «виняток пригнічено»).
+
+## Далі
+
+Цією сторінкою закінчується теорія частини «Програма». Далі в меню — [практика частини](../practice/04_program/index.md): шість зошитів з автоматичною перевіркою, від модулів до pytest. Після неї історія переходить до класів: тести в Анни вже є, але дані й правила сервісу досі живуть окремо, і будь-хто може дописати замовлення в список повз правила — [Класи, простір імен: сервіс доставки тримає свої правила](../05_oop/01_classes.ipynb).
