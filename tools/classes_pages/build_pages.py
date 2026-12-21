@@ -3,7 +3,7 @@
     python tools/classes_pages/build_pages.py
 
 Що робить:
-  1. для кожного класу з spec.py виконує приклади й бере справжній вивід;
+  1. для кожного класу з spec.py виконує приклади й бере вивід;
   2. бере з Python ієрархію (MRO) і протоколи collections.abc;
   3. пише docs/interactive/classes/<slug>.html і docs/interactive/classes/index.html;
   4. вставляє «картину зверху» (огляд усіх класів) у docs/interactive/classes_object_map.html
@@ -192,7 +192,7 @@ def render_page(c, idx, order):
 <div class="grid2"><div class="box when"><b class="t">Коли брати</b>{c['when']}</div><div class="box trap"><b class="t">⚠ Пастка</b>{c['trap']}</div></div></div>
 <h2>Місце в ієрархії</h2>
 <div class="card"><div class="lbl">порядок пошуку методів — <code>__mro__</code></div><div class="chain">{chain}</div>
-<div class="lbl" style="margin-top:10px">виконує протоколи <code>collections.abc</code> (перевірено <code>issubclass</code>)</div>{proto_html}</div>
+<div class="lbl" style="margin-top:10px">виконує протоколи <code>collections.abc</code> (за <code>issubclass</code>)</div>{proto_html}</div>
 <h2>Головне: з чого почати</h2>
 <p class="muted">Найважливіше про клас з поясненням «що сталося». Повний список усіх методів — <a href="#all">нижче</a>.</p>
 <div class="legend">Що метод робить: {tag('mut')} сам об'єкт {tag('new')} повертає новий {tag('info')} лише читає / відповідає {tag('create')} створює {tag('none')} показує помилку або пастку; червоний вивід — виняток</div>

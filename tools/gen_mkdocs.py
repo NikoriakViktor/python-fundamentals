@@ -36,8 +36,8 @@ def entries(folder: Path, indent: int):
     out = []; pad = " " * indent
     idx = folder / "index.md"
     if idx.exists() and folder != docs: out.append(f'{pad}- {folder.relative_to(docs).as_posix()}/index.md')  # the root index is «Про книгу» already
-    ORDER = {"01_start": ["python_mental_model.md", "zen_of_python.md", "colab.md", "jupyter.md", "environment_setup.md",
-                          "pycharm.md", "vscode.md", "01_first_program.ipynb", "troubleshooting.md"]}
+    ORDER = {"01_start": ["install_python.md", "environment_setup.md", "python_mental_model.md", "zen_of_python.md",
+                          "pycharm.md", "vscode.md", "jupyter.md", "colab.md", "01_first_program.ipynb", "troubleshooting.md"]}
     order = ORDER.get(folder.name, [])
     key = lambda p: (order.index(p.name) if p.name in order else len(order), p.name)
     for p in sorted(folder.iterdir(), key=key):
@@ -126,8 +126,10 @@ markdown_extensions:
 extra_css:
   - stylesheets/extra.css
   - stylesheets/notebooks.css
+  - stylesheets/share.css
 extra_javascript:
   - javascripts/sidebars.js
+  - javascripts/share.js
 
 # Two builders read this file. Zensical (main) ignores `hooks:` and the search options below:
 # after `zensical build` run tools/postbuild_links.py (it does notebook_links.py's job).

@@ -2,7 +2,7 @@
 
 > **Розділ:** [Класи і простір імен](../01_classes.ipynb) · **Інтерактивна версія:** [pattern_02_service_aggregate.html](../../interactive/pattern_02_service_aggregate.html)
 > **Як читати UML і всі патерни розділу:** [зміст](index.md) · ментальна модель класів — [`classes_mental_model.md`](classes_mental_model.md)
-> Усі приклади запущено на Python 3.12; вивід під кодом — справжній.
+> Усі приклади — для Python 3.12.
 
 > 🧭 **Інтерактивна схема:** [Життя замовлення](https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_order_lifecycle.html) — сценарії «Рядок → номер» і «0 гостей»: рядок каси проходить `add_order`, `Order.from_line` і перевірки `__init__`, а `next_id` не губиться.
 
