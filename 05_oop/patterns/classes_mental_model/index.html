@@ -8523,33 +8523,13 @@
 <p><strong>Порядок:</strong> спершу пройдіть усі 🟢. До 🔴 повертайтеся, коли 🟢 уже не викликає питань. У <a href="../../../interactive/classes_object_map.html">інтерактивній карті</a> той самий перемикач: 🟢 Beginner / 🔴 Advanced.</p>
 <hr />
 <h2 id="0--спершу-проєктуємо-від-ідеї-до-екземпляра">0. 🟢 Спершу проєктуємо: від ідеї до екземпляра<a class="headerlink" href="#0--спершу-проєктуємо-від-ідеї-до-екземпляра" title="Permanent link">&para;</a></h2>
-<p>Клас починається <strong>не з коду</strong>. Спершу відповідаємо на п'ять запитань — це <strong>картка класу</strong>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>  ┌──────────────────────────────────────────────────────────────────┐
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  │  КАРТКА КЛАСУ                                                    │
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  │                                                                  │
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  │  1. Що це за річ?        іменник        →  class Order:          │
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  │  2. Що вона знає?        дані / стан    →  self.bill = bill      │
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  │  3. Що вона вміє?        дієслова       →  def total(self): ...  │
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  │  4. Які правила тримає?  «завжди так»   →  перевірка в __init__  │
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  │  5. Чого НЕ робить?      межа           →  це робить інший клас  │
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  └──────────────────────────────────────────────────────────────────┘
-</code></pre></div>
+<p>Клас починається <strong>не з коду</strong>. Спершу створюємо картку класу з п'яти запитань: що це за річ, які дані має, що вміє, які правила виконує та за що не відповідає.</p>
 <p>Повний шлях — від предмета в житті до виклику методу:</p>
-<pre class="mermaid"><code>flowchart LR
-    R["1. Предмет&lt;br&gt;замовлення за столиком:&lt;br&gt;540 грн, 2 гостей"] --&gt; D["2. Картка класу&lt;br&gt;знає · вміє · правила ·&lt;br&gt;чого не робить"]
-    D --&gt; C["3. Клас = креслення&lt;br&gt;class Order:&lt;br&gt;#95;#95;init#95;#95;, total, per_guest"]
-    C -- "Order(1, ..., 540.0, ..., 2)" --&gt; E["4. Екземпляр&lt;br&gt;order: bill = 540.0, guests = 2"]
-    E -- "order.total()" --&gt; M["5. Метод працює з даними&lt;br&gt;саме цього екземпляра: 590.0"]
-
-    subgraph design["ПРОЄКТУВАННЯ: коду ще немає"]
-        R
-        D
-    end
-    subgraph code["КОД: пишемо й запускаємо"]
-        C
-        E
-        M
-    end</code></pre>
+<pre class="mermaid"><code>flowchart TD
+    R["1. Предмет: замовлення&lt;br/&gt;540 грн, 2 гості"] --&gt; D["2. Проєктування&lt;br/&gt;стан, поведінка, правила, межі"]
+    D --&gt; C["3. class Order&lt;br/&gt;#95;#95;init#95;#95;, total, per_guest"]
+    C --&gt;|створюємо Order| E["4. Екземпляр order&lt;br/&gt;bill = 540.0, guests = 2"]
+    E --&gt;|"order.total()"| M["5. Результат: 590.0&lt;br/&gt;якщо tip = 50.0"]</code></pre>
 <p><strong>Картка для замовлення кафе:</strong></p>
 <table>
 <thead>
@@ -8626,160 +8606,186 @@
 </ol>
 <hr />
 <h2 id="1--все-є-обєктом--ієрархія-типів">1. 🟢 Все є об'єктом — ієрархія типів<a class="headerlink" href="#1--все-є-обєктом--ієрархія-типів" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>                    ┌──────────┐
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>                    │  object  │  ← прабатько ВСЬОГО в Python
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>                    └────┬─────┘
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>          ┌──────────────┼──────────────┐──────────┐
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>          ▼              ▼              ▼          ▼
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>       ┌─────┐        ┌─────┐       ┌──────┐   ┌──────┐
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>       │ int │        │ str │       │ list │   │ dict │  ...інші вбудовані класи
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>       └──┬──┘        └──┬──┘       └──┬───┘   └──────┘
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>          ▼              ▼             ▼
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>         5, 42         'hi'       [1, 2, 3]       ← екземпляри (конкретні об'єкти)
-</code></pre></div>
+<pre class="mermaid"><code>flowchart BT
+    O["object — базовий клас"]
+    I["int"] -. "успадковує" .-&gt; O
+    S["str"] -. "успадковує" .-&gt; O
+    L["list"] -. "успадковує" .-&gt; O
+    D["dict"] -. "успадковує" .-&gt; O
+    V1["5, 42"] --&gt;|"тип"| I
+    V2["'hi'"] --&gt;|"тип"| S
+    V3["[1, 2, 3]"] --&gt;|"тип"| L
+    V4["{}"] --&gt;|"тип"| D</code></pre>
 <p><strong>Висновок:</strong> Ваш власний клас <code>class Dog(Animal):</code> теж автоматично потрапляє в це дерево.</p>
 <hr />
 <h2 id="2--мета-рівень-type-створює-класи">2. 🔴 Мета-рівень: type створює класи<a class="headerlink" href="#2--мета-рівень-type-створює-класи" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>                  ┌──────┐
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>                  │ type │ ← метаклас; стрілка на себе (type є екземпляром type)
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>                  └───┬──┘
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        ┌─────────────┼────────────┐
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        ▼             ▼            ▼
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>     ┌─────┐       ┌─────┐     ┌──────┐
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>     │ int │       │ str │     │  Dog │  ← усі класи є об'єктами класу `type`
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>     └──┬──┘       └──┬──┘     └──┬───┘
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        ▼             ▼           ▼
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>       5, 42        'hi'        dog1      ← екземпляри класів
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">type</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>     <span class="c1"># → int    (5 є екземпляром int)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">type</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>   <span class="c1"># → type   (int є екземпляром type)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">type</span><span class="p">(</span><span class="nb">type</span><span class="p">)</span>  <span class="c1"># → type   (type є екземпляром самого себе)</span>
+<pre class="mermaid"><code>flowchart BT
+    T["type (метаклас)"] --&gt;|"є екземпляром"| T
+    I["int"] --&gt;|"тип"| T
+    S["str"] --&gt;|"тип"| T
+    D["Dog"] --&gt;|"тип"| T
+    V["5"] --&gt;|"тип"| I
+    H["'hi'"] --&gt;|"тип"| S
+    R["dog1"] --&gt;|"тип"| D</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">type</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>     <span class="c1"># → int    (5 є екземпляром int)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">type</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>   <span class="c1"># → type   (int є екземпляром type)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">type</span><span class="p">(</span><span class="nb">type</span><span class="p">)</span>  <span class="c1"># → type   (type є екземпляром самого себе)</span>
 </code></pre></div>
 <hr />
 <h2 id="3--клас-як-фабрика-обєктів">3. 🟢 Клас як фабрика об'єктів<a class="headerlink" href="#3--клас-як-фабрика-обєктів" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>  ┌─────────────────────────────────┐
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  │          class Dog:             │  ← КЛАС = "форма для печива" / фабрика
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  │   species = 'Canis'             │    (зберігається в пам'яті як об'єкт)
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  │   def __init__(self, name): ... │
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  │   def speak(self): ...          │
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  └────────────────┬────────────────┘
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>                   │  dog1 = Dog('Рекс')
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        ┌──────────┼──────────┐
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>        ▼          ▼          ▼
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>   ┌─────────┐ ┌─────────┐ ┌─────────┐
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>   │  dog1   │ │  dog2   │ │  dog3   │  ← ЕКЗЕМПЛЯРИ (конкретні об'єкти)
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>   │name=Рекс│ │name=Лайка│ │name=Шарик│
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>   └─────────┘ └─────────┘ └─────────┘
-</code></pre></div>
+<pre class="mermaid"><code>flowchart TD
+    C["class Dog&lt;br/&gt;species = 'Canis'&lt;br/&gt;#95;#95;init#95;#95;(self, name)&lt;br/&gt;speak(self)"]
+    C --&gt;|"Dog('Рекс')"| D1["dog1&lt;br/&gt;name = 'Рекс'"]
+    C --&gt;|"Dog('Лайка')"| D2["dog2&lt;br/&gt;name = 'Лайка'"]
+    C --&gt;|"Dog('Шарик')"| D3["dog3&lt;br/&gt;name = 'Шарик'"]</code></pre>
 <hr />
 <h2 id="4--ярлики-vs-коробки--модель-памяті">4. 🟢 Ярлики vs Коробки — модель пам'яті<a class="headerlink" href="#4--ярлики-vs-коробки--модель-памяті" title="Permanent link">&para;</a></h2>
 <h3 id="стара-неправильна-модель">Стара (неправильна) модель:<a class="headerlink" href="#стара-неправильна-модель" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>a ┌───────┐    b ┌───────┐
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  │  [1,2]│      │  [1,2]│   ← неправильно: два окремих списки
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  └───────┘      └───────┘
-</code></pre></div>
+<pre class="mermaid"><code>flowchart TD
+    A["a"] --&gt; X["Окремий список [1, 2, 3]"]
+    B["b"] --&gt; Y["Окремий список [1, 2, 3]"]</code></pre>
+<p>Це <strong>не</strong> те, що відбувається при присвоєнні <code>b = a</code>.</p>
 <h3 id="правильна-модель-python">Правильна модель Python:<a class="headerlink" href="#правильна-модель-python" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>      ┌─────────────────┐
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>      │  [1, 2, 3]      │  ← один об'єкт-список у пам'яті
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>      └────────┬────────┘
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>               │  (одна адреса пам'яті)
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>         ┌─────┴─────┐
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>         │           │
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>         a           b       ← два ярлики на один об'єкт
+<pre class="mermaid"><code>flowchart TD
+    A["Ім'я a"] --&gt; L["Один список [1, 2, 3]"]
+    B["Ім'я b"] --&gt; L</code></pre>
+<p>Після <code>b = a</code> обидва імені посилаються на той самий об'єкт.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">b</span> <span class="o">=</span> <span class="n">a</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">b</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>           <span class="c1"># [1, 2, 3, 4] — змінився!</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="nb">id</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>  <span class="c1"># True — один об'єкт</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">b</span> <span class="o">=</span> <span class="n">a</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">b</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>           <span class="c1"># [1, 2, 3, 4] — змінився!</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="nb">id</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>  <span class="c1"># True — один об'єкт</span>
-</code></pre></div>
-<p><strong>Копія потрібна явно:</strong> <code>b = a.copy()</code> або <code>b = list(a)</code></p>
+<p><strong>Копія потрібна явно:</strong> <code>b = a.copy()</code> або <code>b = list(a)</code> (поверхнева копія)</p>
 <hr />
 <h2 id="5--простір-імен-клас-vs-екземпляр">5. 🟢 Простір імен: клас vs екземпляр<a class="headerlink" href="#5--простір-імен-клас-vs-екземпляр" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>  ┌─────────────────────────┐
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  │     Dog.__dict__        │  ← простір імен КЛАСУ
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  │  species = 'Canis'      │     (спільний для всіх)
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  │  speak = &lt;function&gt;     │
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>  └────────────┬────────────┘
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>               │  Python шукає тут, якщо не знайшов в екземплярі
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>       ┌───────┴───────┐
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>       ▼               ▼
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>  ┌─────────────┐  ┌──────────────┐
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>  │ dog1.__dict__│  │ dog2.__dict__ │  ← простір імен ЕКЗЕМПЛЯРІВ
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>  │ name = 'Рекс'│  │ name = 'Лайка'│    (особистий кожного)
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>  └─────────────┘  └──────────────┘
-</code></pre></div>
-<p><strong>Порядок пошуку атрибута <code>dog1.x</code>:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>1. dog1.__dict__  →  знайдено? Стоп.
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>2. Dog.__dict__   →  знайдено? Стоп.
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>3. Батьківські класи (MRO)
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>4. AttributeError
-</code></pre></div></p>
+<pre class="mermaid"><code>flowchart TD
+    D1["dog1&lt;br/&gt;name = 'Рекс'"] --&gt;|"клас"| C["Dog — простір імен класу&lt;br/&gt;species = 'Canis'&lt;br/&gt;speak = function"]
+    D2["dog2&lt;br/&gt;name = 'Лайка'"] --&gt;|"клас"| C</code></pre>
+<p>У звичайному класі на кшталт Dog кожен екземпляр має свій словник атрибутів. Атрибути класу і методи доступні через клас; не всі об'єкти Python мають <code>__dict__</code>.</p>
+<p><strong>Порядок пошуку атрибута <code>dog1.x</code>:</strong></p>
+<pre class="mermaid"><code>flowchart TD
+    X["dog1.x"] --&gt; I{"Є в dog1.#95;#95;dict#95;#95;?"}
+    I --&gt;|так| R["Повернути атрибут"]
+    I --&gt;|ні| C{"Є в Dog.#95;#95;dict#95;#95;?"}
+    C --&gt;|так| R
+    C --&gt;|ні| B{"Є в наступних класах MRO?"}
+    B --&gt;|так| R
+    B --&gt;|ні| E["AttributeError"]</code></pre>
 <blockquote>
 <p>🔴 Це спрощений порядок. Як <code>@property</code> змінює його — розділ 17.</p>
 </blockquote>
 <hr />
 <h2 id="6--self--посилання-на-екземпляр">6. 🟢 self — посилання на екземпляр<a class="headerlink" href="#6--self--посилання-на-екземпляр" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">dog1</span><span class="o">.</span><span class="n">speak</span><span class="p">()</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Python перетворює на:</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">Dog</span><span class="o">.</span><span class="n">speak</span><span class="p">(</span><span class="n">dog1</span><span class="p">)</span>   <span class="c1"># dog1 передається як self</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">dog1</span><span class="o">.</span><span class="n">speak</span><span class="p">()</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Python перетворює на:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">Dog</span><span class="o">.</span><span class="n">speak</span><span class="p">(</span><span class="n">dog1</span><span class="p">)</span>   <span class="c1"># dog1 передається як self</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>  dog1.speak()
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>       │
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>       ▼
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>  Dog.speak(self=dog1)
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>                 │
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>                 └──► self.name  →  dog1.name  →  'Рекс'
-</code></pre></div>
+<pre class="mermaid"><code>flowchart TD
+    A["dog1.speak()"] --&gt; B["Dog.speak(dog1)"]
+    B --&gt; C["self посилається на dog1"]
+    C --&gt; D["self.name → dog1.name → 'Рекс'"]</code></pre>
 <hr />
 <h2 id="7--legb-та-класи">7. 🟢 LEGB та класи<a class="headerlink" href="#7--legb-та-класи" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>┌──────────────────────────────────────┐
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>│  G — Global: X = 'глобальна'         │
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>│                                      │
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>│  ┌────────────────────────────────┐  │
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>│  │  class MyClass:                │  │  ← НЕ є Enclosing (E)!
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>│  │      X = 'класова'             │  │    Методи не "бачать" X напряму
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>│  │                                │  │
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>│  │      def show(self):           │  │
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>│  │      ┌─────────────────────┐   │  │
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>│  │      │ L — Local:          │   │  │
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>│  │      │   X = 'локальна'    │   │  │
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>│  │      │   print(X)          │──►│──┘ знаходить 'локальна'
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>│  │      │   print(self.X)     │──►│    знаходить 'класова' через self
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>│  │      └─────────────────────┘   │
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>│  └────────────────────────────────┘
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>└──────────────────────────────────────┘
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">X</span> <span class="o">=</span> <span class="s2">"глобальна"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">MyClass</span><span class="p">:</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">X</span> <span class="o">=</span> <span class="s2">"класова"</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">X</span> <span class="o">=</span> <span class="s2">"локальна"</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>       <span class="c1"># локальна</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        <span class="nb">print</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">X</span><span class="p">)</span>  <span class="c1"># класова</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">show_global</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>       <span class="c1"># глобальна</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="n">obj</span> <span class="o">=</span> <span class="n">MyClass</span><span class="p">()</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="n">obj</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="n">obj</span><span class="o">.</span><span class="n">show_global</span><span class="p">()</span>
 </code></pre></div>
-<p><strong>Правило:</strong>
-- <code>print(X)</code> без <code>self</code> → шукає L → E → <strong>G</strong> (клас пропускається!)
-- <code>print(self.X)</code> → шукає в екземплярі → потім у класі ✅</p>
+<p><strong>Два незалежні механізми пошуку:</strong></p>
+<p>Пошук імені зупиняється на першому знайденому значенні. Для атрибутів діє інший механізм.</p>
+<pre class="mermaid"><code>flowchart TD
+    A["print(X)"] --&gt; L{"L: локальне ім'я?"}
+    L --&gt;|так| LR["локальна"]
+    L --&gt;|ні| E["E: зовнішні функції, не клас"]
+    E --&gt;|"не знайдено"| G["G: глобальні імена"]
+    G --&gt;|"не знайдено"| B["B: вбудовані імена"]
+    B --&gt;|"не знайдено"| NE["NameError"]
+    S["print(self.X)"] --&gt; I["Атрибути екземпляра"]
+    I --&gt;|"якщо X відсутній"| C["Атрибути MyClass і базових класів"]
+    C --&gt; CR["класова"]</code></pre>
+<p><strong>Правило:</strong></p>
+<ul>
+<li><code>print(X)</code> без <code>self</code> → шукає L → E → G → B. Простір імен класу не є E для звичайного методу.</li>
+<li><code>print(self.X)</code> → пошук атрибута: у простому випадку в екземплярі, потім у класі й базових класах. Дескриптори можуть змінити пріоритет (розділ 17).</li>
+</ul>
 <hr />
 <h2 id="8--isinstance-vs-type-vs-issubclass">8. 🟢 isinstance vs type vs issubclass<a class="headerlink" href="#8--isinstance-vs-type-vs-issubclass" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>  class Animal: pass
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  class Bird(Animal): pass
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>  duck = Bird()
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  ┌──────────────────────────────────────────────────────┐
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>  │ type(duck) is Bird     → True   (точний клас)        │
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>  │ type(duck) is Animal   → False  (не враховує ієрархію)│
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>  ├──────────────────────────────────────────────────────┤
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>  │ isinstance(duck, Bird)   → True  (прямий клас)       │
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>  │ isinstance(duck, Animal) → True  (батьківський клас) │  ← використовуйте це
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>  ├──────────────────────────────────────────────────────┤
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>  │ issubclass(Bird, Animal) → True  (між класами)       │
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>  │ issubclass(Bird, Fish)   → False                     │
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>  └──────────────────────────────────────────────────────┘
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Animal</span><span class="p">:</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="k">pass</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Bird</span><span class="p">(</span><span class="n">Animal</span><span class="p">):</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="k">pass</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="k">class</span><span class="w"> </span><span class="nc">Fish</span><span class="p">(</span><span class="n">Animal</span><span class="p">):</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="k">pass</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">duck</span> <span class="o">=</span> <span class="n">Bird</span><span class="p">()</span>
 </code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Перевірка</th>
+<th>Результат</th>
+<th>Чому</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type(duck) is Bird</code></td>
+<td><code>True</code></td>
+<td>Точний тип</td>
+</tr>
+<tr>
+<td><code>type(duck) is Animal</code></td>
+<td><code>False</code></td>
+<td>Точний тип не враховує успадкування</td>
+</tr>
+<tr>
+<td><code>isinstance(duck, Bird)</code></td>
+<td><code>True</code></td>
+<td>Екземпляр Bird</td>
+</tr>
+<tr>
+<td><code>isinstance(duck, Animal)</code></td>
+<td><code>True</code></td>
+<td>Враховує базові класи</td>
+</tr>
+<tr>
+<td><code>issubclass(Bird, Animal)</code></td>
+<td><code>True</code></td>
+<td>Bird успадковує Animal</td>
+</tr>
+<tr>
+<td><code>issubclass(Bird, Fish)</code></td>
+<td><code>False</code></td>
+<td>Це різні гілки ієрархії</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h2 id="9--повна-картина-від-type-до-екземпляра">9. 🔴 Повна картина: від <code>type</code> до екземпляра<a class="headerlink" href="#9--повна-картина-від-type-до-екземпляра" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>   type  ──────creates──────►  int  ──────creates──────►  5
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>   type  ──────creates──────►  str  ──────creates──────►  'hello'
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>   type  ──────creates──────►  Dog  ──────creates──────►  dog1
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>   type  ──────creates──────►  type  (сам себе!)
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>   Все ──is-instance-of──►  object
-</code></pre></div>
+<pre class="mermaid"><code>flowchart TD
+    T["type — метаклас"]
+    T --&gt;|"створення класу"| I["int"]
+    T --&gt;|"створення класу"| S["str"]
+    T --&gt;|"створення класу"| D["Dog"]
+    I --&gt;|"int(...)"| V["5"]
+    S --&gt;|"str(...)"| H["'hello'"]
+    D --&gt;|"Dog(...)"| R["dog1"]</code></pre>
+<p><code>type(type) is type</code> — сам <code>type</code> є екземпляром <code>type</code>. Успадкування від <code>object</code> — інший зв'язок; докладніше у розділі 11.</p>
 <hr />
 <h2 id="10--шпаргалка-дандер-методи-початківця">10. 🟢 Шпаргалка: дандер-методи початківця<a class="headerlink" href="#10--шпаргалка-дандер-методи-початківця" title="Permanent link">&para;</a></h2>
 <table>
@@ -8838,7 +8844,7 @@
 <tr>
 <td><strong>є екземпляром</strong> (instance of)</td>
 <td><code>x.__class__</code>, <code>type(x)</code>, <code>isinstance(x, X)</code></td>
-<td><code>540.__class__ is int</code></td>
+<td><code>(540).__class__ is int</code></td>
 </tr>
 <tr>
 <td><strong>успадковується від</strong> (inherits from)</td>
@@ -8848,72 +8854,69 @@
 </tbody>
 </table>
 <p>На схемі: <strong>суцільна стрілка</strong> = <code>__class__</code>, <strong>пунктирна стрілка</strong> = <code>__bases__</code>.</p>
-<pre class="mermaid"><code>flowchart LR
-    subgraph Instances["Екземпляри (значення)"]
-        n1["540"]
-        n2["'Поділ'"]
-        n3["[540, 320]"]
-        n4["(1, 2)"]
-        n5["True"]
-        rex["rex = Dog('Рекс')"]
-    end
-
-    subgraph Classes["Класи"]
-        intCls["int"]
-        boolCls["bool"]
-        strCls["str"]
-        listCls["list"]
-        tupleCls["tuple"]
-        AnimalCls["Animal"]
-        DogCls["Dog"]
-        objectCls["object"]
-    end
-
-    subgraph Meta["Метаклас"]
-        typeCls["type"]
-    end
-
-    n1 -- "#95;#95;class#95;#95;" --&gt; intCls
-    n2 -- "#95;#95;class#95;#95;" --&gt; strCls
-    n3 -- "#95;#95;class#95;#95;" --&gt; listCls
-    n4 -- "#95;#95;class#95;#95;" --&gt; tupleCls
-    n5 -- "#95;#95;class#95;#95;" --&gt; boolCls
-    rex -- "#95;#95;class#95;#95;" --&gt; DogCls
-
-    intCls -- "#95;#95;class#95;#95;" --&gt; typeCls
-    strCls -- "#95;#95;class#95;#95;" --&gt; typeCls
-    listCls -- "#95;#95;class#95;#95;" --&gt; typeCls
-    DogCls -- "#95;#95;class#95;#95;" --&gt; typeCls
-    objectCls -- "#95;#95;class#95;#95;" --&gt; typeCls
-    typeCls -- "#95;#95;class#95;#95;" --&gt; typeCls
-
-    boolCls -. "#95;#95;bases#95;#95;" .-&gt; intCls
-    intCls -. "#95;#95;bases#95;#95;" .-&gt; objectCls
-    strCls -. "#95;#95;bases#95;#95;" .-&gt; objectCls
-    listCls -. "#95;#95;bases#95;#95;" .-&gt; objectCls
-    tupleCls -. "#95;#95;bases#95;#95;" .-&gt; objectCls
-    DogCls -. "#95;#95;bases#95;#95;" .-&gt; AnimalCls
-    AnimalCls -. "#95;#95;bases#95;#95;" .-&gt; objectCls
-    typeCls -. "#95;#95;bases#95;#95;" .-&gt; objectCls</code></pre>
+<p><strong>Приклад: екземпляр, клас, базовий клас і метаклас.</strong></p>
+<pre class="mermaid"><code>flowchart TD
+    R["rex = Dog('Рекс')"] --&gt;|"#95;#95;class#95;#95;"| D["Dog"]
+    D -. "#95;#95;bases#95;#95;" .-&gt; A["Animal"]
+    A -. "#95;#95;bases#95;#95;" .-&gt; O["object"]
+    D --&gt;|"#95;#95;class#95;#95;"| T["type"]
+    T -. "#95;#95;bases#95;#95;" .-&gt; O
+    O --&gt;|"#95;#95;class#95;#95;"| T
+    T --&gt;|"#95;#95;class#95;#95;"| T</code></pre>
+<p><strong>Ті самі два зв'язки для вбудованих типів.</strong></p>
+<pre class="mermaid"><code>flowchart TD
+    V["540"] --&gt;|"#95;#95;class#95;#95;"| I["int"]
+    B["True"] --&gt;|"#95;#95;class#95;#95;"| BC["bool"]
+    BC -. "#95;#95;bases#95;#95;" .-&gt; I
+    I -. "#95;#95;bases#95;#95;" .-&gt; O["object"]
+    I --&gt;|"#95;#95;class#95;#95;"| T["type"]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Екземпляр</th>
+<th>Точний клас</th>
+<th>Базовий клас</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'Поділ'</code></td>
+<td><code>str</code></td>
+<td><code>object</code></td>
+</tr>
+<tr>
+<td><code>[540, 320]</code></td>
+<td><code>list</code></td>
+<td><code>object</code></td>
+</tr>
+<tr>
+<td><code>(1, 2)</code></td>
+<td><code>tuple</code></td>
+<td><code>object</code></td>
+</tr>
+</tbody>
+</table>
 <blockquote>
 <p>Щоб схема не була перевантажена, стрілки <code>__class__ → type</code> показано не для всіх класів.
-Але <strong>кожен</strong> клас (<code>bool</code>, <code>tuple</code>, <code>Animal</code> теж) — це екземпляр <code>type</code>.</p>
+Класи з типовим метакласом (<code>bool</code>, <code>tuple</code>, <code>Animal</code> теж) мають <code>type(C) is type</code>. За власного метакласу точний тип класу може бути іншим.</p>
 </blockquote>
 <p><strong>Парадокс, який треба просто запам'ятати:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">type</span><span class="p">(</span><span class="nb">type</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">type</span>          <span class="c1"># True — type є екземпляром самого себе</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nb">type</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">type</span>        <span class="c1"># True — object є екземпляром type</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="nb">type</span><span class="o">.</span><span class="vm">__bases__</span> <span class="o">==</span> <span class="p">(</span><span class="nb">object</span><span class="p">,)</span> <span class="c1"># True — а type успадковується від object</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="nb">object</span><span class="o">.</span><span class="vm">__bases__</span> <span class="o">==</span> <span class="p">()</span>      <span class="c1"># True — у object батьків немає</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">type</span><span class="p">(</span><span class="nb">type</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">type</span>          <span class="c1"># True — type є екземпляром самого себе</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">type</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">type</span>        <span class="c1"># True — object є екземпляром type</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">type</span><span class="o">.</span><span class="vm">__bases__</span> <span class="o">==</span> <span class="p">(</span><span class="nb">object</span><span class="p">,)</span> <span class="c1"># True — а type успадковується від object</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nb">object</span><span class="o">.</span><span class="vm">__bases__</span> <span class="o">==</span> <span class="p">()</span>      <span class="c1"># True — у object батьків немає</span>
 </code></pre></div>
 <hr />
 <h2 id="12--uml-класи-та-їхні-методи">12. 🟢 UML: класи та їхні методи<a class="headerlink" href="#12--uml-класи-та-їхні-методи" title="Permanent link">&para;</a></h2>
-<p>Як читати:
-- <code>object &lt;|-- int</code> — <code>int</code> <strong>успадковується</strong> від <code>object</code>;
-- <code>+append(x) None</code> — метод <code>append</code> повертає <code>None</code>, бо <strong>змінює сам список</strong>;
-- <code>+upper() str</code> — метод повертає <strong>новий</strong> рядок, старий не змінюється.</p>
+<p>Як читати:</p>
+<ul>
+<li><code>object &lt;|-- int</code> — <code>int</code> <strong>успадковується</strong> від <code>object</code>;</li>
+<li><code>+append(x) None</code> — метод <code>append</code> повертає <code>None</code>, бо <strong>змінює сам список</strong>;</li>
+<li><code>+upper() str</code> — метод повертає <strong>новий</strong> рядок, старий не змінюється.</li>
+</ul>
+<p><strong>Базовий клас, метаклас і власні класи</strong></p>
 <pre class="mermaid"><code>classDiagram
     direction BT
-
     class object {
         +#95;#95;new#95;#95;(cls) новий екземпляр
         +#95;#95;init#95;#95;(self) None
@@ -8922,9 +8925,7 @@
         +#95;#95;eq#95;#95;(self, other) bool
         +#95;#95;hash#95;#95;(self) int
         +#95;#95;class#95;#95; клас об'єкта
-        +#95;#95;dict#95;#95; атрибути екземпляра
     }
-
     class type {
         +#95;#95;call#95;#95;(cls, args) екземпляр
         +#95;#95;new#95;#95;(mcs, name, bases, ns) клас
@@ -8932,7 +8933,23 @@
         +#95;#95;bases#95;#95; батьки
         +mro() list
     }
-
+    class Animal {
+        +name: str
+        +#95;#95;init#95;#95;(self, name) None
+        +speak(self) str
+        +describe(self) str
+    }
+    class Dog {
+        +speak(self) str  перевизначено
+        +fetch(self) str  новий метод
+    }
+    object &lt;|-- type
+    object &lt;|-- Animal
+    Animal &lt;|-- Dog</code></pre>
+<p><strong>Числа і рядки</strong></p>
+<pre class="mermaid"><code>classDiagram
+    direction BT
+    class object
     class int {
         +#95;#95;add#95;#95;(other) int
         +#95;#95;mul#95;#95;(other) int
@@ -8940,11 +8957,9 @@
         +bit_length() int
         +to_bytes(n, order) bytes
     }
-
     class bool {
         +#95;#95;repr#95;#95;() str True або False
     }
-
     class str {
         +#95;#95;len#95;#95;() int
         +#95;#95;getitem#95;#95;(i) str
@@ -8954,7 +8969,13 @@
         +split(sep) list
         +join(items) новий str
     }
-
+    object &lt;|-- int
+    int &lt;|-- bool
+    object &lt;|-- str</code></pre>
+<p><strong>Колекції</strong></p>
+<pre class="mermaid"><code>classDiagram
+    direction BT
+    class object
     class list {
         +#95;#95;init#95;#95;(iterable) None
         +#95;#95;len#95;#95;() int
@@ -8966,7 +8987,6 @@
         +sort() None ЗМІНЮЄ список
         +#95;#95;hash#95;#95; None, тому не хешується
     }
-
     class tuple {
         +#95;#95;len#95;#95;() int
         +#95;#95;getitem#95;#95;(i) елемент
@@ -8974,27 +8994,8 @@
         +count(x) int
         +index(x) int
     }
-
-    class Animal {
-        +name: str
-        +#95;#95;init#95;#95;(self, name) None
-        +speak(self) str
-        +describe(self) str
-    }
-
-    class Dog {
-        +speak(self) str  перевизначено
-        +fetch(self) str  новий метод
-    }
-
-    object &lt;|-- int
-    int &lt;|-- bool
-    object &lt;|-- str
     object &lt;|-- list
-    object &lt;|-- tuple
-    object &lt;|-- type
-    object &lt;|-- Animal
-    Animal &lt;|-- Dog</code></pre>
+    object &lt;|-- tuple</code></pre>
 <p><strong>Що видно з цієї схеми:</strong></p>
 <table>
 <thead>
@@ -9037,7 +9038,7 @@
 <thead>
 <tr>
 <th>Тип</th>
-<th>Змінює сам об'єкт (повертає <code>None</code>)</th>
+<th>Змінює сам об'єкт</th>
 <th>Повертає новий об'єкт або значення</th>
 </tr>
 </thead>
@@ -9068,74 +9069,94 @@
 <hr />
 <h2 id="13--життєвий-шлях-обєкта-від-dogрекс-до-виклику-методу">13. 🔴 Життєвий шлях об'єкта: від <code>Dog('Рекс')</code> до виклику методу<a class="headerlink" href="#13--життєвий-шлях-обєкта-від-dogрекс-до-виклику-методу" title="Permanent link">&para;</a></h2>
 <p>Що відбувається, коли ви пишете <code>rex = Dog('Рекс')</code>, а потім <code>rex.speak()</code> і <code>rex.describe()</code>:</p>
+<p><strong>Створення екземпляра</strong></p>
 <pre class="mermaid"><code>sequenceDiagram
     autonumber
-    participant Code as Ваш код
-    participant T as type (метаклас)
+    participant C as Код
+    participant T as type
+    participant O as object
+    participant A as Animal
+    C-&gt;&gt;T: Dog('Рекс')
+    T-&gt;&gt;O: #95;#95;new#95;#95;(Dog) за MRO
+    O--&gt;&gt;T: новий екземпляр rex
+    T-&gt;&gt;A: #95;#95;init#95;#95;(rex, 'Рекс') за MRO
+    Note over A: rex.name = 'Рекс'
+    A--&gt;&gt;T: None
+    T--&gt;&gt;C: готовий rex</code></pre>
+<p><strong>Пошук та виклик методів</strong></p>
+<pre class="mermaid"><code>sequenceDiagram
+    autonumber
+    participant C as Код
+    participant R as rex
     participant D as Dog
     participant A as Animal
-    participant O as object
-    participant R as rex (екземпляр)
-
-    Code-&gt;&gt;T: Dog('Рекс') = type.#95;#95;call#95;#95;(Dog, 'Рекс')
-    T-&gt;&gt;O: шукає #95;#95;new#95;#95; за MRO: Dog → Animal → object
-    O--&gt;&gt;T: object.#95;#95;new#95;#95;(Dog) повертає порожній об'єкт
-    T-&gt;&gt;A: шукає #95;#95;init#95;#95;: у Dog немає, знайдено в Animal
-    A-&gt;&gt;R: Animal.#95;#95;init#95;#95;(rex, 'Рекс') записує self.name = 'Рекс'
-    T--&gt;&gt;Code: повертає готовий rex
-
-    Code-&gt;&gt;R: rex.speak()
-    R-&gt;&gt;R: 1) rex.#95;#95;dict#95;#95; — немає speak
-    R-&gt;&gt;D: 2) Dog.#95;#95;dict#95;#95; — знайдено!
-    D--&gt;&gt;Code: Dog.speak(rex) повертає 'Гав!'
-
-    Code-&gt;&gt;R: rex.describe()
-    R-&gt;&gt;D: 2) Dog.#95;#95;dict#95;#95; — немає describe
-    D-&gt;&gt;A: 3) Animal.#95;#95;dict#95;#95; — знайдено!
-    A--&gt;&gt;Code: Animal.describe(rex) — метод успадковано</code></pre>
+    C-&gt;&gt;R: rex.speak()
+    R-&gt;&gt;R: у просторі імен rex немає speak
+    R-&gt;&gt;D: знайдено speak у Dog
+    D--&gt;&gt;C: Dog.speak(rex) → 'Гав!'
+    C-&gt;&gt;R: rex.describe()
+    R-&gt;&gt;D: у Dog немає describe
+    D-&gt;&gt;A: знайдено describe
+    A--&gt;&gt;C: Animal.describe(rex)</code></pre>
+<p>У першій схемі показано типовий виклик <code>type.__call__(Dog, 'Рекс')</code> зі стандартним метакласом. У другій застосовано спрощений пошук атрибутів; точний порядок із дескрипторами — у розділі 17.</p>
 <p>Код, яким можна перевірити кожен крок:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Animal</span><span class="p">:</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  Animal.__init__: self.name = </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s1">'</span><span class="p">)</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">speak</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>        <span class="k">return</span> <span class="s1">'...'</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1"> каже </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">speak</span><span class="p">()</span><span class="si">}</span><span class="s1">'</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="k">class</span><span class="w"> </span><span class="nc">Dog</span><span class="p">(</span><span class="n">Animal</span><span class="p">):</span>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">speak</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>            <span class="c1"># перевизначаємо метод батька</span>
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>        <span class="k">return</span> <span class="s1">'Гав!'</span>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>            <span class="c1"># новий метод, якого немає в Animal</span>
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1"> приносить палицю'</span>
-<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a>
-<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>
-<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'Створюємо rex:'</span><span class="p">)</span>
-<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a><span class="n">rex</span> <span class="o">=</span> <span class="n">Dog</span><span class="p">(</span><span class="s1">'Рекс'</span><span class="p">)</span>
-<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a>
-<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'rex.__dict__   ='</span><span class="p">,</span> <span class="n">rex</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">)</span>                 <span class="c1"># {'name': 'Рекс'}</span>
-<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'Dog.__dict__   ='</span><span class="p">,</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">Dog</span><span class="o">.</span><span class="vm">__dict__</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">k</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'__'</span><span class="p">)])</span>  <span class="c1"># ['speak', 'fetch']</span>
-<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'Dog.__mro__    ='</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">Dog</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">])</span>  <span class="c1"># ['Dog', 'Animal', 'object']</span>
-<a id="__codelineno-16-27" name="__codelineno-16-27" href="#__codelineno-16-27"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'rex.speak()    ='</span><span class="p">,</span> <span class="n">rex</span><span class="o">.</span><span class="n">speak</span><span class="p">())</span>                  <span class="c1"># Гав!  — з Dog</span>
-<a id="__codelineno-16-28" name="__codelineno-16-28" href="#__codelineno-16-28"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'rex.describe() ='</span><span class="p">,</span> <span class="n">rex</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>               <span class="c1"># Рекс каже Гав!  — з Animal, але speak з Dog</span>
-<a id="__codelineno-16-29" name="__codelineno-16-29" href="#__codelineno-16-29"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'str(rex)       ='</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">rex</span><span class="p">)[:</span><span class="mi">25</span><span class="p">],</span> <span class="s1">'...'</span><span class="p">)</span>         <span class="c1"># &lt;__main__.Dog object ... — з object</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Animal</span><span class="p">:</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  Animal.__init__: self.name = </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s1">'</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">speak</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>        <span class="k">return</span> <span class="s1">'...'</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1"> каже </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">speak</span><span class="p">()</span><span class="si">}</span><span class="s1">'</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="k">class</span><span class="w"> </span><span class="nc">Dog</span><span class="p">(</span><span class="n">Animal</span><span class="p">):</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">speak</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>            <span class="c1"># перевизначаємо метод батька</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>        <span class="k">return</span> <span class="s1">'Гав!'</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>            <span class="c1"># новий метод, якого немає в Animal</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1"> приносить палицю'</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'Створюємо rex:'</span><span class="p">)</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="n">rex</span> <span class="o">=</span> <span class="n">Dog</span><span class="p">(</span><span class="s1">'Рекс'</span><span class="p">)</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'rex.__dict__   ='</span><span class="p">,</span> <span class="n">rex</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">)</span>                 <span class="c1"># {'name': 'Рекс'}</span>
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'Dog.__dict__   ='</span><span class="p">,</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">Dog</span><span class="o">.</span><span class="vm">__dict__</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">k</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'__'</span><span class="p">)])</span>  <span class="c1"># ['speak', 'fetch']</span>
+<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'Dog.__mro__    ='</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">Dog</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">])</span>  <span class="c1"># ['Dog', 'Animal', 'object']</span>
+<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'rex.speak()    ='</span><span class="p">,</span> <span class="n">rex</span><span class="o">.</span><span class="n">speak</span><span class="p">())</span>                  <span class="c1"># Гав!  — з Dog</span>
+<a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'rex.describe() ='</span><span class="p">,</span> <span class="n">rex</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>               <span class="c1"># Рекс каже Гав!  — з Animal, але speak з Dog</span>
+<a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a><span class="nb">print</span><span class="p">(</span><span class="s1">'str(rex)       ='</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">rex</span><span class="p">)[:</span><span class="mi">25</span><span class="p">],</span> <span class="s1">'...'</span><span class="p">)</span>         <span class="c1"># &lt;__main__.Dog object ... — з object</span>
 </code></pre></div>
 <p><strong>Той самий механізм працює і для вбудованих типів:</strong></p>
-<pre class="mermaid"><code>flowchart LR
-    call1["nums.append(4)"] --&gt; s1{"list.#95;#95;dict#95;#95;?"}
-    s1 -- "так" --&gt; r1["list.append: змінює nums, повертає None"]
-
-    call2["str(nums)"] --&gt; s2{"list.#95;#95;dict#95;#95; має #95;#95;str#95;#95;?"}
-    s2 -- "ні" --&gt; s3{"object.#95;#95;dict#95;#95;?"}
-    s3 -- "так" --&gt; r2["object.#95;#95;str#95;#95; викликає list.#95;#95;repr#95;#95;"]
-
-    call3["t.append(4) для tuple"] --&gt; s4{"tuple.#95;#95;dict#95;#95;?"}
-    s4 -- "ні" --&gt; s5{"object.#95;#95;dict#95;#95;?"}
-    s5 -- "ні" --&gt; r3["AttributeError: кортеж незмінний"]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Виклик</th>
+<th>Де знайдено реалізацію</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nums.append(4)</code></td>
+<td><code>list.append</code></td>
+<td>Змінює список, повертає <code>None</code></td>
+</tr>
+<tr>
+<td><code>str(nums)</code></td>
+<td><code>object.__str__</code> → <code>list.__repr__</code></td>
+<td>Рядок із вмістом списку</td>
+</tr>
+<tr>
+<td><code>t.append(4)</code> для <code>tuple</code></td>
+<td>Немає ні в <code>tuple</code>, ні в його базових класах</td>
+<td><code>AttributeError</code></td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h2 id="14-інтерактивна-карта">14. Інтерактивна карта<a class="headerlink" href="#14-інтерактивна-карта" title="Permanent link">&para;</a></h2>
 <p>Файл <code>classes_object_map.html</code> (відкривається в будь-якому браузері, інтернет не потрібен):</p>
@@ -9154,28 +9175,28 @@
 <hr />
 <h2 id="15--функції--теж-обєкти">15. 🟢 Функції — теж об'єкти<a class="headerlink" href="#15--функції--теж-обєкти" title="Permanent link">&para;</a></h2>
 <p>Функція (<a href="../../../03_functions/04_first_class_functions/">Функції як об'єкти першого класу</a>) — такий самий об'єкт, як <code>540</code> чи <code>[1, 2]</code>. Її створює оператор <code>def</code>, а її клас — <code>function</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">apply_discount</span><span class="p">(</span><span class="n">bill</span><span class="p">,</span> <span class="n">percent</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">    </span><span class="sd">"""Знижка на чек."""</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>    <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">bill</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">percent</span> <span class="o">/</span> <span class="mi">100</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">apply_discount</span><span class="p">))</span>          <span class="c1"># &lt;class 'function'&gt;</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">apply_discount</span><span class="p">)</span><span class="o">.</span><span class="vm">__bases__</span><span class="p">)</span> <span class="c1"># (&lt;class 'object'&gt;,)</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply_discount</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>       <span class="c1"># apply_discount</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply_discount</span><span class="o">.</span><span class="vm">__defaults__</span><span class="p">)</span>   <span class="c1"># (10,)   — значення за замовчуванням живуть в об'єкті</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply_discount</span><span class="p">(</span><span class="mf">540.0</span><span class="p">))</span>         <span class="c1"># 486.0   — виклик = function.__call__</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="n">apply_discount</span><span class="o">.</span><span class="n">calls</span> <span class="o">=</span> <span class="mi">0</span>             <span class="c1"># у функції є свій __dict__!</span>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply_discount</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">)</span>       <span class="c1"># {'calls': 0}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">apply_discount</span><span class="p">(</span><span class="n">bill</span><span class="p">,</span> <span class="n">percent</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span><span class="sd">"""Знижка на чек."""</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">bill</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">percent</span> <span class="o">/</span> <span class="mi">100</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">apply_discount</span><span class="p">))</span>          <span class="c1"># &lt;class 'function'&gt;</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">apply_discount</span><span class="p">)</span><span class="o">.</span><span class="vm">__bases__</span><span class="p">)</span> <span class="c1"># (&lt;class 'object'&gt;,)</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply_discount</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>       <span class="c1"># apply_discount</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply_discount</span><span class="o">.</span><span class="vm">__defaults__</span><span class="p">)</span>   <span class="c1"># (10,)   — значення за замовчуванням живуть в об'єкті</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply_discount</span><span class="p">(</span><span class="mf">540.0</span><span class="p">))</span>         <span class="c1"># 486.0   — виклик = function.__call__</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="n">apply_discount</span><span class="o">.</span><span class="n">calls</span> <span class="o">=</span> <span class="mi">0</span>             <span class="c1"># у функції є свій __dict__!</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply_discount</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">)</span>       <span class="c1"># {'calls': 0}</span>
 </code></pre></div>
 <p><strong>Методи — це функції, що лежать у класі.</strong> Коли пишете <code>rex.speak</code> <strong>без дужок</strong>, Python бере функцію з <code>Dog.__dict__</code> і загортає її разом з <code>rex</code> в об'єкт <code>method</code> (bound method):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Dog</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s1">'speak'</span><span class="p">]))</span>   <span class="c1"># &lt;class 'function'&gt;  — у класі лежить звичайна функція</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="n">bark</span> <span class="o">=</span> <span class="n">rex</span><span class="o">.</span><span class="n">speak</span>                     <span class="c1"># дужок немає: метод ще НЕ викликано</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">bark</span><span class="p">))</span>                    <span class="c1"># &lt;class 'method'&gt;</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">bark</span><span class="o">.</span><span class="vm">__self__</span> <span class="ow">is</span> <span class="n">rex</span><span class="p">)</span>          <span class="c1"># True  — до кого прив'язано (майбутній self)</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">bark</span><span class="o">.</span><span class="vm">__func__</span> <span class="ow">is</span> <span class="n">Dog</span><span class="o">.</span><span class="n">speak</span><span class="p">)</span>    <span class="c1"># True  — яка функція всередині</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">bark</span><span class="p">())</span>                        <span class="c1"># Гав!  — те саме, що Dog.speak(rex)</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">rex</span><span class="o">.</span><span class="n">speak</span> <span class="ow">is</span> <span class="n">rex</span><span class="o">.</span><span class="n">speak</span><span class="p">)</span>        <span class="c1"># False — кожне звернення створює НОВИЙ method</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Dog</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s1">'speak'</span><span class="p">]))</span>   <span class="c1"># &lt;class 'function'&gt;  — у класі лежить звичайна функція</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">bark</span> <span class="o">=</span> <span class="n">rex</span><span class="o">.</span><span class="n">speak</span>                     <span class="c1"># дужок немає: метод ще НЕ викликано</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">bark</span><span class="p">))</span>                    <span class="c1"># &lt;class 'method'&gt;</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">bark</span><span class="o">.</span><span class="vm">__self__</span> <span class="ow">is</span> <span class="n">rex</span><span class="p">)</span>          <span class="c1"># True  — до кого прив'язано (майбутній self)</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">bark</span><span class="o">.</span><span class="vm">__func__</span> <span class="ow">is</span> <span class="n">Dog</span><span class="o">.</span><span class="n">speak</span><span class="p">)</span>    <span class="c1"># True  — яка функція всередині</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">bark</span><span class="p">())</span>                        <span class="c1"># Гав!  — те саме, що Dog.speak(rex)</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">rex</span><span class="o">.</span><span class="n">speak</span> <span class="ow">is</span> <span class="n">rex</span><span class="o">.</span><span class="n">speak</span><span class="p">)</span>        <span class="c1"># False — кожне звернення створює НОВИЙ method</span>
 </code></pre></div>
-<pre class="mermaid"><code>flowchart LR
+<pre class="mermaid"><code>flowchart TD
     def["def speak(self): ...&lt;br&gt;у тілі class Dog"] -- "створює" --&gt; fn["функція speak&lt;br&gt;лежить у Dog.#95;#95;dict#95;#95;&lt;br&gt;type: function"]
     rex["rex"] -- "rex.speak" --&gt; get{"function.#95;#95;get#95;#95;(rex)"}
     fn --&gt; get
@@ -9226,47 +9247,47 @@
 </table>
 <h3 id="-як-створюються-функції-і-методи-шість-прикладів">🟢 Як створюються функції і методи: шість прикладів<a class="headerlink" href="#-як-створюються-функції-і-методи-шість-прикладів" title="Permanent link">&para;</a></h3>
 <p><strong>1. <code>def</code> — створення функції.</strong> Рядок <code>def</code> тіло <strong>не виконує</strong>, а лише створює об'єкт-функцію і вішає на нього ярлик:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">apply_discount</span><span class="p">(</span><span class="n">bill</span><span class="p">,</span> <span class="n">percent</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>   <span class="c1"># тут тіло НЕ виконується</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">    </span><span class="sd">"""Знижка на чек."""</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>    <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">bill</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">percent</span> <span class="o">/</span> <span class="mi">100</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">apply_discount</span><span class="p">))</span>   <span class="c1"># &lt;class 'function'&gt;  — об'єкт уже є</span>
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply_discount</span><span class="p">(</span><span class="mf">540.0</span><span class="p">))</span>  <span class="c1"># 486.0  — тіло виконується лише при виклику</span>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="n">d</span> <span class="o">=</span> <span class="n">apply_discount</span>            <span class="c1"># ще один ярлик на той самий об'єкт</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">d</span> <span class="ow">is</span> <span class="n">apply_discount</span><span class="p">)</span>    <span class="c1"># True</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">apply_discount</span><span class="p">(</span><span class="n">bill</span><span class="p">,</span> <span class="n">percent</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>   <span class="c1"># тут тіло НЕ виконується</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">    </span><span class="sd">"""Знижка на чек."""</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">bill</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">percent</span> <span class="o">/</span> <span class="mi">100</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">apply_discount</span><span class="p">))</span>   <span class="c1"># &lt;class 'function'&gt;  — об'єкт уже є</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply_discount</span><span class="p">(</span><span class="mf">540.0</span><span class="p">))</span>  <span class="c1"># 486.0  — тіло виконується лише при виклику</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="n">d</span> <span class="o">=</span> <span class="n">apply_discount</span>            <span class="c1"># ще один ярлик на той самий об'єкт</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">d</span> <span class="ow">is</span> <span class="n">apply_discount</span><span class="p">)</span>    <span class="c1"># True</span>
 </code></pre></div>
 <p><strong>2. <code>lambda</code> — функція одним виразом.</strong> Створює такий самий <code>function</code>, тільки без імені:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">half</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">bill</span><span class="p">:</span> <span class="n">bill</span> <span class="o">*</span> <span class="mf">0.9</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">half</span><span class="p">),</span> <span class="n">half</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>  <span class="c1"># &lt;class 'function'&gt; &lt;lambda&gt;</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">half</span><span class="p">(</span><span class="mi">540</span><span class="p">))</span>                  <span class="c1"># 486.0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">half</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">bill</span><span class="p">:</span> <span class="n">bill</span> <span class="o">*</span> <span class="mf">0.9</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">half</span><span class="p">),</span> <span class="n">half</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>  <span class="c1"># &lt;class 'function'&gt; &lt;lambda&gt;</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">half</span><span class="p">(</span><span class="mi">540</span><span class="p">))</span>                  <span class="c1"># 486.0</span>
 </code></pre></div>
 <p><strong>3. Замикання — функція, яку створює інша функція.</strong> Кожен виклик фабрики створює <strong>нову</strong> функцію зі <strong>своєю</strong> пам'яттю:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">make_counter</span><span class="p">():</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">next_id</span><span class="p">():</span>          <span class="c1"># створюється ЩОРАЗУ, коли викликають make_counter()</span>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>        <span class="k">nonlocal</span> <span class="n">count</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>        <span class="k">return</span> <span class="n">count</span>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>    <span class="k">return</span> <span class="n">next_id</span>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="n">a</span> <span class="o">=</span> <span class="n">make_counter</span><span class="p">()</span>
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="n">b</span> <span class="o">=</span> <span class="n">make_counter</span><span class="p">()</span>
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">(),</span> <span class="n">a</span><span class="p">(),</span> <span class="n">b</span><span class="p">())</span>        <span class="c1"># 1 2 1</span>
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="ow">is</span> <span class="n">b</span><span class="p">)</span>               <span class="c1"># False — дві різні функції</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">make_counter</span><span class="p">():</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">next_id</span><span class="p">():</span>          <span class="c1"># створюється ЩОРАЗУ, коли викликають make_counter()</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>        <span class="k">nonlocal</span> <span class="n">count</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>        <span class="k">return</span> <span class="n">count</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>    <span class="k">return</span> <span class="n">next_id</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="n">a</span> <span class="o">=</span> <span class="n">make_counter</span><span class="p">()</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="n">b</span> <span class="o">=</span> <span class="n">make_counter</span><span class="p">()</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">(),</span> <span class="n">a</span><span class="p">(),</span> <span class="n">b</span><span class="p">())</span>        <span class="c1"># 1 2 1</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="ow">is</span> <span class="n">b</span><span class="p">)</span>               <span class="c1"># False — дві різні функції</span>
 </code></pre></div>
 <p><strong>4. Метод — функція, що лежить у класі.</strong> Тіло класу виконується один раз, і <code>def</code> кладе функцію в <code>Dog.__dict__</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Dog</span><span class="p">(</span><span class="n">Animal</span><span class="p">):</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">speak</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>            <span class="c1"># звичайна функція…</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>        <span class="k">return</span> <span class="s1">'Гав!'</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Dog</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s1">'speak'</span><span class="p">]))</span>  <span class="c1"># &lt;class 'function'&gt;  …що лежить у класі</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="n">rex</span> <span class="o">=</span> <span class="n">Dog</span><span class="p">(</span><span class="s1">'Рекс'</span><span class="p">)</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">Dog</span><span class="o">.</span><span class="n">speak</span><span class="p">(</span><span class="n">rex</span><span class="p">))</span>   <span class="c1"># Гав! — через клас self передаємо самі</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">rex</span><span class="o">.</span><span class="n">speak</span><span class="p">())</span>      <span class="c1"># Гав! — через об'єкт self підставляється сам</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Dog</span><span class="p">(</span><span class="n">Animal</span><span class="p">):</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">speak</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>            <span class="c1"># звичайна функція…</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>        <span class="k">return</span> <span class="s1">'Гав!'</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Dog</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s1">'speak'</span><span class="p">]))</span>  <span class="c1"># &lt;class 'function'&gt;  …що лежить у класі</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">rex</span> <span class="o">=</span> <span class="n">Dog</span><span class="p">(</span><span class="s1">'Рекс'</span><span class="p">)</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">Dog</span><span class="o">.</span><span class="n">speak</span><span class="p">(</span><span class="n">rex</span><span class="p">))</span>   <span class="c1"># Гав! — через клас self передаємо самі</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">rex</span><span class="o">.</span><span class="n">speak</span><span class="p">())</span>      <span class="c1"># Гав! — через об'єкт self підставляється сам</span>
 </code></pre></div>
 <p><strong>5. Bound method — метод, прив'язаний до об'єкта.</strong> <code>rex.speak</code> без дужок — це метод, який уже пам'ятає <code>rex</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="n">bark</span> <span class="o">=</span> <span class="n">rex</span><span class="o">.</span><span class="n">speak</span>        <span class="c1"># дужок немає — ще НЕ викликано</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">bark</span><span class="p">())</span>           <span class="c1"># Гав!  — self = rex</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">bark</span> <span class="o">=</span> <span class="n">rex</span><span class="o">.</span><span class="n">speak</span>        <span class="c1"># дужок немає — ще НЕ викликано</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">bark</span><span class="p">())</span>           <span class="c1"># Гав!  — self = rex</span>
 </code></pre></div>
 <p><strong>6. <code>@classmethod</code> і <code>@staticmethod</code></strong> — інший перший аргумент:</p>
 <table>
@@ -9337,49 +9358,49 @@
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Пастка пізнього зв'язування в lambda</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="n">fs</span> <span class="o">=</span> <span class="p">[</span><span class="k">lambda</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="nb">print</span><span class="p">([</span><span class="n">f</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fs</span><span class="p">])</span>          <span class="c1"># [2, 2, 2] — i читається при виклику</span>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="n">fs</span> <span class="o">=</span> <span class="p">[</span><span class="k">lambda</span> <span class="n">i</span><span class="o">=</span><span class="n">i</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="nb">print</span><span class="p">([</span><span class="n">f</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fs</span><span class="p">])</span>          <span class="c1"># [0, 1, 2] — i=i фіксує значення при створенні</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Без nonlocal замикання ламається</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">make_counter</span><span class="p">():</span>
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">next_id</span><span class="p">():</span>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>                <span class="c1"># UnboundLocalError: count стала локальною</span>
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>        <span class="k">return</span> <span class="n">count</span>
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>    <span class="k">return</span> <span class="n">next_id</span>
-<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>
-<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a><span class="c1"># Bound method вручну — саме це робить rex.speak</span>
-<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a><span class="n">f</span> <span class="o">=</span> <span class="n">Dog</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s1">'speak'</span><span class="p">]</span>
-<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a><span class="n">bark</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="fm">__get__</span><span class="p">(</span><span class="n">rex</span><span class="p">,</span> <span class="n">Dog</span><span class="p">)</span>
-<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">bark</span><span class="o">.</span><span class="vm">__self__</span> <span class="ow">is</span> <span class="n">rex</span><span class="p">,</span> <span class="n">bark</span><span class="o">.</span><span class="vm">__func__</span> <span class="ow">is</span> <span class="n">f</span><span class="p">)</span>   <span class="c1"># True True</span>
-<a id="__codelineno-24-19" name="__codelineno-24-19" href="#__codelineno-24-19"></a>
-<a id="__codelineno-24-20" name="__codelineno-24-20" href="#__codelineno-24-20"></a><span class="c1"># classmethod прив'язується до класу навіть через об'єкт</span>
-<a id="__codelineno-24-21" name="__codelineno-24-21" href="#__codelineno-24-21"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Order</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s1">'from_line'</span><span class="p">]))</span>   <span class="c1"># &lt;class 'classmethod'&gt;</span>
-<a id="__codelineno-24-22" name="__codelineno-24-22" href="#__codelineno-24-22"></a><span class="nb">print</span><span class="p">(</span><span class="n">Order</span><span class="o">.</span><span class="n">from_line</span><span class="o">.</span><span class="vm">__self__</span><span class="p">)</span>            <span class="c1"># &lt;class 'Order'&gt;</span>
-<a id="__codelineno-24-23" name="__codelineno-24-23" href="#__codelineno-24-23"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Order</span><span class="o">.</span><span class="n">meal_type</span><span class="p">))</span>               <span class="c1"># &lt;class 'function'&gt;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Пастка пізнього зв'язування в lambda</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">fs</span> <span class="o">=</span> <span class="p">[</span><span class="k">lambda</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="nb">print</span><span class="p">([</span><span class="n">f</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fs</span><span class="p">])</span>          <span class="c1"># [2, 2, 2] — i читається при виклику</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">fs</span> <span class="o">=</span> <span class="p">[</span><span class="k">lambda</span> <span class="n">i</span><span class="o">=</span><span class="n">i</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="nb">print</span><span class="p">([</span><span class="n">f</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fs</span><span class="p">])</span>          <span class="c1"># [0, 1, 2] — i=i фіксує значення при створенні</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Без nonlocal замикання ламається</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">make_counter</span><span class="p">():</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">next_id</span><span class="p">():</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>                <span class="c1"># UnboundLocalError: count стала локальною</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>        <span class="k">return</span> <span class="n">count</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>    <span class="k">return</span> <span class="n">next_id</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="c1"># Bound method вручну — саме це робить rex.speak</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="n">f</span> <span class="o">=</span> <span class="n">Dog</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s1">'speak'</span><span class="p">]</span>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="n">bark</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="fm">__get__</span><span class="p">(</span><span class="n">rex</span><span class="p">,</span> <span class="n">Dog</span><span class="p">)</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">bark</span><span class="o">.</span><span class="vm">__self__</span> <span class="ow">is</span> <span class="n">rex</span><span class="p">,</span> <span class="n">bark</span><span class="o">.</span><span class="vm">__func__</span> <span class="ow">is</span> <span class="n">f</span><span class="p">)</span>   <span class="c1"># True True</span>
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="c1"># classmethod прив'язується до класу навіть через об'єкт</span>
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Order</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s1">'from_line'</span><span class="p">]))</span>   <span class="c1"># &lt;class 'classmethod'&gt;</span>
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a><span class="nb">print</span><span class="p">(</span><span class="n">Order</span><span class="o">.</span><span class="n">from_line</span><span class="o">.</span><span class="vm">__self__</span><span class="p">)</span>            <span class="c1"># &lt;class 'Order'&gt;</span>
+<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Order</span><span class="o">.</span><span class="n">meal_type</span><span class="p">))</span>               <span class="c1"># &lt;class 'function'&gt;</span>
 </code></pre></div>
 <p>У карті ці шість прикладів покроково є на вкладці <strong>«2. Як створюються»</strong>: група «Функції» та група «Методи», для кожного рівня окремі кроки.</p>
 <hr />
 <h2 id="16--методи-type--це-методи-класу-а-не-екземплярів">16. 🔴 Методи <code>type</code> — це методи КЛАСУ, а не екземплярів<a class="headerlink" href="#16--методи-type--це-методи-класу-а-не-екземплярів" title="Permanent link">&para;</a></h2>
 <p>Чому <code>list((540, 320))</code> працює, а <code>nums()</code> дає помилку? Чому <code>list.mro()</code> працює, а <code>nums.mro()</code> — ні?</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="n">nums</span> <span class="o">=</span> <span class="p">[</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">]</span>
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">((</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">)))</span>     <span class="c1"># [540, 320]</span>
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="o">.</span><span class="n">mro</span><span class="p">())</span>           <span class="c1"># [&lt;class 'list'&gt;, &lt;class 'object'&gt;]</span>
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>        <span class="c1"># list</span>
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="n">nums</span><span class="p">()</span>          <span class="c1"># TypeError: 'list' object is not callable</span>
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a><span class="n">nums</span><span class="o">.</span><span class="n">mro</span><span class="p">()</span>      <span class="c1"># AttributeError: 'list' object has no attribute 'mro'</span>
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a><span class="n">nums</span><span class="o">.</span><span class="vm">__name__</span>   <span class="c1"># AttributeError: 'list' object has no attribute '__name__'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">nums</span> <span class="o">=</span> <span class="p">[</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">]</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">((</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">)))</span>     <span class="c1"># [540, 320]</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="o">.</span><span class="n">mro</span><span class="p">())</span>           <span class="c1"># [&lt;class 'list'&gt;, &lt;class 'object'&gt;]</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>        <span class="c1"># list</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="n">nums</span><span class="p">()</span>          <span class="c1"># TypeError: 'list' object is not callable</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="n">nums</span><span class="o">.</span><span class="n">mro</span><span class="p">()</span>      <span class="c1"># AttributeError: 'list' object has no attribute 'mro'</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="n">nums</span><span class="o">.</span><span class="vm">__name__</span>   <span class="c1"># AttributeError: 'list' object has no attribute '__name__'</span>
 </code></pre></div>
 <h3 id="головне-list-не-успадковує-від-type">Головне: <code>list</code> НЕ успадковує від <code>type</code><a class="headerlink" href="#головне-list-не-успадковує-від-type" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">)</span>            <span class="c1"># (&lt;class 'list'&gt;, &lt;class 'object'&gt;)   ← type тут НЕМАЄ</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="nb">print</span><span class="p">(</span><span class="nb">issubclass</span><span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">type</span><span class="p">))</span>  <span class="c1"># False</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="nb">list</span><span class="p">))</span>              <span class="c1"># &lt;class 'type'&gt;                       ← list — ЕКЗЕМПЛЯР type</span>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="nb">print</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">type</span><span class="p">))</span>  <span class="c1"># True</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">)</span>            <span class="c1"># (&lt;class 'list'&gt;, &lt;class 'object'&gt;)   ← type тут НЕМАЄ</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="nb">print</span><span class="p">(</span><span class="nb">issubclass</span><span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">type</span><span class="p">))</span>  <span class="c1"># False</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="nb">list</span><span class="p">))</span>              <span class="c1"># &lt;class 'type'&gt;                       ← list — ЕКЗЕМПЛЯР type</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="nb">print</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">type</span><span class="p">))</span>  <span class="c1"># True</span>
 </code></pre></div>
 <p><code>list</code> отримує <code>__call__</code>, <code>mro</code> і <code>__name__</code> не через успадкування (пунктир <code>__bases__</code>), а тому, що <strong>сам <code>list</code> — об'єкт класу <code>type</code></strong> (суцільна стрілка <code>__class__</code>). Для об'єкта Python шукає методи в <strong>його класі</strong>. А клас об'єкта <code>list</code> — це <code>type</code>.</p>
 <p>Те саме правило, що й для <code>nums</code>, просто на поверх вище:</p>
@@ -9405,28 +9426,29 @@
 </tbody>
 </table>
 <h3 id="два-ланцюжки-пошуку">Два ланцюжки пошуку<a class="headerlink" href="#два-ланцюжки-пошуку" title="Permanent link">&para;</a></h3>
-<pre class="mermaid"><code>flowchart TB
-    subgraph L1["nums.append(4) / nums(...)"]
-        direction LR
-        n["nums"] -- "type(nums)" --&gt; l1["list&lt;br&gt;append, sort, pop ✔&lt;br&gt;#95;#95;call#95;#95; ✘"] -- "#95;#95;bases#95;#95;" --&gt; o1["object&lt;br&gt;#95;#95;call#95;#95; ✘"]
-        o1 --&gt; e1["nums(...) → TypeError:&lt;br&gt;'list' object is not callable"]
-    end
-
-    subgraph L2["list(...) / list.mro()"]
-        direction LR
-        cl["list"] -- "type(list)" --&gt; t2["type&lt;br&gt;#95;#95;call#95;#95; ✔, mro ✔, #95;#95;name#95;#95; ✔"] -- "#95;#95;bases#95;#95;" --&gt; o2["object"]
-        t2 --&gt; r2["type.#95;#95;call#95;#95;(list, (540, 320))&lt;br&gt;→ #95;#95;new#95;#95; → #95;#95;init#95;#95; → [540, 320]"]
-    end</code></pre>
+<p><strong>1. Екземпляр списку:</strong></p>
+<pre class="mermaid"><code>flowchart TD
+    N["nums"] --&gt;|"type(nums)"| L["list&lt;br/&gt;append, sort, pop є"]
+    L -. "базовий клас" .-&gt; O["object"]
+    L --&gt; A["nums.append(4) — працює"]
+    O --&gt; E["nums(...) — TypeError&lt;br/&gt;методу #95;#95;call#95;#95; немає"]</code></pre>
+<p><strong>2. Сам клас list:</strong></p>
+<pre class="mermaid"><code>flowchart TD
+    L["list"] --&gt;|"type(list)"| T["type&lt;br/&gt;#95;#95;call#95;#95;, mro"]
+    T -. "базовий клас" .-&gt; O["object"]
+    T --&gt; R["type.#95;#95;call#95;#95;(list, (540, 320))"]
+    R --&gt; N["#95;#95;new#95;#95; → #95;#95;init#95;#95;"]
+    N --&gt; V["[540, 320]"]</code></pre>
 <h3 id="що-саме-відбувається-при-list540-320">Що саме відбувається при <code>list((540, 320))</code><a class="headerlink" href="#що-саме-відбувається-при-list540-320" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># що ви пишете:</span>
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="n">nums2</span> <span class="o">=</span> <span class="nb">list</span><span class="p">((</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">))</span>
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="c1"># що робить Python — шукає __call__ у type(list), а не в list:</span>
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="n">nums2</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span><span class="o">.</span><span class="fm">__call__</span><span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="p">(</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">))</span>   <span class="c1"># type(list) is type</span>
-<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="c1">#   всередині type.__call__:</span>
-<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="c1">#     obj = list.__new__(list, (540, 320))      # порожній []</span>
-<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a><span class="c1">#     list.__init__(obj, (540, 320))            # заповнює → [540, 320]</span>
-<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a><span class="c1">#     return obj</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># що ви пишете:</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="n">nums2</span> <span class="o">=</span> <span class="nb">list</span><span class="p">((</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">))</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># що робить Python — шукає __call__ у type(list), а не в list:</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="n">nums2</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span><span class="o">.</span><span class="fm">__call__</span><span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="p">(</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">))</span>   <span class="c1"># type(list) is type</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="c1">#   всередині type.__call__:</span>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="c1">#     obj = list.__new__(list, (540, 320))      # порожній []</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="c1">#     list.__init__(obj, (540, 320))            # заповнює → [540, 320]</span>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="c1">#     return obj</span>
 </code></pre></div>
 <h3 id="-правило-виклику-python-питає-не-x-а-клас-x">📌 Правило виклику: Python питає не <code>X</code>, а клас <code>X</code><a class="headerlink" href="#-правило-виклику-python-питає-не-x-а-клас-x" title="Permanent link">&para;</a></h3>
 <p>Коли ви пишете <code>X(...)</code>, Python звертається не до самого <code>X</code>, а до <strong>його класу</strong>: «Ти вмієш викликати такі об'єкти?» Тобто він шукає <code>__call__</code> у <code>type(X)</code>.</p>
@@ -9437,10 +9459,10 @@
 <li>Знайшов → виконати <code>type(X).__call__(X, ...)</code>. Не знайшов → <code>TypeError: '&lt;клас&gt;' object is not callable</code>.</li>
 </ol>
 <p>Порівняймо клас <code>str</code> і рядок <code>city</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="n">city</span> <span class="o">=</span> <span class="s2">"Поділ"</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="nb">str</span><span class="p">(</span><span class="s2">"Київ"</span><span class="p">)</span>   <span class="c1"># ✅ 'Київ'</span>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="n">city</span><span class="p">()</span>        <span class="c1"># ❌ TypeError: 'str' object is not callable</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">city</span> <span class="o">=</span> <span class="s2">"Поділ"</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="nb">str</span><span class="p">(</span><span class="s2">"Київ"</span><span class="p">)</span>   <span class="c1"># ✅ 'Київ'</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="n">city</span><span class="p">()</span>        <span class="c1"># ❌ TypeError: 'str' object is not callable</span>
 </code></pre></div>
 <table>
 <thead>
@@ -9527,18 +9549,18 @@
 </tbody>
 </table>
 <p><strong>Перевірити без виклику</strong> можна функцією <code>callable()</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="nb">print</span><span class="p">(</span><span class="nb">callable</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>       <span class="c1"># True  — у type є __call__</span>
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="nb">print</span><span class="p">(</span><span class="nb">callable</span><span class="p">(</span><span class="s2">"Поділ"</span><span class="p">))</span>   <span class="c1"># False — у str немає __call__</span>
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="nb">print</span><span class="p">(</span><span class="nb">callable</span><span class="p">(</span><span class="nb">len</span><span class="p">))</span>       <span class="c1"># True</span>
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="nb">print</span><span class="p">(</span><span class="nb">callable</span><span class="p">(</span><span class="n">rex</span><span class="p">))</span>       <span class="c1"># False — поки в Dog немає __call__</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="nb">print</span><span class="p">(</span><span class="nb">callable</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span>       <span class="c1"># True  — у type є __call__</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="nb">print</span><span class="p">(</span><span class="nb">callable</span><span class="p">(</span><span class="s2">"Поділ"</span><span class="p">))</span>   <span class="c1"># False — у str немає __call__</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="nb">print</span><span class="p">(</span><span class="nb">callable</span><span class="p">(</span><span class="nb">len</span><span class="p">))</span>       <span class="c1"># True</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="nb">print</span><span class="p">(</span><span class="nb">callable</span><span class="p">(</span><span class="n">rex</span><span class="p">))</span>       <span class="c1"># False — поки в Dog немає __call__</span>
 </code></pre></div>
 <p><code>callable(X)</code> відповідає лише на питання «чи має клас <code>X</code> метод <code>__call__</code>». Сам виклик усе одно може впасти, наприклад через неправильні аргументи.</p>
 <p><strong>Перевір себе.</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">River</span><span class="p">:</span>
-<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>    <span class="k">pass</span>
-<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>
-<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="n">river</span> <span class="o">=</span> <span class="n">River</span><span class="p">()</span>
-<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a><span class="n">river</span><span class="p">()</span>        <span class="c1"># спрацює?</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">River</span><span class="p">:</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>    <span class="k">pass</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="n">river</span> <span class="o">=</span> <span class="n">River</span><span class="p">()</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="n">river</span><span class="p">()</span>        <span class="c1"># спрацює?</span>
 </code></pre></div>
 <ol>
 <li>Так, адже <code>River</code> — клас.</li>
@@ -9555,25 +9577,25 @@
 </details>
 
 <h3 id="перевірка-додамо-__call__-у-свій-клас">Перевірка: додамо <code>__call__</code> у свій клас<a class="headerlink" href="#перевірка-додамо-__call__-у-свій-клас" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Dog</span><span class="p">(</span><span class="n">Animal</span><span class="p">):</span>
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>              <span class="c1"># тепер ЕКЗЕМПЛЯРИ Dog можна викликати</span>
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">: Гав!'</span>
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>
-<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a><span class="n">rex</span> <span class="o">=</span> <span class="n">Dog</span><span class="p">(</span><span class="s1">'Рекс'</span><span class="p">)</span>
-<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">rex</span><span class="p">())</span>                <span class="c1"># Рекс: Гав!   — працює Dog.__call__, бо type(rex) is Dog</span>
-<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">Dog</span><span class="p">(</span><span class="s1">'Бобік'</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>    <span class="c1"># Бобік        — Dog(...) і далі йде через type.__call__</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Dog</span><span class="p">(</span><span class="n">Animal</span><span class="p">):</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>              <span class="c1"># тепер ЕКЗЕМПЛЯРИ Dog можна викликати</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">: Гав!'</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="n">rex</span> <span class="o">=</span> <span class="n">Dog</span><span class="p">(</span><span class="s1">'Рекс'</span><span class="p">)</span>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">rex</span><span class="p">())</span>                <span class="c1"># Рекс: Гав!   — працює Dog.__call__, бо type(rex) is Dog</span>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">Dog</span><span class="p">(</span><span class="s1">'Бобік'</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>    <span class="c1"># Бобік        — Dog(...) і далі йде через type.__call__</span>
 </code></pre></div>
 <p><code>Dog.__call__</code> впливає на <code>rex()</code>, але <strong>не</strong> на <code>Dog(...)</code>. Створення об'єкта керується класом класу, тобто <code>type</code>.</p>
 <p>Ще одна деталь: для <code>(...)</code> Python бере <code>__call__</code> <strong>з класу</strong>, а в <code>__dict__</code> самого об'єкта не дивиться:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="n">cat</span> <span class="o">=</span> <span class="n">Animal</span><span class="p">(</span><span class="s1">'Мурка'</span><span class="p">)</span>
-<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="n">cat</span><span class="o">.</span><span class="fm">__call__</span> <span class="o">=</span> <span class="k">lambda</span><span class="p">:</span> <span class="s1">'мяу'</span>   <span class="c1"># кладемо в cat.__dict__</span>
-<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="n">cat</span><span class="o">.</span><span class="fm">__call__</span><span class="p">()</span>                 <span class="c1"># 'мяу' — звичайний пошук атрибута знаходить</span>
-<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="n">cat</span><span class="p">()</span>                          <span class="c1"># TypeError: 'Animal' object is not callable</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="n">cat</span> <span class="o">=</span> <span class="n">Animal</span><span class="p">(</span><span class="s1">'Мурка'</span><span class="p">)</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="n">cat</span><span class="o">.</span><span class="fm">__call__</span> <span class="o">=</span> <span class="k">lambda</span><span class="p">:</span> <span class="s1">'мяу'</span>   <span class="c1"># кладемо в cat.__dict__</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="n">cat</span><span class="o">.</span><span class="fm">__call__</span><span class="p">()</span>                 <span class="c1"># 'мяу' — звичайний пошук атрибута знаходить</span>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="n">cat</span><span class="p">()</span>                          <span class="c1"># TypeError: 'Animal' object is not callable</span>
 </code></pre></div>
 <h3 id="підсумок-у-трьох-рядках">Підсумок у трьох рядках<a class="headerlink" href="#підсумок-у-трьох-рядках" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>nums.append(4)   →  шукаємо в type(nums) = list  → list → object
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>list(...)        →  шукаємо в type(list) = type  → type → object     (не успадкування, а «є екземпляром»)
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>rex()            →  шукаємо в type(rex)  = Dog   → Dog → Animal → object
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>nums.append(4)   →  шукаємо в type(nums) = list  → list → object
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>list(...)        →  шукаємо в type(list) = type  → type → object     (не успадкування, а «є екземпляром»)
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>rex()            →  шукаємо в type(rex)  = Dog   → Dog → Animal → object
 </code></pre></div>
 <p>В інтерактивній карті клікніть будь-який клас: блок «Клас теж об'єкт» показує обидва ланцюжки для нього.</p>
 <hr />
@@ -9620,110 +9642,71 @@
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># 1. Дескриптор даних (property) сильніший за __dict__ екземпляра</span>
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">B</span><span class="p">:</span>
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>    <span class="nd">@property</span>
-<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>        <span class="k">return</span> <span class="s1">'з property'</span>
-<a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>
-<a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a><span class="n">b</span> <span class="o">=</span> <span class="n">B</span><span class="p">()</span>
-<a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a><span class="n">b</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'з __dict__'</span>
-<a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>          <span class="c1"># з property</span>
-<a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a>
-<a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a><span class="c1"># 2. __init__ не викликається, якщо __new__ повернув «чужий» об'єкт</span>
-<a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a><span class="k">class</span><span class="w"> </span><span class="nc">C</span><span class="p">:</span>
-<a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
-<a id="__codelineno-34-14" name="__codelineno-34-14" href="#__codelineno-34-14"></a>        <span class="k">return</span> <span class="mi">42</span>
-<a id="__codelineno-34-15" name="__codelineno-34-15" href="#__codelineno-34-15"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-34-16" name="__codelineno-34-16" href="#__codelineno-34-16"></a>        <span class="nb">print</span><span class="p">(</span><span class="s1">'INIT'</span><span class="p">)</span>  <span class="c1"># не надрукується</span>
-<a id="__codelineno-34-17" name="__codelineno-34-17" href="#__codelineno-34-17"></a>
-<a id="__codelineno-34-18" name="__codelineno-34-18" href="#__codelineno-34-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">C</span><span class="p">())</span>             <span class="c1"># 42</span>
-<a id="__codelineno-34-19" name="__codelineno-34-19" href="#__codelineno-34-19"></a>
-<a id="__codelineno-34-20" name="__codelineno-34-20" href="#__codelineno-34-20"></a><span class="c1"># 3. Поверхнева копія</span>
-<a id="__codelineno-34-21" name="__codelineno-34-21" href="#__codelineno-34-21"></a><span class="n">nums</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="mi">540</span><span class="p">]</span>
-<a id="__codelineno-34-22" name="__codelineno-34-22" href="#__codelineno-34-22"></a><span class="n">c</span> <span class="o">=</span> <span class="n">nums</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<a id="__codelineno-34-23" name="__codelineno-34-23" href="#__codelineno-34-23"></a><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<a id="__codelineno-34-24" name="__codelineno-34-24" href="#__codelineno-34-24"></a><span class="nb">print</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>                       <span class="c1"># [[1, 2, 3], 540] — вкладений список спільний</span>
-<a id="__codelineno-34-25" name="__codelineno-34-25" href="#__codelineno-34-25"></a><span class="nb">print</span><span class="p">(</span><span class="n">c</span> <span class="ow">is</span> <span class="n">nums</span><span class="p">,</span> <span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="n">nums</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="c1"># False True</span>
-<a id="__codelineno-34-26" name="__codelineno-34-26" href="#__codelineno-34-26"></a>
-<a id="__codelineno-34-27" name="__codelineno-34-27" href="#__codelineno-34-27"></a><span class="c1"># 4. Хеш кортежу</span>
-<a id="__codelineno-34-28" name="__codelineno-34-28" href="#__codelineno-34-28"></a><span class="nb">print</span><span class="p">(</span><span class="nb">hash</span><span class="p">((</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># True</span>
-<a id="__codelineno-34-29" name="__codelineno-34-29" href="#__codelineno-34-29"></a><span class="c1"># hash(([1, 2], 540))                # TypeError: unhashable type: 'list'</span>
-<a id="__codelineno-34-30" name="__codelineno-34-30" href="#__codelineno-34-30"></a>
-<a id="__codelineno-34-31" name="__codelineno-34-31" href="#__codelineno-34-31"></a><span class="c1"># 5. object.__eq__ і NotImplemented</span>
-<a id="__codelineno-34-32" name="__codelineno-34-32" href="#__codelineno-34-32"></a><span class="k">class</span><span class="w"> </span><span class="nc">A</span><span class="p">:</span>
-<a id="__codelineno-34-33" name="__codelineno-34-33" href="#__codelineno-34-33"></a>    <span class="k">pass</span>
-<a id="__codelineno-34-34" name="__codelineno-34-34" href="#__codelineno-34-34"></a>
-<a id="__codelineno-34-35" name="__codelineno-34-35" href="#__codelineno-34-35"></a><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">A</span><span class="p">(),</span> <span class="n">A</span><span class="p">()</span>
-<a id="__codelineno-34-36" name="__codelineno-34-36" href="#__codelineno-34-36"></a><span class="nb">print</span><span class="p">(</span><span class="nb">object</span><span class="o">.</span><span class="fm">__eq__</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="n">x</span> <span class="o">==</span> <span class="n">y</span><span class="p">)</span>   <span class="c1"># NotImplemented False</span>
-<a id="__codelineno-34-37" name="__codelineno-34-37" href="#__codelineno-34-37"></a>
-<a id="__codelineno-34-38" name="__codelineno-34-38" href="#__codelineno-34-38"></a><span class="c1"># 6. C3: множинне успадкування</span>
-<a id="__codelineno-34-39" name="__codelineno-34-39" href="#__codelineno-34-39"></a><span class="k">class</span><span class="w"> </span><span class="nc">P</span><span class="p">:</span> <span class="k">pass</span>
-<a id="__codelineno-34-40" name="__codelineno-34-40" href="#__codelineno-34-40"></a><span class="k">class</span><span class="w"> </span><span class="nc">Q</span><span class="p">(</span><span class="n">P</span><span class="p">):</span> <span class="k">pass</span>
-<a id="__codelineno-34-41" name="__codelineno-34-41" href="#__codelineno-34-41"></a><span class="k">class</span><span class="w"> </span><span class="nc">R</span><span class="p">(</span><span class="n">P</span><span class="p">):</span> <span class="k">pass</span>
-<a id="__codelineno-34-42" name="__codelineno-34-42" href="#__codelineno-34-42"></a><span class="k">class</span><span class="w"> </span><span class="nc">S</span><span class="p">(</span><span class="n">Q</span><span class="p">,</span> <span class="n">R</span><span class="p">):</span> <span class="k">pass</span>
-<a id="__codelineno-34-43" name="__codelineno-34-43" href="#__codelineno-34-43"></a>
-<a id="__codelineno-34-44" name="__codelineno-34-44" href="#__codelineno-34-44"></a><span class="nb">print</span><span class="p">([</span><span class="n">k</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">S</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">])</span>  <span class="c1"># ['S', 'Q', 'R', 'P', 'object']</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># 1. Дескриптор даних (property) сильніший за __dict__ екземпляра</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">B</span><span class="p">:</span>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>    <span class="nd">@property</span>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>        <span class="k">return</span> <span class="s1">'з property'</span>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="n">b</span> <span class="o">=</span> <span class="n">B</span><span class="p">()</span>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="n">b</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'з __dict__'</span>
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>          <span class="c1"># з property</span>
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a><span class="c1"># 2. __init__ не викликається, якщо __new__ повернув «чужий» об'єкт</span>
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a><span class="k">class</span><span class="w"> </span><span class="nc">C</span><span class="p">:</span>
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>        <span class="k">return</span> <span class="mi">42</span>
+<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>        <span class="nb">print</span><span class="p">(</span><span class="s1">'INIT'</span><span class="p">)</span>  <span class="c1"># не надрукується</span>
+<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a>
+<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">C</span><span class="p">())</span>             <span class="c1"># 42</span>
+<a id="__codelineno-24-19" name="__codelineno-24-19" href="#__codelineno-24-19"></a>
+<a id="__codelineno-24-20" name="__codelineno-24-20" href="#__codelineno-24-20"></a><span class="c1"># 3. Поверхнева копія</span>
+<a id="__codelineno-24-21" name="__codelineno-24-21" href="#__codelineno-24-21"></a><span class="n">nums</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="mi">540</span><span class="p">]</span>
+<a id="__codelineno-24-22" name="__codelineno-24-22" href="#__codelineno-24-22"></a><span class="n">c</span> <span class="o">=</span> <span class="n">nums</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<a id="__codelineno-24-23" name="__codelineno-24-23" href="#__codelineno-24-23"></a><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-24-24" name="__codelineno-24-24" href="#__codelineno-24-24"></a><span class="nb">print</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span>                       <span class="c1"># [[1, 2, 3], 540] — вкладений список спільний</span>
+<a id="__codelineno-24-25" name="__codelineno-24-25" href="#__codelineno-24-25"></a><span class="nb">print</span><span class="p">(</span><span class="n">c</span> <span class="ow">is</span> <span class="n">nums</span><span class="p">,</span> <span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="n">nums</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="c1"># False True</span>
+<a id="__codelineno-24-26" name="__codelineno-24-26" href="#__codelineno-24-26"></a>
+<a id="__codelineno-24-27" name="__codelineno-24-27" href="#__codelineno-24-27"></a><span class="c1"># 4. Хеш кортежу</span>
+<a id="__codelineno-24-28" name="__codelineno-24-28" href="#__codelineno-24-28"></a><span class="nb">print</span><span class="p">(</span><span class="nb">hash</span><span class="p">((</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># True</span>
+<a id="__codelineno-24-29" name="__codelineno-24-29" href="#__codelineno-24-29"></a><span class="c1"># hash(([1, 2], 540))                # TypeError: unhashable type: 'list'</span>
+<a id="__codelineno-24-30" name="__codelineno-24-30" href="#__codelineno-24-30"></a>
+<a id="__codelineno-24-31" name="__codelineno-24-31" href="#__codelineno-24-31"></a><span class="c1"># 5. object.__eq__ і NotImplemented</span>
+<a id="__codelineno-24-32" name="__codelineno-24-32" href="#__codelineno-24-32"></a><span class="k">class</span><span class="w"> </span><span class="nc">A</span><span class="p">:</span>
+<a id="__codelineno-24-33" name="__codelineno-24-33" href="#__codelineno-24-33"></a>    <span class="k">pass</span>
+<a id="__codelineno-24-34" name="__codelineno-24-34" href="#__codelineno-24-34"></a>
+<a id="__codelineno-24-35" name="__codelineno-24-35" href="#__codelineno-24-35"></a><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">A</span><span class="p">(),</span> <span class="n">A</span><span class="p">()</span>
+<a id="__codelineno-24-36" name="__codelineno-24-36" href="#__codelineno-24-36"></a><span class="nb">print</span><span class="p">(</span><span class="nb">object</span><span class="o">.</span><span class="fm">__eq__</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="n">x</span> <span class="o">==</span> <span class="n">y</span><span class="p">)</span>   <span class="c1"># NotImplemented False</span>
+<a id="__codelineno-24-37" name="__codelineno-24-37" href="#__codelineno-24-37"></a>
+<a id="__codelineno-24-38" name="__codelineno-24-38" href="#__codelineno-24-38"></a><span class="c1"># 6. C3: множинне успадкування</span>
+<a id="__codelineno-24-39" name="__codelineno-24-39" href="#__codelineno-24-39"></a><span class="k">class</span><span class="w"> </span><span class="nc">P</span><span class="p">:</span> <span class="k">pass</span>
+<a id="__codelineno-24-40" name="__codelineno-24-40" href="#__codelineno-24-40"></a><span class="k">class</span><span class="w"> </span><span class="nc">Q</span><span class="p">(</span><span class="n">P</span><span class="p">):</span> <span class="k">pass</span>
+<a id="__codelineno-24-41" name="__codelineno-24-41" href="#__codelineno-24-41"></a><span class="k">class</span><span class="w"> </span><span class="nc">R</span><span class="p">(</span><span class="n">P</span><span class="p">):</span> <span class="k">pass</span>
+<a id="__codelineno-24-42" name="__codelineno-24-42" href="#__codelineno-24-42"></a><span class="k">class</span><span class="w"> </span><span class="nc">S</span><span class="p">(</span><span class="n">Q</span><span class="p">,</span> <span class="n">R</span><span class="p">):</span> <span class="k">pass</span>
+<a id="__codelineno-24-43" name="__codelineno-24-43" href="#__codelineno-24-43"></a>
+<a id="__codelineno-24-44" name="__codelineno-24-44" href="#__codelineno-24-44"></a><span class="nb">print</span><span class="p">([</span><span class="n">k</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">S</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">])</span>  <span class="c1"># ['S', 'Q', 'R', 'P', 'object']</span>
 </code></pre></div>
 <p><strong>Чому тоді схеми 🟢 не «неправильні»?</strong> Для класів без <code>property</code>, без множинного успадкування й без незвичного <code>__new__</code> вони дають той самий результат, що й Python. Точна картина потрібна, коли з'являються ці інструменти: розділи <a href="../../03_inheritance_polymorphism/">Наслідування і поліморфізм</a> (множинне успадкування, <code>super</code>) і <a href="../../07_property_dunder/"><code>@property</code>, dunder-методи, дескриптори</a>.</p>
 <hr />
 <h2 id="18--розширена-карта-усі-класи-python-які-ми-використовуємо-в-книзі">18. 🔴 Розширена карта: усі класи Python, які ми використовуємо в книзі<a class="headerlink" href="#18--розширена-карта-усі-класи-python-які-ми-використовуємо-в-книзі" title="Permanent link">&para;</a></h2>
 <p>Розділи 1–17 показали <strong>механізм</strong>: об'єкт, клас, <code>type</code>, методи, MRO. Тут — <strong>карта конкретних класів</strong>, з якими ти працюєш у книзі: числа, колекції, функції, ітератори й генератори, контекстні менеджери, винятки, класи для опису даних, тести і паралельність. Для кожного класу — головні методи і простий приклад зі справжнім виводом (Python 3.12).</p>
 <p>Власні класи книги (<code>Order</code>, <code>Delivery</code>, <code>Passenger</code>, <code>Car</code>, <code>Dispatcher</code>…) як архітектурні патерни — у файлах <code>pattern_*.md</code> у цій папці, зміст і пояснення UML — <a href="../"><code>index.md</code></a>, SOLID — <a href="../solid_principles/"><code>solid_principles.md</code></a>.</p>
-<p>Як читати діаграми цього розділу:
-- <code>&lt;&lt;protocol&gt;&gt;</code> / <code>&lt;&lt;abc&gt;&gt;</code> — не конкретний клас, а <strong>обіцянка</strong>: «вміє ці методи». У Python вона живе в <code>collections.abc</code>;
-- <code>&lt;|..</code> — клас <strong>виконує</strong> обіцянку (перевірка: <code>issubclass(list, Sequence)</code> → <code>True</code>);
-- <code>&lt;|--</code> — справжнє успадкування (є в <code>__mro__</code>).</p>
+<p>Як читати діаграми цього розділу:</p>
+<ul>
+<li><code>&lt;&lt;protocol&gt;&gt;</code> / <code>&lt;&lt;abc&gt;&gt;</code> — не конкретний клас, а <strong>обіцянка</strong>: «вміє ці методи». У Python вона живе в <code>collections.abc</code>;</li>
+<li><code>&lt;|..</code> — клас <strong>виконує</strong> обіцянку (перевірка: <code>issubclass(list, Sequence)</code> → <code>True</code>);</li>
+<li><code>&lt;|--</code> — справжнє успадкування (є в <code>__mro__</code>).</li>
+</ul>
 <h3 id="180-огляд-девять-родин-класів">18.0 Огляд: дев'ять родин класів<a class="headerlink" href="#180-огляд-девять-родин-класів" title="Permanent link">&para;</a></h3>
-<pre class="mermaid"><code>classDiagram
-    direction TB
-    class object
-    class Numbers["Числа"] {
-        int, bool, float, Decimal
-    }
-    class Collections["Колекції"] {
-        str, list, tuple, range
-        dict, set, frozenset
-        Counter, defaultdict, deque
-    }
-    class Callables["Усе, що викликається"] {
-        function, method, partial
-        property, classmethod, staticmethod
-    }
-    class Iteration["Ітерація"] {
-        Iterable, Iterator, Generator
-        map, zip, enumerate, itertools
-    }
-    class Context["Контекстні менеджери"] {
-        файл, contextmanager, Lock
-    }
-    class Errors["Винятки"] {
-        BaseException → Exception → ...
-    }
-    class DataClasses["Опис даних"] {
-        dataclass, NamedTuple, TypedDict
-    }
-    class Testing["Тести"] {
-        TestCase, Mock
-    }
-    class Concurrency["Паралельність"] {
-        Thread, Lock, Future, coroutine, Task
-    }
-    object &lt;|-- Numbers
-    object &lt;|-- Collections
-    object &lt;|-- Callables
-    object &lt;|-- Iteration
-    object &lt;|-- Context
-    object &lt;|-- Errors
-    object &lt;|-- DataClasses
-    object &lt;|-- Testing
-    object &lt;|-- Concurrency</code></pre>
+<p>Це тематичні групи, а не класи в Python. Таблиця показує, які типи й інструменти належать до кожної родини.</p>
 <table>
 <thead>
 <tr>
 <th>Родина</th>
 <th>Де в книзі</th>
 <th>Головне питання</th>
+<th>Приклади</th>
 </tr>
 </thead>
 <tbody>
@@ -9731,46 +9714,55 @@
 <td>Числа</td>
 <td>функції першого класу, класи</td>
 <td>чому <code>0.1 + 0.2 != 0.3</code> і що з цим робити</td>
+<td><code>int</code>, <code>bool</code>, <code>float</code>, <code>Decimal</code></td>
 </tr>
 <tr>
 <td>Колекції</td>
 <td>функції першого класу, класи, ітератори, структури даних</td>
 <td>що змінюється на місці, а що повертає нове</td>
+<td><code>str</code>, <code>list</code>, <code>tuple</code>, <code>range</code>, <code>dict</code>, <code>set</code>, <code>frozenset</code>, <code>Counter</code>, <code>defaultdict</code>, <code>deque</code></td>
 </tr>
 <tr>
 <td>Усе, що викликається</td>
 <td>функції першого класу, класи, <code>@property</code> і dunder</td>
 <td>чим функція відрізняється від методу і від <code>partial</code></td>
+<td><code>function</code>, <code>method</code>, <code>partial</code>, <code>property</code>, <code>classmethod</code>, <code>staticmethod</code></td>
 </tr>
 <tr>
 <td>Ітерація</td>
 <td>ітератори</td>
 <td>чому <code>map</code> можна пройти лише раз, а <code>list</code> — скільки завгодно</td>
+<td><code>Iterable</code>, <code>Iterator</code>, <code>Generator</code>, <code>map</code>, <code>zip</code>, <code>enumerate</code>, <code>itertools</code></td>
 </tr>
 <tr>
 <td>Контекстні менеджери</td>
 <td>контекстні менеджери, конкурентність</td>
 <td>хто гарантує закриття ресурсу</td>
+<td><code>файл</code>, <code>contextmanager</code>, <code>Lock</code></td>
 </tr>
 <tr>
 <td>Винятки</td>
 <td>винятки, класи, pytest</td>
 <td>який виняток ловити і чому не <code>Exception</code></td>
+<td><code>BaseException</code>, <code>Exception</code></td>
 </tr>
 <tr>
 <td>Опис даних</td>
 <td>функції першого класу, <code>@property</code> і dunder, жадібні алгоритми</td>
 <td>коли <code>dataclass</code>, коли <code>NamedTuple</code>, коли <code>TypedDict</code></td>
+<td><code>dataclass</code>, <code>NamedTuple</code>, <code>TypedDict</code></td>
 </tr>
 <tr>
 <td>Тести</td>
 <td>pytest</td>
 <td>як перевірити код, що ходить у мережу</td>
+<td><code>TestCase</code>, <code>Mock</code></td>
 </tr>
 <tr>
 <td>Паралельність</td>
 <td>конкурентність</td>
 <td>потік, пул, корутина — хто що робить</td>
+<td><code>Thread</code>, <code>Lock</code>, <code>Future</code>, <code>coroutine</code>, <code>Task</code></td>
 </tr>
 </tbody>
 </table>
@@ -9857,7 +9849,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Усі числа незмінні.</strong> <code>x += 1</code> не змінює число, а прив'язує ім'я <code>x</code> до <strong>нового</strong> об'єкта (розділ 4).</p>
+<p><strong>Усі числа незмінні.</strong> <code>x += 1</code> не змінює число, а прив'язує ім'я <code>x</code> до об'єкта з новим значенням (розділ 4).</p>
 <hr />
 <h3 id="182-послідовності-str-list-tuple-range">18.2 Послідовності: <code>str</code>, <code>list</code>, <code>tuple</code>, <code>range</code><a class="headerlink" href="#182-послідовності-str-list-tuple-range" title="Permanent link">&para;</a></h3>
 <pre class="mermaid"><code>classDiagram
@@ -9959,6 +9951,7 @@
 <p><strong><code>range</code> — послідовність, а не ітератор.</strong> <code>isinstance(range(3), Sequence)</code> → <code>True</code>, <code>isinstance(range(3), Iterator)</code> → <code>False</code>. Тому <code>range</code> можна обійти скільки завгодно разів (див. 18.5).</p>
 <hr />
 <h3 id="183-відображення-і-множини-dict-set-frozenset-collections">18.3 Відображення і множини: <code>dict</code>, <code>set</code>, <code>frozenset</code>, <code>collections</code><a class="headerlink" href="#183-відображення-і-множини-dict-set-frozenset-collections" title="Permanent link">&para;</a></h3>
+<p><strong>Словники та їхні спеціалізації</strong></p>
 <pre class="mermaid"><code>classDiagram
     direction BT
     class Mapping {
@@ -9989,6 +9982,13 @@
         +move_to_end(k)
         +popitem(last)
     }
+    Mapping &lt;|.. dict
+    dict &lt;|-- Counter
+    dict &lt;|-- defaultdict
+    dict &lt;|-- OrderedDict</code></pre>
+<p><strong>Множини</strong></p>
+<pre class="mermaid"><code>classDiagram
+    direction BT
     class Set {
         &lt;&lt;abc&gt;&gt;
         +#95;#95;or#95;#95; об'єднання
@@ -10003,19 +10003,18 @@
     class frozenset {
         незмінна, хешується
     }
+    Set &lt;|.. set
+    Set &lt;|.. frozenset</code></pre>
+<p><strong>Двобічна черга</strong></p>
+<pre class="mermaid"><code>classDiagram
+    direction BT
     class deque {
         &lt;&lt;collections&gt;&gt;
         +append(x) / appendleft(x)
         +pop() / popleft()
         +rotate(n)
         +maxlen
-    }
-    Mapping &lt;|.. dict
-    dict &lt;|-- Counter
-    dict &lt;|-- defaultdict
-    dict &lt;|-- OrderedDict
-    Set &lt;|.. set
-    Set &lt;|.. frozenset</code></pre>
+    }</code></pre>
 <table>
 <thead>
 <tr>
@@ -10103,6 +10102,7 @@
 <p><strong><code>heapq</code> і <code>bisect</code> — не класи, а функції над звичайним <code>list</code>.</strong> <code>heapq.heappush(h, x)</code> тримає список як купу (мінімум на <code>h[0]</code>), <code>bisect.bisect(sorted_list, x)</code> шукає місце двійковим пошуком. У <code>Dispatcher</code> (<a href="../../../06_algorithms/17_data_structures_package/">структури даних</a>) з них зроблено класи <code>MinHeap</code> і т. д. — див. <a href="../pattern_01_facade/">фасад</a>.</p>
 <hr />
 <h3 id="184-усе-що-можна-викликати-функції-методи-partial-дескриптори">18.4 Усе, що можна викликати: функції, методи, <code>partial</code>, дескриптори<a class="headerlink" href="#184-усе-що-можна-викликати-функції-методи-partial-дескриптори" title="Permanent link">&para;</a></h3>
+<p><strong>Функції, методи й інші викличні об'єкти</strong></p>
 <pre class="mermaid"><code>classDiagram
     direction BT
     class Callable {
@@ -10134,6 +10134,15 @@
         +cache_info()
         +cache_clear()
     }
+    Callable &lt;|.. function
+    Callable &lt;|.. method
+    Callable &lt;|.. builtin_function_or_method
+    Callable &lt;|.. partial
+    Callable &lt;|.. _lru_cache_wrapper
+    function ..&gt; method : obj.f створює</code></pre>
+<p><strong>Дескриптори</strong></p>
+<pre class="mermaid"><code>classDiagram
+    direction BT
     class property {
         &lt;&lt;descriptor&gt;&gt;
         +fget / fset
@@ -10150,13 +10159,7 @@
     class cached_property {
         &lt;&lt;functools descriptor&gt;&gt;
         рахує один раз
-    }
-    Callable &lt;|.. function
-    Callable &lt;|.. method
-    Callable &lt;|.. builtin_function_or_method
-    Callable &lt;|.. partial
-    Callable &lt;|.. _lru_cache_wrapper
-    function ..&gt; method : obj.f створює</code></pre>
+    }</code></pre>
 <table>
 <thead>
 <tr>
@@ -10230,9 +10233,10 @@
 <h3 id="185-ітерація-iterable-iterator-генератори-itertools">18.5 Ітерація: <code>Iterable</code>, <code>Iterator</code>, генератори, <code>itertools</code><a class="headerlink" href="#185-ітерація-iterable-iterator-генератори-itertools" title="Permanent link">&para;</a></h3>
 <p>Це головна тема розділу <a href="../../../03_functions/09_iterators_advanced/">Ітератори: поглиблено</a>. Два протоколи:</p>
 <ul>
-<li><strong>ітерабельний</strong> (<code>Iterable</code>) — по ньому можна пройти: є <code>__iter__</code>, що повертає <strong>новий</strong> ітератор;</li>
+<li><strong>ітерабельний</strong> (<code>Iterable</code>) — по ньому можна пройти: є <code>__iter__</code>, що повертає ітератор (для колекцій зазвичай новий);</li>
 <li><strong>ітератор</strong> (<code>Iterator</code>) — «закладка»: є <code>__next__</code> і <code>__iter__</code>, що повертає <strong>себе</strong>. Пройти можна <strong>один раз</strong>.</li>
 </ul>
+<p><strong>Протоколи, колекції й генератор</strong></p>
 <pre class="mermaid"><code>classDiagram
     direction BT
     class Iterable {
@@ -10258,18 +10262,9 @@
     class list
     class range
     class dict
-    class list_iterator
-    class enumerate
-    class zip
-    class map
-    class filter
-    class list_reverseiterator
     class generator {
         def ... yield
         або генераторний вираз
-    }
-    class TextIOWrapper {
-        файл: рядок за рядком
     }
     Iterable &lt;|-- Iterator
     Iterator &lt;|-- Generator
@@ -10277,14 +10272,34 @@
     Collection &lt;|.. list
     Collection &lt;|.. range
     Collection &lt;|.. dict
+    Generator &lt;|.. generator</code></pre>
+<p><strong>Конкретні ітератори</strong></p>
+<pre class="mermaid"><code>classDiagram
+    direction BT
+    class Iterator
+    class list_iterator
+    class enumerate
+    class zip
+    class map
+    class filter
     Iterator &lt;|.. list_iterator
     Iterator &lt;|.. enumerate
     Iterator &lt;|.. zip
     Iterator &lt;|.. map
-    Iterator &lt;|.. filter
+    Iterator &lt;|.. filter</code></pre>
+<p><strong>Ітерація по списку, у зворотному порядку і по файлу</strong></p>
+<pre class="mermaid"><code>classDiagram
+    direction BT
+    class Iterator
+    class list
+    class list_iterator
+    class list_reverseiterator
+    class TextIOWrapper {
+        файл: рядок за рядком
+    }
+    Iterator &lt;|.. list_iterator
     Iterator &lt;|.. list_reverseiterator
     Iterator &lt;|.. TextIOWrapper
-    Generator &lt;|.. generator
     list ..&gt; list_iterator : iter(list)</code></pre>
 <p><strong>Хто ітератор, а хто ні</strong> (за <code>isinstance(obj, Iterator)</code>):</p>
 <table>
@@ -10307,22 +10322,22 @@
 <td><strong>одноразові</strong></td>
 </tr>
 <tr>
-<td><code>(x for x in ...)</code>, функція з <code>yield</code></td>
+<td><code>(x for x in ...)</code>, результат виклику функції з <code>yield</code></td>
 <td>так</td>
 <td>одноразові, і ще вміють <code>send</code>/<code>throw</code>/<code>close</code></td>
 </tr>
 <tr>
 <td>відкритий файл</td>
 <td>так</td>
-<td>другий <code>for</code> по файлу нічого не дасть без <code>seek(0)</code></td>
+<td>після вичерпання потрібне повернення позиції (<code>seek(0)</code>), якщо файл підтримує позиціювання</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="n">it</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">,</span> <span class="s2">"кінець"</span><span class="p">))</span>   <span class="c1"># 1 2 кінець</span>
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>
-<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="n">m</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
-<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">m</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="n">m</span><span class="p">))</span>                          <span class="c1"># ['1', '2'] []  ← вичерпано</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="n">it</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">,</span> <span class="s2">"кінець"</span><span class="p">))</span>   <span class="c1"># 1 2 кінець</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="n">m</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">m</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="n">m</span><span class="p">))</span>                          <span class="c1"># ['1', '2'] []  ← вичерпано</span>
 </code></pre></div>
 <p><strong>Генератор — ітератор зі станом.</strong> Функція з <code>yield</code> не виконується одразу: виклик повертає об'єкт <code>generator</code>, який проходить чотири стани.</p>
 <pre class="mermaid"><code>stateDiagram-v2
@@ -10332,22 +10347,24 @@
     GEN_SUSPENDED --&gt; GEN_RUNNING : next(g) / g.send(x)
     GEN_RUNNING --&gt; GEN_SUSPENDED : yield
     GEN_RUNNING --&gt; GEN_CLOSED : return → StopIteration
-    GEN_SUSPENDED --&gt; GEN_CLOSED : g.close() / g.throw(exc)</code></pre>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">counter</span><span class="p">():</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>        <span class="n">got</span> <span class="o">=</span> <span class="k">yield</span> <span class="n">total</span>            <span class="c1"># yield віддає total і чекає send(...)</span>
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>        <span class="k">if</span> <span class="n">got</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>            <span class="k">break</span>
-<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>        <span class="n">total</span> <span class="o">+=</span> <span class="n">got</span>
-<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">"підсумок </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>
-<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a><span class="n">g</span> <span class="o">=</span> <span class="n">counter</span><span class="p">()</span>
-<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">getgeneratorstate</span><span class="p">(</span><span class="n">g</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">g</span><span class="p">),</span> <span class="n">g</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="n">g</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">getgeneratorstate</span><span class="p">(</span><span class="n">g</span><span class="p">))</span>
-<a id="__codelineno-36-12" name="__codelineno-36-12" href="#__codelineno-36-12"></a><span class="n">g</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>                         <span class="c1"># break → return → StopIteration</span>
+    GEN_SUSPENDED --&gt; GEN_CLOSED : g.close()
+    GEN_SUSPENDED --&gt; GEN_RUNNING : g.throw(exc)
+    GEN_RUNNING --&gt; GEN_CLOSED : необроблений виняток</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">counter</span><span class="p">():</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>        <span class="n">got</span> <span class="o">=</span> <span class="k">yield</span> <span class="n">total</span>            <span class="c1"># yield віддає total і чекає send(...)</span>
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>        <span class="k">if</span> <span class="n">got</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>            <span class="k">break</span>
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>        <span class="n">total</span> <span class="o">+=</span> <span class="n">got</span>
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">"підсумок </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
+<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="n">g</span> <span class="o">=</span> <span class="n">counter</span><span class="p">()</span>
+<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">getgeneratorstate</span><span class="p">(</span><span class="n">g</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">g</span><span class="p">),</span> <span class="n">g</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="n">g</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">getgeneratorstate</span><span class="p">(</span><span class="n">g</span><span class="p">))</span>
+<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a><span class="n">g</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>                         <span class="c1"># break → return → StopIteration</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>GEN_CREATED 0 10 15 GEN_SUSPENDED
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>StopIteration.value = підсумок 15 GEN_CLOSED
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>GEN_CREATED 0 10 15 GEN_SUSPENDED
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>StopIteration.value = підсумок 15 GEN_CLOSED
 </code></pre></div>
 <table>
 <thead>
@@ -10482,25 +10499,25 @@
     AbstractContextManager &lt;|.. suppress
     AbstractContextManager &lt;|.. redirect_stdout
     AbstractContextManager &lt;|.. Lock</code></pre>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="nd">@contextmanager</span>
-<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">timer</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
-<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"старт </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>    <span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>        <span class="k">yield</span> <span class="n">name</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>          <span class="c1"># значення для `as`</span>
-<a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a>    <span class="k">finally</span><span class="p">:</span>
-<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"стоп </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>       <span class="c1"># виконається завжди</span>
-<a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a>
-<a id="__codelineno-38-9" name="__codelineno-38-9" href="#__codelineno-38-9"></a><span class="k">with</span> <span class="n">timer</span><span class="p">(</span><span class="s2">"звіт"</span><span class="p">)</span> <span class="k">as</span> <span class="n">v</span><span class="p">:</span>
-<a id="__codelineno-38-10" name="__codelineno-38-10" href="#__codelineno-38-10"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"всередині"</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
-<a id="__codelineno-38-11" name="__codelineno-38-11" href="#__codelineno-38-11"></a>
-<a id="__codelineno-38-12" name="__codelineno-38-12" href="#__codelineno-38-12"></a><span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">KeyError</span><span class="p">):</span>
-<a id="__codelineno-38-13" name="__codelineno-38-13" href="#__codelineno-38-13"></a>    <span class="p">{}[</span><span class="s2">"нема"</span><span class="p">]</span>
-<a id="__codelineno-38-14" name="__codelineno-38-14" href="#__codelineno-38-14"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"після suppress"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="nd">@contextmanager</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">timer</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"старт </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>        <span class="k">yield</span> <span class="n">name</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>          <span class="c1"># значення для `as`</span>
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>    <span class="k">finally</span><span class="p">:</span>
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"стоп </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>       <span class="c1"># виконається завжди</span>
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="k">with</span> <span class="n">timer</span><span class="p">(</span><span class="s2">"звіт"</span><span class="p">)</span> <span class="k">as</span> <span class="n">v</span><span class="p">:</span>
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"всередині"</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>
+<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a><span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">KeyError</span><span class="p">):</span>
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>    <span class="p">{}[</span><span class="s2">"нема"</span><span class="p">]</span>
+<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"після suppress"</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>старт звіт
-<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>всередині ЗВІТ
-<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>стоп звіт
-<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>після suppress
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>старт звіт
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>всередині ЗВІТ
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>стоп звіт
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>після suppress
 </code></pre></div>
 <table>
 <thead>
@@ -10540,6 +10557,7 @@
 </table>
 <hr />
 <h3 id="187-винятки-ієрархія">18.7 Винятки: ієрархія<a class="headerlink" href="#187-винятки-ієрархія" title="Permanent link">&para;</a></h3>
+<p><strong>Основні гілки винятків</strong></p>
 <pre class="mermaid"><code>classDiagram
     direction BT
     class BaseException {
@@ -10551,39 +10569,47 @@
     class KeyboardInterrupt
     class GeneratorExit
     class SystemExit
+    BaseException &lt;|-- Exception
+    BaseException &lt;|-- KeyboardInterrupt
+    BaseException &lt;|-- GeneratorExit
+    BaseException &lt;|-- SystemExit</code></pre>
+<p><strong>Помилки даних і доступу</strong></p>
+<pre class="mermaid"><code>classDiagram
+    direction BT
+    class Exception
     class ValueError
     class TypeError
     class LookupError
     class KeyError
     class IndexError
-    class ArithmeticError
-    class ZeroDivisionError
-    class StopIteration {
-        +value
-    }
     class AttributeError
-    class NotImplementedError
-    class RuntimeError
-    class OSError
-    class ConnectionError
-    class FileNotFoundError
     class EmptyError {
         структури даних
     }
-    BaseException &lt;|-- Exception
-    BaseException &lt;|-- KeyboardInterrupt
-    BaseException &lt;|-- GeneratorExit
-    BaseException &lt;|-- SystemExit
     Exception &lt;|-- ValueError
     Exception &lt;|-- TypeError
     Exception &lt;|-- LookupError
     LookupError &lt;|-- KeyError
     LookupError &lt;|-- IndexError
     LookupError &lt;|-- EmptyError
+    Exception &lt;|-- AttributeError</code></pre>
+<p><strong>Обчислення, виконання і введення-виведення</strong></p>
+<pre class="mermaid"><code>classDiagram
+    direction BT
+    class Exception
+    class ArithmeticError
+    class ZeroDivisionError
+    class StopIteration {
+        +value
+    }
+    class NotImplementedError
+    class RuntimeError
+    class OSError
+    class ConnectionError
+    class FileNotFoundError
     Exception &lt;|-- ArithmeticError
     ArithmeticError &lt;|-- ZeroDivisionError
     Exception &lt;|-- StopIteration
-    Exception &lt;|-- AttributeError
     Exception &lt;|-- RuntimeError
     RuntimeError &lt;|-- NotImplementedError
     Exception &lt;|-- OSError
@@ -10684,16 +10710,19 @@
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>Delivery(district='Поділ', fare=60) 60 Поділ Delivery(district='Поділ', fare=80) {'district': 'Поділ', 'fare': 60}
-<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>Item(price=95, dish='вареники', tags=[]) True чай
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>Delivery(district='Поділ', fare=60) 60 Поділ Delivery(district='Поділ', fare=80) {'district': 'Поділ', 'fare': 60}
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>Item(price=95, dish='вареники', tags=[]) True чай
 </code></pre></div>
-<p><strong>Деталі, що ламають код, якщо їх не знати:</strong>
-- <code>field(default_factory=list)</code> — <strong>кожному</strong> об'єкту свій список. <code>tags: list = []</code> у dataclass Python заборонить: спільний список для всіх — класична помилка.
-- <code>@dataclass(order=True)</code> + <code>field(compare=False)</code>: <code>Item(95, "a") == Item(95, "b")</code> → <code>True</code>, порівнюється лише ціна.
-- <code>@functools.total_ordering</code>: досить <code>__eq__</code> і <code>__lt__</code>, решту (<code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>) Python допише.
-- <code>__slots__ = ("x",)</code>: об'єкт без <code>__dict__</code> — менше пам'яті, але <code>s.y = 2</code> → <code>AttributeError: 'Slot' object has no attribute 'y'</code>.</p>
+<p><strong>Деталі, що ламають код, якщо їх не знати:</strong></p>
+<ul>
+<li><code>field(default_factory=list)</code> — <strong>кожному</strong> об'єкту свій список. <code>tags: list = []</code> у dataclass Python заборонить: спільний список для всіх — класична помилка.</li>
+<li><code>@dataclass(order=True)</code> + <code>field(compare=False)</code>: <code>Item(95, "a") == Item(95, "b")</code> → <code>True</code>, порівнюється лише ціна.</li>
+<li><code>@functools.total_ordering</code>: досить <code>__eq__</code> і <code>__lt__</code>, решту (<code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>) Python допише.</li>
+<li><code>__slots__ = ("x",)</code>: об'єкт без <code>__dict__</code> — менше пам'яті, але <code>s.y = 2</code> → <code>AttributeError: 'Slot' object has no attribute 'y'</code>.</li>
+</ul>
 <hr />
 <h3 id="189-тести-і-паралельність-testcase-mock-thread-future-корутини">18.9 Тести і паралельність: <code>TestCase</code>, <code>Mock</code>, <code>Thread</code>, <code>Future</code>, корутини<a class="headerlink" href="#189-тести-і-паралельність-testcase-mock-thread-future-корутини" title="Permanent link">&para;</a></h3>
+<p><strong>Тестування</strong></p>
 <pre class="mermaid"><code>classDiagram
     direction BT
     class TestCase {
@@ -10709,7 +10738,10 @@
         +side_effect
         +call_count
         +assert_called_once_with(...)
-    }
+    }</code></pre>
+<p><strong>Потоки і пул виконавців</strong></p>
+<pre class="mermaid"><code>classDiagram
+    direction BT
     class Thread {
         &lt;&lt;threading&gt;&gt;
         +start()
@@ -10729,6 +10761,11 @@
         +result() value
         +done() bool
     }
+    ThreadPoolExecutor ..&gt; Future : submit повертає
+    Thread ..&gt; Lock : спільні дані</code></pre>
+<p><strong>Асинхронне виконання</strong></p>
+<pre class="mermaid"><code>classDiagram
+    direction BT
     class coroutine {
         async def ...
         +send() / close()
@@ -10737,9 +10774,7 @@
         &lt;&lt;asyncio&gt;&gt;
         обгортка корутини в циклі подій
     }
-    ThreadPoolExecutor ..&gt; Future : submit повертає
-    Task o-- coroutine : виконує
-    Thread ..&gt; Lock : спільні дані</code></pre>
+    Task o-- coroutine : виконує</code></pre>
 <table>
 <thead>
 <tr>
