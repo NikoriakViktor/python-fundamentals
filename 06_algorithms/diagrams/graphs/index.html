@@ -7766,7 +7766,7 @@
 
 
 <h1 id="діаграми-графи-та-neo4j">Діаграми: графи та Neo4j<a class="headerlink" href="#діаграми-графи-та-neo4j" title="Permanent link">&para;</a></h1>
-<p>Схеми до розділу <a href="../../14_graphs/">«Графи: BFS, DFS, алгоритм Дейкстри та Neo4j»</a> і до <a href="../../15_graphs_lab/">лабораторії з графом зон таксі Нью-Йорка</a>. Анна відкриває цю сторінку, коли хоче побачити, як BFS розходиться хвилею, а Дейкстра обирає найдешевший маршрут, — без коду, лише потік. Вузол — це зона, ребро — маршрут між зонами.</p>
+<p>Схеми до розділу <a href="../../14_graphs/">«Графи: BFS, DFS, алгоритм Дейкстри та Neo4j»</a> і до <a href="../../15_graphs_lab/">лабораторії з графом зон таксі Нью-Йорка</a>. Анна відкриває цю сторінку, коли хоче побачити, як BFS розходиться хвилею, а Дейкстра обирає найдешевший маршрут, — без коду, лише потік. Дані — ті самі, що в розділі: шість районів Києва, між якими їздять машини «Смачно + Таксі» (<code>district_graph</code>), і вартість поїздок у гривнях (<code>fare_graph</code>). Вузол — район, ребро — маршрут між районами. Схема зон Нью-Йорка (розділ 10 цієї сторінки) — до лабораторії, де граф будується зі справжніх поїздок.</p>
 <hr />
 <h2 id="1-що-таке-граф-основна-анатомія">1. Що таке граф? Основна анатомія<a class="headerlink" href="#1-що-таке-граф-основна-анатомія" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
@@ -7800,14 +7800,14 @@
 <h2 id="2-спрямований-vs-неспрямований-граф">2. Спрямований vs. Неспрямований граф<a class="headerlink" href="#2-спрямований-vs-неспрямований-граф" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
     subgraph НЕСПРЯМОВАНИЙ
-        U1["👤 Аліса"] --- U2["👤 Боб"]
-        U2 --- U3["👤 Катя"]
+        U1["👤 Анна"] --- U2["👤 Максим"]
+        U2 --- U3["👤 Ірина"]
         U1 --- U3
     end
 
     subgraph СПРЯМОВАНИЙ
-        D1["👤 Аліса"] --&gt; D2["👤 Боб"]
-        D3["👤 Катя"] --&gt; D2
+        D1["👤 Анна"] --&gt; D2["👤 Максим"]
+        D3["👤 Ірина"] --&gt; D2
         D2 --&gt; D3
     end</code></pre>
 <table>
@@ -7850,22 +7850,26 @@
     classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
     classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    NYC["🗽 NYC&lt;br&gt;зона 132"] 
-    JFK["✈️ JFK&lt;br&gt;зона 132→138"]
-    BK["🏢 Brooklyn&lt;br&gt;зона 11"]
-    QNS["🏡 Queens&lt;br&gt;зона 92"]
-    BX["🌉 Bronx&lt;br&gt;зона 3"]
+    POD["Поділ"]
+    LUK["Лук'янівка"]
+    PEC["Печерськ"]
+    VOK["Вокзал"]
+    KHR["Хрещатик"]
+    HOL["Голосіїв"]
 
-    NYC --&gt;|"⚡ 2.1 miles"| JFK
-    NYC --&gt;|"🚗 4.7 miles"| BK
-    NYC --&gt;|"🚕 8.3 miles"| QNS
-    NYC --&gt;|"🚖 12.6 miles"| BX
-    BK --&gt;|"3.4 miles"| QNS
+    POD --&gt;|"60 грн"| LUK
+    POD --&gt;|"125 грн"| PEC
+    POD --&gt;|"225 грн"| VOK
+    LUK --&gt;|"145 грн"| KHR
+    PEC --&gt;|"75 грн"| KHR
+    KHR --&gt;|"100 грн"| HOL
+    VOK --&gt;|"190 грн"| HOL
 
-    class NYC,JFK,BK,QNS,BX decision</code></pre>
+    class POD,LUK,PEC,VOK,KHR,HOL decision</code></pre>
+<p>Ваги — з <code>fare_graph</code> розділу: вартість поїздки в один бік. Туди й назад ціна трохи різна (затори), тому на схемі показано напрям від Подолу до Голосієва.</p>
 <p><strong>Навіщо потрібні ваги:</strong>
 - Без ваги: BFS знаходить шлях з мінімальною кількістю переходів (хопів)
-- З вагою: Dijkstra / A* знаходить шлях з <strong>мінімальною вартістю</strong> (дистанція, час, $)
+- З вагою: Dijkstra / A* знаходить шлях з <strong>мінімальною вартістю</strong> (відстань, час, гривні)
 - Для пріоритетної черги вагового пошуку: складність <code>O((V + E) log V)</code></p>
 <hr />
 <h2 id="4-дерево-vs-граф--ієрархія-проти-мережі">4. Дерево vs. Граф — ієрархія проти мережі<a class="headerlink" href="#4-дерево-vs-граф--ієрархія-проти-мережі" title="Permanent link">&para;</a></h2>
@@ -7907,70 +7911,89 @@
 </blockquote>
 <hr />
 <h2 id="5-bfs--обхід-у-ширину-хвиля">5. BFS — обхід у ширину (хвиля)<a class="headerlink" href="#5-bfs--обхід-у-ширину-хвиля" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>graph TB
+<pre class="mermaid"><code>flowchart TD
     classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
     classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
     classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
     classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
     classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    S["🚀 Старт (S)&lt;br&gt;Черга: [S]"]
-    A["A — Рівень 1"]
-    B["B — Рівень 1"]
-    C["C — Рівень 1"]
-    D["D — Рівень 2"]
-    E["E — Рівень 2"]
-    F["F — Рівень 3"]
+    subgraph B0["Старт: машина на Подолі"]
+        direction LR
+        B0Q["черга: [Поділ]"] ~~~ B0V["visited: Поділ"]
+    end
+    subgraph B1["Беремо Поділ: сусіди — рівень 1"]
+        direction LR
+        B1P["Поділ"] --&gt; B1A["Вокзал&lt;br&gt;Лук'янівка, Печерськ"]
+    end
+    subgraph B2["Беремо Вокзал: новий сусід"]
+        direction LR
+        B2P["Вокзал"] --&gt; B2A["Голосіїв&lt;br&gt;рівень 2"]
+    end
+    subgraph B3["Беремо Лук'янівку: новий сусід"]
+        direction LR
+        B3P["Лук'янівка"] --&gt; B3A["Хрещатик&lt;br&gt;рівень 2"]
+    end
+    subgraph B4["Беремо Печерськ"]
+        direction LR
+        B4P["Печерськ"] --&gt; B4A["Хрещатик уже&lt;br&gt;у visited"]
+    end
+    subgraph B5["Результат"]
+        direction LR
+        B5A["Поділ → Вокзал → Голосіїв&lt;br&gt;2 переходи"]
+    end
+    B0 --&gt; B1 --&gt; B2 --&gt; B3 --&gt; B4 --&gt; B5
 
-    S --&gt; A
-    S --&gt; B
-    S --&gt; C
-    A --&gt; D
-    B --&gt; D
-    C --&gt; E
-    D --&gt; F
-    E --&gt; F
-
-    Q1["📦 Черга (FIFO Queue)&lt;br&gt;Крок 1: [S]&lt;br&gt;Крок 2: [A, B, C]&lt;br&gt;Крок 3: [D, E]&lt;br&gt;Крок 4: [F]"]
-
-    class S success
-    class A,B,C decision
-    class D,E warning
-    class F error
-    class Q1 step</code></pre>
+    class B0Q,B0V step
+    class B1P,B2P,B3P,B4P warning
+    class B1A,B2A,B3A step
+    class B4A error
+    class B5A success</code></pre>
+<p>Черга по кроках: <code>[Поділ]</code> → <code>[Вокзал, Лук'янівка, Печерськ]</code> → <code>[Лук'янівка, Печерськ, Голосіїв]</code> → <code>[Печерськ, Голосіїв, Хрещатик]</code> → <code>[Голосіїв, Хрещатик]</code>. Рівень 1 — три райони за один перехід, рівень 2 — Голосіїв і Хрещатик, як у виводі <code>bfs_all_distances</code>.</p>
 <p><strong>BFS Гарантія:</strong> перший раз коли алгоритм знаходить цільовий вузол — це <strong>найкоротший шлях</strong> (мінімум хопів).</p>
 <p><strong>Складність:</strong>
 - Час: <code>O(V + E)</code>
 - Пам'ять: <code>O(V)</code> — у найгіршому випадку черга містить усі вузли одного рівня</p>
 <hr />
 <h2 id="6-dfs--обхід-у-глибину-занурення">6. DFS — обхід у глибину (занурення)<a class="headerlink" href="#6-dfs--обхід-у-глибину-занурення" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>graph LR
+<pre class="mermaid"><code>flowchart TD
     classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
     classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
     classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
     classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
     classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    subgraph DFS_Path["DFS: занурюємось по одному шляху"]
+    subgraph D0["Старт"]
         direction LR
-        S2["🚀 S"] --&gt;|"1️⃣ йдемо"| A2["A"]
-        A2 --&gt;|"2️⃣ йдемо"| D2["D"]
-        D2 --&gt;|"3️⃣ глухий кут"| A2
-        A2 --&gt;|"4️⃣ інший шлях"| E2["E"]
-        E2 --&gt;|"5️⃣ йдемо"| G2["🎯 Ціль!"]
+        D0P["беремо Поділ"] --&gt; D0S["стек: Печерськ,&lt;br&gt;Лук'янівка, Вокзал"]
     end
-
-    %% spacer
-    DFS_Path ~~~ Stack
-
-    subgraph Stack["📚 Стек (LIFO)"]
-        ST["S → A → E → G"]
+    subgraph D1["Глибше: верх стеку"]
+        direction LR
+        D1P["беремо Вокзал"] --&gt; D1S["стек: Печерськ,&lt;br&gt;Лук'янівка, Голосіїв"]
     end
+    subgraph D2["Ще глибше"]
+        direction LR
+        D2P["беремо Голосіїв"] --&gt; D2S["стек: Печерськ,&lt;br&gt;Лук'янівка, Хрещатик"]
+    end
+    subgraph D3["Ще глибше"]
+        direction LR
+        D3P["беремо Хрещатик"] --&gt; D3S["кладемо Печерськ&lt;br&gt;і Лук'янівку ще раз"]
+    end
+    subgraph D4["Далі нікуди: повертаємось"]
+        direction LR
+        D4P["беремо Лук'янівку,&lt;br&gt;потім Печерськ"] --&gt; D4S["решта записів —&lt;br&gt;уже у visited"]
+    end
+    subgraph D5["Порядок обходу"]
+        direction LR
+        D5A["Поділ → Вокзал → Голосіїв →&lt;br&gt;Хрещатик → Лук'янівка → Печерськ"]
+    end
+    D0 --&gt; D1 --&gt; D2 --&gt; D3 --&gt; D4 --&gt; D5
 
-
-    class S2,A2,E2 success
-    class D2 error
-    class G2 warning</code></pre>
+    class D0P,D1P,D2P,D3P,D4P warning
+    class D0S,D1S,D2S,D3S step
+    class D4S error
+    class D5A success</code></pre>
+<p>Верх стеку — останній у списку: <code>dfs_iterative</code> кладе сусідів у зворотному порядку, тож першим береться перший сусід зі списку (Вокзал). Райони, покладені в стек двічі, при другій зустрічі пропускаються через <code>visited</code>. Рекурсивний <code>dfs_find_all_paths</code> на тих самих даних знаходить усі три маршрути Поділ → Голосіїв.</p>
 <p><strong>DFS застосування:</strong>
 - Пошук зв'язних компонент (окремих острівців у мережі)
 - Топологічне сортування (порядок компіляції файлів)
@@ -7978,34 +8001,50 @@
 - Розв'язання лабіринтів</p>
 <hr />
 <h2 id="7-алгоритм-дейкстри--найдешевший-маршрут">7. Алгоритм Дейкстри — найдешевший маршрут<a class="headerlink" href="#7-алгоритм-дейкстри--найдешевший-маршрут" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>graph LR
+<pre class="mermaid"><code>flowchart TD
     classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
     classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
     classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
     classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
     classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    subgraph Dijkstra["Dijkstra від вузла S до T"]
-        S3["🚀 S&lt;br&gt;dist=0"] --&gt;|"4"| A3["A&lt;br&gt;dist=4"]
-        S3 --&gt;|"7"| B3["B&lt;br&gt;dist=7"]
-        A3 --&gt;|"2"| C3["C&lt;br&gt;dist=6"]
-        A3 --&gt;|"5"| B3
-        B3 --&gt;|"3"| T3["🎯 T&lt;br&gt;dist=9"]
-        C3 --&gt;|"3"| T3
+    subgraph K0["Старт"]
+        direction LR
+        K0A["Поділ = 0 грн&lt;br&gt;решта = ∞"]
     end
-
-    subgraph Steps["Кроки алгоритму"]
-        ST2["Крок 1: обрати S (dist=0)&lt;br&gt;Оновити: A=4, B=7"]
-        ST3["Крок 2: обрати A (dist=4) — найменший&lt;br&gt;Оновити: C=6, B=min(7, 4+5)=7"]
-        ST4["Крок 3: обрати C (dist=6)&lt;br&gt;Оновити: T=min(∞, 6+3)=9"]
-        ST5["Крок 4: обрати B (dist=7)&lt;br&gt;Оновити: T=min(9, 7+3)=9 (не змінилось)"]
-        ST6["✅ Результат: S→A→C→T, вартість=9"]
+    subgraph K1["Найдешевший у купі: Поділ (0)"]
+        direction LR
+        K1P["Поділ"] --&gt; K1A["Лук'янівка 60&lt;br&gt;Печерськ 125, Вокзал 225"]
     end
+    subgraph K2["Найдешевший: Лук'янівка (60)"]
+        direction LR
+        K2P["Лук'янівка"] --&gt; K2A["Хрещатик&lt;br&gt;60 + 145 = 205"]
+    end
+    subgraph K3["Найдешевший: Печерськ (125)"]
+        direction LR
+        K3P["Печерськ"] --&gt; K3A["Хрещатик&lt;br&gt;125 + 75 = 200 &lt; 205"]
+    end
+    subgraph K4["Найдешевший: Хрещатик (200)"]
+        direction LR
+        K4P["Хрещатик"] --&gt; K4A["Голосіїв&lt;br&gt;200 + 100 = 300"]
+    end
+    subgraph K5["Вокзал (225)"]
+        direction LR
+        K5P["Вокзал"] --&gt; K5A["Голосіїв через Вокзал&lt;br&gt;225 + 190 = 415 &gt; 300"]
+    end
+    subgraph K6["Результат"]
+        direction LR
+        K6A["Поділ → Печерськ → Хрещатик → Голосіїв&lt;br&gt;300 грн"]
+    end
+    K0 --&gt; K1 --&gt; K2 --&gt; K3 --&gt; K4 --&gt; K5 --&gt; K6
 
-    class S3 success
-    class A3,C3 success
-    class B3 warning
-    class T3 step</code></pre>
+    class K0A step
+    class K1P,K2P,K3P,K4P,K5P warning
+    class K1A,K2A,K4A step
+    class K3A success
+    class K5A error
+    class K6A success</code></pre>
+<p>Між кроками 4 і 5 купа віддає застарілий запис <code>(205, Хрещатик)</code> — Хрещатик уже у <code>visited</code>, і запис пропускається. BFS на тих самих даних обрав Поділ → Вокзал → Голосіїв: 2 переходи, але 415 грн. Найменше пересадок і найменша ціна — різні маршрути.</p>
 <p><strong>Dijkstra vs BFS:</strong></p>
 <table>
 <thead>
@@ -8092,26 +8131,23 @@
     classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
     classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    Z132["🗽 Zone 132&lt;br&gt;Midtown&lt;br&gt;(багато поїздок)"]
-    Z138["✈️ Zone 138&lt;br&gt;JFK Airport"]
-    Z236["🏢 Zone 236&lt;br&gt;Upper West Side"]
-    Z11["🌉 Zone 11&lt;br&gt;Brooklyn Heights"]
-    Z92["🏡 Zone 92&lt;br&gt;Jackson Heights&lt;br&gt;Queens"]
-    Z3["🌆 Zone 3&lt;br&gt;Bronx"]
+    Z132["✈️ Зона 132&lt;br&gt;JFK, хаб: 33 маршрути"]
+    Z216["Зона 216"]
+    Z93["Зона 93"]
+    Z10["Зона 10"]
+    Z138["✈️ Зона 138&lt;br&gt;LaGuardia"]
+    Z129["Зона 129&lt;br&gt;разом $78.5"]
 
-    Z132 --&gt;|"avg 4.2 mi&lt;br&gt;$18.5"| Z138
-    Z132 --&gt;|"avg 2.1 mi&lt;br&gt;$12.3"| Z236
-    Z132 --&gt;|"avg 6.7 mi&lt;br&gt;$24.1"| Z11
-    Z236 --&gt;|"avg 8.3 mi&lt;br&gt;$28.7"| Z92
-    Z11 --&gt;|"avg 3.4 mi&lt;br&gt;$15.2"| Z92
-    Z92 --&gt;|"avg 5.1 mi&lt;br&gt;$19.8"| Z3
-    Z3 --&gt;|"avg 14.2 mi&lt;br&gt;$45.3"| Z138
+    Z132 --&gt;|"$25.1"| Z216
+    Z132 --&gt;|"$34.4"| Z93
+    Z132 --&gt;|"$40.0"| Z10
+    Z132 --&gt;|"$57.8"| Z138
+    Z138 --&gt; Z129
 
-    class Z132,Z236 decision
-    class Z11 success
-    class Z92 warning
-    class Z3 error
-    class Z138 decision</code></pre>
+    class Z132 warning
+    class Z216,Z93,Z10,Z138 decision
+    class Z129 success</code></pre>
+<p>Це вже не райони Києва, а справжні дані лабораторії: вибірка з 5 000 поїздок жовтого таксі Нью-Йорка за січень 2023 року. Вага ребра — середня ціна поїздки між зонами, у доларах, як у самих даних. Найдешевші маршрути із зони 132 — з виводу Дейкстри в лабораторії; до зони 129 найдешевше доїхати з пересадкою в зоні 138.</p>
 <p><strong>Задача лабораторії:</strong>
 1. Завантажити NYC Taxi дані через DuckDB (3M+ рядків)
 2. Побудувати граф зон (adjacency list) з реальних поїздок
