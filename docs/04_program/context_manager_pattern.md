@@ -2,7 +2,7 @@
 
 > **Розділ:** [контекстні менеджери](07_context_managers.ipynb)
 > **Як читати UML і всі патерни:** [зміст](../05_oop/patterns/index.md) · ментальна модель класів — [`classes_mental_model.md`](../05_oop/patterns/classes_mental_model.md)
-> Усі приклади запущено на Python 3.12; вивід під кодом — справжній.
+> Усі приклади — для Python 3.12.
 
 ---
 

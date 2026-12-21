@@ -29,9 +29,9 @@ print(sys.executable)
 
 | Симптом | Питання Максима | Що робити |
 |---|---|---|
-| `python: command not found` / «не є внутрішньою або зовнішньою командою» | «А команда `python3` чи `py` знаходиться?» | на macOS і Linux пиши `python3`; на Windows перевір, що встановлено Python install manager, і спробуй `py`. Докладно — [Налаштування середовища](environment_setup.md), крок 0 |
-| Windows: на `python` відкривається Microsoft Store | «Ти встановлювала Python чи тільки ярлик?» | встанови Python install manager; у меню Пуск відкрий «Manage app execution aliases» і перевір, що псевдоніми «Python (default)» увімкнені (так радить розділ Troubleshooting документації Python для Windows) |
-| PowerShell: «виконання сценаріїв вимкнено» під час активації venv | «Хто забороняє запуск — Python чи Windows?» | один раз виконай `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` — див. [Налаштування середовища](environment_setup.md), крок 3 |
+| `python: command not found` / «не є внутрішньою або зовнішньою командою» | «А команда `python3` чи `py` знаходиться?» | на macOS і Linux пиши `python3`; на Windows перевір, що встановлено Python install manager, і спробуй `py`. Докладно — [Анна встановлює Python](install_python.md#типові-проблеми) |
+| Windows: на `python` відкривається Microsoft Store | «Ти встановлювала Python чи тільки ярлик?» | встанови Python install manager; у меню Пуск відкрий «Manage app execution aliases» і перевір, що псевдоніми «Python (default)» увімкнені (так радить розділ Troubleshooting документації Python для Windows); докладно — [Анна встановлює Python](install_python.md#windows-python-install-manager) |
+| PowerShell: «виконання сценаріїв вимкнено» під час активації venv | «Хто забороняє запуск — Python чи Windows?» | один раз виконай `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` — див. [Налаштування середовища](environment_setup.md), крок 2 |
 | `python3 -m venv .venv` скаржиться на `ensurepip` (Debian, Ubuntu) | «Модуль `venv` точно встановлений?» | встанови системний пакет `python3-venv` і створи venv знову |
 | `ModuleNotFoundError`, хоча `pip install` пройшов | «У який Python поставив пакет `pip` — і який Python запускає код?» | активуй venv і став через `python -m pip install назва`; у ноутбуці — `%pip install назва` |
 | у PyCharm працює, у терміналі — ні (або навпаки) | «Інтерпретатор у PyCharm і `python` у терміналі — це один файл?» | порівняй `sys.executable` в обох місцях; вибери venv проєкту в [PyCharm](pycharm.md) і активуй його в терміналі |
@@ -51,7 +51,7 @@ print(sys.executable)
 
 ## Git: локальна копія книги
 
-**Git** зберігає історію змін папки з кодом. **Гілка** (branch) — окрема лінія змін: твої експерименти можуть жити в своїй гілці, не чіпаючи основної `main`. Команди нижче вводять у терміналі в папці склонованої книги.
+Цей розділ — для тих, хто склонував книгу на свій комп'ютер ([Локальна копія книги](index.md#локальна-копія-книги)); якщо ти читаєш онлайн або в Colab, його можна пропустити. **Git** зберігає історію змін папки з кодом. **Гілка** (branch) — окрема лінія змін: твої експерименти можуть жити в своїй гілці, не чіпаючи основної `main`. Команди нижче вводять у терміналі в папці склонованої книги.
 
 ### Оновити локальну копію книги
 

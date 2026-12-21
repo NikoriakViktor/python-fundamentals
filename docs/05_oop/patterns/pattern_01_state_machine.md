@@ -2,7 +2,7 @@
 
 > **Розділ:** [Інкапсуляція](../05_encapsulation.ipynb) · **Інтерактивна версія:** [pattern_01_state_machine.html](../../interactive/pattern_01_state_machine.html)
 > **Як читати UML і всі патерни розділу:** [зміст](index.md) · ментальна модель класів — [`classes_mental_model.md`](classes_mental_model.md)
-> Усі приклади запущено на Python 3.12; вивід під кодом — справжній.
+> Усі приклади — для Python 3.12.
 
 > 🧭 **Інтерактивна схема:** [Життя замовлення](https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_order_lifecycle.html) — сценарії «Скасувати в дорозі» і «order.bill = …»: `_move` перевіряє `TRANSITIONS`, а властивість без сеттера відповідає `AttributeError`.
 

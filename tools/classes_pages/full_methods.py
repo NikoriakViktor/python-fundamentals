@@ -96,7 +96,7 @@ def render(cls, slug, title, run_example, page_for):
     label = "Усі функції модуля" if slug == "itertools" else "Усі методи й атрибути"
     parts = [f'<h2 id="all">{label} <code>{E(title.split(" (")[0])}</code> — {len(pub)}</h2>'
              f'<p class="muted">Повний список з <code>dir()</code> самого Python, без пропусків. '
-             f'Для кожного — сигнатура, що робить, приклад і справжній вивід.</p>'
+             f'Для кожного — сигнатура, що робить, приклад і його вивід.</p>'
              f'<div class="card toc">{toc}</div>' + "".join(cards)] if pub else []
     if dun:
         rows = []

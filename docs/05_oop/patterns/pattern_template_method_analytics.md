@@ -2,7 +2,7 @@
 
 > **Розділ:** [Проєкт: Mini E-commerce Analytics Engine](../09_analytics_engine_project.ipynb) · **Інтерактивна версія:** [pattern_template_method_analytics.html](../../interactive/pattern_template_method_analytics.html)
 > **Як читати UML і всі патерни розділу:** [зміст](index.md) · ментальна модель класів — [`classes_mental_model.md`](classes_mental_model.md)
-> Усі приклади запущено на Python 3.12; вивід під кодом — справжній.
+> Усі приклади — для Python 3.12.
 
 Перше фриланс-замовлення Анни — аналітика інтернет-магазину. Звіти з продажів і з повернень рахують різне, але однаково кешують результат і міряють час. Максим упізнав знайому з кафе форму — шаблонний метод — і показав, як вона виглядає в аналітиці.
 
