@@ -152,7 +152,7 @@ def link_translations(site: Path) -> None:
                     description = html_module.escape(metadata["description"])
                 if not title:
                     article = Path("docs/en") / (route.rstrip("/") + ".md")
-                    if route.startswith(("05_oop/", "practice/05_oop/")):
+                    if route.startswith(("05_oop/", "practice/05_oop/", "06_algorithms/", "practice/06_algorithms/")):
                         if not article.is_file():
                             article = Path("docs/en") / route / "index.md"
                         intro = article.read_text(encoding="utf-8").partition("\n\n")[2].strip().partition("\n\n")[0]
@@ -169,7 +169,7 @@ def link_translations(site: Path) -> None:
                                    "fix a syntax error and print a café receipt using variables.")
                 if description:
                     head = re.sub(r'(<meta (?:name|property)="(?:(?:og|twitter):)?description" content=")[^"]*"', lambda m: m[1] + description + '"', head)
-            elif route.startswith(("02_basics/", "practice/02_basics/", "03_functions/", "practice/03_functions/", "04_program/", "practice/04_program/", "05_oop/", "practice/05_oop/")) and 'id="english-edition"' not in body:
+            elif route.startswith(("02_basics/", "practice/02_basics/", "03_functions/", "practice/03_functions/", "04_program/", "practice/04_program/", "05_oop/", "practice/05_oop/", "06_algorithms/", "practice/06_algorithms/")) and 'id="english-edition"' not in body:
                 switch = f'<p id="english-edition"><a href="{urls["en"]}" lang="en">Read in English</a></p>'
                 body = re.sub(r'(<article\b[^>]*>)', lambda m: m[1] + switch, body, count=1)
             head = re.sub(r'<link[^>]+hreflang="(?:uk|en)"[^>]*>\s*', '', head)

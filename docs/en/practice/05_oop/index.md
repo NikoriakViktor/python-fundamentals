@@ -11,3 +11,5 @@ Try 28 exercises in seven workbooks. Each cell starts from a clean example. Repl
 - [Design patterns](https://nikoriak.dev/python-fundamentals/en/practice/05_oop/07_patterns/) — Select a rule, compose a quote and isolate a notification in tests.
 
 [Return to the analytics project](https://nikoriak.dev/python-fundamentals/en/05_oop/09_analytics_engine_project/)
+
+Next up — [Big O and the missing order](../../06_algorithms/01_big_o.ipynb)
