@@ -87,10 +87,18 @@ def entries(folder: Path, indent: int):
         key = lambda p: before.get(p.name, p.name)
     if section == "01_start" and (docs / "learning_path.md").is_file():
         out.append(f'{pad}- "Карта навчання Анни": learning_path.md')
-    if section == "05_oop/patterns":
+    if section in ("05_oop/patterns", "en/05_oop/patterns"):
+        english_groups = {
+            "Від функції до конвеєра": "From functions to pipelines",
+            "Класи й протоколи Python": "Classes and Python protocols",
+            "Як розподілити відповідальність": "Dividing responsibilities",
+            "Архітектура проєкту": "Project architecture",
+        }
         grouped = set()
         for label, names in PATTERN_GROUPS.items():
             pages = [folder / name for name in names if (folder / name).is_file()]
+            if section.startswith("en/"):
+                label = english_groups.get(label, label)
             if pages:
                 out.append(f'{pad}- "{label}":')
             for page in pages:
@@ -107,6 +115,10 @@ def entries(folder: Path, indent: int):
     for p in sorted(folder.iterdir()):
         if p.is_dir() and any(q.suffix in (".md", ".ipynb") for q in p.rglob("*")) and p.name not in ("img", "stylesheets", "javascripts", "classes"):
             label = "Projects" if section == "en/02_basics" and p.name == "projects" else SUB.get(p.name, p.name)
+            if section == "en/06_algorithms" and p.name == "diagrams":
+                label = "Diagrams"
+            if section == "en/05_oop" and p.name == "patterns":
+                label = "Patterns by problem"
             out.append(f'{pad}- "{label}":'); out += entries(p, indent + 2)
     return out
 
@@ -129,7 +141,11 @@ if cfg["parts"] and (docs / "en").is_dir():
     for label, folder in (("Language Fundamentals", "02_basics"), ("Practice — Language Fundamentals", "practice/02_basics"),
                           ("Functions", "03_functions"), ("Practice — Functions", "practice/03_functions"),
                           ("Building Python Programs", "04_program"),
-                          ("Practice — Building Python Programs", "practice/04_program")):
+                          ("Practice — Building Python Programs", "practice/04_program"),
+                          ("Object-Oriented Programming", "05_oop"),
+                          ("Practice — Object-Oriented Programming", "practice/05_oop"),
+                          ("Algorithms and Data Structures", "06_algorithms"),
+                          ("Practice — Algorithms and Data Structures", "practice/06_algorithms")):
         if (docs / "en" / folder).is_dir():
             nav.append(f'    - "{label}":')
             nav += entries(docs / "en" / folder, 6)
