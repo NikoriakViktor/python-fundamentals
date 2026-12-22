@@ -10,7 +10,7 @@ description: "Follow seven Python learning milestones from running a notebook to
 
 Maksym closes the notebook. “Let’s change one thing about yesterday’s order. What do you expect to happen?”
 
-Try the question before reading the next paragraph. The first section is in English. The chapter links marked **UK** open the Ukrainian edition.
+Try the question before reading the next paragraph. The first two sections are in English. The chapter links marked **UK** open the Ukrainian edition.
 
 ## 1. Run a program from a clean start
 
@@ -30,7 +30,7 @@ The till sends three lines. The first says 55, the second says “cancelled” a
 
 **What comes next?** Iryna wants the same report for every weekend. Which part stays the same?
 
-[Read and process files (UK)](../02_basics/10a_files_basics.ipynb)
+[Variables and types](02_basics/01_variables_and_types.ipynb) · [Read and process files](02_basics/10a_files_basics.ipynb) · [Practice and projects](practice/02_basics/index.md)
 
 ## 3. Compose functions
 

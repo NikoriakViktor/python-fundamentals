@@ -82,7 +82,7 @@ def entries(folder: Path, indent: int):
     section = folder.relative_to(docs).as_posix()
     if section == "03_functions":
         key = lambda p: (p.name == "04_first_class_functions.ipynb", p.name)
-    if section == "practice/02_basics":
+    if section in ("practice/02_basics", "en/practice/02_basics"):
         before = {"09_errors_imports.ipynb": "01z", "10_files_formats.ipynb": "07z"}
         key = lambda p: before.get(p.name, p.name)
     if section == "01_start" and (docs / "learning_path.md").is_file():
@@ -106,7 +106,8 @@ def entries(folder: Path, indent: int):
             out.append(f'{pad}- "{title(p)}": {p.relative_to(docs).as_posix()}')
     for p in sorted(folder.iterdir()):
         if p.is_dir() and any(q.suffix in (".md", ".ipynb") for q in p.rglob("*")) and p.name not in ("img", "stylesheets", "javascripts", "classes"):
-            out.append(f'{pad}- "{SUB.get(p.name, p.name)}":'); out += entries(p, indent + 2)
+            label = "Projects" if section == "en/02_basics" and p.name == "projects" else SUB.get(p.name, p.name)
+            out.append(f'{pad}- "{label}":'); out += entries(p, indent + 2)
     return out
 
 nav = ["nav:", "  - Про книгу: index.md"]   # the way back to nikoriak.dev is the menu bar in overrides/main.html
@@ -125,6 +126,10 @@ if cfg["parts"] and (docs / "en").is_dir():
     for item in entries(docs / "en" / "01_start", 4):
         if not item.endswith("en/01_start/index.md"):
             nav.append(item)
+    for label, folder in (("Language Fundamentals", "02_basics"), ("Practice — Language Fundamentals", "practice/02_basics")):
+        if (docs / "en" / folder).is_dir():
+            nav.append(f'    - "{label}":')
+            nav += entries(docs / "en" / folder, 6)
 repo = root.name
 yml = f"""site_name: "{cfg['name']}"
 site_description: "{cfg['desc']}"
