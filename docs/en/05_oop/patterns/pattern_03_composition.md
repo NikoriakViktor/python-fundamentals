@@ -2,6 +2,17 @@
 
 Iryna offers pickup and courier delivery. Both allow a regular or member price. Will adding a third delivery option require two new subclasses?
 
+## Predict the receipt
+
+“Which part of the price changes if we move the customer three kilometres away?” Maksym asks. Anna holds the goods at 200 UAH. Members pay 90% for goods. The courier charges 10 UAH per kilometre.
+
+| Customer | Pickup | Courier, 3 km |
+| --- | ---: | ---: |
+| Regular | 200 | 230 |
+| Member | 180 | 210 |
+
+Why does the cashier get 207 when applying the discount last? That version discounts the courier’s fee too. Iryna wants the courier to receive the full 30.
+
 ## Follow the decision
 
 Start with the receipt. The goods determine the discount. Distance determines the fee. These decisions can change independently. Give each one a small contract and let a delivery quote combine their answers.

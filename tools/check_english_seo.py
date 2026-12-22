@@ -41,8 +41,67 @@ class Head(HTMLParser):
             self.title += data
 
 
+class Article(HTMLParser):
+    def __init__(self, article):
+        super().__init__()
+        self.refs = set()
+        self.headings = 0
+        self.feed(article)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "h1":
+            self.headings += 1
+        key = {"img": "src", "iframe": "src", "a": "href"}.get(tag)
+        ref = dict(attrs).get(key)
+        if ref:
+            self.refs.add(ref)
+
+
+def check_articles(site, sitemap):
+    """Catch publication regressions that are invisible in notebook source."""
+    from urllib.parse import urljoin, urlsplit, unquote
+
+    seen = {}
+    targets = set()
+    fragments = {}
+    pairs = set(translated_routes())
+    for url in sitemap:
+        if not url.startswith(BOOK) or not url.endswith("/"):
+            continue
+        route = url[len(BOOK):]
+        path = site / route / "index.html"
+        page = path.read_text(encoding="utf-8")
+        article = page.partition("<article")[2].partition("</article>")[0]
+        parsed = Article(article)
+        assert parsed.headings == 1, (route, "heading")
+        title = re.search(r"<title>(.*?)</title>", page, re.S)[1]
+        assert title not in seen, (route, seen.get(title), title)
+        seen[title] = route
+        assert not re.search(r"<strong>(?:init|repr|next|name|call|wrapped|getattr|getattribute)</strong>", article), route
+        fragments[route] = set(re.findall(r'\bid="([^"]+)"', page))
+        hrefs = {urljoin(url, h) for h in parsed.refs}
+        en = route.startswith("en/")
+        slug = route.removeprefix("en/")
+        if slug in pairs:
+            assert BOOK + ("" if en else "en/") + slug in hrefs, (route, "language switch")
+        for h in hrefs:
+            if h.startswith(BOOK):
+                targets.add((route, h))
+
+    for route, dest in targets:
+        parts = urlsplit(dest[len(BOOK):])
+        target = unquote(parts.path)
+        if target in fragments:
+            assert not parts.fragment or unquote(parts.fragment) in fragments[target], (route, dest)
+        else:
+            assert (site / target).is_file(), (route, dest)
+    print(f"Checked {len(seen)} articles and {len(targets)} internal link targets")
+
+
 def check(site):
     sitemap = [v.text for v in ET.parse(site / "sitemap.xml").iterfind(".//{*}loc")]
+    check_articles(site, sitemap)
     titles, descriptions = set(), set()
     for slug in translated_routes():
         pair = {"uk": BOOK + slug, "en": BOOK + "en/" + slug}

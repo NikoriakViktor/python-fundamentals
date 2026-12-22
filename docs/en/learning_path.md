@@ -81,3 +81,17 @@ Three restaurants take one, two and three seconds to reply. Occasionally the slo
 **What comes next?** Iryna wants the report in a browser. Which functions can you keep, and where should the application check the user’s permissions?
 
 [Concurrency](07_concurrency/01_concurrency_intro.ipynb) · [Flood mapping lab](07_concurrency/05_flood_pipeline_lab.ipynb) · [Asyncio](07_concurrency/06_asyncio.ipynb) · [Concurrency exercises](practice/07_concurrency/index.md) · [Continue with Django in English](https://nikoriak.dev/notes_chat_app/en/)
+
+## Before you build a web application
+
+Restart the kernel after the first receipt. Which names disappear? Which files can you still open? Then follow [a request through two middleware layers](05_oop/patterns/pattern_03_decorator.md). Where would you check permissions if the log must include rejected requests?
+
+| Terms | Explain the difference |
+| --- | --- |
+| Parameter and argument | In `def total(price)`, price names a parameter. In `total(45)`, 45 is the argument. |
+| Class and instance | Two tills share a class. Each instance keeps its own receipts. |
+| Callback | In `sorted(rows, key=price)`, the caller supplies a function and the sorting algorithm calls it. |
+| Hash and key | Unequal keys can share a hash. Assigning to the same key again replaces its value. |
+| Iterable and iterator | A list can supply a fresh iterator. The iterator remembers its position. |
+| Thread and stream | A thread executes instructions. A stream supplies data. |
+| Concurrency and parallelism | Waiting periods can overlap on a single core. Parallel operations execute at the same instant. |

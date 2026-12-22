@@ -1,4 +1,4 @@
-# `eval()` в Python: від «зручної функції» до «дірки в безпеці»
+# Безпечні альтернативи `eval()` у Python
 
 Довідник про вбудовану функцію `eval()` — що вона робить, чому вона небезпечна з чужим вводом, і чим її замінити залежно від задачі. Наскрізний приклад — CLI-калькулятор без `eval()` ([`cli_calculator.py`](https://github.com/NikoriakViktor/python-fundamentals/blob/main/projects/calculator/cli_calculator.py)); проєкт лежить у `projects/calculator/` і супроводжує розділ [Модулі та стандартна бібліотека](../../04_program/01_modules_stdlib.ipynb) (модулі та `import`).
 

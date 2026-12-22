@@ -509,3 +509,47 @@ def hide_comment():
 | `@functools.wraps(func)` | Зберігає `__name__`, `__doc__` — не ламає інструменти |
 | Декоратори знизу вгору | `@A @B def f` → `f = A(B(f))` — `B` виконується першим |
 | Одна відповідальність | Декоратор робить одну річ. Не мішай логування і авторизацію в одному |
+
+## Від обгортки до middleware
+
+Ірина хоче бачити в журналі всі запити, навіть відхилені. «Якщо перевірка доступу зупинить запит, які шари його побачать?» — запитує Максим. Спрогнозуйте порядок викликів перед перевіркою.
+
+Кожен шар приймає запит і повертає відповідь. Завдяки `__call__` об’єкт можна викликати так само, як функцію. Композиція визначає порядок шарів. Декоратор додає дії до та після виклику. У ланцюжку відповідальності обробник може завершити запит достроково. Для простоти відповідь позначаємо числом.
+
+```python
+events = []
+
+class Layer:
+    def __init__(self, name, inner):
+        self.name = name
+        self.inner = inner
+
+    def __call__(self, request):
+        events.append(self.name + " in")
+        try:
+            return self.inner(request)
+        finally:
+            events.append(self.name + " out")
+
+def view(request):
+    events.append("view")
+    return 200
+
+def gate(inner):
+    def handle(request):
+        if not request["allowed"]:
+            return 403
+        return inner(request)
+    return handle
+
+app = Layer("log", gate(Layer("timer", view)))
+assert app({"allowed": True}) == 200
+assert events == ["log in", "timer in", "view", "timer out", "log out"]
+events.clear()
+assert app({"allowed": False}) == 403
+assert events == ["log in", "log out"]
+```
+
+**Змініть одну умову.** Винесіть gate за межі log. Які відхилені запити зникнуть із журналу?
+
+У синхронному Django фабрика middleware отримує get_response та створює обробник, що приймає запит і повертає HttpResponse. У FastAPI на рівні ASGI обгортка і застосунок мають спільний інтерфейс `async __call__(scope, receive, send)`. Відповідь проходить через send. Щоб побачити статус, обгортаємо send і перевіряємо повідомлення http.response.start. Інші типи з’єднань обробляємо окремо. Поверніться до прикладу після [asyncio](../../07_concurrency/06_asyncio.ipynb).
