@@ -13,3 +13,5 @@ Work through 28 exercises in seven notebooks. Predict the result first. Replace 
 ## Final project
 
 [Project — Who gets the delivery discount?](https://nikoriak.dev/python-fundamentals/en/03_functions/04_first_class_functions/)
+
+Next up — [Building Python Programs](https://nikoriak.dev/python-fundamentals/en/04_program/01_modules_stdlib/)

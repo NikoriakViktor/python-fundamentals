@@ -113,6 +113,7 @@ EN_TITLES = {
     "01_start/": "Getting Started with Python — Setup and First Steps",
     "practice/02_basics/": "Python Language Fundamentals — Exercises and Projects",
     "practice/03_functions/": "Python Functions — 28 Exercises and a Pricing Project",
+    "practice/04_program/": "Building Python Programs — 24 Exercises",
     FIRST: "Your First Python Program — REPL, Scripts and print()",
 }
 
@@ -139,8 +140,12 @@ def link_translations(site: Path) -> None:
                 head = head.replace("Основи Python — Viktor Nikoriak", "Python Fundamentals — Viktor Nikoriak")
                 title = EN_TITLES.get(route)
                 notebook = Path("docs/en") / (route.rstrip("/") + ".ipynb")
-                description = ("Practise Python functions with 28 exercises on arguments, scope, decorators, generators, streaming and recursion."
-                               if route == "practice/03_functions/" else None)
+                description = {
+                    "practice/03_functions/": "Practise Python functions with 28 exercises on arguments, scope, decorators, generators, streaming and recursion.",
+                    "practice/04_program/": "Practise Python imports, exceptions, JSON, context managers, regex and pytest in six notebooks with 24 exercises.",
+                    "04_program/context_manager_pattern/": "Compare list rollback with file cleanup and test a DataLoader that closes a stream after a failed import.",
+                    "04_program/context_manager_scheme/": "Trace Python with statements through successful entry, cleanup, exception suppression and nested failures.",
+                }.get(route)
                 if notebook.is_file() and route != FIRST:
                     metadata = json.loads(notebook.read_text(encoding="utf-8"))["metadata"]
                     title = html_module.escape(metadata["title"]) + " | Python Fundamentals"
@@ -159,7 +164,7 @@ def link_translations(site: Path) -> None:
                                    "fix a syntax error and print a café receipt using variables.")
                 if description:
                     head = re.sub(r'(<meta (?:name|property)="(?:(?:og|twitter):)?description" content=")[^"]*"', lambda m: m[1] + description + '"', head)
-            elif route.startswith(("02_basics/", "practice/02_basics/", "03_functions/", "practice/03_functions/")) and 'id="english-edition"' not in body:
+            elif route.startswith(("02_basics/", "practice/02_basics/", "03_functions/", "practice/03_functions/", "04_program/", "practice/04_program/")) and 'id="english-edition"' not in body:
                 switch = f'<p id="english-edition"><a href="{urls["en"]}" lang="en">Read in English</a></p>'
                 body = re.sub(r'(<article\b[^>]*>)', lambda m: m[1] + switch, body, count=1)
             head = re.sub(r'<link[^>]+hreflang="(?:uk|en)"[^>]*>\s*', '', head)

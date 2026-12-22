@@ -10,7 +10,7 @@ description: "Follow seven Python learning milestones from running a notebook to
 
 Maksym closes the notebook. “Let’s change one thing about yesterday’s order. What do you expect to happen?”
 
-Try the question before reading the next paragraph. The first three sections are in English. The chapter links marked **UK** open the Ukrainian edition.
+Try the question before reading the next paragraph. The first four sections are in English. The chapter links marked **UK** open the Ukrainian edition.
 
 ## 1. Run a program from a clean start
 
@@ -50,7 +50,7 @@ Importing a calculation unexpectedly prints yesterday’s report. “When did yo
 
 **What comes next?** Two tills share the program. How can one close without shutting down the other?
 
-[Testing with pytest (UK)](../04_program/09_pytest.ipynb)
+[Modules](04_program/01_modules_stdlib.ipynb) · [Testing with pytest](04_program/09_pytest.ipynb) · [Practice](practice/04_program/index.md)
 
 ## 5. Model state with objects
 

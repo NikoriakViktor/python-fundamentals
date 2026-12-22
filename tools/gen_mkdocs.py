@@ -127,7 +127,9 @@ if cfg["parts"] and (docs / "en").is_dir():
         if not item.endswith("en/01_start/index.md"):
             nav.append(item)
     for label, folder in (("Language Fundamentals", "02_basics"), ("Practice — Language Fundamentals", "practice/02_basics"),
-                          ("Functions", "03_functions"), ("Practice — Functions", "practice/03_functions")):
+                          ("Functions", "03_functions"), ("Practice — Functions", "practice/03_functions"),
+                          ("Building Python Programs", "04_program"),
+                          ("Practice — Building Python Programs", "practice/04_program")):
         if (docs / "en" / folder).is_dir():
             nav.append(f'    - "{label}":')
             nav += entries(docs / "en" / folder, 6)
