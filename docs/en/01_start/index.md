@@ -4,13 +4,13 @@ description: Learn Python with Anna as she writes a checkout program for a café
 
 # How to use Python Fundamentals
 
-[Українська](../../01_start/index.md) · **English**
+[Українська](../../01_start/index.md) · **English** · [Book home](../index.md)
 
 Anna has promised to write a program that prints receipts for Iryna’s café in Lviv. She opens her laptop and finds a dozen unfamiliar names. “Do I need Python, PyCharm, Jupyter and Colab just to add two prices?”
 
 Maksym asks her a question. “When you press Run, which program actually executes your code?”
 
-If you want to try the experiment now, open [Your first Python program](01_first_program.ipynb) and choose **Open in Colab**. You can run the lesson in your browser. The introduction and first notebook are available in English. The other chapters and setup guides linked below are in Ukrainian.
+If you want to try the experiment now, open [Your first Python program](01_first_program.ipynb) and choose **Open in Colab**. You can run the lesson in your browser. All the setup guides and the first notebook are available in English. Later parts of the book are currently in Ukrainian.
 
 ## Meet the people in the book
 
@@ -26,16 +26,16 @@ You write **source code** in a **code editor**. The **Python interpreter** execu
 
 A **Jupyter notebook** combines explanations, code cells and output. Its **kernel** is the process that executes the code and keeps track of variables between runs. Restart the kernel and those variables disappear, even if the old output is still on screen.
 
-For the quickest start, use [Google Colab](../../01_start/colab.md). To work on your own computer, follow Anna’s route below. Choose one editor. You can leave the others for later.
+For the quickest start, use [Google Colab](colab.md). To work on your own computer, follow Anna’s route below. Choose one editor. You can leave the others for later.
 
-1. [Install Python](../../01_start/install_python.md). Try an expression in the **Python REPL** (read–eval–print loop). Then save a **script** called `hello.py`. Find out how your terminal locates Python through `PATH`.
-2. [Create a virtual environment](../../01_start/environment_setup.md). Create a **virtual environment** in `.venv` so the café project can have its own package versions. Run the same file again using that environment.
-3. [Build a mental model of Python](../../01_start/python_mental_model.md). Trace a command from the terminal to the interpreter. This helps when a package works in one place and seems to disappear in another.
-4. [Explore the Zen of Python](../../01_start/zen_of_python.md). Try `import this`. Pick one idea you can explain with an example.
-5. Open the project in [PyCharm](../../01_start/pycharm.md) or [VS Code](../../01_start/vscode.md). Select the interpreter in `.venv`.
-6. [Run Jupyter locally](../../01_start/jupyter.md) if you want to work with notebooks on your own computer. Check which kernel is active.
+1. [Install Python](install_python.md). Try an expression in the **Python REPL** (read–eval–print loop). Then save a **script** called `hello.py`. Find out how your terminal locates Python through `PATH`.
+2. [Create a virtual environment](environment_setup.md). Create a **virtual environment** in `.venv` so the café project can have its own package versions. Run the same file again using that environment.
+3. [Build a mental model of Python](python_mental_model.md). Trace a command from the terminal to the interpreter. This helps when a package works in one place and seems to disappear in another.
+4. [Explore the Zen of Python](zen_of_python.md). Try `import this`. Pick one idea you can explain with an example.
+5. Open the project in [PyCharm](pycharm.md) or [VS Code](vscode.md). Select the interpreter in `.venv`.
+6. [Run Jupyter locally](jupyter.md) if you want to work with notebooks on your own computer. Check which kernel is active.
 7. [Write your first program](01_first_program.ipynb). Compare an interactive prompt with a script, repair a broken line and print the café’s first receipt.
-8. Use [troubleshooting](../../01_start/troubleshooting.md) if the terminal cannot find Python, a package fails to install or Git cannot update the project.
+8. Use [troubleshooting](troubleshooting.md) if the terminal cannot find Python, a package fails to install or Git cannot update the project.
 
 ## Where the story goes
 
@@ -49,7 +49,7 @@ For the quickest start, use [Google Colab](../../01_start/colab.md). To work on 
 | `docs/06_algorithms/` | Compare search algorithms and see how running time grows with input size. |
 | `docs/07_concurrency/` | Distinguish I/O-bound tasks from CPU-bound tasks and choose between threads, processes and `asyncio`. |
 
-The [learning map](../../learning_path.md) follows all seven stages. You will also find short exercises in `docs/practice/`, reference material in `docs/reference/`, diagrams in `docs/interactive/`, working projects in `projects/` and sample datasets in `data/`.
+The [learning map](../learning_path.md) follows all seven stages. You will also find short exercises in `docs/practice/`, reference material in `docs/reference/`, diagrams in `docs/interactive/`, working projects in `projects/` and sample datasets in `data/`.
 
 ## Keep a local copy
 

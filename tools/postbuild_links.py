@@ -27,6 +27,7 @@ Theme links (assets/, search/, the navigation) are never touched: outside the ar
 `.ipynb`/`.md` links that resolve to a source file are rewritten. A processed file gets a marker
 comment, so running the script twice (or after an incremental build) changes nothing.
 """
+import html as html_module
 import posixpath
 import re
 import sys
@@ -103,26 +104,53 @@ def outside_to_github(html: str, base_url: str, docs: Path, repo: str) -> str:
     return LINK.sub(sub, html)
 
 
+BOOK = "https://nikoriak.dev/python-fundamentals/"
+FIRST = "01_start/01_first_program/"
+EN_TITLES = {
+    "": "Python Fundamentals — Free Python Book by Viktor Nikoriak",
+    "learning_path/": "Python Learning Path from First Script to Concurrency",
+    "01_start/": "Getting Started with Python — Setup and First Steps",
+    FIRST: "Your First Python Program — REPL, Scripts and print()",
+}
+
+
+def translated_routes():
+    """Use English sources as the list of published translation pairs."""
+    folder = Path("docs/en")
+    for source in sorted(folder.rglob("*")):
+        if source.suffix in (".md", ".ipynb") and ".ipynb_checkpoints" not in source.parts:
+            yield page_url(source.relative_to(folder).as_posix())
+
+
 def link_translations(site: Path) -> None:
-    """Pair only published translations, with each page retaining its own canonical."""
-    root_url = "https://nikoriak.dev/python-fundamentals/"
-    for route in ("01_start/", "01_start/01_first_program/"):
-        urls = {"uk": root_url + route, "en": root_url + "en/" + route}
+    """Keep canonical URLs local to each edition and pair translations in both directions."""
+    for route in translated_routes():
+        urls = {"uk": BOOK + route, "en": BOOK + "en/" + route}
         for lang, prefix in (("uk", ""), ("en", "en/")):
             path = site / prefix / route / "index.html"
-            if not path.exists():
-                if Path("docs/en/01_start/index.md").exists():
-                    raise FileNotFoundError(path)
-                continue
             page = path.read_text(encoding="utf-8")
+            head, body = page.split("</head>", 1)
             if lang == "en":
-                page = re.sub(r'(<html\b[^>]*?\blang=")[^"]*"', r'\g<1>en"', page, count=1)
-                page = page.replace('content="uk_UA"', 'content="en_US"')
-                page = page.replace("Основи Python — Viktor Nikoriak", "Python Fundamentals — Viktor Nikoriak")
-            if 'hreflang="uk"' not in page:
-                links = "\n".join(f'<link rel="alternate" hreflang="{key}" href="{url}">' for key, url in urls.items())
-                page = page.replace("</head>", links + "\n</head>", 1)
-            path.write_text(page, encoding="utf-8")
+                head = re.sub(r'(<html\b[^>]*?\blang=")[^"]*"', r'\g<1>en"', head, count=1)
+                head = head.replace('content="uk_UA"', 'content="en_US"')
+                head = head.replace("Основи Python — Viktor Nikoriak", "Python Fundamentals — Viktor Nikoriak")
+                title = EN_TITLES.get(route)
+                if not title:
+                    article = Path("docs/en") / (route.rstrip("/") + ".md")
+                    if article.is_file():
+                        heading = re.search(r"^# (.+)$", article.read_text(encoding="utf-8"), re.M)
+                        if heading:
+                            title = html_module.escape(heading[1].strip()) + " | Python Fundamentals"
+                if title:
+                    head = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head)
+                    head = re.sub(r'(<meta (?:name|property)="(?:og|twitter):title" content=")[^"]*"', lambda m: m[1] + title + '"', head)
+                if route == FIRST:
+                    description = ("Write your first Python script in Google Colab. Compare the REPL with a saved file, "
+                                   "fix a syntax error and print a café receipt using variables.")
+                    head = re.sub(r'(<meta (?:name|property)="(?:(?:og|twitter):)?description" content=")[^"]*"', lambda m: m[1] + description + '"', head)
+            head = re.sub(r'<link[^>]+hreflang="(?:uk|en)"[^>]*>\s*', '', head)
+            links = "\n".join(f'<link rel="alternate" hreflang="{key}" href="{url}">' for key, url in urls.items())
+            path.write_text(head + links + "\n</head>" + body, encoding="utf-8")
 
 
 def main() -> None:

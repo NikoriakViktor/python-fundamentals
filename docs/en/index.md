@@ -1,0 +1,29 @@
+---
+description: "Learn Python from scratch with Viktor Nikoriak. Follow Anna from a first café receipt to reusable Python programs with hands-on exercises in Jupyter and Colab."
+---
+
+# Python Fundamentals
+
+[Українська](../index.md) · **English**
+
+A free, hands-on book by [Viktor Nikoriak](https://nikoriak.dev/about/).
+
+Anna manages a café in Lviv. One evening, Iryna asks for a receipt. A week later she wants a report for every shift. Then the café starts delivering orders. Each request changes what Anna needs her program to do.
+
+Maksym, a developer and friend, asks her to predict what will break before she changes the code. Try each prediction yourself, then run the notebook.
+
+## Where would you like to start?
+
+- **I want to run Python now.** Open [Your first Python program](01_start/01_first_program.ipynb) in Google Colab. Change a price and watch the receipt update.
+- **I want to work on my computer.** [Install Python](01_start/install_python.md), [create a virtual environment](01_start/environment_setup.md) and choose [PyCharm](01_start/pycharm.md) or [VS Code](01_start/vscode.md).
+- **I already have Python, but something is wrong.** Compare [how Python finds packages](01_start/python_mental_model.md) with what happens in your terminal. Then try the [troubleshooting guide](01_start/troubleshooting.md).
+
+## What changes as you learn?
+
+Suppose a customer cancels an order. Anna enters zero instead of removing it from the day’s payments. The revenue still looks right. What happens to the average purchase?
+
+Each stage of the [learning path](learning_path.md) asks a similar question. You will find a reason to move from values to functions, from functions to objects, and from a working program to one that handles a busy shift.
+
+The complete [Getting Started section](01_start/index.md) is available in English. The remaining chapters and practice notebooks are currently in Ukrainian. The code examples target Python 3.12.
+
+[Source code and notebooks](https://github.com/NikoriakViktor/python-fundamentals) · [Text license](https://creativecommons.org/licenses/by/4.0/) · [Code license](https://github.com/NikoriakViktor/python-fundamentals/blob/main/LICENSE)
