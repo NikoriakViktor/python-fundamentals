@@ -103,6 +103,28 @@ def outside_to_github(html: str, base_url: str, docs: Path, repo: str) -> str:
     return LINK.sub(sub, html)
 
 
+def link_translations(site: Path) -> None:
+    """Pair only published translations, with each page retaining its own canonical."""
+    root_url = "https://nikoriak.dev/python-fundamentals/"
+    for route in ("01_start/", "01_start/01_first_program/"):
+        urls = {"uk": root_url + route, "en": root_url + "en/" + route}
+        for lang, prefix in (("uk", ""), ("en", "en/")):
+            path = site / prefix / route / "index.html"
+            if not path.exists():
+                if Path("docs/en/01_start/index.md").exists():
+                    raise FileNotFoundError(path)
+                continue
+            page = path.read_text(encoding="utf-8")
+            if lang == "en":
+                page = re.sub(r'(<html\b[^>]*?\blang=")[^"]*"', r'\g<1>en"', page, count=1)
+                page = page.replace('content="uk_UA"', 'content="en_US"')
+                page = page.replace("Основи Python — Viktor Nikoriak", "Python Fundamentals — Viktor Nikoriak")
+            if 'hreflang="uk"' not in page:
+                links = "\n".join(f'<link rel="alternate" hreflang="{key}" href="{url}">' for key, url in urls.items())
+                page = page.replace("</head>", links + "\n</head>", 1)
+            path.write_text(page, encoding="utf-8")
+
+
 def main() -> None:
     root = Path.cwd()
     site = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "site"
@@ -149,6 +171,7 @@ def main() -> None:
         out.write_text(rewrite(html, d, d, docs, repo) + MARK + "\n", encoding="utf-8")
         done += 1
 
+    link_translations(site)
     print(f"postbuild_links: rewrote links in {done} pages")
 
 
