@@ -10,7 +10,7 @@ description: "Follow seven Python learning milestones from running a notebook to
 
 Maksym closes the notebook. “Let’s change one thing about yesterday’s order. What do you expect to happen?”
 
-Try the question before reading the next paragraph. The first four sections are in English. The chapter links marked **UK** open the Ukrainian edition.
+Try the question before reading the next paragraph. The first five sections are in English. The chapter links marked **UK** open the Ukrainian edition.
 
 ## 1. Run a program from a clean start
 
@@ -60,7 +60,7 @@ Three functions share a list of receipts and a flag that says whether a shift is
 
 **What comes next?** The dispatcher now has a hundred thousand orders. Why does finding an order take longer every week?
 
-[Encapsulation (UK)](../05_oop/05_encapsulation.ipynb)
+[Classes](05_oop/01_classes.ipynb) · [Encapsulation](05_oop/05_encapsulation.ipynb) · [Composition](05_oop/patterns/pattern_03_composition.md) · [Practice](practice/05_oop/index.md)
 
 ## 6. Choose a data structure
 

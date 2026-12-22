@@ -10,3 +10,5 @@ Work through 24 exercises. Replace each placeholder, run the checks and add one 
 - [Testing with pytest](https://nikoriak.dev/python-fundamentals/en/practice/04_program/06_pytest/) — Test boundaries, rejected inputs, approximate values and a temporary report.
 
 [Finish with the monthly report mini-project](https://nikoriak.dev/python-fundamentals/en/04_program/09_pytest/)
+
+Next up — [Classes and instances](../../05_oop/01_classes.ipynb)
