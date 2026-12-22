@@ -17,8 +17,46 @@ BOOKS = {
    parts=None),
 }
 cfg = BOOKS[root.name]
-SUB = {"projects": "Практичні завдання", "patterns": "Патерни (текстові версії схем)", "diagrams": "Діаграми",
+SUB = {"projects": "Практичні завдання", "patterns": "Патерни й схеми за задачами", "diagrams": "Діаграми",
        "python_core": "Python Core", "reference": "Довідник", "interactive": "Інтерактивні схеми"}
+
+PATTERN_GROUPS = {
+    "Від функції до конвеєра": [
+        "pattern_01_callback.md",
+        "pattern_02_factory.md",
+        "pattern_03_decorator.md",
+        "pattern_04_pipeline.md",
+        "pattern_05_pure_functions.md"
+    ],
+    "Класи й протоколи Python": [
+        "classes_mental_model.md",
+        "titanic_uml_classes.md",
+        "titanic_uml_inheritance.md",
+        "cars_uml_encapsulation.md",
+        "cars_uml_descriptors.md",
+        "pattern_01_descriptor.md",
+        "pattern_05_container.md",
+        "pattern_01_iterator.md",
+        "pattern_04_callable_object.md"
+    ],
+    "Як розподілити відповідальність": [
+        "pattern_02_value_object.md",
+        "pattern_01_factory_method.md",
+        "pattern_01_state_machine.md",
+        "pattern_03_strategy.md",
+        "pattern_03_composition.md",
+        "pattern_01_template_method.md",
+        "pattern_02_mixin.md"
+    ],
+    "Архітектура проєкту": [
+        "pattern_01_dependency_injection.md",
+        "pattern_02_service_aggregate.md",
+        "pattern_01_facade.md",
+        "pattern_template_method_analytics.md",
+        "analytics_architecture.md",
+        "solid_principles.md"
+    ]
+}
 
 def title(p: Path) -> str:
     if p.suffix == ".ipynb":
@@ -40,6 +78,29 @@ def entries(folder: Path, indent: int):
                           "pycharm.md", "vscode.md", "jupyter.md", "colab.md", "01_first_program.ipynb", "troubleshooting.md"]}
     order = ORDER.get(folder.name, [])
     key = lambda p: (order.index(p.name) if p.name in order else len(order), p.name)
+    # The project concludes Functions. Its historical URL sorts before decorators.
+    section = folder.relative_to(docs).as_posix()
+    if section == "03_functions":
+        key = lambda p: (p.name == "04_first_class_functions.ipynb", p.name)
+    if section == "practice/02_basics":
+        before = {"09_errors_imports.ipynb": "01z", "10_files_formats.ipynb": "07z"}
+        key = lambda p: before.get(p.name, p.name)
+    if section == "01_start" and (docs / "learning_path.md").is_file():
+        out.append(f'{pad}- "Карта навчання Анни": learning_path.md')
+    if section == "05_oop/patterns":
+        grouped = set()
+        for label, names in PATTERN_GROUPS.items():
+            pages = [folder / name for name in names if (folder / name).is_file()]
+            if pages:
+                out.append(f'{pad}- "{label}":')
+            for page in pages:
+                grouped.add(page)
+                out.append(f'{pad}  - "{title(page)}": {page.relative_to(docs).as_posix()}')
+        # Keep newly added diagrams visible before they receive a group.
+        for page in sorted(folder.glob("*.md")):
+            if page not in grouped and page != idx:
+                out.append(f'{pad}- "{title(page)}": {page.relative_to(docs).as_posix()}')
+        return out
     for p in sorted(folder.iterdir(), key=key):
         if p.is_file() and p.suffix in (".md", ".ipynb") and p.name != "index.md":
             out.append(f'{pad}- "{title(p)}": {p.relative_to(docs).as_posix()}')
