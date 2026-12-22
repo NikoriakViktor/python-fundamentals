@@ -2793,7 +2793,7 @@
   <span class="md-ellipsis">
     
   
-  Декоратори
+  Практика — Декоратори
 
     
   </span>
@@ -2820,7 +2820,7 @@
   <span class="md-ellipsis">
     
   
-  Ітератори й генератори
+  Практика — Ітератори й генератори
 
     
   </span>
@@ -4410,6 +4410,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         📋 Ключові правила
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#від-обгортки-до-middleware" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Від обгортки до middleware
       </span>
     </span>
   </a>
@@ -7841,7 +7852,7 @@
   <span class="md-ellipsis">
     
   
-  eval() в Python: від «зручної функції» до «дірки в безпеці»
+  Безпечні альтернативи eval() у Python
 
     
   </span>
@@ -7868,7 +7879,7 @@
   <span class="md-ellipsis">
     
   
-  Довідник: Exceptions & Error Handling
+  Винятки Python — короткий довідник
 
     
   </span>
@@ -7895,7 +7906,7 @@
   <span class="md-ellipsis">
     
   
-  Довідник: File I/O та JSON
+  Файли та JSON у Python — короткий довідник
 
     
   </span>
@@ -8057,7 +8068,7 @@
   <span class="md-ellipsis">
     
   
-  Робота з рядками (Strings) у Python
+  Методи рядків Python — короткий довідник
 
     
   </span>
@@ -14586,6 +14597,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#від-обгортки-до-middleware" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Від обгортки до middleware
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -14748,7 +14770,7 @@
   </nav>
 
               
-              <article class="md-content__inner md-typeset"><p id="english-edition"><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_03_decorator/" lang="en">Read in English</a></p>
+              <article class="md-content__inner md-typeset"><p id="edition-link"><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_03_decorator/" lang="en">Read in English</a></p>
                 <a id="__skip" tabindex="-1"></a>
                 
 
@@ -15171,6 +15193,43 @@
 </tr>
 </tbody>
 </table>
+<h2 id="від-обгортки-до-middleware">Від обгортки до middleware<a class="headerlink" href="#від-обгортки-до-middleware" title="Permanent link">&para;</a></h2>
+<p>Ірина хоче бачити в журналі всі запити, навіть відхилені. «Якщо перевірка доступу зупинить запит, які шари його побачать?» — запитує Максим. Спрогнозуйте порядок викликів перед перевіркою.</p>
+<p>Кожен шар приймає запит і повертає відповідь. Завдяки <code>__call__</code> об’єкт можна викликати так само, як функцію. Композиція визначає порядок шарів. Декоратор додає дії до та після виклику. У ланцюжку відповідальності обробник може завершити запит достроково. Для простоти відповідь позначаємо числом.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">events</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">Layer</span><span class="p">:</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">inner</span><span class="p">):</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">inner</span> <span class="o">=</span> <span class="n">inner</span>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>        <span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">+</span> <span class="s2">" in"</span><span class="p">)</span>
+<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>        <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">inner</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>        <span class="k">finally</span><span class="p">:</span>
+<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>            <span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">+</span> <span class="s2">" out"</span><span class="p">)</span>
+<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>
+<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">view</span><span class="p">(</span><span class="n">request</span><span class="p">):</span>
+<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>    <span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"view"</span><span class="p">)</span>
+<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>    <span class="k">return</span> <span class="mi">200</span>
+<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>
+<a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a><span class="k">def</span><span class="w"> </span><span class="nf">gate</span><span class="p">(</span><span class="n">inner</span><span class="p">):</span>
+<a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">handle</span><span class="p">(</span><span class="n">request</span><span class="p">):</span>
+<a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">request</span><span class="p">[</span><span class="s2">"allowed"</span><span class="p">]:</span>
+<a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a>            <span class="k">return</span> <span class="mi">403</span>
+<a id="__codelineno-19-23" name="__codelineno-19-23" href="#__codelineno-19-23"></a>        <span class="k">return</span> <span class="n">inner</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<a id="__codelineno-19-24" name="__codelineno-19-24" href="#__codelineno-19-24"></a>    <span class="k">return</span> <span class="n">handle</span>
+<a id="__codelineno-19-25" name="__codelineno-19-25" href="#__codelineno-19-25"></a>
+<a id="__codelineno-19-26" name="__codelineno-19-26" href="#__codelineno-19-26"></a><span class="n">app</span> <span class="o">=</span> <span class="n">Layer</span><span class="p">(</span><span class="s2">"log"</span><span class="p">,</span> <span class="n">gate</span><span class="p">(</span><span class="n">Layer</span><span class="p">(</span><span class="s2">"timer"</span><span class="p">,</span> <span class="n">view</span><span class="p">)))</span>
+<a id="__codelineno-19-27" name="__codelineno-19-27" href="#__codelineno-19-27"></a><span class="k">assert</span> <span class="n">app</span><span class="p">({</span><span class="s2">"allowed"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span> <span class="o">==</span> <span class="mi">200</span>
+<a id="__codelineno-19-28" name="__codelineno-19-28" href="#__codelineno-19-28"></a><span class="k">assert</span> <span class="n">events</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"log in"</span><span class="p">,</span> <span class="s2">"timer in"</span><span class="p">,</span> <span class="s2">"view"</span><span class="p">,</span> <span class="s2">"timer out"</span><span class="p">,</span> <span class="s2">"log out"</span><span class="p">]</span>
+<a id="__codelineno-19-29" name="__codelineno-19-29" href="#__codelineno-19-29"></a><span class="n">events</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+<a id="__codelineno-19-30" name="__codelineno-19-30" href="#__codelineno-19-30"></a><span class="k">assert</span> <span class="n">app</span><span class="p">({</span><span class="s2">"allowed"</span><span class="p">:</span> <span class="kc">False</span><span class="p">})</span> <span class="o">==</span> <span class="mi">403</span>
+<a id="__codelineno-19-31" name="__codelineno-19-31" href="#__codelineno-19-31"></a><span class="k">assert</span> <span class="n">events</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"log in"</span><span class="p">,</span> <span class="s2">"log out"</span><span class="p">]</span>
+</code></pre></div>
+<p><strong>Змініть одну умову.</strong> Винесіть gate за межі log. Які відхилені запити зникнуть із журналу?</p>
+<p>У синхронному Django фабрика middleware отримує get_response та створює обробник, що приймає запит і повертає HttpResponse. У FastAPI на рівні ASGI обгортка і застосунок мають спільний інтерфейс <code>async __call__(scope, receive, send)</code>. Відповідь проходить через send. Щоб побачити статус, обгортаємо send і перевіряємо повідомлення http.response.start. Інші типи з’єднань обробляємо окремо. Поверніться до прикладу після <a href="../../../07_concurrency/06_asyncio/">asyncio</a>.</p>
 
 
 
