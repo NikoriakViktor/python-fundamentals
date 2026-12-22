@@ -24,6 +24,20 @@ Suppose a customer cancels an order. Anna enters zero instead of removing it fro
 
 Each stage of the [learning path](learning_path.md) asks a similar question. You will find a reason to move from values to functions, from functions to objects, and from a working program to one that handles a busy shift.
 
-Start with [Getting Started](01_start/index.md), then follow Anna through [Language Fundamentals](02_basics/01_variables_and_types.ipynb) and [40 exercises and three projects](practice/02_basics/index.md). Continue with [Functions](03_functions/01_functions.ipynb) and [28 exercises](practice/03_functions/index.md). Then explore [Building Python Programs](04_program/01_modules_stdlib.ipynb) and [24 exercises](practice/04_program/index.md). Model independent café shifts in [Object-Oriented Programming](05_oop/01_classes.ipynb), explore [patterns by problem](05_oop/patterns/index.md) and try [28 exercises](practice/05_oop/index.md). Compare search and scheduling strategies in [Algorithms and Data Structures](06_algorithms/01_big_o.ipynb) and [36 exercises](practice/06_algorithms/index.md). Finish with [Concurrency](07_concurrency/01_concurrency_intro.ipynb), the [flood mapping lab](07_concurrency/05_flood_pipeline_lab.ipynb) and [20 exercises](practice/07_concurrency/index.md). The code examples target Python 3.12.
+## Choose a chapter
+
+The examples target Python 3.12. Start with a prediction, then run the notebook and explain the result in your own words.
+
+| Chapter | Question | Practice |
+| --- | --- | --- |
+| [Getting Started](01_start/index.md) | What runs my code? | [First receipt](01_start/01_first_program.ipynb) |
+| [Language Fundamentals](02_basics/01_variables_and_types.ipynb) | Why did the total change? | [40 exercises and three projects](practice/02_basics/index.md) |
+| [Functions](03_functions/01_functions.ipynb) | Which calculation can we reuse? | [28 exercises](practice/03_functions/index.md) |
+| [Building Python Programs](04_program/01_modules_stdlib.ipynb) | What happens when a file is missing? | [24 exercises](practice/04_program/index.md) |
+| [Object-Oriented Programming](05_oop/01_classes.ipynb) | Who can close a shift? | [28 exercises](practice/05_oop/index.md) |
+| [Algorithms and Data Structures](06_algorithms/01_big_o.ipynb) | How much work does a lookup take? | [36 exercises](practice/06_algorithms/index.md) |
+| [Concurrency](07_concurrency/01_concurrency_intro.ipynb) | Which waits can overlap? | [20 exercises](practice/07_concurrency/index.md) |
+
+Explore [patterns by problem](05_oop/patterns/index.md), the [flood mapping lab](07_concurrency/05_flood_pipeline_lab.ipynb) or the [diagram library in Ukrainian](../interactive/index.md).
 
 [Source code and notebooks](https://github.com/NikoriakViktor/python-fundamentals) · [Text license](https://creativecommons.org/licenses/by/4.0/) · [Code license](https://github.com/NikoriakViktor/python-fundamentals/blob/main/LICENSE)

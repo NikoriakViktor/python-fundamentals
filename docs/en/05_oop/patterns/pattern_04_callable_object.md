@@ -4,7 +4,7 @@ Can a pricing rule remember a setting and still be called like a function?
 
 ## Follow the decision
 
-Python dispatches a call to the type’s __call__ method. An instance can expose its configuration and support additional operations if the rule grows.
+Python dispatches a call to the type’s `__call__` method. An instance can expose its configuration and support additional operations if the rule grows.
 
 ```mermaid
 flowchart TD

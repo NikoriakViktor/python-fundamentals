@@ -28,6 +28,7 @@ Theme links (assets/, search/, the navigation) are never touched: outside the ar
 comment, so running the script twice (or after an incremental build) changes nothing.
 """
 import html as html_module
+from edition import enrich, normalize_headings
 import json
 import posixpath
 import re
@@ -169,9 +170,7 @@ def link_translations(site: Path) -> None:
                                    "fix a syntax error and print a café receipt using variables.")
                 if description:
                     head = re.sub(r'(<meta (?:name|property)="(?:(?:og|twitter):)?description" content=")[^"]*"', lambda m: m[1] + description + '"', head)
-            elif route.startswith(("02_basics/", "practice/02_basics/", "03_functions/", "practice/03_functions/", "04_program/", "practice/04_program/", "05_oop/", "practice/05_oop/", "06_algorithms/", "practice/06_algorithms/", "07_concurrency/", "practice/07_concurrency/")) and 'id="english-edition"' not in body:
-                switch = f'<p id="english-edition"><a href="{urls["en"]}" lang="en">Read in English</a></p>'
-                body = re.sub(r'(<article\b[^>]*>)', lambda m: m[1] + switch, body, count=1)
+            body = enrich(body, BOOK, route, lang)
             head = re.sub(r'<link[^>]+hreflang="(?:uk|en)"[^>]*>\s*', '', head)
             links = "\n".join(f'<link rel="alternate" hreflang="{key}" href="{url}">' for key, url in urls.items())
             path.write_text(head + links + "\n</head>" + body, encoding="utf-8")
@@ -224,6 +223,7 @@ def main() -> None:
         done += 1
 
     link_translations(site)
+    normalize_headings(site)
     print(f"postbuild_links: rewrote links in {done} pages")
 
 
