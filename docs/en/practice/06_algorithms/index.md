@@ -13,3 +13,5 @@ Use nine workbooks to practise 36 problems. Predict an output, replace the place
 - [Greedy scheduling and dynamic programming](https://nikoriak.dev/python-fundamentals/en/practice/06_algorithms/09_greedy_dp/) — Compare maximum count and maximum fare for positive-duration rides.
 
 [Finish the dispatch package](https://nikoriak.dev/python-fundamentals/en/06_algorithms/17_data_structures_package/)
+
+Next up — [Concurrency](../../07_concurrency/01_concurrency_intro.ipynb)

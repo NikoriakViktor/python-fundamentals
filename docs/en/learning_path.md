@@ -10,7 +10,7 @@ description: "Follow seven Python learning milestones from running a notebook to
 
 Maksym closes the notebook. “Let’s change one thing about yesterday’s order. What do you expect to happen?”
 
-Try the question before reading the next paragraph. The first six sections are in English. The chapter links marked **UK** open the Ukrainian edition.
+Try the question before reading the next paragraph. All seven sections are available in English. Use the exercises to check your predictions.
 
 ## 1. Run a program from a clean start
 
@@ -80,4 +80,4 @@ Three restaurants take one, two and three seconds to reply. Occasionally the slo
 
 **What comes next?** Iryna wants the report in a browser. Which functions can you keep, and where should the application check the user’s permissions?
 
-[Concurrency exercises (UK)](../practice/07_concurrency/01_wait_or_compute.ipynb) · [Continue with Django in English](https://nikoriak.dev/notes_chat_app/en/)
+[Concurrency](07_concurrency/01_concurrency_intro.ipynb) · [Flood mapping lab](07_concurrency/05_flood_pipeline_lab.ipynb) · [Asyncio](07_concurrency/06_asyncio.ipynb) · [Concurrency exercises](practice/07_concurrency/index.md) · [Continue with Django in English](https://nikoriak.dev/notes_chat_app/en/)
