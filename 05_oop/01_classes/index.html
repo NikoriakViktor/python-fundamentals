@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Після п&#x27;ятничної історії з тарифом у сервісу «Смачно + Таксі» є тести, і Анна вже спокійно вносить зміни. Але Максим, гортаючи її код, показує на рядок…">
+        <meta name="description" content="Пам&#x27;ятаєш фінал глави «Функціональний дизайн у Python»? Анна вже написала функціональний конвеєр таксі, порівняла два незалежні замикання з класом…">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -80,7 +80,7 @@
 <meta property="og:site_name" content="Основи Python — Viktor Nikoriak">
 <meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="Класи, простір імен: сервіс доставки тримає свої правила - Основи Python — Viktor Nikoriak">
-<meta property="og:description" content="Після п&#x27;ятничної історії з тарифом у сервісу «Смачно + Таксі» є тести, і Анна вже спокійно вносить зміни. Але Максим, гортаючи її код, показує на рядок…">
+<meta property="og:description" content="Пам&#x27;ятаєш фінал глави «Функціональний дизайн у Python»? Анна вже написала функціональний конвеєр таксі, порівняла два незалежні замикання з класом…">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/05_oop/01_classes/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card.png">
 <meta property="og:image:width" content="1200">
@@ -88,7 +88,7 @@
 <meta property="og:image:alt" content="Основи Python — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Класи, простір імен: сервіс доставки тримає свої правила - Основи Python — Viktor Nikoriak">
-<meta name="twitter:description" content="Після п&#x27;ятничної історії з тарифом у сервісу «Смачно + Таксі» є тести, і Анна вже спокійно вносить зміни. Але Максим, гортаючи її код, показує на рядок…">
+<meta name="twitter:description" content="Пам&#x27;ятаєш фінал глави «Функціональний дизайн у Python»? Анна вже написала функціональний конвеєр таксі, порівняла два незалежні замикання з класом…">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card.png">
 
   </head>
@@ -9284,6 +9284,8 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="_1">Класи, простір імен: сервіс доставки тримає свої правила<a class="anchor-link headerlink" href="#_1">¶</a></h1>
+<p>Пам'ятаєш фінал глави <a href="https://nikoriak.dev/python-fundamentals/03_functions/04_first_class_functions/">«Функціональний дизайн у Python»</a>? Анна вже написала функціональний конвеєр таксі, порівняла два незалежні замикання з класом <code>TaxiPricing</code> і перевірила однакові рахунки та помилки. Вона побачила: функція, словник, список, метод і сам клас — об'єкти; клас потрібен не для того, щоб сховати будь-яку функцію, а щоб явно організувати стан та поведінку конкретного сервісу. З чистими правилами й тестами нічого не сталося — вони залишилися основою рефакторингу.</p>
+<p><strong>Максим — Анні:</strong> «Ти вже вмієш викликати <code>kyiv.quote(ride)</code>. Але що саме робить Python, коли ти пишеш крапку? Як метод отримує саме київську конфігурацію? І як перенести той самий підхід на замовлення та незалежні кав'ярні, не дублюючи їхні правила?»</p>
 <p>Після п'ятничної історії з тарифом у сервісу «Смачно + Таксі» є тести, і Анна вже спокійно вносить зміни. Але Максим, гортаючи її код, показує на рядок <code>orders.append(...)</code> у чужому скрипті: «Тести перевіряють твої функції. А хто перевірить тих, хто пише в список повз них?» Дані (<code>orders</code>) досі живуть окремо від функцій, і правила — «номери видає лише сервіс», «одна доставка на замовлення» — можна оминути, просто дописавши в список. А Ірина тим часом відкриває другу кав'ярню й хоче, щоб програма вела обидві. У цьому розділі стан і правила переїжджають в один <strong>клас</strong> — шаблон, за яким Python створює об'єкти зі своїми даними й своїми діями.</p>
 <blockquote>
 <p><strong>Головне питання розділу:</strong> як організувати стан і правила так, щоб звичайна робота з програмою проходила через методи сервісу — і щоб двох кав'ярень не доводилося вести двома наборами списків?</p>
@@ -9367,7 +9369,7 @@
 <h2 id="_2">🔁 Пригадай (без підглядання)<a class="anchor-link headerlink" href="#_2">¶</a></h2>
 <ol>
 <li>Що надрукує <code>b = a; b.append(4); print(a)</code> для <code>a = [1, 2, 3]</code>?</li>
-<li>Що зберігає замикання <code>next_id</code> з <code>make_counter()</code> (розділ <a href="https://nikoriak.dev/python-fundamentals/03_functions/04_first_class_functions/">Функції як об'єкти першого класу</a>)?</li>
+<li>Що зберігає замикання <code>next_id</code> з <code>make_counter()</code> (розділ <a href="https://nikoriak.dev/python-fundamentals/03_functions/04_first_class_functions/">Функціональний дизайн у Python</a>)?</li>
 <li>Чим <code>NamedTuple</code> відрізняється від словника?</li>
 </ol>
 <details>
