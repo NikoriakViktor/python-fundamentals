@@ -24,6 +24,6 @@ Suppose a customer cancels an order. Anna enters zero instead of removing it fro
 
 Each stage of the [learning path](learning_path.md) asks a similar question. You will find a reason to move from values to functions, from functions to objects, and from a working program to one that handles a busy shift.
 
-Start with [Getting Started](01_start/index.md), then follow Anna through [Language Fundamentals](02_basics/01_variables_and_types.ipynb) and [40 exercises and three projects](practice/02_basics/index.md). Later chapters are currently in Ukrainian. The code examples target Python 3.12.
+Start with [Getting Started](01_start/index.md), then follow Anna through [Language Fundamentals](02_basics/01_variables_and_types.ipynb) and [40 exercises and three projects](practice/02_basics/index.md). Continue with [Functions](03_functions/01_functions.ipynb) and [28 exercises](practice/03_functions/index.md). Later chapters are currently in Ukrainian. The code examples target Python 3.12.
 
 [Source code and notebooks](https://github.com/NikoriakViktor/python-fundamentals) · [Text license](https://creativecommons.org/licenses/by/4.0/) · [Code license](https://github.com/NikoriakViktor/python-fundamentals/blob/main/LICENSE)
