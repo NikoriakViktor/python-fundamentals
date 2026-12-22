@@ -28,6 +28,7 @@ Theme links (assets/, search/, the navigation) are never touched: outside the ar
 comment, so running the script twice (or after an incremental build) changes nothing.
 """
 import html as html_module
+import json
 import posixpath
 import re
 import sys
@@ -110,6 +111,9 @@ EN_TITLES = {
     "": "Python Fundamentals — Free Python Book by Viktor Nikoriak",
     "learning_path/": "Python Learning Path from First Script to Concurrency",
     "01_start/": "Getting Started with Python — Setup and First Steps",
+    "practice/02_basics/": "Python Language Fundamentals — Exercises and Projects",
+    "practice/03_functions/": "Python Functions — 28 Exercises and a Pricing Project",
+    "practice/04_program/": "Building Python Programs — 24 Exercises",
     FIRST: "Your First Python Program — REPL, Scripts and print()",
 }
 
@@ -135,6 +139,17 @@ def link_translations(site: Path) -> None:
                 head = head.replace('content="uk_UA"', 'content="en_US"')
                 head = head.replace("Основи Python — Viktor Nikoriak", "Python Fundamentals — Viktor Nikoriak")
                 title = EN_TITLES.get(route)
+                notebook = Path("docs/en") / (route.rstrip("/") + ".ipynb")
+                description = {
+                    "practice/03_functions/": "Practise Python functions with 28 exercises on arguments, scope, decorators, generators, streaming and recursion.",
+                    "practice/04_program/": "Practise Python imports, exceptions, JSON, context managers, regex and pytest in six notebooks with 24 exercises.",
+                    "04_program/context_manager_pattern/": "Compare list rollback with file cleanup and test a DataLoader that closes a stream after a failed import.",
+                    "04_program/context_manager_scheme/": "Trace Python with statements through successful entry, cleanup, exception suppression and nested failures.",
+                }.get(route)
+                if notebook.is_file() and route != FIRST:
+                    metadata = json.loads(notebook.read_text(encoding="utf-8"))["metadata"]
+                    title = html_module.escape(metadata["title"]) + " | Python Fundamentals"
+                    description = html_module.escape(metadata["description"])
                 if not title:
                     article = Path("docs/en") / (route.rstrip("/") + ".md")
                     if article.is_file():
@@ -147,7 +162,11 @@ def link_translations(site: Path) -> None:
                 if route == FIRST:
                     description = ("Write your first Python script in Google Colab. Compare the REPL with a saved file, "
                                    "fix a syntax error and print a café receipt using variables.")
+                if description:
                     head = re.sub(r'(<meta (?:name|property)="(?:(?:og|twitter):)?description" content=")[^"]*"', lambda m: m[1] + description + '"', head)
+            elif route.startswith(("02_basics/", "practice/02_basics/", "03_functions/", "practice/03_functions/", "04_program/", "practice/04_program/")) and 'id="english-edition"' not in body:
+                switch = f'<p id="english-edition"><a href="{urls["en"]}" lang="en">Read in English</a></p>'
+                body = re.sub(r'(<article\b[^>]*>)', lambda m: m[1] + switch, body, count=1)
             head = re.sub(r'<link[^>]+hreflang="(?:uk|en)"[^>]*>\s*', '', head)
             links = "\n".join(f'<link rel="alternate" hreflang="{key}" href="{url}">' for key, url in urls.items())
             path.write_text(head + links + "\n</head>" + body, encoding="utf-8")

@@ -10,7 +10,7 @@ Anna has promised to write a program that prints receipts for Iryna’s café in
 
 Maksym asks her a question. “When you press Run, which program actually executes your code?”
 
-If you want to try the experiment now, open [Your first Python program](01_first_program.ipynb) and choose **Open in Colab**. You can run the lesson in your browser. All the setup guides and the first notebook are available in English. Later parts of the book are currently in Ukrainian.
+If you want to try the experiment now, open [Your first Python program](01_first_program.ipynb) and choose **Open in Colab**. You can run the lesson in your browser. Continue in English through [Language Fundamentals and its projects](../practice/02_basics/index.md).
 
 ## Meet the people in the book
 
@@ -68,6 +68,6 @@ Run cells from top to bottom. Before each run, write down what you expect. Chang
 
 Maksym restarts the kernel. Anna can still see yesterday’s total. She types `print(coffee_price + cheesecake_price)` in a new cell and gets a `NameError`. “What survived the restart?” he asks.
 
-Find the cell that gives a price its name and run it again. The saved page can show old output even when the running process has forgotten the name. Once you can reproduce the receipt from a fresh start, move on to [variables and types (Ukrainian)](../../02_basics/01_variables_and_types.ipynb).
+Find the cell that gives a price its name and run it again. The saved page can show old output even when the running process has forgotten the name. Once you can reproduce the receipt from a fresh start, move on to [variables and types](../02_basics/01_variables_and_types.ipynb).
 
 [Start the first notebook in English](01_first_program.ipynb)

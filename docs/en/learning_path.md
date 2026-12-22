@@ -10,7 +10,7 @@ description: "Follow seven Python learning milestones from running a notebook to
 
 Maksym closes the notebook. “Let’s change one thing about yesterday’s order. What do you expect to happen?”
 
-Try the question before reading the next paragraph. The first section is in English. The chapter links marked **UK** open the Ukrainian edition.
+Try the question before reading the next paragraph. The first four sections are in English. The chapter links marked **UK** open the Ukrainian edition.
 
 ## 1. Run a program from a clean start
 
@@ -30,7 +30,7 @@ The till sends three lines. The first says 55, the second says “cancelled” a
 
 **What comes next?** Iryna wants the same report for every weekend. Which part stays the same?
 
-[Read and process files (UK)](../02_basics/10a_files_basics.ipynb)
+[Variables and types](02_basics/01_variables_and_types.ipynb) · [Read and process files](02_basics/10a_files_basics.ipynb) · [Practice and projects](practice/02_basics/index.md)
 
 ## 3. Compose functions
 
@@ -40,7 +40,7 @@ Anna mixes permissions, file access and discounts in one report. “Can you veri
 
 **What comes next?** Can Iryna run this calculation without Anna’s notebook?
 
-[Functional design (UK)](../03_functions/04_first_class_functions.ipynb)
+[Functions](03_functions/01_functions.ipynb) · [Pricing project](03_functions/04_first_class_functions.ipynb) · [Practice](practice/03_functions/index.md)
 
 ## 4. Build a program from modules
 
@@ -50,7 +50,7 @@ Importing a calculation unexpectedly prints yesterday’s report. “When did yo
 
 **What comes next?** Two tills share the program. How can one close without shutting down the other?
 
-[Testing with pytest (UK)](../04_program/09_pytest.ipynb)
+[Modules](04_program/01_modules_stdlib.ipynb) · [Testing with pytest](04_program/09_pytest.ipynb) · [Practice](practice/04_program/index.md)
 
 ## 5. Model state with objects
 
