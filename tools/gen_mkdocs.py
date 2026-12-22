@@ -145,7 +145,9 @@ if cfg["parts"] and (docs / "en").is_dir():
                           ("Object-Oriented Programming", "05_oop"),
                           ("Practice — Object-Oriented Programming", "practice/05_oop"),
                           ("Algorithms and Data Structures", "06_algorithms"),
-                          ("Practice — Algorithms and Data Structures", "practice/06_algorithms")):
+                          ("Practice — Algorithms and Data Structures", "practice/06_algorithms"),
+                          ("Concurrency", "07_concurrency"),
+                          ("Practice — Concurrency", "practice/07_concurrency")):
         if (docs / "en" / folder).is_dir():
             nav.append(f'    - "{label}":')
             nav += entries(docs / "en" / folder, 6)
