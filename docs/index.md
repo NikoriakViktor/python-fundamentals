@@ -1,6 +1,6 @@
 # Основи Python
 
-[Read the introduction in English](en/01_start/index.md)
+[English edition](en/index.md) · **Українська**
 
 **Автор:** Viktor Nikoriak · **Видання:** 1.0 · **Python:** 3.12 · **Оновлено:** 22.12.2026
 

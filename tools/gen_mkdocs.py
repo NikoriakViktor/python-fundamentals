@@ -119,8 +119,12 @@ else:
     nav += [l for l in entries(docs, 2) if not l.strip().startswith("- index.md")]
 if cfg["parts"] and (docs / "en").is_dir():
     nav.append('  - "English":')
-    nav.append('    - "How to use Python Fundamentals": en/01_start/index.md')
-    nav.append('    - "Your first Python program": en/01_start/01_first_program.ipynb')
+    nav.append('    - "Python Fundamentals": en/index.md')
+    nav.append('    - "Learning path": en/learning_path.md')
+    nav.append('    - "Getting started": en/01_start/index.md')
+    for item in entries(docs / "en" / "01_start", 4):
+        if not item.endswith("en/01_start/index.md"):
+            nav.append(item)
 repo = root.name
 yml = f"""site_name: "{cfg['name']}"
 site_description: "{cfg['desc']}"

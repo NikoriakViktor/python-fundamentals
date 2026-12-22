@@ -84,3 +84,6 @@ def main(site: Path) -> None:
 
 if __name__ == '__main__':
     main(Path(sys.argv[1] if len(sys.argv) > 1 else 'site'))
+    if Path('docs/en/01_start/index.md').is_file():
+        from check_english_seo import check
+        check(Path(sys.argv[1] if len(sys.argv) > 1 else 'site'))

@@ -1,0 +1,83 @@
+---
+description: "Follow seven Python learning milestones from running a notebook to handling concurrent requests. Use a new café problem to check your understanding at each step."
+---
+
+# Anna’s Python learning path
+
+[Українська](../learning_path.md) · **English** · [Book home](index.md)
+
+“I can run every cell,” Anna says. “What if Iryna asks for something different tomorrow?”
+
+Maksym closes the notebook. “Let’s change one thing about yesterday’s order. What do you expect to happen?”
+
+Try the question before reading the next paragraph. The first section is in English. The chapter links marked **UK** open the Ukrainian edition.
+
+## 1. Run a program from a clean start
+
+Iryna sees yesterday’s price. Anna has edited the file, but which copy did she run?
+
+**Check your understanding.** Add a shift label, save the change and restart the kernel. Recreate the receipt from the first cell. Explain how an old output can survive the loss of every variable.
+
+**What comes next?** The tablet sends the price as the text `"55"`. How can Anna add one hryvnia?
+
+[Your first Python program](01_start/01_first_program.ipynb) · [Jupyter kernels](01_start/jupyter.md)
+
+## 2. Turn receipts into a report
+
+The till sends three lines. The first says 55, the second says “cancelled” and the third says 70. Anna replaces the cancellation with zero. “How many customers paid?” asks Maksym.
+
+**Check your understanding.** Explain why the revenue is 125 in both versions, but the average is either 62.50 or 41.67. What should an empty shift display?
+
+**What comes next?** Iryna wants the same report for every weekend. Which part stays the same?
+
+[Read and process files (UK)](../02_basics/10a_files_basics.ipynb)
+
+## 3. Compose functions
+
+Anna mixes permissions, file access and discounts in one report. “Can you verify a discount before the file arrives?”
+
+**Check your understanding.** Apply a 10% discount to 200, then add a delivery fee of 30. Reverse the steps. Explain the difference between 210 and 207. Which rule must Iryna clarify? Try passing the steps as functions.
+
+**What comes next?** Can Iryna run this calculation without Anna’s notebook?
+
+[Functional design (UK)](../03_functions/04_first_class_functions.ipynb)
+
+## 4. Build a program from modules
+
+Importing a calculation unexpectedly prints yesterday’s report. “When did you ask it to open a file?”
+
+**Check your understanding.** Separate the calculation from the entry point. Import it without touching a file. Distinguish a missing file from a valid shift with no payments.
+
+**What comes next?** Two tills share the program. How can one close without shutting down the other?
+
+[Testing with pytest (UK)](../04_program/09_pytest.ipynb)
+
+## 5. Model state with objects
+
+Three functions share a list of receipts and a flag that says whether a shift is open. One forgets to check the flag. “Who should enforce that rule?”
+
+**Check your understanding.** Close one shift and try to add a receipt to both. Explain which state belongs to each instance and why a discount calculation can remain a standalone function.
+
+**What comes next?** The dispatcher now has a hundred thousand orders. Why does finding an order take longer every week?
+
+[Encapsulation (UK)](../05_oop/05_encapsulation.ipynb)
+
+## 6. Choose a data structure
+
+Anna indexes orders by number. Searches speed up, but an order disappears. “Can two restaurants both issue order 17?”
+
+**Check your understanding.** Build a key from the restaurant and order number. Compare the cost of building an index with the cost of searching repeatedly.
+
+**What comes next?** A lookup takes milliseconds. The report still takes thirty seconds. Where does the time go?
+
+[Hash tables and keys (UK)](../06_algorithms/04_hashing_dispatcher.ipynb)
+
+## 7. Coordinate concurrent work
+
+Three restaurants take one, two and three seconds to reply. Occasionally the slowest one never answers. “Can Iryna use a partial report?”
+
+**Check your understanding.** Explain why sequential waits take about six seconds and overlapping waits can take about three. Set a timeout and label incomplete results. Measure CPU work separately.
+
+**What comes next?** Iryna wants the report in a browser. Which functions can you keep, and where should the application check the user’s permissions?
+
+[Concurrency exercises (UK)](../practice/07_concurrency/01_wait_or_compute.ipynb) · [Continue with Django in English](https://nikoriak.dev/notes_chat_app/en/)
