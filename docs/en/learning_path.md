@@ -10,7 +10,7 @@ description: "Follow seven Python learning milestones from running a notebook to
 
 Maksym closes the notebook. “Let’s change one thing about yesterday’s order. What do you expect to happen?”
 
-Try the question before reading the next paragraph. The first two sections are in English. The chapter links marked **UK** open the Ukrainian edition.
+Try the question before reading the next paragraph. The first three sections are in English. The chapter links marked **UK** open the Ukrainian edition.
 
 ## 1. Run a program from a clean start
 
@@ -40,7 +40,7 @@ Anna mixes permissions, file access and discounts in one report. “Can you veri
 
 **What comes next?** Can Iryna run this calculation without Anna’s notebook?
 
-[Functional design (UK)](../03_functions/04_first_class_functions.ipynb)
+[Functions](03_functions/01_functions.ipynb) · [Pricing project](03_functions/04_first_class_functions.ipynb) · [Practice](practice/03_functions/index.md)
 
 ## 4. Build a program from modules
 

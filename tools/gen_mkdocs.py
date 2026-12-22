@@ -80,7 +80,7 @@ def entries(folder: Path, indent: int):
     key = lambda p: (order.index(p.name) if p.name in order else len(order), p.name)
     # The project concludes Functions. Its historical URL sorts before decorators.
     section = folder.relative_to(docs).as_posix()
-    if section == "03_functions":
+    if section in ("03_functions", "en/03_functions"):
         key = lambda p: (p.name == "04_first_class_functions.ipynb", p.name)
     if section in ("practice/02_basics", "en/practice/02_basics"):
         before = {"09_errors_imports.ipynb": "01z", "10_files_formats.ipynb": "07z"}
@@ -126,7 +126,8 @@ if cfg["parts"] and (docs / "en").is_dir():
     for item in entries(docs / "en" / "01_start", 4):
         if not item.endswith("en/01_start/index.md"):
             nav.append(item)
-    for label, folder in (("Language Fundamentals", "02_basics"), ("Practice — Language Fundamentals", "practice/02_basics")):
+    for label, folder in (("Language Fundamentals", "02_basics"), ("Practice — Language Fundamentals", "practice/02_basics"),
+                          ("Functions", "03_functions"), ("Practice — Functions", "practice/03_functions")):
         if (docs / "en" / folder).is_dir():
             nav.append(f'    - "{label}":')
             nav += entries(docs / "en" / folder, 6)

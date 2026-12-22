@@ -29,3 +29,5 @@ Anna has a working till. Can she trust its totals? Try each problem before openi
 - [Project — Will Taras take home a tip?](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/cafe_shift_quest/)
 - [Project — The mystery parcel at Nova Poshta](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/parcel_puzzle/)
 - [Project — A restaurant tip report](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/restaurant_tips/)
+
+Next up — [Functions](https://nikoriak.dev/python-fundamentals/en/03_functions/01_functions/)
