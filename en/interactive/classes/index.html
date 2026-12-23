@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python class and tool explorer · Python Fundamentals</title>
+<meta name="description" content="Choose a class, function or module to predict how a short Python example behaves.">
+<link rel="canonical" href="https://nikoriak.dev/python-fundamentals/en/interactive/classes/index.html">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:980px;padding:clamp(16px,4vw,48px);background:#f3f7fb;color:#162d4a;font:17px/1.55 system-ui;overflow-wrap:anywhere}
+nav,footer,.steps,#choices{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+nav{font-size:.9rem;gap:10px 22px;margin-bottom:2rem}
+nav a:last-child{margin-left:auto}
+a,small{color:#00675f;font-weight:650}
+h1,h2{line-height:1.16;letter-spacing:-.025em;margin:.5em 0}
+h1{font-size:clamp(1.9rem,5vw,3.1rem)}
+h2{font-size:1.4rem}
+button,input,.grid a{background:white;border:1px solid #b5c7da;border-radius:10px;padding:10px 14px;font:inherit;font-size:1rem;color:inherit;max-width:100%}
+button{cursor:pointer;font-weight:600}
+button[aria-pressed=true],footer button:nth-child(2):enabled{background:#00675f;color:white;border-color:#00675f}
+button:disabled{opacity:.48;cursor:default}
+button:enabled:hover,.grid a:hover{box-shadow:0 0 0 2px #41b5a9}
+article,.grid{margin-top:22px}
+article{border:1px solid #dae4ef;background:white;border-radius:18px;padding:clamp(14px,3vw,32px)}
+.steps button{flex:1 1 126px;font-size:.92rem}
+.steps button[aria-pressed=true],pre{background:#142c48;color:#e6f7ff}
+section{margin:24px 0}
+pre{padding:18px;border-radius:12px;overflow:auto;font-size:.95rem;line-height:1.65}
+footer button:last-child{margin-left:auto}
+.map div{padding:4px 0}
+.map b{display:inline-block;padding:6px 10px;background:#e2f6f0;border-radius:6px;color:#005e54;font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px}
+</style>
+</head>
+<body>
+<nav><a href="https://nikoriak.dev/python-fundamentals/en/interactive/">All diagrams</a><a href="https://nikoriak.dev/python-fundamentals/interactive/classes/index.html" lang="en">Ukrainian version</a></nav>
+<main>
+<small>PYTHON FUNDAMENTALS</small>
+<h1>Python class and tool explorer</h1>
+<p>Choose a class, function or module to predict how a short Python example behaves.</p>
+<div id="choices"></div>
+<label>Filter by name <input type="search"></label><p role="status"></p><div class="grid"><a href="ABC.html">ABC</a><a href="AttributeError.html">AttributeError</a><a href="BaseException.html">BaseException</a><a href="bool.html">bool</a><a href="builtin_function_or_method.html">builtin_function_or_method</a><a href="cached_property.html">cached_property</a><a href="classmethod.html">classmethod</a><a href="contextmanager.html">contextmanager</a><a href="coroutine.html">coroutine</a><a href="Counter.html">Counter</a><a href="dataclass.html">dataclass</a><a href="Decimal.html">Decimal</a><a href="defaultdict.html">defaultdict</a><a href="deque.html">deque</a><a href="dict.html">dict</a><a href="dict_keys.html">dict_keys</a><a href="Exception.html">Exception</a><a href="float.html">float</a><a href="frozenset.html">frozenset</a><a href="function.html">function</a><a href="Generator.html">Generator</a><a href="int.html">int</a><a href="Iterable.html">Iterable</a><a href="Iterator.html">Iterator</a><a href="itertools.html">itertools</a><a href="list.html">list</a><a href="list_iterator.html">list_iterator</a><a href="Lock.html">Lock</a><a href="LookupError.html">LookupError</a><a href="lru_cache.html">lru_cache</a><a href="map_zip.html">map_zip</a><a href="metaclass.html">metaclass</a><a href="method.html">method</a><a href="Mock.html">Mock</a><a href="module.html">module</a><a href="NamedTuple.html">NamedTuple</a><a href="NoneType.html">NoneType</a><a href="NotImplementedError.html">NotImplementedError</a><a href="object.html">object</a><a href="OrderedDict.html">OrderedDict</a><a href="partial.html">partial</a><a href="property.html">property</a><a href="range.html">range</a><a href="set.html">set</a><a href="staticmethod.html">staticmethod</a><a href="StopIteration.html">StopIteration</a><a href="str.html">str</a><a href="suppress.html">suppress</a><a href="TestCase.html">TestCase</a><a href="TextIOWrapper.html">TextIOWrapper</a><a href="Thread.html">Thread</a><a href="ThreadPoolExecutor.html">ThreadPoolExecutor</a><a href="tuple.html">tuple</a><a href="type.html">type</a><a href="TypedDict.html">TypedDict</a><a href="TypeError.html">TypeError</a><a href="ValueError.html">ValueError</a></div>
+</main>
+<script>
+const panels = document.querySelectorAll('article')
+const choices = document.querySelectorAll('#choices button')
+choices.forEach((button,i) => button.onclick = () => {
+  panels.forEach((panel,j) => {
+    panel.hidden = j !== i
+    choices[j].setAttribute('aria-pressed', i === j)
+  })
+})
+panels.forEach(panel => {
+  const tabs = panel.querySelectorAll('.steps button')
+  const cards = panel.querySelectorAll('section')
+  const [prev, next, reset] = panel.querySelectorAll('footer button')
+  let current = 0
+  function show(i) {
+    current = i
+    cards.forEach((card,j) => {
+      card.hidden = j !== i
+      tabs[j].setAttribute('aria-pressed', j === i)
+    })
+    prev.disabled = i === 0
+    next.disabled = i === cards.length - 1
+  }
+  tabs.forEach((tab,i) => tab.onclick = () => show(i))
+  prev.onclick = () => show(current - 1)
+  next.onclick = () => show(current + 1)
+  reset.onclick = () => show(0)
+})
+const search = document.querySelector('input')
+if (search) {
+  search.oninput = () => {
+    let count = 0
+    document.querySelectorAll('.grid a').forEach(a => {
+      a.hidden = !a.textContent.toLowerCase().includes(search.value.trim().toLowerCase())
+      if (!a.hidden) count++
+    })
+    document.querySelector('[role=status]').textContent = count + ' matches'
+  }
+  search.oninput()
+}
+</script>
+</body>
+</html>

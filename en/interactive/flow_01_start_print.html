@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From a line of code to the screen · Python Fundamentals</title>
+<meta name="description" content="Which part of the program actually makes 4 visible?">
+<link rel="canonical" href="https://nikoriak.dev/python-fundamentals/en/interactive/flow_01_start_print.html">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:980px;padding:clamp(16px,4vw,48px);background:#f3f7fb;color:#162d4a;font:17px/1.55 system-ui;overflow-wrap:anywhere}
+nav,footer,.steps,#choices{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+nav{font-size:.9rem;gap:10px 22px;margin-bottom:2rem}
+nav a:last-child{margin-left:auto}
+a,small{color:#00675f;font-weight:650}
+h1,h2{line-height:1.16;letter-spacing:-.025em;margin:.5em 0}
+h1{font-size:clamp(1.9rem,5vw,3.1rem)}
+h2{font-size:1.4rem}
+button,input,.grid a{background:white;border:1px solid #b5c7da;border-radius:10px;padding:10px 14px;font:inherit;font-size:1rem;color:inherit;max-width:100%}
+button{cursor:pointer;font-weight:600}
+button[aria-pressed=true],footer button:nth-child(2):enabled{background:#00675f;color:white;border-color:#00675f}
+button:disabled{opacity:.48;cursor:default}
+button:enabled:hover,.grid a:hover{box-shadow:0 0 0 2px #41b5a9}
+article,.grid{margin-top:22px}
+article{border:1px solid #dae4ef;background:white;border-radius:18px;padding:clamp(14px,3vw,32px)}
+.steps button{flex:1 1 126px;font-size:.92rem}
+.steps button[aria-pressed=true],pre{background:#142c48;color:#e6f7ff}
+section{margin:24px 0}
+pre{padding:18px;border-radius:12px;overflow:auto;font-size:.95rem;line-height:1.65}
+footer button:last-child{margin-left:auto}
+.map div{padding:4px 0}
+.map b{display:inline-block;padding:6px 10px;background:#e2f6f0;border-radius:6px;color:#005e54;font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px}
+</style>
+</head>
+<body>
+<nav><a href="https://nikoriak.dev/python-fundamentals/en/interactive/">All diagrams</a><a href="https://nikoriak.dev/python-fundamentals/en/01_start/01_first_program/">Read lesson</a><a href="https://nikoriak.dev/python-fundamentals/interactive/flow_01_start_print.html" lang="en">Ukrainian version</a></nav>
+<main>
+<small>PYTHON FUNDAMENTALS</small>
+<h1>From a line of code to the screen</h1>
+<p>Which part of the program actually makes 4 visible?</p>
+<div id="choices"><button aria-pressed="true">Script</button><button aria-pressed="false">REPL</button><button aria-pressed="false">Print</button></div>
+<article><div class="steps"><button aria-pressed="true">1 · Read</button><button aria-pressed="false">2 · Evaluate</button><button aria-pressed="false">3 · Discard</button></div><div aria-live="polite"><section><small>STEP 1 OF 3</small><h2>Read</h2><pre><code>2 + 2</code></pre><p>Python parses a source file.</p></section><section hidden><small>STEP 2 OF 3</small><h2>Evaluate</h2><pre><code>4</code></pre><p>The expression has a value.</p></section><section hidden><small>STEP 3 OF 3</small><h2>Discard</h2><pre><code>No output</code></pre><p>A bare expression in a script produces no visible output.</p></section></div><footer><button disabled>Previous</button><button>Next step</button><button>Restart</button></footer></article><article hidden><div class="steps"><button aria-pressed="true">1 · Read</button><button aria-pressed="false">2 · Evaluate</button><button aria-pressed="false">3 · Display</button></div><div aria-live="polite"><section><small>STEP 1 OF 3</small><h2>Read</h2><pre><code>&gt;&gt;&gt; 2 + 2</code></pre><p>The interactive interpreter reads an expression.</p></section><section hidden><small>STEP 2 OF 3</small><h2>Evaluate</h2><pre><code>4</code></pre><p>The expression produces the same integer.</p></section><section hidden><small>STEP 3 OF 3</small><h2>Display</h2><pre><code>4</code></pre><p>The interactive display hook shows its representation.</p></section></div><footer><button disabled>Previous</button><button>Next step</button><button>Restart</button></footer></article><article hidden><div class="steps"><button aria-pressed="true">1 · Evaluate</button><button aria-pressed="false">2 · Write</button><button aria-pressed="false">3 · Return</button></div><div aria-live="polite"><section><small>STEP 1 OF 3</small><h2>Evaluate</h2><pre><code>2 + 2</code></pre><p>Evaluate the argument first.</p></section><section hidden><small>STEP 2 OF 3</small><h2>Write</h2><pre><code>print(4)</code></pre><p>Write text and a newline to standard output.</p></section><section hidden><small>STEP 3 OF 3</small><h2>Return</h2><pre><code>None</code></pre><p>The call returns None even though the screen shows 4.</p></section></div><footer><button disabled>Previous</button><button>Next step</button><button>Restart</button></footer></article>
+</main>
+<script>
+const panels = document.querySelectorAll('article')
+const choices = document.querySelectorAll('#choices button')
+choices.forEach((button,i) => button.onclick = () => {
+  panels.forEach((panel,j) => {
+    panel.hidden = j !== i
+    choices[j].setAttribute('aria-pressed', i === j)
+  })
+})
+panels.forEach(panel => {
+  const tabs = panel.querySelectorAll('.steps button')
+  const cards = panel.querySelectorAll('section')
+  const [prev, next, reset] = panel.querySelectorAll('footer button')
+  let current = 0
+  function show(i) {
+    current = i
+    cards.forEach((card,j) => {
+      card.hidden = j !== i
+      tabs[j].setAttribute('aria-pressed', j === i)
+    })
+    prev.disabled = i === 0
+    next.disabled = i === cards.length - 1
+  }
+  tabs.forEach((tab,i) => tab.onclick = () => show(i))
+  prev.onclick = () => show(current - 1)
+  next.onclick = () => show(current + 1)
+  reset.onclick = () => show(0)
+})
+const search = document.querySelector('input')
+if (search) {
+  search.oninput = () => {
+    let count = 0
+    document.querySelectorAll('.grid a').forEach(a => {
+      a.hidden = !a.textContent.toLowerCase().includes(search.value.trim().toLowerCase())
+      if (!a.hidden) count++
+    })
+    document.querySelector('[role=status]').textContent = count + ' matches'
+  }
+  search.oninput()
+}
+</script>
+</body>
+</html>
