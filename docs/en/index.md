@@ -38,6 +38,6 @@ The examples target Python 3.12. Start with a prediction, then run the notebook 
 | [Algorithms and Data Structures](06_algorithms/01_big_o.ipynb) | How much work does a lookup take? | [36 exercises](practice/06_algorithms/index.md) |
 | [Concurrency](07_concurrency/01_concurrency_intro.ipynb) | Which waits can overlap? | [20 exercises](practice/07_concurrency/index.md) |
 
-Explore [patterns by problem](05_oop/patterns/index.md), the [flood mapping lab](07_concurrency/05_flood_pipeline_lab.ipynb) or the [diagram library in Ukrainian](../interactive/index.md).
+Explore [patterns by problem](05_oop/patterns/index.md), the [flood mapping lab](07_concurrency/05_flood_pipeline_lab.ipynb) or the [interactive diagrams](interactive/index.md).
 
 [Source code and notebooks](https://github.com/NikoriakViktor/python-fundamentals) · [Text license](https://creativecommons.org/licenses/by/4.0/) · [Code license](https://github.com/NikoriakViktor/python-fundamentals/blob/main/LICENSE)

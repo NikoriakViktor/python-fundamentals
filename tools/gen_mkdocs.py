@@ -151,6 +151,8 @@ if cfg["parts"] and (docs / "en").is_dir():
         if (docs / "en" / folder).is_dir():
             nav.append(f'    - "{label}":')
             nav += entries(docs / "en" / folder, 6)
+    if (docs / "en/interactive/index.md").is_file():
+        nav.append('    - "Interactive diagrams": en/interactive/index.md')
 repo = root.name
 yml = f"""site_name: "{cfg['name']}"
 site_description: "{cfg['desc']}"

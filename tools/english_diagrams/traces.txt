@@ -1,0 +1,76 @@
+python_mental_model|What runs your code?|Anna installed a package yesterday. Why can the notebook still fail to import it?|01_start/python_mental_model
+Terminal|Choose Python~python hello.py~The shell resolves python from the current environment.|Start a process~sys.executable~Inspect the interpreter actually running the file.|Find the module~import statistics~Python checks loaded modules and searches for the requested module.|Call the function~statistics.mean([2, 4])~The result is 3. Use print to display it in a script.
+Notebook|Select a kernel~import sys~The browser sends the cell to a kernel.|Check the interpreter~print(sys.executable)~The kernel may use a different environment from the terminal.|Install in the kernel~%pip install duckdb~Run this notebook command in the intended kernel.|Try again~import duckdb~Restart the kernel if needed. Check the path again before reinstalling.
+flow_01_start_print|From a line of code to the screen|Which part of the program actually makes 4 visible?|01_start/01_first_program
+Script|Read~2 + 2~Python parses a source file.|Evaluate~4~The expression has a value.|Discard~No output~A bare expression in a script produces no visible output.
+REPL|Read~>>> 2 + 2~The interactive interpreter reads an expression.|Evaluate~4~The expression produces the same integer.|Display~4~The interactive display hook shows its representation.
+Print|Evaluate~2 + 2~Evaluate the argument first.|Write~print(4)~Write text and a newline to standard output.|Return~None~The call returns None even though the screen shows 4.
+flow_02_basics_till|From tablet input to a receipt|What happens when a customer enters a decimal comma?|02_basics/02_str_int_float_methods
+Valid price|Read~'45,50'~The tablet sends text.|Normalize~'45.50'~Replace the comma with a decimal point.|Convert~Decimal('45.50')~Use Decimal from the decimal module.|Multiply~45.50 × 2 = 91.00~Print a receipt for two drinks.
+Invalid price|Read~'45,5,0'~There are two separators.|Normalize~'45.5.0'~Replacement alone cannot validate the price.|Reject~InvalidOperation~Ask the cashier to correct the field before recording a sale.
+flow_02_basics_tips_by_waiter|A tip report by waiter|How can two receipts for Anna contribute to the same total?|02_basics/projects/restaurant_tips
+Accumulate|Start~tips = {}~Each name identifies one running total.|First receipt~Anna → 10~Use tips.get(name, 0) to start at zero.|Second waiter~Sam → 8~A new key leaves Anna’s value intact.|Return visit~Anna → 10 + 5~The final totals are 15 and 8.
+Overwrite|Start~tips = {}~The dictionary is empty.|Assign~tips['Anna'] = 10~The first receipt is stored.|Assign again~tips['Anna'] = 5~The old value disappears. Which operation is missing?
+conditions_and_loops|Conditions and loops|Which receipts reach the report when a shift closes early?|02_basics/12_loops_for_while
+Skip a blank|Read~['45', '', '70']~Start with a total of zero.|Add~total = 45~Convert the first nonempty field.|Skip~continue~A blank skips just this iteration.|Finish~total = 115~The next price still counts.
+Stop at CLOSE|Read~['45', 'CLOSE', '70']~The same prices now surround a marker.|Add~total = 45~The first receipt is valid.|Stop~break~Stop the loop before parsing the marker.|Finish~total = 45~The last price belongs to a different shift.
+flow_03_decorator_call|Inside a decorated call|Can a rejected request reach the original function?|03_functions/05_decorators
+Allowed|Configure~@require_role('manager')~The factory returns a decorator.|Wrap~report = decorate(report)~The public name refers to the wrapper.|Check~role == 'manager'~The wrapper calls the original function.|Return~return result~Forward the value to the caller.
+Denied|Call~report(user)~The wrapper receives the request.|Check~role == 'guest'~The role fails the permission check.|Stop~raise PermissionError~The report body never runs.
+flow_03_generator_pipeline|Follow a generator pipeline|When does the program read the second delivery?|03_functions/07_iterators_generators
+First match|Request~next(deliveries)~The consumer requests one qualifying row.|Skip~17:50~The time filter rejects this delivery.|Yield~18:10 · Anna · 12 min~The generator suspends after the first match.|Resume~next(deliveries)~Only now does it look for another match.
+Exhausted|Consume~list(deliveries)~Collect all remaining matches.|Retry~next(deliveries, None)~No row remains, so next returns the default.|Restart~deliveries = build(rows)~Create a fresh generator from a reusable source.
+from_system_to_code|From a system to Python objects|A shop wants a new delivery option. What has to change?|05_oop/design_patterns
+New courier|Requirement~Bicycle delivery~The customer asks for a new transport option.|Responsibility~quote(km)~The transport rule owns the distance fee.|Implement~lambda km: 6 * km~Supply the new rule to checkout.|Check~quote(3) == 18~The discount rule stays unchanged.
+New discount|Requirement~Member price~Only the goods receive a discount.|Responsibility~discount(goods)~Keep the fee outside the calculation.|Implement~lambda n: n * 90 // 100~Round the discounted subtotal down.|Check~180 + 30 = 210~The courier still receives the full fee.
+flow_04_program_kasa|From a till file to a report|Which shift is empty and which one needs investigation?|04_program/05_files_json
+Complete|Open~shift.txt~Open a UTF-8 stream inside a with block.|Parse~45, 70~Read two lines and convert both to integers.|Aggregate~115~The known total includes both receipts.|Save~json.dump(report, out)~Save a single document and close the file.
+Missing|Open~shift.txt~The expected file is absent.|Catch~FileNotFoundError~Mark the date for review.|Report~null~JSON null keeps missing data distinct from zero.
+Empty|Open~shift.txt~The file exists.|Read~0 lines~The agreed export format allows an empty shift.|Report~0~The shift is accounted for.
+flow_04_program_with|The life of a with block|Which failures reach the exit method?|04_program/07_context_managers
+Success|Enter~__enter__()~Acquire the resource.|Bind~as source~Use the value returned by entry.|Leave~__exit__(None, None, None)~Release the resource after normal completion.
+Body fails|Enter~__enter__()~Entry completes.|Parse~int('bad')~The body raises ValueError.|Clean up~__exit__(kind, error, traceback)~Release the resource and return False.|Propagate~except ValueError~The caller receives the original failure.
+Entry fails|Acquire~open(path)~The source is missing.|Fail~FileNotFoundError~No successful entry occurred.|Unwind~No exit call~Any previously entered outer manager still receives the error.
+flow_05_oop_attribute_lookup|How attribute lookup works|Anna sees two different values for the same field. Which wins?|05_oop/getattribute
+Property|Read~order.total~The type defines a property with a getter.|Check~vars(order)['total'] = 1~A data descriptor takes precedence over this dictionary entry.|Return~90~The property computes the current total.
+Plain attribute|Read~order.currency~The class default is UAH.|Inspect~order.__dict__~This instance defines EUR.|Return~'EUR'~An ordinary class value can be shadowed by an instance.
+Missing|Look up~order.label~The usual search fails.|Fallback~__getattr__('label')~The optional fallback can compute a label.|Reject~raise AttributeError(name)~Unknown names must still be reported.
+flow_05_oop_order_lifecycle|An order from creation to collection|Which actions are legal after a payment?|05_oop/05_encapsulation
+Collect|Create~Order.from_line('tea,2')~The class method parses and validates the input.|Open~open~The order can be paid or cancelled.|Pay~paid~Collection becomes possible.|Collect~collected~This is a terminal state.
+Reject cancellation|Start~paid~The customer already paid.|Request~move('cancelled')~The transition table rejects this change.|Preserve~paid~Raise ValueError before updating the history.
+flow_06_dispatch_lookup|Find an order in the dispatch log|Two restaurants issue order 17. What should the key contain?|06_algorithms/04_hashing_dispatcher
+Linear search|Start~Market · 17~Check the first restaurant and number.|Compare~Kitchen · 17~A number alone gives a false match.|Return~Kitchen · 17 · 70~Use both fields to identify the receipt.
+Binary search|Sort~[12, 17, 21, 30]~Use a sorted sequence of IDs within one shop.|Probe~mid = 2~21 is too large. Narrow the interval to the first two entries.|Probe~mid = 1~17 matches. Verify the boundary if duplicates are allowed.
+Dictionary|Index~('Market', 17) → 45~Store a tuple key.|Insert~('Kitchen', 17) → 70~The second key does not overwrite the first.|Query~index['Kitchen', 17]~Expected constant-time lookup after building the index.
+flow_06_dispatcher_queue|Which order leaves first?|The dispatcher receives 17, 18 and 19. Which operation should remove 19?|06_algorithms/07_stack_queue_deque
+Kitchen|Queue~17 → 18 → 19~Arrival order determines service.|Serve~popleft() → 17~Remove the oldest entry.|Remain~18 → 19~The next customer is 18.
+Undo|Stack~17 → 18 → 19~Each new edit goes on top.|Undo~pop() → 19~Remove the latest edit.|Remain~17 → 18~The next undo would remove 18.
+Priority|Rank~17: 3, 18: 1, 19: 2~Smaller numbers mean greater urgency.|Serve~heappop() → 18~Remove the minimum priority.|Tie break~arrival sequence~For equal priorities preserve arrival order.
+flow_07_wait_or_compute|Wait or compute?|Can three slow replies finish in about three seconds?|07_concurrency/01_concurrency_intro
+Sequential|Market~0 → 1 s~Wait one second.|Station~1 → 3 s~Wait two more seconds.|Kitchen~3 → 6 s~All three replies are ready after six seconds.
+Overlapping|Submit~t = 0~All requests are independent.|Receive~t = 1 and 2~Market and Station reply while Kitchen is waiting.|Finish~t ≈ 3 s~The longest wait dominates in this ideal model.
+CPU work|Measure~process_time()~Find time spent computing.|Choose~ProcessPoolExecutor~Try processes for heavy pure Python loops on standard CPython 3.12.|Verify~Compare results~Account for serialization and startup before claiming a speedup.
+flow_07_event_loop|Inside the asyncio event loop|What can run while one coroutine waits?|07_concurrency/06_asyncio
+Cooperative|Schedule~create_task(fetch())~The task joins the ready queue.|Suspend~await asyncio.sleep(1)~A timer is registered and the loop can run other work.|Run another task~render_preview()~The preview can progress while the timer runs.|Resume~return amount~The first task becomes runnable when the timer expires.
+Blocking|Call~time.sleep(1)~The event-loop thread blocks.|Delay~Preview waits~Other tasks on this loop cannot run during that second.|Repair~await asyncio.to_thread(fn)~Offload a blocking I/O operation and configure its own timeout.
+Deadline|Start~asyncio.timeout(1)~Enter the timeout scope.|Wait~await fetch()~The remote system does not respond.|Cancel~finally~Close the resource as the task unwinds.|Report~TimeoutError~Outside the scope, mark this reply as missing.
+algorithms_live|Trace an algorithm by hand|Find 17 in a sorted list or order three fares. How many decisions do you need?|06_algorithms/algorithms_reference
+Search|Input~[4, 9, 13, 17, 25]~Start with the half-open interval [0, 5).|Compare~13 < 17~Discard indices zero through two.|Compare~25 > 17~Move the upper bound down to four.|Find~a[3] == 17~The target is at index three.
+Stable sort|Input~8A, 8B, 3C~The letters record arrival order.|Swap~8A, 3C, 8B~Exchange the second and third entries.|Swap~3C, 8A, 8B~Equal fares keep their original order.
+Breadth-first search|Queue~[A]~Mark A as visited.|Expand A~[B, C]~Discover both neighbours at distance one.|Expand B~[C, D]~Mark D at distance two.|Expand C~[D]~A second edge to D does not add another copy.
+how_data_flows|Follow a value through a program|Does assigning another name copy the order?|02_basics/09_collections_cafe_story
+Shared|Create~tray = ['tea']~A list is created.|Bind~copy = tray~Both names refer to one list.|Mutate~copy.append('cake')~The kitchen sees both tea and cake through tray.
+Separate|Create~tray = ['tea']~Start with one item.|Copy~other = tray.copy()~The outer list is new.|Mutate~other.append('cake')~The original still contains only tea. Nested mutable objects would still be shared.
+python_networking|From a browser to a Python application|Where does a request spend its time?|07_concurrency/06_asyncio
+Cache miss|Connect~TCP + TLS~For this HTTPS example the browser establishes a secure connection.|Receive~ASGI server~The server delivers request events to the Python application.|Look up~GET menu:today~Redis has no cached value. Read the database.|Respond~200 OK~Save a cache entry with an expiry and return the menu.
+Cache hit|Request~GET /menu~A browser asks for the menu.|Look up~GET menu:today~The cache returns a valid entry.|Respond~200 OK~The application avoids the database call on this request.
+pattern_context_manager|Context managers and rollback|What should the kitchen see when packing fails?|04_program/context_manager_pattern
+Keep|Enter~before = tray.copy()~Save the original list contents.|Pack~tray.append('tea')~Update the shared list.|Exit~No error~The item remains.
+Restore|Enter~before = tray.copy()~Keep a shallow snapshot.|Fail~raise ValueError~A packing step fails.|Undo~tray[:] = before~Restore the contents in place. Other references see the rollback.
+class_diagrams_patterns|Choose a pattern by the change|Which part of the program should a new requirement affect?|05_oop/design_patterns
+Price rule|Question~Which discount applies?~Several interchangeable rules exist.|Contract~discount(amount)~Give every rule the same input and output.|Choice~Strategy~Select the function at checkout.
+Shared workflow|Question~Which checks always run?~Every quote rejects negative distances.|Contract~quote → validate → cost~Subclasses vary one calculation.|Choice~Template method~Keep the operation order in one place.
+classes_object_map|Classes, instances and methods|Where does a method get its first argument?|05_oop/01_classes
+Instance|Look up~order.subtotal~Python finds the function on the class.|Bind~self = order~The bound method remembers the receiver.|Call~order.subtotal(45)~Two units produce 90.
+Class|Look up~Pickup.from_line~A class method receives the calling class.|Bind~cls = Pickup~The inherited parser constructs the requested subtype.|Call~cls('tea', 2)~The result is a Pickup.
+Static|Look up~Order.valid_quantity~The method belongs to the class namespace.|Bind~No implicit argument~Neither the instance nor the class is supplied.|Call~Order.valid_quantity(2)~The independent check returns True.
