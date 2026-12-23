@@ -1,0 +1,57 @@
+ABC|from abc import ABC, abstractmethod\nclass Shape(ABC):\n    @abstractmethod\n    def area(self): ...|Shape()|TypeError|An abstract method still needs an implementation.
+AttributeError|name = 'Anna'|name.append('!')|AttributeError|A string has no append method.
+BaseException|from builtins import BaseException|issubclass(KeyboardInterrupt, BaseException)|True|Interrupts share the root of the exception hierarchy.
+Counter|from collections import Counter|Counter('coffee')['f']|2|Each occurrence increases the count for its key.
+Decimal|from decimal import Decimal|Decimal('0.1') + Decimal('0.2')|Decimal('0.3')|String inputs preserve these decimal values exactly.
+Exception|from builtins import Exception|issubclass(KeyboardInterrupt, Exception)|False|An ordinary except Exception handler lets interrupts through.
+Generator|from collections.abc import Generator\ng = (n*n for n in range(3))|isinstance(g, Generator)|True|A generator expression produces a generator object.
+Iterable|from collections.abc import Iterable|isinstance([1], Iterable)|True|A list can supply a new iterator for each loop.
+Iterator|from collections.abc import Iterator|isinstance(iter([1]), Iterator)|True|The iterator remembers where to resume.
+Lock|from threading import Lock\nlock = Lock()\nwith lock:\n    busy = lock.locked()|busy, lock.locked()|(True, False)|Leaving the block releases the lock.
+LookupError|errors = (KeyError, IndexError)|all(issubclass(e, LookupError) for e in errors)|True|One handler can catch missing keys and out-of-range indexes.
+Mock|from unittest.mock import Mock\nsend = Mock()\nsend('paid')|send.call_args.args|('paid',)|The mock records positional arguments for inspection.
+NamedTuple|from typing import NamedTuple\nclass Point(NamedTuple):\n    x: int\n    y: int|Point(3, 4).y|4|The second tuple field has a name.
+NoneType|def log():\n    pass|type(log()).__name__|'NoneType'|Falling off the end of a function returns None.
+NotImplementedError|def export():\n    raise NotImplementedError|export()|NotImplementedError|The placeholder fails when called.
+OrderedDict|from collections import OrderedDict\nd = OrderedDict(a=1, b=2)\nd.move_to_end('a')|list(d)|['b', 'a']|Moving a key changes iteration order.
+StopIteration|items = iter([])|next(items)|StopIteration|No next item exists. A for loop handles this signal.
+TestCase|from unittest import TestCase\ntest = TestCase()|test.assertEqual(2, 3)|AssertionError|The failed assertion reports the mismatch.
+TextIOWrapper|from io import TextIOWrapper, BytesIO\nf = TextIOWrapper(BytesIO(b'Anna'), encoding='utf-8')|f.read()|'Anna'|The wrapper decodes bytes into text.
+Thread|from threading import Thread\nout = []\nt = Thread(target=out.append, args=(7,))\nt.start()\nt.join()|out|[7]|Joining waits for the worker to finish.
+ThreadPoolExecutor|from concurrent.futures import ThreadPoolExecutor\nwith ThreadPoolExecutor(2) as pool:\n    task = pool.submit(sum, [3, 4])|task.result()|7|The future carries the result back to the caller.
+TypeError|price = '12'|price + 1|TypeError|String concatenation requires another string.
+TypedDict|from typing import TypedDict\nclass Order(TypedDict):\n    total: int|type(Order(total=7))|<class 'dict'>|Type checkers inspect the schema. Runtime values are dictionaries.
+ValueError|price = 'free'|int(price)|ValueError|The input is text but does not represent an integer.
+bool|items = []|bool(items)|False|An empty list is falsy.
+builtin_function_or_method|f = len|type(f).__name__|'builtin_function_or_method'|CPython supplies len as a built-in function.
+cached_property|from functools import cached_property\nclass Cart:\n    @cached_property\n    def total(self): return 5\nc = Cart()\nc.total|vars(c)|{'total': 5}|The first read stores a value on the instance.
+classmethod|class Order:\n    @classmethod\n    def name(cls): return cls.__name__\nclass Gift(Order): pass|Gift.name()|'Gift'|The inherited method receives the calling class.
+contextmanager|from contextlib import contextmanager\n@contextmanager\ndef session():\n    try: yield 'open'\n    finally: events.append('closed')\nevents = []\nwith session() as s: events.append(s)|events|['open', 'closed']|Execution resumes after yield when the block ends.
+coroutine|import asyncio\nasync def price(): return 5\njob = price()|asyncio.run(job)|5|In a script, asyncio.run drives the coroutine to completion.
+dataclass|from dataclasses import dataclass\n@dataclass\nclass Item:\n    price: int|Item(5) == Item(5)|True|Generated equality compares the fields of same-class instances.
+defaultdict|from collections import defaultdict\nd = defaultdict(list)\nd['tea'].append(2)|d['tea']|[2]|A missing key gets its own new list.
+deque|from collections import deque\nq = deque([1, 2])|q.popleft()|1|The oldest item leaves first.
+dict|prices = {'tea': 4}|prices.get('milk', 0)|0|The fallback leaves the dictionary unchanged.
+dict_keys|d = {'a': 1}\nkeys = d.keys()\nd['b'] = 2|list(keys)|['a', 'b']|A keys view reflects later changes.
+float|x = 0.1|x + 0.2 == 0.3|False|These binary floating-point approximations round differently.
+frozenset|s = frozenset([1, 2])|{s: 7}[frozenset([2, 1])]|7|Equal immutable sets can identify the same dictionary key.
+function|def double(n): return 2*n\nf = double|f(3)|6|Both names refer to the same callable.
+int|n = 17|divmod(n, 5)|(3, 2)|Three groups of five leave two units.
+itertools|from itertools import accumulate|list(accumulate([2, 3, 1]))|[2, 5, 6]|Each output includes the running sum.
+list|a = [1]\nb = a\nb.append(2)|a|[1, 2]|Both names refer to one mutable list.
+list_iterator|it = iter([4, 5])\nnext(it)|list(it)|[5]|The first item has already been consumed.
+lru_cache|from functools import lru_cache\n@lru_cache(maxsize=2)\ndef cost(n): return n*2\ncost(3)\ncost(3)|cost.cache_info().hits|1|The second call reuses a cached result.
+map_zip|prices = map(int, ['2','3'])|list(zip('AB', prices))|[('A', 2), ('B', 3)]|zip requests converted prices as it builds pairs.
+metaclass|class Meta(type): pass\nclass Order(metaclass=Meta): pass|type(Order) is Meta|True|The class itself is an instance of Meta.
+method|class Order:\n    def pay(self): return 5\no = Order()|o.pay.__self__ is o|True|The bound method remembers its receiver.
+module|import math|type(math).__name__|'module'|The import binds a module object.
+object|class Order: pass|Order.__bases__|(<class 'object'>,)|A plain class inherits directly from object.
+partial|from functools import partial\nbinary = partial(int, base=2)|binary('101')|5|The new callable supplies a fixed base.
+property|class Cart:\n    @property\n    def total(self): return 3*5|Cart().total|15|Reading the attribute calls the getter.
+range|r = range(1, 8, 3)|list(r)|[1, 4, 7]|The stop value is excluded.
+set|items = ['tea','tea','milk']|len(set(items))|2|Repeated values occupy one entry.
+staticmethod|class Cart:\n    @staticmethod\n    def valid(n): return n > 0|Cart.valid(2)|True|Only the explicit argument reaches the function.
+str|s = 'tea'\ns.upper()|s|'tea'|The uppercase result was discarded. Strings are immutable.
+suppress|from contextlib import suppress\nwith suppress(KeyError):\n    {}['missing']\ndone = True|done|True|The matching exception lets execution resume after the block.
+tuple|t = ([1],)\nt[0].append(2)|t|([1, 2],)|The tuple keeps its reference while the nested list changes.
+type|class Order: pass|type(Order()) is Order|True|An instance points back to its class.

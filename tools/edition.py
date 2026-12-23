@@ -4,6 +4,7 @@ import re
 from urllib.parse import urljoin
 
 CHAPTERS = (
+    ("Diagrams", "interactive/"),
     ("Start", "01_start/"), ("Basics", "02_basics/01_variables_and_types/"),
     ("Functions", "03_functions/01_functions/"), ("Programs", "04_program/01_modules_stdlib/"),
     ("OOP", "05_oop/01_classes/"), ("Algorithms", "06_algorithms/01_big_o/"),
@@ -102,9 +103,9 @@ def enrich(body, book, route, lang):
             actions.append(f'<a href="{url}">{label}</a>')
     if en and name.split("/")[-1] in DIAGRAMS:
         diagram = DIAGRAMS[name.split("/")[-1]]
-        url = f"{book}interactive/{diagram}.html"
+        url = f"{book}en/interactive/{diagram}.html"
         if url not in links:
-            actions.append(f'<a href="{url}">Open diagram (Ukrainian)</a>')
+            actions.append(f'<a href="{url}">Open diagram</a>')
     if actions and 'id="lesson-actions"' not in article:
         box = '<p id="lesson-actions">' + ' · '.join(actions) + '</p>'
         pos = body.find('<aside class="nk-share"')

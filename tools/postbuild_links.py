@@ -109,6 +109,7 @@ def outside_to_github(html: str, base_url: str, docs: Path, repo: str) -> str:
 BOOK = "https://nikoriak.dev/python-fundamentals/"
 FIRST = "01_start/01_first_program/"
 EN_TITLES = {
+    "interactive/": "Interactive Python Diagrams and Class Explorer",
     "": "Python Fundamentals — Free Python Book by Viktor Nikoriak",
     "learning_path/": "Python Learning Path from First Script to Concurrency",
     "01_start/": "Getting Started with Python — Setup and First Steps",
@@ -142,6 +143,7 @@ def link_translations(site: Path) -> None:
                 title = EN_TITLES.get(route)
                 notebook = Path("docs/en") / (route.rstrip("/") + ".ipynb")
                 description = {
+                    "interactive/": "Trace Python calls, object lifetimes, design patterns and concurrent tasks step by step. Explore examples for 57 Python types and tools.",
                     "practice/03_functions/": "Practise Python functions with 28 exercises on arguments, scope, decorators, generators, streaming and recursion.",
                     "practice/04_program/": "Practise Python imports, exceptions, JSON, context managers, regex and pytest in six notebooks with 24 exercises.",
                     "04_program/context_manager_pattern/": "Compare list rollback with file cleanup and test a DataLoader that closes a stream after a failed import.",
@@ -222,6 +224,8 @@ def main() -> None:
         out.write_text(rewrite(html, d, d, docs, repo) + MARK + "\n", encoding="utf-8")
         done += 1
 
+    from english_diagrams import build
+    build(site, BOOK)
     link_translations(site)
     normalize_headings(site)
     print(f"postbuild_links: rewrote links in {done} pages")
