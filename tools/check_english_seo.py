@@ -1,5 +1,6 @@
 """Check the final HTML served to crawlers after post-processing."""
 import re
+import json
 import sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -103,11 +104,18 @@ def check(site):
     sitemap = [v.text for v in ET.parse(site / "sitemap.xml").iterfind(".//{*}loc")]
     check_articles(site, sitemap)
     titles, descriptions = set(), set()
-    for slug in translated_routes():
+    diagrams = {p.relative_to(site).as_posix() for p in (site / "interactive").rglob("*.html")
+                if p != site / "interactive/index.html"}
+    assert diagrams, "Missing interactive pages"
+    assert (site / "assets/og-card-en.png").is_file()
+    for slug in [*translated_routes(), *sorted(diagrams)]:
         pair = {"uk": BOOK + slug, "en": BOOK + "en/" + slug}
         for lang, prefix in (("uk", ""), ("en", "en/")):
             url = pair[lang]
-            h = Head(site / prefix / slug / "index.html")
+            path = site / prefix / slug
+            if slug not in diagrams:
+                path /= "index.html"
+            h = Head(path)
             assert h.lang == lang, (url, h.lang)
             assert h.canonical == [url], (url, h.canonical)
             assert sorted(h.alternate) == sorted(pair.items()), (url, h.alternate)
@@ -122,6 +130,14 @@ def check(site):
                 for key in ("og:", "twitter:"):
                     assert h.meta.get(key + "description") == desc, (url, key)
                     assert h.meta.get(key + "title") == h.title, (url, key, h.title, h.meta.get(key + "title"))
+                image = BOOK + "assets/og-card-en.png"
+                assert h.meta.get("og:image") == h.meta.get("twitter:image") == image, url
+                assert h.meta.get("twitter:card") == "summary_large_image", url
+                scripts = re.findall(r'<script id="book-seo" type="application/ld\+json">(.*?)</script>', path.read_text())
+                assert len(scripts) == 1, url
+                data = json.loads(scripts[0])
+                assert data["url"] == url and data["inLanguage"] == "en", url
+                assert data["name"] == h.title and data["description"] == desc, url
                 titles.add(h.title)
                 descriptions.add(desc)
     assert titles, "No English pages found"

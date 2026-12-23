@@ -87,6 +87,10 @@ def build(site, book):
         panels = "".join(panel(label, steps, i) for i, (label, steps) in enumerate(scenarios))
         html = template.replace("@URL@", base + key + ".html").replace("@NAV@", links)
         html = html.replace("@TITLE@", escape(title)).replace("@QUESTION@", escape(question))
+        summary = f"{title}. {question}" if lesson else question
+        if key.startswith("classes/") and scenarios:
+            summary = f"Explore Python {title} with a worked example. " + scenarios[0][1][-1][-1]
+        html = html.replace("@SUMMARY@", escape(summary))
         html = html.replace("@BUTTONS@", buttons).replace("@CONTENT@", panels + extra)
         if re.search("[А-Яа-яІіЇїЄє]", html):
             raise ValueError(f"Untranslated text in {key}")
