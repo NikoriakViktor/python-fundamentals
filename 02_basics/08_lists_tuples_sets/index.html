@@ -16138,7 +16138,7 @@ tables[-1][-1] = чай
 </tr>
 <tr>
 <td>Хешованість</td>
-<td>може бути ключем словника чи елементом множини (список — ні)</td>
+<td>може бути ключем словника чи елементом множини, якщо всі його елементи хешовані (список — ніколи)</td>
 </tr>
 <tr>
 <td>Розпакування</td>
@@ -16367,7 +16367,7 @@ TypeError: 'tuple' object does not support item assignment
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="4-namedtuple">4. NamedTuple — кортеж з іменами полів<a class="anchor-link headerlink" href="#4-namedtuple">¶</a></h3>
 <p><strong>Проблема індексів.</strong> У <code>receipt = (4, 860.0, 90.0)</code> треба пам'ятати, що <code>[1]</code> — сума, <code>[2]</code> — чайові. Коли полів шість, переплутати індекс легко, і Python <strong>не помітить</strong> — мовчки порахує не те.</p>
-<p><strong><code>NamedTuple</code></strong> дає кожному полю ім'я і лишається звичайним незмінним кортежем: той самий розмір, та сама швидкість, підтримка індексів і розпакування.</p>
+<p><strong><code>NamedTuple</code></strong> дає кожному полю ім'я і лишається звичайним незмінним кортежем: той самий розмір, підтримка індексів і розпакування.</p>
 <p>У клітинці нижче з'являються два нові слова. <code>from collections import namedtuple</code> і <code>from typing import NamedTuple</code> беруть готовий інструмент зі стандартної бібліотеки. <code>class Order(NamedTuple):</code> описує <strong>шаблон запису</strong>: назву і поля з типами. Саме слово <code>class</code> належить до теми <a href="https://nikoriak.dev/python-fundamentals/05_oop/01_classes/">класів</a>; поки читай цей блок як «опис полів чека». Покроково той самий шаблон будує наступний розділ, <a href="https://nikoriak.dev/python-fundamentals/02_basics/09_collections_cafe_story/">«Зміна в кафе»</a>.</p>
 </div>
 </div>
@@ -16452,7 +16452,7 @@ AttributeError: can't set attribute  ← незмінний, як і tuple
 <li><code>class Order(NamedTuple):</code> — <strong>шаблон запису</strong>: назва і список полів; після двокрапки — очікуваний тип;</li>
 <li><code>Order("Тарас", 540.0, …)</code> — створює один чек: значення розкладаються по полях у порядку оголошення.</li>
 </ul>
-<p>Слово <code>class</code> належить до теми <a href="https://nikoriak.dev/python-fundamentals/05_oop/01_classes/">класів</a>; поки що це просто опис полів. Типи — підказка для читача: <code>Order("п'ятсот", …)</code> створиться без помилки, а впаде пізніше при обчисленнях.</p>
+<p>Слово <code>class</code> належить до теми <a href="https://nikoriak.dev/python-fundamentals/05_oop/01_classes/">класів</a>; поки що це просто опис полів. Типи — підказка для читача: <code>Order</code> з рядком <code>"п'ятсот"</code> замість суми створиться без помилки, а впаде пізніше при обчисленнях.</p>
 <h4 id="41-namedtuple">4.1 Службові методи NamedTuple і значення за замовчуванням<a class="anchor-link headerlink" href="#41-namedtuple">¶</a></h4>
 </div>
 </div>
@@ -17429,7 +17429,7 @@ queue[::-1] дає новий список, .reverse() — на місці
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="244">🛠️ Ті самі ідеї на 244 реальних чеках<a class="anchor-link headerlink" href="#244">¶</a></h2>
-<p>Власних чеків у каси Анни поки небагато, тому Максим приносить їй відкритий навчальний набір даних. Досі чеки ми вводили вручну. У реальному житті вони приходять з POS-системи, бази даних чи файлу. Датасет <code>tips</code> (вбудований у <code>seaborn</code>) містить <strong>244 реальних чеки</strong> з американського ресторану, а не з кафе Ірини: сума (<code>total_bill</code>, USD), чайові (<code>tip</code>), день (<code>day</code>), час (<code>time</code>: Lunch / Dinner), гостей за столом (<code>size</code>) — ті самі поля, що в нашому <code>Order</code>. Колонок <code>sex</code> і <code>smoker</code> ми тут не використовуємо.</p>
+<p>Власних чеків у каси Анни поки небагато, тому Максим приносить їй відкритий навчальний набір даних. Досі чеки ми вводили вручну. У реальному житті вони приходять з POS-системи, бази даних чи файлу. Датасет <code>tips</code> (<code>seaborn</code> завантажує його з мережі) містить <strong>244 реальних чеки</strong> з американського ресторану, а не з кафе Ірини: сума (<code>total_bill</code>, USD), чайові (<code>tip</code>), день (<code>day</code>), час (<code>time</code>: Lunch / Dinner), гостей за столом (<code>size</code>) — ті самі поля, що в нашому <code>Order</code>. Колонок <code>sex</code> і <code>smoker</code> ми тут не використовуємо.</p>
 <p>Офіціанта в датасеті <strong>немає</strong>. Приймаємо припущення: на одну зміну (день + час) виходив один офіціант, і призначаємо імена за правилом нижче. Це симуляція, і в тексті ми про це кажемо чесно.</p>
 <p>DataFrame — таблиця <code>pandas</code>; наш алгоритм працює зі списком <code>Order</code>, тож спершу конвертуємо тим самим <code>while</code>, що й завжди: <code>tips_df.iloc[i]</code> — рядок з індексом <code>i</code>.</p>
 <p>Аналітика нижче оформлена функціями (<code>def dinner_report(orders): ... return ...</code>), щоб той самий підрахунок можна було викликати для різних списків. Функція — іменований шматок коду, що повертає результат після <code>return</code>; докладно — частина <a href="https://nikoriak.dev/python-fundamentals/03_functions/01_functions/">«Функції»</a>. Якщо функцій ти ще не бачив, читай тіло кожної як звичайний цикл <code>while</code> над чеками, а рядок з <code>return</code> — як «ось відповідь».</p>
@@ -17502,7 +17502,7 @@ queue[::-1] дає новий список, .reverse() — на місці
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Головний висновок розділу: код, який ми написали для <strong>5 вручну введених чеків</strong>, працює <strong>без жодної зміни</strong> на 244 реальних. Алгоритм не знає і не піклується, звідки прийшли дані.</p>
+<p>Головний висновок розділу: код, який ми написали для <strong>5 вручну введених чеків</strong>, працює і на 244 реальних: той самий цикл, лише додано дві множини для днів та офіціантів. Алгоритм не знає і не піклується, звідки прийшли дані.</p>
 </div>
 </div>
 </div>
@@ -17515,7 +17515,7 @@ queue[::-1] дає новий список, .reverse() — на місці
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[25]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Той самий звіт, що й на 5 чеках — без змін у коді</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># Той самий звіт, що й на 5 чеках; додано дні й офіціантів</span>
 <span class="n">revenue</span> <span class="o">=</span> <span class="mi">0</span>
 <span class="n">tips</span> <span class="o">=</span> <span class="mi">0</span>
 <span class="n">best</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -17770,7 +17770,7 @@ best.total_bill == 50.81 → True
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>🔮 <strong>Передбач:</strong> Ірина питає «а чайові кожного офіціанта окремо?». Який з наших трьох типів тут підійде?</p>
 <details><summary>Відповідь</summary>
-Жоден. Накопичувач <code>tips</code> — одне число на всіх; множина <code>waiters</code> знає імена, але не вміє тримати число поруч з іменем. Потрібна структура «ім'я → число» — <b>словник</b>, тема наступного розділу. Той самий <code>orders</code> там отримає рядок «чайові по офіціантах».
+Жоден. Накопичувач <code>tips</code> — одне число на всіх; множина <code>waiters</code> знає імена, але не вміє тримати число поруч з іменем. Потрібна структура «ім'я → число» — <b>словник</b>, про нього далі у книзі. Той самий <code>orders</code> там отримає рядок «чайові по офіціантах».
 </details>
 </div>
 </div>
@@ -17824,7 +17824,7 @@ best.total_bill == 50.81 → True
 <summary>Відповідь</summary>
 <p>Після <code>remove</code> усі наступні елементи зсуваються на одну позицію вліво, а <code>i += 1</code> все одно рухає індекс уперед. Елемент, що став на місце видаленого, не перевіряється. Тому фільтрують у <strong>новий</strong> список.</p>
 </details>
-<p><strong>5. Чому код звіту для 5 чеків без змін запрацював на 244 реальних?</strong></p>
+<p><strong>5. Чому той самий цикл, що рахував 5 чеків, запрацював на 244 реальних?</strong></p>
 <details>
 <summary>Відповідь</summary>
 <p>Алгоритм залежить лише від <strong>форми</strong> даних — списку <code>Order</code> з однаковими полями, — а не від їхньої кількості чи походження. <code>while i &lt; len(orders)</code> сам підлаштовується під довжину.</p>

@@ -19110,7 +19110,7 @@ TypeError: classify_meal() takes 1 positional argument but 2 were given
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> Перевір межі правил: 10, 11, 15, 16, 17 і 23 години. Чому <code>order.meal_type(13)</code> може дати «обід», навіть якщо саме це замовлення було ввечері? Додатково порахуй 1350 грн на шістьох.</p>
+<p><strong>Максим:</strong> Перевір межі правил: 9, 10, 11, 15, 16, 17 і 23 години. Чому <code>order.meal_type(13)</code> може дати «обід», навіть якщо саме це замовлення було ввечері? Додатково порахуй 1350 грн на шістьох.</p>
 </div>
 </div>
 </div>
@@ -19978,6 +19978,8 @@ ValueError: сума чека має бути більшою за 0, а маєм
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"замовлення №</span><span class="si">{</span><span class="n">order_id</span><span class="si">}</span><span class="s2"> немає"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">deliveries</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"замовлення №</span><span class="si">{</span><span class="n">order_id</span><span class="si">}</span><span class="s2"> вже має доставку"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">district</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">Delivery</span><span class="o">.</span><span class="n">FEES</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"немає тарифу для району </span><span class="si">{</span><span class="n">district</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">delivery</span> <span class="o">=</span> <span class="n">Delivery</span><span class="p">(</span><span class="n">order_id</span><span class="p">,</span> <span class="n">district</span><span class="p">,</span> <span class="n">driver</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">deliveries</span><span class="p">[</span><span class="n">order_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">delivery</span>
         <span class="k">return</span> <span class="n">delivery</span>
@@ -19998,7 +20000,7 @@ ValueError: сума чека має бути більшою за 0, а маєм
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>У <code>DeliveryService.__init__</code> створюються два нові словники і лічильник для кожної кав'ярні. <code>add_order</code> делегує розбір і перевірку замовлення класметоду <code>Order.from_line</code> й лише після успіху додає об'єкт та збільшує номер. <code>add_delivery</code> перевіряє існування номера і відсутність повторної доставки, потім створює <code>Delivery</code>. <code>report</code> сумує чеки без чайових і тарифи окремо та повертає текст. <strong>Анна:</strong> Нарешті один об'єкт зв'язує дані й операції. Словники тут ще публічні: від прямої мутації їх не захищено, тому код, який користується сервісом, має працювати через його методи. Далі перевірю саме бізнес-сценарії.</p>
+<p>У <code>DeliveryService.__init__</code> створюються два нові словники і лічильник для кожної кав'ярні. <code>add_order</code> делегує розбір і перевірку замовлення класметоду <code>Order.from_line</code> й лише після успіху додає об'єкт та збільшує номер. <code>add_delivery</code> перевіряє існування номера і відсутність повторної доставки, а також чи є тариф для району, потім створює <code>Delivery</code>. <code>report</code> сумує чеки без чайових і тарифи окремо та повертає текст. Без перевірки району невідома адреса зберіглася б, а <code>KeyError</code> з'явився б аж у <code>report()</code>, і так щоразу. <strong>Анна:</strong> Нарешті один об'єкт зв'язує дані й операції. Словники тут ще публічні: від прямої мутації їх не захищено, тому код, який користується сервісом, має працювати через його методи. Далі перевірю саме бізнес-сценарії.</p>
 </div>
 </div>
 </div>
@@ -20018,7 +20020,7 @@ ValueError: сума чека має бути більшою за 0, а маєм
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> Увечері два замовлення на 540 і 980 грн, одна доставка на Оболонь. Ти навмисно спробуєш повторно доставити №1 і створити доставку для №5. Скільки записів залишиться і якою буде виручка обох частин бізнесу?</p>
+<p><strong>Максим:</strong> Увечері два замовлення на 540 і 980 грн, одна доставка на Оболонь. Ти навмисно спробуєш повторно доставити №1, створити доставку для №5 і відправити №2 на Троєщину, для якої немає тарифу. Скільки записів залишиться і якою буде виручка обох частин бізнесу?</p>
 </div>
 </div>
 </div>
@@ -20036,7 +20038,7 @@ ValueError: сума чека має бути більшою за 0, а маєм
 <span class="n">smachno</span><span class="o">.</span><span class="n">add_order</span><span class="p">(</span><span class="s2">"2024-07-20 20:15;980.00;120;4"</span><span class="p">)</span>
 <span class="n">smachno</span><span class="o">.</span><span class="n">add_delivery</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"Оболонь"</span><span class="p">,</span> <span class="s2">"D-3"</span><span class="p">)</span>
 
-<span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"D-1"</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"D-1"</span><span class="p">)]:</span>
+<span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"D-1"</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">,</span> <span class="s2">"D-1"</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Троєщина"</span><span class="p">,</span> <span class="s2">"D-1"</span><span class="p">)]:</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">smachno</span><span class="o">.</span><span class="n">add_delivery</span><span class="p">(</span><span class="o">*</span><span class="n">attempt</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
@@ -20058,6 +20060,7 @@ ValueError: сума чека має бути більшою за 0, а маєм
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Помилка: замовлення №1 вже має доставку
 Помилка: замовлення №5 немає
+Помилка: немає тарифу для району Троєщина
 {1: Order(№1, 2024-07-19 18:30, 540.00 грн), 2: Order(№2, 2024-07-20 20:15, 980.00 грн)}
 Замовлень: 2, з доставкою: 1; кафе 1520.00 грн, таксі 80 грн
 </pre>
@@ -20071,7 +20074,7 @@ ValueError: сума чека має бути більшою за 0, а маєм
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Обидві неправильні спроби відхилені, у книзі залишилося два замовлення та одна доставка, кафе має суму чеків 1520 грн, таксі — 80 грн. <code>try/except</code> дає змогу перевірити обидві помилки без зупинки експерименту. <strong>Анна:</strong> Правило «одна доставка на замовлення» тепер у сервісі, а не в окремих командах.</p>
+<p>Усі три неправильні спроби відхилені, у книзі залишилося два замовлення та одна доставка, кафе має суму чеків 1520 грн, таксі — 80 грн. <code>try/except</code> дає змогу перевірити всі три помилки без зупинки експерименту. <strong>Анна:</strong> Правило «одна доставка на замовлення» тепер у сервісі, а не в окремих командах.</p>
 </div>
 </div>
 </div>
