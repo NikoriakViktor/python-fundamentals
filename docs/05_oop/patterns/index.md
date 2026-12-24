@@ -104,7 +104,7 @@ classDiagram
 | 4 | Міксин | [Наслідування](../03_inheritance_polymorphism.ipynb) | `NightMixin`, `NightTaxi` | одну добавку треба приєднати до різних класів | [`pattern_02_mixin.md`](pattern_02_mixin.md) |
 | 5 | Композиція замість успадкування | [Наслідування](../03_inheritance_polymorphism.ipynb) | `ComposedDelivery` | комбінацій стає забагато для підкласів | [`pattern_03_composition.md`](pattern_03_composition.md) |
 | 6 | Скінченний автомат + інкапсуляція | [Інкапсуляція](../05_encapsulation.ipynb) | `SafeOrder`, `ReturnableOrder` | статус не можна міняти як заманеться | [`pattern_01_state_machine.md`](pattern_01_state_machine.md) |
-| 7 | Дескриптор | [`@property`, dunder](../07_property_dunder.ipynb) | `Positive`, `Tariff` | однакова перевірка для багатьох полів | [`pattern_01_descriptor.md`](pattern_01_descriptor.md) |
+| 7 | Дескриптор | [Дескриптори](../07a_descriptors.ipynb) | `Positive`, `Tariff` | однакова перевірка для багатьох полів | [`pattern_01_descriptor.md`](pattern_01_descriptor.md) |
 | 8 | Об'єкт-значення | [`@property`, dunder](../07_property_dunder.ipynb) | `Money` | гроші не можна плутати з числами | [`pattern_02_value_object.md`](pattern_02_value_object.md) |
 | 9 | Стратегія | [`@property`, dunder](../07_property_dunder.ipynb) | `CardPayment`, `CashPayment`, `StudentDiscount` | спосіб дії міняється, а код, що його викликає, — ні | [`pattern_03_strategy.md`](pattern_03_strategy.md) |
 | 10 | Об'єкт-функція | [`@property`, dunder](../07_property_dunder.ipynb) | `Surge` | функції потрібна пам'ять (налаштування) | [`pattern_04_callable_object.md`](pattern_04_callable_object.md) |
