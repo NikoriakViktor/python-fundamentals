@@ -16913,7 +16913,7 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="6">Етап 6. Кілька декораторів на одній функції — порядок має значення<a class="anchor-link headerlink" href="#6">¶</a></h3>
 <p>Декоратори можна складати один на одному. Ірина хоче бачити в журналі, хто й коли модерував коментарі під постами. Побудуємо простий <code>log_call</code>, який друкує факт виклику, і поєднаємо його з <code>require_role</code>.</p>
-<p>🤔 <strong>Як думаєш:</strong> гість викликає функцію, на якій стоять обидва декоратори. Чи з'явиться в журналі рядок <code>📞 виклик …</code>, якщо доступ гостю заборонено? Чи залежить це від того, який декоратор написано вище?</p>
+<p>🤔 <strong>Як думаєш:</strong> гість викликає функцію, на якій стоять обидва декоратори. Чи з'явиться рядок <code>📞 виклик …</code> з аргументами (його друкує саме <code>log_call</code>), якщо доступ гостю заборонено? Чи залежить це від того, який декоратор написано вище?</p>
 <p><strong>Максим — Анні:</strong> Ірина хоче знати про заборонені спроби. Якщо журнал стоїть зовні перевірки, що він побачить? А якщо перевірка зовні? Чому «завершено» не обов'язково означає успішну модерацію?</p>
 </div>
 </div>
@@ -17011,7 +17011,7 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>@log_call</code> над <code>@require_role("admin")</code> читається знизу вгору при визначенні (<code>log_call(require_role("admin")(func))</code>), але <strong>входить у шари згори вниз</strong> при виклику, а результат повертається назовні: спочатку спрацьовує <code>log_call.wrapper</code>, і лише потім, зсередини нього, — <code>require_role.wrapper</code>. Тому в <code>moderate_comment_a</code> лог друкується навіть тоді, коли доступ зрештою заборонено (гість) — <code>log_call</code> встиг спрацювати ДО перевірки ролі. У <code>moderate_comment_b</code> порядок обернений: спершу перевіряється роль, і лише якщо доступ дозволено, спрацьовує лог. Це аналогія з middleware у вебфреймворках: шари теж можуть перехоплювати запит і вирішувати, чи передавати його далі, хоча middleware не обов'язково реалізовано декораторами.</p>
+<p><code>@log_call</code> над <code>@require_role("admin")</code> читається знизу вгору при визначенні (<code>log_call(require_role("admin")(func))</code>), але <strong>входить у шари згори вниз</strong> при виклику, а результат повертається назовні: спочатку спрацьовує <code>log_call.wrapper</code>, і лише потім, зсередини нього, — <code>require_role.wrapper</code>. Рядок <code>📞 виклик …</code> без аргументів друкує сам <code>require_role</code>, тому він є завжди; дивися на рядок з аргументами. У <code>moderate_comment_a</code> лог друкується навіть тоді, коли доступ зрештою заборонено (гість) — <code>log_call</code> встиг спрацювати ДО перевірки ролі. У <code>moderate_comment_b</code> порядок обернений: спершу перевіряється роль, і лише якщо доступ дозволено, спрацьовує лог. Це аналогія з middleware у вебфреймворках: шари теж можуть перехоплювати запит і вирішувати, чи передавати його далі, хоча middleware не обов'язково реалізовано декораторами.</p>
 <p>Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_decorator_call.html#guestA">сценарій ② «@log_call зверху»</a> і <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_decorator_call.html#guestB">сценарій ③ «@require_role зверху»</a> на інтерактивній схемі.</p>
 </div>
 </div>
@@ -17022,7 +17022,7 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> «Ми перевірили заборону з логером зовні. А тепер навмисно виклич другу композицію як та сама гостя. Який саме шар встигне надрукувати повідомлення? Чи буде журнал зовнішнього логера?»</p>
+<p><strong>Максим:</strong> «Ми перевірили заборону з логером зовні. А тепер навмисно виклич другу композицію як та сама гостя. Який саме шар встигне надрукувати повідомлення? Чи буде рядок від <code>log_call</code>, який тепер стоїть усередині?»</p>
 </div>
 </div>
 </div>
