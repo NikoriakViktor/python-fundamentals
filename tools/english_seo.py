@@ -9,6 +9,13 @@ from check_english_seo import Head
 from postbuild_links import BOOK, translated_routes
 
 IMAGE = BOOK + "assets/og-card-en.png"
+# The @id of the book, of its Ukrainian original and of the author are those of nikoriak.dev (tools/brand-graph.json in
+# NikoriakViktor.github.io) and geohydroai.org: change them together.
+TITLE = "Python Fundamentals"
+BOOK_ID = BOOK + "en/#book"
+ORIGINAL_ID = BOOK + "#book"
+AUTHOR = {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak",
+          "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
@@ -72,13 +79,16 @@ def finalize(site):
 
         data = {
             "@context": "https://schema.org", "@type": "Book" if not route else "LearningResource",
-            "name": title, "description": description, "inLanguage": "en",
+            "name": title if route else TITLE, "description": description, "inLanguage": "en",
             "url": url, "image": IMAGE, "isAccessibleForFree": True,
-            "author": {"@type": "Person", "name": "Viktor Nikoriak"},
+            "author": AUTHOR,
         }
         if route:
-            data["isPartOf"] = {"@type": "Book", "name": "Python Fundamentals", "url": BOOK + "en/"}
+            data["isPartOf"] = {"@type": "Book", "@id": BOOK_ID, "name": TITLE, "url": BOOK + "en/"}
             data["learningResourceType"] = "Interactive example" if route in diagrams else "Study material"
+        else:
+            data |= {"@id": BOOK_ID, "translationOfWork": {"@id": ORIGINAL_ID}, "bookFormat": "https://schema.org/EBook",
+                     "license": "https://creativecommons.org/licenses/by/4.0/"}
         payload = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")
         head = re.sub(r'<script id="book-seo".*?</script>\s*', "", head, flags=re.S)
         head += f'<script id="book-seo" type="application/ld+json">{payload}</script>\n'
