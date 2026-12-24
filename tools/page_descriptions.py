@@ -87,5 +87,8 @@ if __name__ == '__main__':
     if Path('docs/en/01_start/index.md').is_file():
         from check_english_seo import check
         from english_seo import finalize
+        from postbuild_links import BOOK
+        from service_pages import withhold
         finalize(Path(sys.argv[1] if len(sys.argv) > 1 else "site"))
+        withhold(Path(sys.argv[1] if len(sys.argv) > 1 else "site"), BOOK)
         check(Path(sys.argv[1] if len(sys.argv) > 1 else 'site'))
