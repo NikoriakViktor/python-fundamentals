@@ -137,7 +137,9 @@ def check(site):
                 assert len(scripts) == 1, url
                 data = json.loads(scripts[0])
                 assert data["url"] == url and data["inLanguage"] == "en", url
-                assert data["name"] == h.title and data["description"] == desc, url
+                assert data["name"] == (h.title if slug else "Python Fundamentals") and data["description"] == desc, url
+                assert data["author"]["@id"] == "https://nikoriak.dev/about/#person", url
+                assert (data["isPartOf"] if slug else data)["@id"] == BOOK + "en/#book", url
                 titles.add(h.title)
                 descriptions.add(desc)
     assert titles, "No English pages found"
