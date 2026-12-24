@@ -9,6 +9,9 @@ ones are still much shorter: add them here once they are written in full.
 import gzip
 import re
 import xml.etree.ElementTree as ET
+from html import escape
+
+from page_descriptions import shorten, text_of
 
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 SERVICE = re.compile(r"(?:en/)?interactive/")
@@ -29,6 +32,17 @@ def has_language_pair(route):
     return not is_service(slug) and not is_service("en/" + slug)
 
 
+def describe(head, body):
+    """These pages are written by hand, without a description: take their lead or first paragraph."""
+    if re.search(r'<meta\b[^>]*\bname="description"', head):
+        return head
+    for text in re.findall(r'<(?:p|div)\b[^>]*class="[^"]*\blead\b[^"]*"[^>]*>(.*?)</(?:p|div)>', body, re.S) + \
+            re.findall(r"<p\b[^>]*>(.*?)</p>", body, re.S):
+        if len(text_of(text)) >= 40:
+            return head + f'<meta name="description" content="{escape(shorten(text_of(text)))}">\n'
+    return head
+
+
 def withhold(site, book):
     """Mark service pages noindex, drop them from the sitemap and list the reading pages of the section there."""
     marked, reading = 0, []
@@ -44,6 +58,7 @@ def withhold(site, book):
             head += ROBOTS + "\n"
             marked += 1
         else:
+            head = describe(head, body)
             reading.append(book + ("interactive/" if route == "interactive/index.html" else route))  # its canonical
         if not has_language_pair(route):
             head = HREFLANG.sub("", head)
