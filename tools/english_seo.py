@@ -1,9 +1,7 @@
 """Finalize both language links and English metadata after descriptions settle."""
 from html import escape
-import gzip
 import json
 import re
-import xml.etree.ElementTree as ET
 
 from check_english_seo import Head
 from postbuild_links import BOOK, translated_routes
@@ -16,35 +14,21 @@ BOOK_ID = BOOK + "en/#book"
 ORIGINAL_ID = BOOK + "#book"
 AUTHOR = {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak",
           "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}
-NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
 def add_diagrams(site, routes):
-    sitemap = site / "sitemap.xml"
-    tree = ET.parse(sitemap)
-    root = tree.getroot()
-    ET.register_namespace("", NS)
-    known = {el.text for el in root.iterfind(".//{*}loc")}
+    """Canonical and language links of the standalone diagrams. Which of them search engines get: service_pages.py."""
     for route in routes:
         pair = {"uk": BOOK + route, "en": BOOK + "en/" + route}
         links = "".join(f'<link rel="alternate" hreflang="{lang}" href="{url}">\n'
                         for lang, url in pair.items())
         for lang, url in pair.items():
-            if url not in known:
-                entry = ET.SubElement(root, f"{{{NS}}}url")
-                ET.SubElement(entry, f"{{{NS}}}loc").text = url
-                known.add(url)
             path = site / url.removeprefix(BOOK)
             head, body = path.read_text().split("</head>", 1)
             head = re.sub(r'<link rel="(?:alternate|canonical)"[^>]*>\s*', "", head)
             if lang == "uk":
                 head = head.replace("<html>", '<html lang="uk">', 1)
             path.write_text(head + f'<link rel="canonical" href="{url}">\n' + links + "</head>" + body)
-    ET.indent(tree)
-    tree.write(sitemap, encoding="utf-8", xml_declaration=True)
-    zipped = site / "sitemap.xml.gz"
-    if zipped.exists():
-        zipped.write_bytes(gzip.compress(sitemap.read_bytes(), mtime=0))
 
 
 def finalize(site):

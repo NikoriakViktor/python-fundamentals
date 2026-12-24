@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from postbuild_links import BOOK, translated_routes
+from service_pages import has_language_pair, is_service
 
 
 class Head(HTMLParser):
@@ -102,7 +103,8 @@ def check_articles(site, sitemap):
 
 def check(site):
     sitemap = [v.text for v in ET.parse(site / "sitemap.xml").iterfind(".//{*}loc")]
-    check_articles(site, sitemap)
+    check_articles(site, [*sitemap, BOOK + "en/interactive/"])
+    assert not [u for u in sitemap if is_service(u.removeprefix(BOOK))], "Service pages in the sitemap"
     titles, descriptions = set(), set()
     diagrams = {p.relative_to(site).as_posix() for p in (site / "interactive").rglob("*.html")
                 if p != site / "interactive/index.html"}
@@ -118,8 +120,10 @@ def check(site):
             h = Head(path)
             assert h.lang == lang, (url, h.lang)
             assert h.canonical == [url], (url, h.canonical)
-            assert sorted(h.alternate) == sorted(pair.items()), (url, h.alternate)
-            assert sitemap.count(url) == 1, (url, "sitemap")
+            assert sorted(h.alternate) == (sorted(pair.items()) if has_language_pair(slug) else []), (url, h.alternate)
+            service = is_service(prefix + slug)
+            assert sitemap.count(url) == (0 if service else 1), (url, "sitemap")
+            assert h.meta.get("robots") == ("noindex, follow" if service else None), (url, "robots")
             if lang == "en":
                 desc = h.meta.get("description")
                 assert desc and desc not in descriptions, (url, desc)
