@@ -1,38 +1,170 @@
+---
+title: "State machine in Python: order status with allowed transitions"
+description: "Build a simple state machine in Python: a table of allowed transitions, a read-only status property and a clear error for an impossible move."
+---
+
 # State machine — prevent a second collection
 
-Which operation becomes impossible after a customer collects an order?
+Iryna finds an order with the status “collected”. The kitchen has not started cooking it. “Which line of the program allowed that?” asks Maksym. Any line could: the status is an ordinary attribute.
+
+**In short.** A **state machine** has a list of states and a table of allowed moves between them. An object is always in exactly one state, and a move that is not in the table is refused.
+
+## The naive attempt: flags
+
+```python
+class Order:
+    def __init__(self):
+        self.is_paid = False
+        self.is_collected = False
+        self.is_cancelled = False
+
+order = Order()
+order.is_collected = True
+order.is_cancelled = True
+print(order.is_paid, order.is_collected, order.is_cancelled)
+```
+
+```text
+False True True
+```
+
+An unpaid order was collected and cancelled at the same time. Three flags give eight combinations, and only four of them make sense: open, paid, collected after payment, cancelled. How can the program make the other four impossible?
 
 ## Follow the decision
 
-Model a single status and the allowed outgoing moves. Validate the move first so a failed transition leaves the previous status intact.
-
 ```mermaid
-flowchart TD
-Open --> Paid
-Open --> Cancelled
-Paid --> Collected
+stateDiagram-v2
+    direction LR
+    [*] --> open
+    open --> paid
+    open --> cancelled
+    paid --> collected
+    collected --> [*]
+    cancelled --> [*]
 ```
 
-## Run the example
+One status replaces the flags. The arrows become a dictionary:
 
 ```python
 class SafeOrder:
+    TRANSITIONS = {
+        "open": {"paid", "cancelled"},
+        "paid": {"collected"},
+        "collected": set(),
+        "cancelled": set(),
+    }
+
     def __init__(self):
-        self.status = "open"
+        self._status = "open"
+
+    @property
+    def status(self):
+        return self._status
+
     def move(self, target):
-        allowed = {"open": {"paid", "cancelled"}, "paid": {"collected"}}
-        if target not in allowed.get(self.status, set()):
-            raise ValueError(target)
-        self.status = target
+        if target not in self.TRANSITIONS[self._status]:
+            raise ValueError(f"cannot go from {self._status} to {target}")
+        self._status = target
 
 order = SafeOrder()
 order.move("paid")
 order.move("collected")
-assert order.status == "collected"
+print(order.status)
+order.move("collected")
 ```
 
-## Change one requirement
+```text
+collected
+ValueError: cannot go from collected to collected
+```
 
-The example still permits direct assignment to status. Replace it with a read-only property and test repeated collection.
+The check comes before the assignment. If the move is refused, the order keeps its previous status.
 
-[Service and aggregate — dispatch a paid order](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_service_aggregate/) · [All patterns](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/)
+## Close the side door
+
+🤔 **Predict first.** Anna forgets about `move` and writes `order.status = "open"`. What happens?
+
+<details markdown="1">
+<summary>Check yourself</summary>
+
+```python
+order.status = "open"
+```
+
+```text
+AttributeError: property 'status' of 'SafeOrder' object has no setter
+```
+
+The property can be read but not written. `order._status = "open"` would still work: the underscore is an agreement, not a lock. But nobody writes it by accident.
+
+</details>
+
+## Add a state without touching `move`
+
+The café starts to accept returns. The method does not change, only the table does:
+
+```python
+class ReturnableOrder(SafeOrder):
+    TRANSITIONS = {
+        **SafeOrder.TRANSITIONS,
+        "collected": {"returned"},
+        "returned": set(),
+    }
+
+order = ReturnableOrder()
+for step in ("paid", "collected", "returned"):
+    order.move(step)
+print(order.status)
+```
+
+```text
+returned
+```
+
+`self.TRANSITIONS` finds the table of the object’s own class, so ordinary orders still cannot be returned.
+
+## Names for the states
+
+Text is easy to misspell. With `enum.Enum` a wrong name fails where you wrote it:
+
+```python
+from enum import Enum
+
+class Status(Enum):
+    OPEN = "open"
+    PAID = "paid"
+
+print(Status("paid"), Status.PAID.value)
+Status.PIAD
+```
+
+```text
+Status.PAID paid
+AttributeError: type object 'Status' has no attribute 'PIAD'
+```
+
+## Where it is useful
+
+Orders, payments, support tickets, document approval: anything with a life cycle. If an object has two states and one move, a single Boolean is enough.
+
+In a real system two tills may move the same order at the same moment. The table does not protect you there. The database has to check the old status and write the new one in a single step.
+
+## Check your understanding
+
+<details markdown="1">
+<summary>Why is “cancelled” in the table, although it leads nowhere?</summary>
+
+It is a final state. The empty set says so, and `self.TRANSITIONS[...]` does not fail with `KeyError`.
+
+</details>
+
+<details markdown="1">
+<summary>What should a test check first?</summary>
+
+The forbidden moves. Take each pair that is not in the table, and check that `move` raises an error and the status stays the same.
+
+</details>
+
+**Change one requirement.** Allow cancelling a paid order, but only with a refund. Is that one arrow or a new state?
+
+[Service and aggregate: dispatch a paid order](pattern_02_service_aggregate.md) · [Encapsulation](../05_encapsulation.ipynb) · [All patterns](index.md)
