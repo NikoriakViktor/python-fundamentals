@@ -156,6 +156,8 @@ except:
 
 ### ✅ Now is better than never
 
+![Логотип Python і рядок із Дзену Python: Now is better than never (зараз краще, ніж ніколи)](../assets/img/now-is-better-than-never.webp){ width="1400" height="764" style="height:auto;border-radius:12px" }
+
 Краще зараз, ніж ніколи. Працююче рішення краще ідеального плану.
 
 ---

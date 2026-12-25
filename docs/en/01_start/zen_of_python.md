@@ -152,6 +152,10 @@ A **namespace** is a separate room for names. `total` in one function does not d
 
 “Special cases aren’t special enough to break the rules. *Although* practicality beats purity.” The text contradicts itself on purpose. It does not decide for you. It names both sides, so that you can say which one matters more here.
 
+“Now is better than never. Although never is often better than *right* now.” Start today, but do not ship in a panic: both halves are advice.
+
+![The Python logo and a line from the Zen of Python: Now is better than never](../../assets/img/now-is-better-than-never.webp){ width="1400" height="764" style="height:auto;border-radius:12px" }
+
 ## Two surprises
 
 - **The text is encrypted.** The source of the module `this` stores it in ROT13, a cipher that shifts each letter by 13 places. Python decodes it during the import. So a module about readable code is itself unreadable.

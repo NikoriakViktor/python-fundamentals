@@ -4,6 +4,8 @@ description: "Learn Python from scratch with Viktor Nikoriak. Follow Anna from a
 
 # Python Fundamentals
 
+![The Python logo and a line from the Zen of Python: Now is better than never](../assets/img/now-is-better-than-never.webp){ width="1400" height="764" style="height:auto;border-radius:12px" }
+
 [Українська](../index.md) · **English**
 
 A free, hands-on book by [Viktor Nikoriak](https://nikoriak.dev/about/).

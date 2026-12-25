@@ -1,5 +1,7 @@
 # Основи Python
 
+![Логотип Python і рядок із Дзену Python: Now is better than never (зараз краще, ніж ніколи)](assets/img/now-is-better-than-never.webp){ width="1400" height="764" style="height:auto;border-radius:12px" }
+
 [English edition](en/index.md) · **Українська**
 
 **Автор:** Viktor Nikoriak · **Видання:** 1.0 · **Python:** 3.12 · **Оновлено:** 22.12.2026
