@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Should a request for a new sales chart change how a customer pays?">
+        <meta name="description" content="A small architecture example in Python: checkout writes immutable sales, reports read them, and a ledger refuses the same order twice.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>ShopHub — separate checkout from reporting | Python Fundamentals</title>
+        <title>Separate checkout from reporting in Python: a small design | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="ShopHub — separate checkout from reporting | Python Fundamentals">
-<meta property="og:description" content="Should a request for a new sales chart change how a customer pays?">
+<meta property="og:title" content="Separate checkout from reporting in Python: a small design | Python Fundamentals">
+<meta property="og:description" content="A small architecture example in Python: checkout writes immutable sales, reports read them, and a ledger refuses the same order twice.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/analytics_architecture/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ShopHub — separate checkout from reporting | Python Fundamentals">
-<meta name="twitter:description" content="Should a request for a new sales chart change how a customer pays?">
+<meta name="twitter:title" content="Separate checkout from reporting in Python: a small design | Python Fundamentals">
+<meta name="twitter:description" content="A small architecture example in Python: checkout writes immutable sales, reports read them, and a ledger refuses the same order twice.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/analytics_architecture/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/analytics_architecture/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "ShopHub — separate checkout from reporting | Python Fundamentals", "description": "Should a request for a new sales chart change how a customer pays?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/analytics_architecture/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Separate checkout from reporting in Python: a small design | Python Fundamentals", "description": "A small architecture example in Python: checkout writes immutable sales, reports read them, and a ledger refuses the same order twice.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/analytics_architecture/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              ShopHub — separate checkout from reporting
+              Separate checkout from reporting in Python: a small design
             
           </span>
         </div>
@@ -3834,6 +3834,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-payment-also-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: payment also counts
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3845,10 +3856,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#give-the-rule-an-owner" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Give the rule an owner
       </span>
     </span>
   </a>
@@ -3856,10 +3867,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#what-a-real-system-adds" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        What a real system adds
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-this-is-too-much" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When this is too much
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5785,6 +5818,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-payment-also-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: payment also counts
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5796,10 +5840,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#give-the-rule-an-owner" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Give the rule an owner
       </span>
     </span>
   </a>
@@ -5807,10 +5851,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#what-a-real-system-adds" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        What a real system adds
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-this-is-too-much" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When this is too much
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6078,34 +6144,108 @@
 
 
 <h1 id="shophub--separate-checkout-from-reporting">ShopHub — separate checkout from reporting<a class="headerlink" href="#shophub--separate-checkout-from-reporting" title="Permanent link">&para;</a></h1>
-<p>Should a request for a new sales chart change how a customer pays?</p>
-<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>ShopHub records completed sales as immutable facts. Checkout creates them and reporting reads them. This example uses an in-memory list so the boundary is visible. A production system would also need durable storage and duplicate handling.</p>
-<pre class="mermaid"><code>flowchart TD
-Checkout --&gt; Sale
-Sale --&gt; Ledger
-Ledger --&gt; Revenue
-Ledger --&gt; Count</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">Sale</span><span class="p">:</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">order_id</span><span class="p">:</span> <span class="nb">int</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">amount</span><span class="p">:</span> <span class="nb">int</span>
+<p>Iryna wants a new sales chart by tomorrow. Anna opens the code and sees that the total is calculated inside the payment function. “So a chart can break the till?” asks Maksym.</p>
+<p><strong>In short.</strong> Checkout and reporting change for different reasons. Let checkout write down facts, and let reports read them. Between them there is only a list of completed sales.</p>
+<h2 id="the-naive-attempt-payment-also-counts">The naive attempt: payment also counts<a class="headerlink" href="#the-naive-attempt-payment-also-counts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">stats</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"revenue"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">checkout</span><span class="p">(</span><span class="n">amount</span><span class="p">):</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">stats</span><span class="p">[</span><span class="s2">"revenue"</span><span class="p">]</span> <span class="o">+=</span> <span class="n">amount</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">return</span> <span class="sa">f</span><span class="s2">"Paid </span><span class="si">{</span><span class="n">amount</span><span class="si">}</span><span class="s2"> UAH"</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">checkout</span><span class="p">(</span><span class="n">ledger</span><span class="p">,</span> <span class="n">number</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">ledger</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Sale</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="n">amount</span><span class="p">))</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">revenue</span><span class="p">(</span><span class="n">ledger</span><span class="p">):</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">amount</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">ledger</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">ledger</span> <span class="o">=</span> <span class="p">[]</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">checkout</span><span class="p">(</span><span class="n">ledger</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">assert</span> <span class="n">revenue</span><span class="p">(</span><span class="n">ledger</span><span class="p">)</span> <span class="o">==</span> <span class="mi">100</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">ledger</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">checkout</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">checkout</span><span class="p">(</span><span class="mi">250</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Submit order 7 twice. Where can you enforce unique identifiers if two checkouts share a ledger?</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/solid_principles/">SOLID — review a change request</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{'revenue': 350}
+</code></pre></div>
+<p>Now Iryna asks for the largest sale. The amounts are gone: only the total was kept. Every new question needs a change in <code>checkout</code>, and it can answer only about future sales.</p>
+<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+        Checkout["checkout()"] --&gt;|writes| Ledger["ledger: list of Sale"]
+        Ledger --&gt;|reads| Revenue["revenue()"]
+        Ledger --&gt;|reads| Largest["largest()"]
+        class Checkout warning
+        class Ledger decision
+        class Revenue,Largest success</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Sale</span><span class="p">:</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">order_id</span><span class="p">:</span> <span class="nb">int</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">amount</span><span class="p">:</span> <span class="nb">int</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">checkout</span><span class="p">(</span><span class="n">ledger</span><span class="p">,</span> <span class="n">order_id</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">ledger</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Sale</span><span class="p">(</span><span class="n">order_id</span><span class="p">,</span> <span class="n">amount</span><span class="p">))</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">revenue</span><span class="p">(</span><span class="n">ledger</span><span class="p">):</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">sale</span><span class="o">.</span><span class="n">amount</span> <span class="k">for</span> <span class="n">sale</span> <span class="ow">in</span> <span class="n">ledger</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="k">def</span><span class="w"> </span><span class="nf">largest</span><span class="p">(</span><span class="n">ledger</span><span class="p">):</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">ledger</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">sale</span><span class="p">:</span> <span class="n">sale</span><span class="o">.</span><span class="n">amount</span><span class="p">)</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">ledger</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">checkout</span><span class="p">(</span><span class="n">ledger</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="n">checkout</span><span class="p">(</span><span class="n">ledger</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">250</span><span class="p">)</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="nb">print</span><span class="p">(</span><span class="n">revenue</span><span class="p">(</span><span class="n">ledger</span><span class="p">),</span> <span class="n">largest</span><span class="p">(</span><span class="n">ledger</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>350 Sale(order_id=8, amount=250)
+</code></pre></div>
+<p><code>largest</code> was written after the sales, and it still answers about them. <code>frozen=True</code> means that a report cannot change a sale by accident.</p>
+<p>🤔 <strong>Predict first.</strong> The network was slow, and the till sent order 7 twice. What is the revenue now?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">checkout</span><span class="p">(</span><span class="n">ledger</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">revenue</span><span class="p">(</span><span class="n">ledger</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>450
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<p>450, although only 350 was paid. A list accepts anything. The rule “one order, one sale” needs an owner.</p>
+</details>
+<h2 id="give-the-rule-an-owner">Give the rule an owner<a class="headerlink" href="#give-the-rule-an-owner" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Ledger</span><span class="p">:</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_sales</span> <span class="o">=</span> <span class="p">{}</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sale</span><span class="p">):</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>        <span class="k">if</span> <span class="n">sale</span><span class="o">.</span><span class="n">order_id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sales</span><span class="p">:</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"order </span><span class="si">{</span><span class="n">sale</span><span class="o">.</span><span class="n">order_id</span><span class="si">}</span><span class="s2"> is already recorded"</span><span class="p">)</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_sales</span><span class="p">[</span><span class="n">sale</span><span class="o">.</span><span class="n">order_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">sale</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sales</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="n">book</span> <span class="o">=</span> <span class="n">Ledger</span><span class="p">()</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="n">book</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">Sale</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">100</span><span class="p">))</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">book</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">Sale</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">250</span><span class="p">))</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="nb">print</span><span class="p">(</span><span class="n">revenue</span><span class="p">(</span><span class="n">book</span><span class="p">))</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="n">book</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">Sale</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">100</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>350
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ValueError: order 7 is already recorded
+</code></pre></div>
+<p><code>revenue</code> did not change. It needs something it can loop over, and <code>Ledger</code> provides that.</p>
+<h2 id="what-a-real-system-adds">What a real system adds<a class="headerlink" href="#what-a-real-system-adds" title="Permanent link">&para;</a></h2>
+<p>This ledger lives in memory and disappears with the program. A real one is a database table. The rule becomes a unique constraint on <code>order_id</code>, because two tills may write at the same moment and a check in Python cannot see the other process.</p>
+<h2 id="when-this-is-too-much">When this is too much<a class="headerlink" href="#when-this-is-too-much" title="Permanent link">&para;</a></h2>
+<p>If a script runs once a day and prints one number, a function with a loop is enough. Separate the parts when they start to change at different times.</p>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>Why does the ledger store sales and not totals?</summary>
+<p>You can calculate any total from the sales. You cannot get the sales back from a total.</p>
+</details>
+<details>
+<summary>Which part would you test without a payment system?</summary>
+<p>The reports. They need only a list of <code>Sale</code> objects, which a test can write by hand.</p>
+</details>
+<p><strong>Change one requirement.</strong> A guest returns an order. Will you delete the sale or add a new fact?</p>
+<p><a href="../solid_principles/">SOLID: review a change request</a> · <a href="https://nikoriak.dev/python-architecture-patterns/en/architecture/cqrs_and_events/">CQRS and events</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6114,6 +6254,9 @@ Ledger --&gt; Count</code></pre>
 
 
 
+
+  
+  
 
 
 

@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Who checks whether the order is paid and who finds the courier?">
+        <meta name="description" content="Service layer and aggregate in Python with one example: the order protects its own rules, and the service coordinates the order and the couriers.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Service and aggregate — dispatch a paid order | Python Fundamentals</title>
+        <title>Service and aggregate in Python: who checks the rule? | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Service and aggregate — dispatch a paid order | Python Fundamentals">
-<meta property="og:description" content="Who checks whether the order is paid and who finds the courier?">
+<meta property="og:title" content="Service and aggregate in Python: who checks the rule? | Python Fundamentals">
+<meta property="og:description" content="Service layer and aggregate in Python with one example: the order protects its own rules, and the service coordinates the order and the couriers.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_service_aggregate/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Service and aggregate — dispatch a paid order | Python Fundamentals">
-<meta name="twitter:description" content="Who checks whether the order is paid and who finds the courier?">
+<meta name="twitter:title" content="Service and aggregate in Python: who checks the rule? | Python Fundamentals">
+<meta name="twitter:description" content="Service layer and aggregate in Python with one example: the order protects its own rules, and the service coordinates the order and the couriers.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/pattern_02_service_aggregate/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_service_aggregate/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Service and aggregate — dispatch a paid order | Python Fundamentals", "description": "Who checks whether the order is paid and who finds the courier?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_service_aggregate/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Service and aggregate in Python: who checks the rule? | Python Fundamentals", "description": "Service layer and aggregate in Python with one example: the order protects its own rules, and the service coordinates the order and the couriers.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_service_aggregate/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Service and aggregate — dispatch a paid order
+              Service and aggregate in Python: who checks the rule?
             
           </span>
         </div>
@@ -3753,6 +3753,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-every-caller-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: every caller checks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3764,10 +3775,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#who-answers-which-question" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Who answers which question
       </span>
     </span>
   </a>
@@ -3775,10 +3786,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#what-this-example-leaves-out" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        What this example leaves out
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5785,6 +5807,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-every-caller-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: every caller checks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5796,10 +5829,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#who-answers-which-question" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Who answers which question
       </span>
     </span>
   </a>
@@ -5807,10 +5840,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#what-this-example-leaves-out" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        What this example leaves out
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6078,34 +6122,131 @@
 
 
 <h1 id="service-and-aggregate--dispatch-a-paid-order">Service and aggregate — dispatch a paid order<a class="headerlink" href="#service-and-aggregate--dispatch-a-paid-order" title="Permanent link">&para;</a></h1>
-<p>Who checks whether the order is paid and who finds the courier?</p>
-<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>The order protects its own transition. A service coordinates the order and an external lookup. Keep the lookup side-effect free here so a rejected assignment cannot reserve a vehicle.</p>
-<pre class="mermaid"><code>flowchart TD
-Service --&gt; Lookup
-Lookup --&gt; Service
-Service --&gt; Order
-Order --&gt; Assignment</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Order</span><span class="p">:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">paid</span><span class="p">):</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">paid</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">courier</span> <span class="o">=</span> <span class="n">paid</span><span class="p">,</span> <span class="kc">None</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">assign</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">paid</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">courier</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Cannot assign"</span><span class="p">)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">courier</span> <span class="o">=</span> <span class="n">name</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">DeliveryService</span><span class="p">:</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">dispatch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">lookup</span><span class="p">):</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="n">order</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">lookup</span><span class="p">())</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">order</span> <span class="o">=</span> <span class="n">Order</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">DeliveryService</span><span class="p">()</span><span class="o">.</span><span class="n">dispatch</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="s2">"Anna"</span><span class="p">)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">assert</span> <span class="n">order</span><span class="o">.</span><span class="n">courier</span> <span class="o">==</span> <span class="s2">"Anna"</span>
+<p>A courier delivered an order that nobody had paid for. Anna finds the check in the web page. The Telegram bot never had it. “Who should know that an unpaid order cannot leave?” asks Maksym.</p>
+<p><strong>In short.</strong> An <strong>aggregate</strong> is an object that protects its own rules: no one can put it into a wrong state. A <strong>service</strong> coordinates several objects to finish one task. It decides the order of steps, not the rules.</p>
+<h2 id="the-naive-attempt-every-caller-checks">The naive attempt: every caller checks<a class="headerlink" href="#the-naive-attempt-every-caller-checks" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">order</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"paid"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"courier"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">from_website</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">if</span> <span class="n">order</span><span class="p">[</span><span class="s2">"paid"</span><span class="p">]:</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="n">order</span><span class="p">[</span><span class="s2">"courier"</span><span class="p">]</span> <span class="o">=</span> <span class="n">name</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">from_bot</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">order</span><span class="p">[</span><span class="s2">"courier"</span><span class="p">]</span> <span class="o">=</span> <span class="n">name</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">from_website</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="s2">"Taras"</span><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">from_bot</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="s2">"Taras"</span><span class="p">)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Attempt a second assignment. What additional coordination would an actual vehicle reservation need?</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_facade/">Facade — one request to the dispatcher</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{'paid': False, 'courier': None}
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>{'paid': False, 'courier': 'Taras'}
+</code></pre></div>
+<p>The rule was written correctly in one place and forgotten in the other. The order itself could not defend itself.</p>
+<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+        Site["website"] --&gt; Service["DeliveryService.dispatch()"]
+        Bot["bot"] --&gt; Service
+        Service --&gt;|1| Lookup["find a courier"]
+        Service --&gt;|2| Order["order.assign()"]
+        Order --&gt; Rule{"paid and&lt;br&gt;still free?"}
+        Rule --&gt;|yes| Assigned["assigned"]
+        Rule --&gt;|no| Error["ValueError"]
+        class Site,Bot,Lookup step
+        class Service,Order warning
+        class Rule decision
+        class Assigned success
+        class Error error</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Order</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">paid</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">paid</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">courier</span> <span class="o">=</span> <span class="n">paid</span><span class="p">,</span> <span class="kc">None</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">assign</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">paid</span><span class="p">:</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the order is not paid"</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">courier</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"already assigned to </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">courier</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">courier</span> <span class="o">=</span> <span class="n">name</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="k">class</span><span class="w"> </span><span class="nc">DeliveryService</span><span class="p">:</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">find_courier</span><span class="p">):</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">find_courier</span> <span class="o">=</span> <span class="n">find_courier</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">dispatch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">order</span><span class="p">):</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>        <span class="n">name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">find_courier</span><span class="p">()</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="n">order</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> is on the way"</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="n">service</span> <span class="o">=</span> <span class="n">DeliveryService</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="s2">"Taras"</span><span class="p">)</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="nb">print</span><span class="p">(</span><span class="n">service</span><span class="o">.</span><span class="n">dispatch</span><span class="p">(</span><span class="n">Order</span><span class="p">(</span><span class="n">paid</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="n">service</span><span class="o">.</span><span class="n">dispatch</span><span class="p">(</span><span class="n">Order</span><span class="p">(</span><span class="n">paid</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Taras is on the way
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ValueError: the order is not paid
+</code></pre></div>
+<p>The website and the bot now call the same service. Even a caller that skips the service meets the rule, because it lives in <code>Order</code>.</p>
+<p>🤔 <strong>Predict first.</strong> The same paid order is dispatched twice. Which line stops it, and who is the courier afterwards?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">order</span> <span class="o">=</span> <span class="n">Order</span><span class="p">(</span><span class="n">paid</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">service</span><span class="o">.</span><span class="n">dispatch</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">service</span><span class="o">.</span><span class="n">dispatch</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"ValueError:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="o">.</span><span class="n">courier</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ValueError: already assigned to Taras
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Taras
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<p>The second <code>if</code> in <code>assign</code>. The courier is still the first one: the check runs before the change, so a refused call leaves the order as it was.</p>
+</details>
+<h2 id="who-answers-which-question">Who answers which question<a class="headerlink" href="#who-answers-which-question" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Object</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>May this order get a courier?</td>
+<td><code>Order</code>, the aggregate</td>
+</tr>
+<tr>
+<td>Who is free now?</td>
+<td>the lookup</td>
+</tr>
+<tr>
+<td>What happens first and what second?</td>
+<td><code>DeliveryService</code></td>
+</tr>
+<tr>
+<td>How do we show the answer?</td>
+<td>the website or the bot</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-this-example-leaves-out">What this example leaves out<a class="headerlink" href="#what-this-example-leaves-out" title="Permanent link">&para;</a></h2>
+<p>Here the lookup only reads. If finding a courier also <em>reserved</em> them, a refused order would leave a courier waiting for nothing. Then the service has to release the reservation, or save both changes together. This is the job of a <a href="https://nikoriak.dev/python-architecture-patterns/en/architecture/repository/">Unit of Work</a>.</p>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>Why not put the check of payment into the service?</summary>
+<p>Then code that calls <code>order.assign()</code> directly would skip it. A rule about one order belongs to the order.</p>
+</details>
+<details>
+<summary>When is a separate service unnecessary?</summary>
+<p>When the task touches one object. <code>order.assign("Taras")</code> is clear without a class around it.</p>
+</details>
+<p><strong>Change one requirement.</strong> A courier may carry at most two orders. Can <code>Order</code> check this? Who sees all the orders of one courier?</p>
+<p><a href="../pattern_01_facade/">Facade: one request to the dispatcher</a> · <a href="https://nikoriak.dev/notes_chat_app/en/06_application_architecture/services_selectors/">Services in Django</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6114,6 +6255,9 @@ Order --&gt; Assignment</code></pre>
 
 
 
+
+  
+  
 
 
 

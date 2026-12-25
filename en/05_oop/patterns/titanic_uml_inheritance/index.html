@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Which label wins when two base classes supply behaviour?">
+        <meta name="description" content="Method resolution order in Python explained with a UML class diagram: two base classes, super() that goes to a sibling, and the order of bases.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Passenger inheritance and lookup order | Python Fundamentals</title>
+        <title>Python MRO and multiple inheritance with a UML diagram | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Passenger inheritance and lookup order | Python Fundamentals">
-<meta property="og:description" content="Which label wins when two base classes supply behaviour?">
+<meta property="og:title" content="Python MRO and multiple inheritance with a UML diagram | Python Fundamentals">
+<meta property="og:description" content="Method resolution order in Python explained with a UML class diagram: two base classes, super() that goes to a sibling, and the order of bases.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/titanic_uml_inheritance/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Passenger inheritance and lookup order | Python Fundamentals">
-<meta name="twitter:description" content="Which label wins when two base classes supply behaviour?">
+<meta name="twitter:title" content="Python MRO and multiple inheritance with a UML diagram | Python Fundamentals">
+<meta name="twitter:description" content="Method resolution order in Python explained with a UML class diagram: two base classes, super() that goes to a sibling, and the order of bases.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/titanic_uml_inheritance/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/titanic_uml_inheritance/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Passenger inheritance and lookup order | Python Fundamentals", "description": "Which label wins when two base classes supply behaviour?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/titanic_uml_inheritance/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python MRO and multiple inheritance with a UML diagram | Python Fundamentals", "description": "Method resolution order in Python explained with a UML class diagram: two base classes, super() that goes to a sibling, and the order of bases.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/titanic_uml_inheritance/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Passenger inheritance and lookup order
+              Python MRO and multiple inheritance with a UML diagram
             
           </span>
         </div>
@@ -3642,6 +3642,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-copy-the-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: copy the method
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3653,10 +3664,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#training-alone" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Training alone
       </span>
     </span>
   </a>
@@ -3664,10 +3675,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#when-to-avoid-two-parents" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        When to avoid two parents
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5866,6 +5888,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-copy-the-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: copy the method
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5877,10 +5910,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#training-alone" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Training alone
       </span>
     </span>
   </a>
@@ -5888,10 +5921,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#when-to-avoid-two-parents" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        When to avoid two parents
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6165,30 +6209,92 @@
 
 
 <h1 id="passenger-inheritance-and-lookup-order">Passenger inheritance and lookup order<a class="headerlink" href="#passenger-inheritance-and-lookup-order" title="Permanent link">&para;</a></h1>
-<p>Which label wins when two base classes supply behaviour?</p>
+<p>Anna prints cabin labels. For a training exercise every label must start with TEST. She adds a second base class, and it works. She swaps two names in the brackets, and TEST disappears. “Which class did Python ask first?” says Maksym.</p>
+<p><strong>In short.</strong> With several base classes Python puts all of them in one line, the <strong>method resolution order</strong> (MRO). It takes a method from the first class in the line that has it. <code>super()</code> means “the next one in the line”.</p>
+<h2 id="the-naive-attempt-copy-the-method">The naive attempt: copy the method<a class="headerlink" href="#the-naive-attempt-copy-the-method" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Passenger</span><span class="p">:</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">zone</span> <span class="o">=</span> <span class="s2">"?"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">zone</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">class</span><span class="w"> </span><span class="nc">Second</span><span class="p">(</span><span class="n">Passenger</span><span class="p">):</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">zone</span> <span class="o">=</span> <span class="s2">"B"</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">class</span><span class="w"> </span><span class="nc">TrainingSecondCopy</span><span class="p">(</span><span class="n">Second</span><span class="p">):</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="k">return</span> <span class="s2">"TEST "</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">zone</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">Second</span><span class="p">()</span><span class="o">.</span><span class="n">label</span><span class="p">(),</span> <span class="n">TrainingSecondCopy</span><span class="p">()</span><span class="o">.</span><span class="n">label</span><span class="p">())</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>B TEST B
+</code></pre></div>
+<p>It works for the second class. The first and the third need the same copy, and a change of the word TEST has to be made three times.</p>
 <h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>Read each inheritance arrow towards the base. The method resolution order puts Training first here. Its super call continues through Second to Passenger.</p>
 <pre class="mermaid"><code>classDiagram
+class Passenger {
+    +label() str
+}
+class Second {
+    +str zone
+}
+class Training {
+    +label() str
+}
 Passenger &lt;|-- Second
 Second &lt;|-- TrainingSecond
 Training &lt;|-- TrainingSecond</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Passenger</span><span class="p">:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">zone</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Second</span><span class="p">(</span><span class="n">Passenger</span><span class="p">):</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">zone</span> <span class="o">=</span> <span class="s2">"B"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">class</span><span class="w"> </span><span class="nc">Training</span><span class="p">:</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        <span class="k">return</span> <span class="s2">"TEST "</span> <span class="o">+</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">label</span><span class="p">()</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">TrainingSecond</span><span class="p">(</span><span class="n">Training</span><span class="p">,</span> <span class="n">Second</span><span class="p">):</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">pass</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="k">assert</span> <span class="n">TrainingSecond</span><span class="p">()</span><span class="o">.</span><span class="n">label</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"TEST B"</span>
+<p>Read each arrow from the child to the parent. <code>TrainingSecond</code> has two parents. The diagram does not show which one is asked first. The code does.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Training</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="k">return</span> <span class="s2">"TEST "</span> <span class="o">+</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">label</span><span class="p">()</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">TrainingSecond</span><span class="p">(</span><span class="n">Training</span><span class="p">,</span> <span class="n">Second</span><span class="p">):</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="k">pass</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">TrainingSecond</span><span class="p">()</span><span class="o">.</span><span class="n">label</span><span class="p">())</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">print</span><span class="p">([</span><span class="n">c</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">TrainingSecond</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">])</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Reverse the two bases. Print the method resolution order before predicting the new label.</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_mixin/">Mixin — trace a night surcharge</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>TEST B
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>['TrainingSecond', 'Training', 'Second', 'Passenger', 'object']
+</code></pre></div>
+<p><code>Training</code> has no parent with <code>label</code>. Its <code>super()</code> still works, because the next class in the line is <code>Second</code>. The line depends on the object, not on the class where <code>super()</code> is written.</p>
+<p>🤔 <strong>Predict first.</strong> Swap the bases: <code>class Swapped(Second, Training)</code>. Which label do you get?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Swapped</span><span class="p">(</span><span class="n">Second</span><span class="p">,</span> <span class="n">Training</span><span class="p">):</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="k">pass</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">print</span><span class="p">([</span><span class="n">c</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">Swapped</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">])</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">Swapped</span><span class="p">()</span><span class="o">.</span><span class="n">label</span><span class="p">())</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>['Swapped', 'Second', 'Passenger', 'Training', 'object']
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>B
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<p>Just “B”. Now <code>Passenger</code> comes before <code>Training</code>. Its <code>label</code> answers and does not call <code>super()</code>, so nobody asks <code>Training</code>.</p>
+</details>
+<h2 id="training-alone">Training alone<a class="headerlink" href="#training-alone" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">Training</span><span class="p">()</span><span class="o">.</span><span class="n">label</span><span class="p">()</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>AttributeError: 'super' object has no attribute 'label'
+</code></pre></div>
+<p>A class like <code>Training</code> is a <a href="../pattern_02_mixin/">mixin</a>: it adds a piece of behaviour and needs another class next to it.</p>
+<h2 id="when-to-avoid-two-parents">When to avoid two parents<a class="headerlink" href="#when-to-avoid-two-parents" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Both parents hold data and have their own <code>__init__</code>.</strong> It is easy to skip one of them.</li>
+<li><strong>You need only one combination.</strong> Write a function that adds TEST to a label, or use <a href="../pattern_03_composition/">composition</a>.</li>
+</ul>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>Why does <code>Training</code> stand on the left in <code>TrainingSecond</code>?</summary>
+<p>It must be asked first to add its word, and then pass the question on. Classes that wrap others go to the left of the class they wrap.</p>
+</details>
+<details>
+<summary>What will Python say about <code>class Broken(Passenger, Second)</code>?</summary>
+<p><code>TypeError</code>: it cannot build a consistent order. You ask for the parent before its own child, and the MRO always puts a child first.</p>
+</details>
+<p><strong>Change one requirement.</strong> Add a class <code>Third</code> with zone C and a training version of it. How many methods do you write?</p>
+<p><a href="../pattern_02_mixin/">Mixin: trace a night surcharge</a> · <a href="../../03_inheritance_polymorphism/">Inheritance and polymorphism</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6197,6 +6303,9 @@ Training &lt;|-- TrainingSecond</code></pre>
 
 
 
+
+  
+  
 
 
 

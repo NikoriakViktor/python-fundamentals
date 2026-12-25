@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Two tills print 210 and 207 for identical orders. Which amount was discounted?">
+        <meta name="description" content="The pipeline pattern in Python: apply a list of functions one after another, see why the order of steps matters, and reuse steps in tests.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Pipeline — why step order matters | Python Fundamentals</title>
+        <title>Pipeline pattern in Python: a list of functions, step by step | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Pipeline — why step order matters | Python Fundamentals">
-<meta property="og:description" content="Two tills print 210 and 207 for identical orders. Which amount was discounted?">
+<meta property="og:title" content="Pipeline pattern in Python: a list of functions, step by step | Python Fundamentals">
+<meta property="og:description" content="The pipeline pattern in Python: apply a list of functions one after another, see why the order of steps matters, and reuse steps in tests.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_04_pipeline/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Pipeline — why step order matters | Python Fundamentals">
-<meta name="twitter:description" content="Two tills print 210 and 207 for identical orders. Which amount was discounted?">
+<meta name="twitter:title" content="Pipeline pattern in Python: a list of functions, step by step | Python Fundamentals">
+<meta name="twitter:description" content="The pipeline pattern in Python: apply a list of functions one after another, see why the order of steps matters, and reuse steps in tests.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/pattern_04_pipeline/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_04_pipeline/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Pipeline — why step order matters | Python Fundamentals", "description": "Two tills print 210 and 207 for identical orders. Which amount was discounted?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_04_pipeline/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Pipeline pattern in Python: a list of functions, step by step | Python Fundamentals", "description": "The pipeline pattern in Python: apply a list of functions one after another, see why the order of steps matters, and reuse steps in tests.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_04_pipeline/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Pipeline — why step order matters
+              Pipeline pattern in Python: a list of functions, step by step
             
           </span>
         </div>
@@ -3595,6 +3595,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-the-order-hides-in-a-formula" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: the order hides in a formula
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3606,10 +3617,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#watch-every-step" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Watch every step
       </span>
     </span>
   </a>
@@ -3617,10 +3628,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#pipelines-you-already-use" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        Pipelines you already use
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-a-pipeline-does-not-fit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When a pipeline does not fit
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5758,6 +5791,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-the-order-hides-in-a-formula" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: the order hides in a formula
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5769,10 +5813,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#watch-every-step" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Watch every step
       </span>
     </span>
   </a>
@@ -5780,10 +5824,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#pipelines-you-already-use" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        Pipelines you already use
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-a-pipeline-does-not-fit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When a pipeline does not fit
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6049,27 +6115,96 @@
 
 
 <h1 id="pipeline--why-step-order-matters">Pipeline — why step order matters<a class="headerlink" href="#pipeline--why-step-order-matters" title="Permanent link">&para;</a></h1>
-<p>Two tills print 210 and 207 for identical orders. Which amount was discounted?</p>
-<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>Each step consumes the preceding result. Discounts and fixed fees do not generally commute. Write down the rule before rearranging steps.</p>
-<pre class="mermaid"><code>flowchart TD
-Basket --&gt; Discount
-Discount --&gt; Fee
-Fee --&gt; Receipt</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="n">amount</span><span class="p">,</span> <span class="n">steps</span><span class="p">):</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="n">amount</span> <span class="o">=</span> <span class="n">step</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">return</span> <span class="n">amount</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">discount</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="n">n</span> <span class="o">*</span> <span class="mi">90</span> <span class="o">//</span> <span class="mi">100</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">fee</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">30</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">assert</span> <span class="n">apply</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="p">[</span><span class="n">discount</span><span class="p">,</span> <span class="n">fee</span><span class="p">])</span> <span class="o">==</span> <span class="mi">210</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">assert</span> <span class="n">apply</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="p">[</span><span class="n">fee</span><span class="p">,</span> <span class="n">discount</span><span class="p">])</span> <span class="o">==</span> <span class="mi">207</span>
+<p>Two tills print 210 and 207 for the same order. Both take 10% off, and both add 30 for delivery. “Which amount was discounted?” asks Maksym.</p>
+<p><strong>In short.</strong> A <strong>pipeline</strong> is a list of steps, where each step receives the result of the one before. The order becomes data that you can read, test and change.</p>
+<h2 id="the-naive-attempt-the-order-hides-in-a-formula">The naive attempt: the order hides in a formula<a class="headerlink" href="#the-naive-attempt-the-order-hides-in-a-formula" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">till_a</span><span class="p">(</span><span class="n">basket</span><span class="p">):</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">return</span> <span class="n">basket</span> <span class="o">*</span> <span class="mi">90</span> <span class="o">//</span> <span class="mi">100</span> <span class="o">+</span> <span class="mi">30</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">till_b</span><span class="p">(</span><span class="n">basket</span><span class="p">):</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">basket</span> <span class="o">+</span> <span class="mi">30</span><span class="p">)</span> <span class="o">*</span> <span class="mi">90</span> <span class="o">//</span> <span class="mi">100</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">till_a</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span> <span class="n">till_b</span><span class="p">(</span><span class="mi">200</span><span class="p">))</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Add a threshold based on the original basket. Which stage still knows that amount?</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_05_pure_functions/">Pure functions and immutable orders</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>210 207
+</code></pre></div>
+<p>The two formulas differ by a pair of brackets. Nobody notices it in a review.</p>
+<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+        Basket["200"] --&gt; Discount["discount"]
+        Discount --&gt;|180| Fee["fee"]
+        Fee --&gt;|210| Receipt["receipt"]
+        class Basket step
+        class Discount,Fee decision
+        class Receipt success</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="n">amount</span><span class="p">,</span> <span class="n">steps</span><span class="p">):</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="n">amount</span> <span class="o">=</span> <span class="n">step</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">return</span> <span class="n">amount</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">discount</span><span class="p">(</span><span class="n">amount</span><span class="p">):</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="k">return</span> <span class="n">amount</span> <span class="o">*</span> <span class="mi">90</span> <span class="o">//</span> <span class="mi">100</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">fee</span><span class="p">(</span><span class="n">amount</span><span class="p">):</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="k">return</span> <span class="n">amount</span> <span class="o">+</span> <span class="mi">30</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="p">[</span><span class="n">discount</span><span class="p">,</span> <span class="n">fee</span><span class="p">]))</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="p">[</span><span class="n">fee</span><span class="p">,</span> <span class="n">discount</span><span class="p">]))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>210
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>207
+</code></pre></div>
+<p>Now the difference between the tills is visible in one line, and Iryna can choose: the courier must receive the full 30, so the discount goes first.</p>
+<h2 id="watch-every-step">Watch every step<a class="headerlink" href="#watch-every-step" title="Permanent link">&para;</a></h2>
+<p>A list of steps is easy to trace. Nothing inside the steps changes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">trace</span><span class="p">(</span><span class="n">amount</span><span class="p">,</span> <span class="n">steps</span><span class="p">):</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"start"</span><span class="p">,</span> <span class="n">amount</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>        <span class="n">amount</span> <span class="o">=</span> <span class="n">step</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">step</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">amount</span><span class="p">)</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="k">return</span> <span class="n">amount</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">trace</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="p">[</span><span class="n">discount</span><span class="p">,</span> <span class="n">fee</span><span class="p">])</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>start 200
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>discount 180
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>fee 210
+</code></pre></div>
+<p>🤔 <strong>Predict first.</strong> What does <code>apply(200, [])</code> return?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">apply</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="p">[]))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>200
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<ol>
+<li>With no steps the amount goes straight through. This is useful for a till without any rules, and no <code>if</code> is needed.</li>
+</ol>
+</details>
+<h2 id="pipelines-you-already-use">Pipelines you already use<a class="headerlink" href="#pipelines-you-already-use" title="Permanent link">&para;</a></h2>
+<p><code>sum(x for x in rows if x &gt; 0)</code> is a pipeline of a source, a filter and a total. In pandas you chain methods, and in a shell you write <code>cat log | grep error | wc -l</code>. <a href="../../../03_functions/07_iterators_generators/">Generators</a> let the steps work on one item at a time.</p>
+<h2 id="when-a-pipeline-does-not-fit">When a pipeline does not fit<a class="headerlink" href="#when-a-pipeline-does-not-fit" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>A step needs an earlier value.</strong> “Free delivery if the <em>original</em> basket is over 500” cannot be answered after the discount. Pass an order object along the steps instead of one number.</li>
+<li><strong>There are two fixed steps.</strong> One clear function is shorter.</li>
+</ul>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>Why must every step accept and return the same kind of value?</summary>
+<p>The next step does not know what came before it. If one step returned a text, the next one would fail on <code>*</code> or <code>+</code>, or give a wrong result.</p>
+</details>
+<details>
+<summary>When does the order of two steps not matter?</summary>
+<p>When both orders give the same result for every input, such as adding 30 and adding 5. Multiplying and adding do not commute.</p>
+</details>
+<p><strong>Change one requirement.</strong> Add a rule that rounds the total down to tens. Where does it belong, and what changes if it goes first?</p>
+<p><a href="../pattern_05_pure_functions/">Pure functions and immutable orders</a> · <a href="https://nikoriak.dev/python-architecture-patterns/en/behavioral/chain_of_responsibility/">Chain of Responsibility</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6078,6 +6213,9 @@ Fee --&gt; Receipt</code></pre>
 
 
 
+
+  
+  
 
 
 

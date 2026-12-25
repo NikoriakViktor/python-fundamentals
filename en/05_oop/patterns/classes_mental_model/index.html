@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="When Anna calls front.close(), where does Python find close and who receives the call?">
+        <meta name="description" content="How Python finds a method on an instance: attribute lookup from the object to the class, bound methods, self, and what happens with class attributes.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>How an instance finds a method | Python Fundamentals</title>
+        <title>How Python finds a method: self, bound methods and __func__ | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="How an instance finds a method | Python Fundamentals">
-<meta property="og:description" content="When Anna calls front.close(), where does Python find close and who receives the call?">
+<meta property="og:title" content="How Python finds a method: self, bound methods and __func__ | Python Fundamentals">
+<meta property="og:description" content="How Python finds a method on an instance: attribute lookup from the object to the class, bound methods, self, and what happens with class attributes.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="How an instance finds a method | Python Fundamentals">
-<meta name="twitter:description" content="When Anna calls front.close(), where does Python find close and who receives the call?">
+<meta name="twitter:title" content="How Python finds a method: self, bound methods and __func__ | Python Fundamentals">
+<meta name="twitter:description" content="How Python finds a method on an instance: attribute lookup from the object to the class, bound methods, self, and what happens with class attributes.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/classes_mental_model/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "How an instance finds a method | Python Fundamentals", "description": "When Anna calls front.close(), where does Python find close and who receives the call?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "How Python finds a method: self, bound methods and __func__ | Python Fundamentals", "description": "How Python finds a method on an instance: attribute lookup from the object to the class, bound methods, self, and what happens with class attributes.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              How an instance finds a method
+              How Python finds a method: self, bound methods and __func__
             
           </span>
         </div>
@@ -3588,6 +3588,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-guess-every-object-has-its-own-copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive guess: every object has its own copy
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3599,10 +3610,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#the-trap-data-in-the-class" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        The trap: data in the class
       </span>
     </span>
   </a>
@@ -3610,10 +3621,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#check-your-understanding" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5866,6 +5877,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-guess-every-object-has-its-own-copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive guess: every object has its own copy
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5877,10 +5899,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#the-trap-data-in-the-class" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        The trap: data in the class
       </span>
     </span>
   </a>
@@ -5888,10 +5910,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#check-your-understanding" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6165,27 +6187,107 @@
 
 
 <h1 id="how-an-instance-finds-a-method">How an instance finds a method<a class="headerlink" href="#how-an-instance-finds-a-method" title="Permanent link">&para;</a></h1>
-<p>When Anna calls front.close(), where does Python find close and who receives the call?</p>
-<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>The function lives on the class. Access through an instance binds that instance to the function. Both tills use the same function with different receivers.</p>
-<pre class="mermaid"><code>flowchart TD
-Front --&gt; Shift
-Kitchen --&gt; Shift
-Shift --&gt; CloseMethod</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
+<p>Two tills, <code>front</code> and <code>kitchen</code>, belong to one class. Anna writes <code>front.close()</code>. “Where is <code>close</code> stored,” asks Maksym, “and how does it know which till to close?”</p>
+<p><strong>In short.</strong> Methods live in the class, and data lives in the instance. When you write <code>front.close</code>, Python finds the function in the class and ties it to <code>front</code>. This pair is called a <strong>bound method</strong>, and <code>front</code> becomes <code>self</code>.</p>
+<h2 id="the-naive-guess-every-object-has-its-own-copy">The naive guess: every object has its own copy<a class="headerlink" href="#the-naive-guess-every-object-has-its-own-copy" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Shift</span><span class="p">:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">closed</span> <span class="o">=</span> <span class="kc">True</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">Shift</span><span class="p">(),</span> <span class="n">Shift</span><span class="p">()</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">assert</span> <span class="n">a</span><span class="o">.</span><span class="n">close</span><span class="o">.</span><span class="vm">__func__</span> <span class="ow">is</span> <span class="n">b</span><span class="o">.</span><span class="n">close</span><span class="o">.</span><span class="vm">__func__</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">assert</span> <span class="n">a</span><span class="o">.</span><span class="n">close</span><span class="o">.</span><span class="vm">__self__</span> <span class="ow">is</span> <span class="n">a</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">a</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">assert</span> <span class="s2">"closed"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">closed</span> <span class="o">=</span> <span class="kc">True</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">front</span><span class="p">,</span> <span class="n">kitchen</span> <span class="o">=</span> <span class="n">Shift</span><span class="p">(</span><span class="s2">"front"</span><span class="p">),</span> <span class="n">Shift</span><span class="p">(</span><span class="s2">"kitchen"</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">front</span><span class="p">))</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"close"</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">front</span><span class="p">),</span> <span class="s2">"close"</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">Shift</span><span class="p">))</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Call Shift.close(b) directly. Compare vars(a) and vars(b). Why would a static method be awkward here?</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_factory_method/">Factory method — construct an order from text</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{'name': 'front'}
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>False True
+</code></pre></div>
+<p>There is no <code>close</code> in the object. A thousand shifts share one function.</p>
+<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+        Ask["front.close"] --&gt; Own{"in vars(front)?"}
+        Own --&gt;|no| Class{"in vars(Shift)?"}
+        Class --&gt;|yes| Bind["bind: self = front"]
+        Bind --&gt; Call["close(front)"]
+        Class --&gt;|"no, not in parents either"| Error["AttributeError"]
+        class Ask step
+        class Own,Class decision
+        class Bind warning
+        class Call success
+        class Error error</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">front</span><span class="o">.</span><span class="n">close</span><span class="o">.</span><span class="vm">__func__</span> <span class="ow">is</span> <span class="n">kitchen</span><span class="o">.</span><span class="n">close</span><span class="o">.</span><span class="vm">__func__</span><span class="p">)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">front</span><span class="o">.</span><span class="n">close</span><span class="o">.</span><span class="vm">__self__</span> <span class="ow">is</span> <span class="n">front</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">front</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">front</span><span class="p">))</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">kitchen</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>True
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>True
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>{'name': 'front', 'closed': True}
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>{'name': 'kitchen'}
+</code></pre></div>
+<p>One function, two receivers. The call wrote <code>closed</code> into <code>front</code>, and <code>kitchen</code> did not change.</p>
+<p>🤔 <strong>Predict first.</strong> What does <code>Shift.close(kitchen)</code> do, and is it different from <code>kitchen.close()</code>?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">Shift</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">kitchen</span><span class="p">)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">kitchen</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{'name': 'kitchen', 'closed': True}
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<p>It does the same. Through the class you get the plain function, so you pass <code>self</code> yourself. The dot after an instance does it for you.</p>
+</details>
+<h2 id="the-trap-data-in-the-class">The trap: data in the class<a class="headerlink" href="#the-trap-data-in-the-class" title="Permanent link">&para;</a></h2>
+<p>The same search explains a well-known surprise. A list written in the class is one list for everybody:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Till</span><span class="p">:</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="n">receipts</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">receipts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">Till</span><span class="p">(),</span> <span class="n">Till</span><span class="p">()</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">a</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">receipts</span><span class="p">,</span> <span class="nb">vars</span><span class="p">(</span><span class="n">a</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[100] {}
+</code></pre></div>
+<p><code>self.receipts</code> was not found in the object, so Python took it from the class. Create the list in <code>__init__</code>, and each till gets its own.</p>
+<p>🤔 <strong>Predict first.</strong> And what if a method writes <code>self.count = self.count + 1</code>, where <code>count = 0</code> is in the class?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Counter</span><span class="p">:</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">+</span> <span class="mi">1</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(),</span> <span class="n">Counter</span><span class="p">()</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">x</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">y</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">Counter</span><span class="o">.</span><span class="n">count</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>1 0 0
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<p>Only <code>x</code> changes. Reading finds the zero in the class, and assignment always writes into the object. <code>append</code> was different because it changed the shared list and assigned nothing.</p>
+</details>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>Why would a <code>@staticmethod</code> be awkward for <code>close</code>?</summary>
+<p>It receives no <code>self</code>, so it would not know which shift to close. A static method fits code that needs neither the object nor the class.</p>
+</details>
+<details>
+<summary>You add a method to the class after creating <code>front</code>. Will <code>front</code> have it?</summary>
+<p>Yes. The search happens at every access, and the class already has the new method by then.</p>
+</details>
+<p><strong>Change one requirement.</strong> Give <code>Shift</code> a parent class with a method <code>report</code>. At which step of the diagram is it found?</p>
+<p><a href="../pattern_01_factory_method/">Factory method: construct an order from text</a> · <a href="../../getattribute/">How Python looks up an attribute</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6194,6 +6296,9 @@ Shift --&gt; CloseMethod</code></pre>
 
 
 
+
+  
+  
 
 
 

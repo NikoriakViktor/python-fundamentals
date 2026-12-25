@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Can the kitchen keep the original order while a cashier previews an extra item?">
+        <meta name="description" content="Pure functions in Python: the same input gives the same output and nothing outside changes. Mutable arguments, tuples, and where side effects belong.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Pure functions and immutable orders | Python Fundamentals</title>
+        <title>Pure functions in Python: no side effects, with examples | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Pure functions and immutable orders | Python Fundamentals">
-<meta property="og:description" content="Can the kitchen keep the original order while a cashier previews an extra item?">
+<meta property="og:title" content="Pure functions in Python: no side effects, with examples | Python Fundamentals">
+<meta property="og:description" content="Pure functions in Python: the same input gives the same output and nothing outside changes. Mutable arguments, tuples, and where side effects belong.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_05_pure_functions/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Pure functions and immutable orders | Python Fundamentals">
-<meta name="twitter:description" content="Can the kitchen keep the original order while a cashier previews an extra item?">
+<meta name="twitter:title" content="Pure functions in Python: no side effects, with examples | Python Fundamentals">
+<meta name="twitter:description" content="Pure functions in Python: the same input gives the same output and nothing outside changes. Mutable arguments, tuples, and where side effects belong.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/pattern_05_pure_functions/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_05_pure_functions/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Pure functions and immutable orders | Python Fundamentals", "description": "Can the kitchen keep the original order while a cashier previews an extra item?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_05_pure_functions/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Pure functions in Python: no side effects, with examples | Python Fundamentals", "description": "Pure functions in Python: the same input gives the same output and nothing outside changes. Mutable arguments, tuples, and where side effects belong.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_05_pure_functions/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Pure functions and immutable orders
+              Pure functions in Python: no side effects, with examples
             
           </span>
         </div>
@@ -3622,6 +3622,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-a-preview-that-orders" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: a preview that orders
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3633,10 +3644,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#keep-the-effects-at-the-edge" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Keep the effects at the edge
       </span>
     </span>
   </a>
@@ -3644,10 +3655,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#when-purity-is-not-worth-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        When purity is not worth it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5758,6 +5780,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-a-preview-that-orders" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: a preview that orders
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5769,10 +5802,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#keep-the-effects-at-the-edge" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Keep the effects at the edge
       </span>
     </span>
   </a>
@@ -5780,10 +5813,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#when-purity-is-not-worth-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        When purity is not worth it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6049,25 +6093,111 @@
 
 
 <h1 id="pure-functions-and-immutable-orders">Pure functions and immutable orders<a class="headerlink" href="#pure-functions-and-immutable-orders" title="Permanent link">&para;</a></h1>
-<p>Can the kitchen keep the original order while a cashier previews an extra item?</p>
-<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>A pure transformation returns a result determined by its inputs and leaves external state alone. Here both versions can safely share immutable strings.</p>
-<pre class="mermaid"><code>flowchart TD
-Original --&gt; Preview
-Item --&gt; Preview
-Preview --&gt; NewOrder
-Original --&gt; Kitchen</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">item</span><span class="p">):</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">return</span> <span class="n">order</span> <span class="o">+</span> <span class="p">(</span><span class="n">item</span><span class="p">,)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">original</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"tea"</span><span class="p">,)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">preview</span> <span class="o">=</span> <span class="n">add</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="s2">"cake"</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">assert</span> <span class="n">original</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"tea"</span><span class="p">,)</span> <span class="ow">and</span> <span class="n">preview</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"tea"</span><span class="p">,</span> <span class="s2">"cake"</span><span class="p">)</span>
+<p>A guest asks how much the order would cost with a cake. The cashier previews it, and the guest says no. A minute later the kitchen brings the cake. “Who ordered it?” asks Iryna.</p>
+<p><strong>In short.</strong> A <strong>pure function</strong> returns a result that depends only on its arguments and changes nothing outside. You can call it as many times as you like.</p>
+<h2 id="the-naive-attempt-a-preview-that-orders">The naive attempt: a preview that orders<a class="headerlink" href="#the-naive-attempt-a-preview-that-orders" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">preview</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">item</span><span class="p">):</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="k">return</span> <span class="n">order</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">order</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"tea"</span><span class="p">]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">preview</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="s2">"cake"</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Replace the string with a dictionary and mutate a price inside it. What protection does the outer tuple actually provide?</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_value_object/">Value object — compare money by meaning</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>['tea', 'cake']
+</code></pre></div>
+<p><code>preview</code> changed the list that the kitchen reads. The name promised a question, and the code gave an order.</p>
+<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+        Original["original order"] --&gt; Preview["add()"]
+        Item["cake"] --&gt; Preview
+        Preview --&gt; New["new order"]
+        Original --&gt; Kitchen["kitchen"]
+        class Original,Item step
+        class Preview decision
+        class New,Kitchen success</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">item</span><span class="p">):</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">return</span> <span class="n">order</span> <span class="o">+</span> <span class="p">(</span><span class="n">item</span><span class="p">,)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">original</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"tea"</span><span class="p">,)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">with_cake</span> <span class="o">=</span> <span class="n">add</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="s2">"cake"</span><span class="p">)</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">with_cake</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">add</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="s2">"cake"</span><span class="p">)</span> <span class="o">==</span> <span class="n">add</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="s2">"cake"</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>('tea',) ('tea', 'cake')
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>True
+</code></pre></div>
+<p>Two versions exist side by side. The kitchen keeps the first one, and the cashier shows the second. A tuple also stops an accidental <code>append</code>.</p>
+<p>🤔 <strong>Predict first.</strong> Now each item is a dictionary with a price. Does the outer tuple protect the price?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">menu_item</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"tea"</span><span class="p">,</span> <span class="s2">"price"</span><span class="p">:</span> <span class="mi">45</span><span class="p">}</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">order</span> <span class="o">=</span> <span class="p">(</span><span class="n">menu_item</span><span class="p">,)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">copy</span> <span class="o">=</span> <span class="n">add</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"cake"</span><span class="p">,</span> <span class="s2">"price"</span><span class="p">:</span> <span class="mi">70</span><span class="p">})</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">copy</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"price"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"price"</span><span class="p">])</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>0
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<p>No. The tuple protects only the list of references. Both orders point to the same dictionary. Use a frozen dataclass for the item, as in <a href="../pattern_02_value_object/">Value object</a>.</p>
+</details>
+<h2 id="keep-the-effects-at-the-edge">Keep the effects at the edge<a class="headerlink" href="#keep-the-effects-at-the-edge" title="Permanent link">&para;</a></h2>
+<p>A program without effects is useless: somebody has to print the receipt and save it. Keep the calculation pure, and do the effects around it.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">percent_off</span><span class="p">):</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">100</span> <span class="o">-</span> <span class="n">percent_off</span><span class="p">)</span> <span class="o">//</span> <span class="mi">100</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">print_receipt</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">percent_off</span><span class="p">):</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Total:"</span><span class="p">,</span> <span class="n">total</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">percent_off</span><span class="p">))</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">print_receipt</span><span class="p">([</span><span class="mi">45</span><span class="p">,</span> <span class="mi">70</span><span class="p">],</span> <span class="mi">10</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Total: 103
+</code></pre></div>
+<p>The test of <code>total</code> needs no printer, no file and no clock.</p>
+<table>
+<thead>
+<tr>
+<th>Not pure</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>reads <code>datetime.now()</code> inside</td>
+<td>the answer depends on when you call it</td>
+</tr>
+<tr>
+<td>changes a list from its arguments</td>
+<td>the caller sees the change</td>
+</tr>
+<tr>
+<td>writes to a file or prints</td>
+<td>something outside changes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="when-purity-is-not-worth-it">When purity is not worth it<a class="headerlink" href="#when-purity-is-not-worth-it" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Millions of small changes to one large list.</strong> Copying each time is slow. Change a local list inside the function and return it: from outside the function is still pure.</li>
+<li><strong>The whole job is an effect</strong>, such as sending a message.</li>
+</ul>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>Why is a pure function easy to cache?</summary>
+<p>The same arguments always give the same result, so <code>functools.cache</code> may return the saved one. With a hidden clock inside, the saved answer would become wrong.</p>
+</details>
+<details>
+<summary>The night tariff depends on the hour. How do you keep the function pure?</summary>
+<p>Pass the hour as an argument. The code at the edge reads the clock, and a test passes any hour it needs.</p>
+</details>
+<p><strong>Change one requirement.</strong> Remove an item from an order without changing the original. What should happen if the item is not there?</p>
+<p><a href="../pattern_02_value_object/">Value object: compare money by meaning</a> · <a href="https://nikoriak.dev/python-architecture-patterns/en/foundations/functions_instead_of_classes/">Functions instead of classes</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6076,6 +6206,9 @@ Original --&gt; Kitchen</code></pre>
 
 
 
+
+  
+  
 
 
 

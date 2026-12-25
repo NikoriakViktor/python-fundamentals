@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Iryna offers pickup and courier delivery. Both allow a regular or member price. Will adding a third delivery option require two new subclasses?">
+        <meta name="description" content="Composition over inheritance in Python: combine a discount rule and a delivery rule in one object instead of writing a subclass for every combination.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Composition — combine delivery and discounts | Python Fundamentals</title>
+        <title>Composition over inheritance in Python: a delivery example | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Composition — combine delivery and discounts | Python Fundamentals">
-<meta property="og:description" content="Iryna offers pickup and courier delivery. Both allow a regular or member price. Will adding a third delivery option require two new subclasses?">
+<meta property="og:title" content="Composition over inheritance in Python: a delivery example | Python Fundamentals">
+<meta property="og:description" content="Composition over inheritance in Python: combine a discount rule and a delivery rule in one object instead of writing a subclass for every combination.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_03_composition/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Composition — combine delivery and discounts | Python Fundamentals">
-<meta name="twitter:description" content="Iryna offers pickup and courier delivery. Both allow a regular or member price. Will adding a third delivery option require two new subclasses?">
+<meta name="twitter:title" content="Composition over inheritance in Python: a delivery example | Python Fundamentals">
+<meta name="twitter:description" content="Composition over inheritance in Python: combine a discount rule and a delivery rule in one object instead of writing a subclass for every combination.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/pattern_03_composition/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_03_composition/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Composition — combine delivery and discounts | Python Fundamentals", "description": "Iryna offers pickup and courier delivery. Both allow a regular or member price. Will adding a third delivery option require two new subclasses?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_03_composition/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Composition over inheritance in Python: a delivery example | Python Fundamentals", "description": "Composition over inheritance in Python: combine a discount rule and a delivery rule in one object instead of writing a subclass for every combination.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_03_composition/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Composition — combine delivery and discounts
+              Composition over inheritance in Python: a delivery example
             
           </span>
         </div>
@@ -3766,6 +3766,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-a-subclass-for-every-combination" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: a subclass for every combination
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#predict-the-receipt" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3788,10 +3799,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#count-before-you-choose" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Count before you choose
       </span>
     </span>
   </a>
@@ -3799,10 +3810,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#when-inheritance-is-still-right" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        When inheritance is still right
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5823,6 +5845,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-a-subclass-for-every-combination" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: a subclass for every combination
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#predict-the-receipt" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5845,10 +5878,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#count-before-you-choose" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Count before you choose
       </span>
     </span>
   </a>
@@ -5856,10 +5889,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#when-inheritance-is-still-right" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        When inheritance is still right
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6129,9 +6173,32 @@
 
 
 <h1 id="composition--combine-delivery-and-discounts">Composition — combine delivery and discounts<a class="headerlink" href="#composition--combine-delivery-and-discounts" title="Permanent link">&para;</a></h1>
-<p>Iryna offers pickup and courier delivery. Both allow a regular or member price. Will adding a third delivery option require two new subclasses?</p>
+<p>Iryna offers pickup and courier delivery. Both allow a regular or a member price. Will a third delivery option need two new subclasses?</p>
+<p><strong>In short.</strong> <strong>Composition</strong> means that an object holds other objects or functions and combines their answers. Inheritance says “is a kind of”. Composition says “has”.</p>
+<h2 id="the-naive-attempt-a-subclass-for-every-combination">The naive attempt: a subclass for every combination<a class="headerlink" href="#the-naive-attempt-a-subclass-for-every-combination" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Pickup</span><span class="p">:</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">quote</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">basket</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="k">return</span> <span class="n">basket</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">Courier</span><span class="p">(</span><span class="n">Pickup</span><span class="p">):</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">quote</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">basket</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="k">return</span> <span class="n">basket</span> <span class="o">+</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">km</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">MemberPickup</span><span class="p">(</span><span class="n">Pickup</span><span class="p">):</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">quote</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">basket</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="k">return</span> <span class="n">basket</span> <span class="o">*</span> <span class="mi">90</span> <span class="o">//</span> <span class="mi">100</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">class</span><span class="w"> </span><span class="nc">MemberCourier</span><span class="p">(</span><span class="n">Courier</span><span class="p">):</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">quote</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">basket</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="n">basket</span><span class="p">,</span> <span class="n">km</span><span class="p">)</span> <span class="o">*</span> <span class="mi">90</span> <span class="o">//</span> <span class="mi">100</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">print</span><span class="p">(</span><span class="n">Courier</span><span class="p">()</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">MemberCourier</span><span class="p">()</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>230 207
+</code></pre></div>
+<p>There are two problems. A taxi means two more classes, and a student price means one more for every kind of delivery. And 207 is wrong: the member discount also cut the courier’s fee. Iryna wants the courier to receive the full 30.</p>
 <h2 id="predict-the-receipt">Predict the receipt<a class="headerlink" href="#predict-the-receipt" title="Permanent link">&para;</a></h2>
-<p>“Which part of the price changes if we move the customer three kilometres away?” Maksym asks. Anna holds the goods at 200 UAH. Members pay 90% for goods. The courier charges 10 UAH per kilometre.</p>
+<p>“Which part of the price changes if we move the customer three kilometres away?” Maksym asks. The goods cost 200 UAH. Members pay 90% for goods. The courier charges 10 UAH per kilometre.</p>
 <table>
 <thead>
 <tr>
@@ -6153,35 +6220,105 @@
 </tr>
 </tbody>
 </table>
-<p>Why does the cashier get 207 when applying the discount last? That version discounts the courier’s fee too. Iryna wants the courier to receive the full 30.</p>
+<p>The goods determine the discount. The distance determines the fee. These decisions change independently, so each one gets its own function.</p>
 <h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>Start with the receipt. The goods determine the discount. Distance determines the fee. These decisions can change independently. Give each one a small contract and let a delivery quote combine their answers.</p>
 <pre class="mermaid"><code>flowchart TD
-Basket --&gt; Discount
-Distance --&gt; Transport
-Discount --&gt; Total
-Transport --&gt; Total</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">ComposedDelivery</span><span class="p">:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">discount</span><span class="p">,</span> <span class="n">transport</span><span class="p">):</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">discount</span> <span class="o">=</span> <span class="n">discount</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">transport</span> <span class="o">=</span> <span class="n">transport</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">quote</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">basket</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">discount</span><span class="p">(</span><span class="n">basket</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">transport</span><span class="p">(</span><span class="n">km</span><span class="p">)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">regular</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="n">n</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">member</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="n">n</span> <span class="o">*</span> <span class="mi">90</span> <span class="o">//</span> <span class="mi">100</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">pickup</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">km</span><span class="p">:</span> <span class="mi">0</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">courier</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">km</span><span class="p">:</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">km</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">prices</span> <span class="o">=</span> <span class="p">[</span><span class="n">ComposedDelivery</span><span class="p">(</span><span class="n">rule</span><span class="p">,</span> <span class="n">mode</span><span class="p">)</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>          <span class="k">for</span> <span class="n">rule</span> <span class="ow">in</span> <span class="p">(</span><span class="n">regular</span><span class="p">,</span> <span class="n">member</span><span class="p">)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>          <span class="k">for</span> <span class="n">mode</span> <span class="ow">in</span> <span class="p">(</span><span class="n">pickup</span><span class="p">,</span> <span class="n">courier</span><span class="p">)]</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="k">assert</span> <span class="n">prices</span> <span class="o">==</span> <span class="p">[</span><span class="mi">200</span><span class="p">,</span> <span class="mi">230</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">210</span><span class="p">]</span>
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+        Basket["basket"] --&gt; Discount["discount(basket)"]
+        Distance["km"] --&gt; Transport["transport(km)"]
+        Discount --&gt; Total["total"]
+        Transport --&gt; Total
+        class Basket,Distance step
+        class Discount,Transport decision
+        class Total success</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">ComposedDelivery</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">discount</span><span class="p">,</span> <span class="n">transport</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">discount</span> <span class="o">=</span> <span class="n">discount</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">transport</span> <span class="o">=</span> <span class="n">transport</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">quote</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">basket</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">discount</span><span class="p">(</span><span class="n">basket</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">transport</span><span class="p">(</span><span class="n">km</span><span class="p">)</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">regular</span><span class="p">(</span><span class="n">basket</span><span class="p">):</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="k">return</span> <span class="n">basket</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="k">def</span><span class="w"> </span><span class="nf">member</span><span class="p">(</span><span class="n">basket</span><span class="p">):</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="k">return</span> <span class="n">basket</span> <span class="o">*</span> <span class="mi">90</span> <span class="o">//</span> <span class="mi">100</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">pickup</span><span class="p">(</span><span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="k">return</span> <span class="mi">0</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="k">def</span><span class="w"> </span><span class="nf">courier</span><span class="p">(</span><span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="k">return</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">km</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="k">for</span> <span class="n">rule</span> <span class="ow">in</span> <span class="p">(</span><span class="n">regular</span><span class="p">,</span> <span class="n">member</span><span class="p">):</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">rule</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="p">[</span><span class="n">ComposedDelivery</span><span class="p">(</span><span class="n">rule</span><span class="p">,</span> <span class="n">mode</span><span class="p">)</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">mode</span> <span class="ow">in</span> <span class="p">(</span><span class="n">pickup</span><span class="p">,</span> <span class="n">courier</span><span class="p">)])</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Add a taxi rule with a starting fee of 30 and a rate of 8 per kilometre. Predict both new totals. Now imagine members also get free delivery. Which decision needs access to more information?</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_template_method/">Template method — share the order of operations</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>regular [200, 230]
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>member [180, 210]
+</code></pre></div>
+<p>The four numbers match the table. No class knows about a combination.</p>
+<p>🤔 <strong>Predict first.</strong> A taxi costs 30 to start and 8 per kilometre. How many classes do you add, and what are the two new totals?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">taxi</span><span class="p">(</span><span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="k">return</span> <span class="mi">30</span> <span class="o">+</span> <span class="mi">8</span> <span class="o">*</span> <span class="n">km</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">print</span><span class="p">([</span><span class="n">ComposedDelivery</span><span class="p">(</span><span class="n">rule</span><span class="p">,</span> <span class="n">taxi</span><span class="p">)</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">rule</span> <span class="ow">in</span> <span class="p">(</span><span class="n">regular</span><span class="p">,</span> <span class="n">member</span><span class="p">)])</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>[254, 234]
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<p>No classes, one function. The fee is 30 + 24 = 54, so the totals are 254 and 234.</p>
+</details>
+<h2 id="count-before-you-choose">Count before you choose<a class="headerlink" href="#count-before-you-choose" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Rules</th>
+<th style="text-align: right;">Subclasses for every pair</th>
+<th style="text-align: right;">Functions with composition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 discounts, 2 deliveries</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>3 discounts, 4 deliveries</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td>5 discounts, 6 deliveries</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">11</td>
+</tr>
+</tbody>
+</table>
+<p>Inheritance multiplies, and composition adds. With two small rules there is no difference yet.</p>
+<h2 id="when-inheritance-is-still-right">When inheritance is still right<a class="headerlink" href="#when-inheritance-is-still-right" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>The new class really is a kind of the old one</strong> and keeps all its promises. See <a href="../../03_inheritance_polymorphism/">Inheritance</a>.</li>
+<li><strong>A framework expects a subclass</strong>, as <code>unittest.TestCase</code> does.</li>
+</ul>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>Why did inheritance give 207 and composition 210?</summary>
+<p><code>super().quote()</code> returns one number, where the goods and the fee are already mixed. Composition keeps the two parts separate until the last step.</p>
+</details>
+<details>
+<summary>Members now get free delivery. Can this version do it?</summary>
+<p>Not directly: <code>transport</code> sees only the distance. Pass it more information, or choose <code>pickup</code> pricing for members where the delivery is created.</p>
+</details>
+<p><strong>Change one requirement.</strong> Add a student price of 80%. Which existing lines do you touch?</p>
+<p><a href="../pattern_03_strategy/">Strategy: choose a discount at checkout</a> · <a href="https://nikoriak.dev/python-architecture-patterns/en/structural/bridge/">The Bridge pattern</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6190,6 +6327,9 @@ Transport --&gt; Total</code></pre>
 
 
 
+
+  
+  
 
 
 
