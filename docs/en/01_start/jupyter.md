@@ -1,5 +1,6 @@
 ---
-description: "Install JupyterLab, register a Python kernel, run notebook cells in order and diagnose stale output after a kernel restart."
+title: "Jupyter notebook in a venv: install JupyterLab, add a kernel"
+description: "Install JupyterLab in a Python virtual environment, add the venv as a kernel, run cells in order and fix ModuleNotFoundError or NameError in a notebook."
 ---
 
 # Use JupyterLab with a Python virtual environment
@@ -9,6 +10,8 @@ description: "Install JupyterLab, register a Python kernel, run notebook cells i
 Anna opens yesterday’s notebook. A total of 125 is still visible. She runs the last cell and sees `NameError`. “How can Python show me a number it says it doesn’t know?”
 
 Maksym asks her to close the browser tab and think about where each part of the notebook lives.
+
+**In short.** With the project environment active, run `python -m pip install jupyterlab ipykernel` and then `python -m jupyter lab`. A notebook runs on a **kernel**, a separate Python process. If an import fails, the kernel belongs to another environment.
 
 ## Three parts of a session
 
@@ -44,6 +47,14 @@ python -m ipykernel install --user --name smachno --display-name "Python (Smachn
 
 Choose **Python (Smachno)** from the kernel selector and run the diagnostic again. To install a missing dependency in an IPython kernel, use a cell such as `%pip install pandas` when you need it. Restart the kernel if required.
 
+To see which kernels are registered on your computer:
+
+```bash
+python -m jupyter kernelspec list
+```
+
+A kernel points to a Python by its full path. If you delete or move the environment, the kernel stays in the list but no longer starts: register it again.
+
 ## Reproduce Anna’s surprise
 
 Create three separate code cells. Run them in order.
@@ -68,6 +79,47 @@ The total stays at 125. The second cell stored the result when it ran. Run the s
 
 Use **Esc** for command mode and **Enter** for edit mode. In command mode, **B** inserts a cell below, **M** selects Markdown and **Y** selects code. In an IPython cell, `%pwd` shows the working directory and `%whos` lists existing variables.
 
-Before sharing a copy, restart the kernel and run the lesson in order. If it works only when you run a later cell first, find the missing assignment or import. Check what any file-writing cell will overwrite before you rerun it.
+Before sharing a copy, restart the kernel and run the notebook in order. If it works only when you run a later cell first, find the missing assignment or import. Check what any file-writing cell will overwrite before you rerun it.
 
-[Try Colab](colab.md) · [IPython kernel installation](https://ipython.readthedocs.io/en/stable/install/kernel_install.html)
+| Mode | Key | Action |
+|---|---|---|
+| any | **Shift+Enter** | run the cell and go to the next one |
+| any | **Ctrl+Enter** | run and stay |
+| command | **A** / **B** | new cell above / below |
+| command | **D**, **D** | delete the cell |
+| command | **M** / **Y** | text cell / code cell |
+| command | **I**, **I** | interrupt the kernel |
+| command | **0**, **0** | restart the kernel |
+
+## Common problems
+
+| Symptom | Cause | What to do |
+|---|---|---|
+| `ModuleNotFoundError`, but pip says the package is installed | the package is in another environment | print `sys.executable`, choose the right kernel or run `%pip install <name>` in a cell |
+| `NameError` for a name you can see | the cell has not run since the kernel started | run all cells from the top |
+| `[*]` stays beside a cell | it is still running or waiting for input | interrupt the kernel |
+| an old version of your own `.py` file is used | the module is already in memory | restart the kernel |
+| `FileNotFoundError` | the path is counted from the kernel’s working directory | check `%pwd` |
+| the browser did not open | the server runs, the window did not appear | copy the address from the terminal, including its token |
+
+## Check your understanding
+
+<details markdown="1">
+<summary>You closed the browser tab. Are the variables lost?</summary>
+
+Not yet. They live in the kernel, and the kernel keeps running until you shut it down or stop the server.
+
+</details>
+
+<details markdown="1">
+<summary>Why is <code>%pip install</code> safer in a cell than <code>pip install</code> in some terminal?</summary>
+
+`%pip` installs into the environment of the current kernel. A terminal may have another environment active.
+
+</details>
+
+## Next
+
+[Try Colab](colab.md) · [Write your first program](01_first_program.ipynb)
+
+**Official documentation:** [JupyterLab](https://jupyterlab.readthedocs.io/en/stable/) · [IPython kernel installation](https://ipython.readthedocs.io/en/stable/install/kernel_install.html)

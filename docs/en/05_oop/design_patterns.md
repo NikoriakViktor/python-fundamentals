@@ -6500,7 +6500,7 @@ You already use patterns every day:
 15. Name Kent Beck's four rules of simple design. Which of them holds back "patterns for the sake of patterns"?
 16. Which four conditions must hold at the same time for a deadlock? (hint: [Introduction to concurrency](https://nikoriak.dev/python-fundamentals/en/07_concurrency/01_concurrency_intro/))
 
-<details>
+<details markdown="1">
 <summary>Answers</summary>
 
 1. A class diagram shows **structure** (who knows whom); a sequence diagram shows **behavior over time** (who calls whom). Observer needs both: the class diagram to show `Subject o-- Observer`, the sequence diagram to show the loop `notify → update`.
