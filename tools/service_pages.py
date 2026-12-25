@@ -5,7 +5,7 @@ The interactive section holds diagrams that belong to the chapters. Such a page 
 (no robots.txt rule): Google has to read the page to see the noindex.
 READING lists the pages of the section that are reading material in their own right. The English
 ones are still much shorter: add them here once they are written in full.
-SHORT_ENGLISH lists the English labs, projects and schemes that only outline the Ukrainian page
+SHORT_ENGLISH lists the English labs, projects, summaries and schemes that only outline the Ukrainian page
 (a hundred or two words against thousands). The Ukrainian pages stay in search. Delete a line here
 once its English page is written in full.
 """
@@ -20,10 +20,17 @@ NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 SERVICE = re.compile(r"(?:en/)?interactive/")
 READING = re.compile(r"interactive/(?:(?:index\.html)?$|classes/|algorithms_live\.html$|classes_object_map\.html$)")
 SHORT_ENGLISH = {
+    "en/02_basics/10b_data_formats/",
+    "en/02_basics/11_loops_dicts_comprehensions_summary/",
     "en/02_basics/projects/cafe_shift_quest/",
     "en/02_basics/projects/parcel_puzzle/",
     "en/02_basics/projects/restaurant_tips/",
+    "en/03_functions/06_decorators_architecture/",
     "en/03_functions/08_streaming_transactions/",
+    "en/03_functions/09_iterators_advanced/",
+    "en/04_program/02_modules_summary/",
+    "en/04_program/04_exceptions_summary/",
+    "en/04_program/06_files_json_summary/",
     "en/04_program/context_manager_scheme/",
     "en/05_oop/02_classes_titanic_lab/",
     "en/05_oop/04_inheritance_titanic_lab/",
@@ -31,11 +38,15 @@ SHORT_ENGLISH = {
     "en/05_oop/08_descriptors_lab/",
     "en/05_oop/09_analytics_engine_project/",
     "en/06_algorithms/02_big_o_taxi_lab/",
+    "en/06_algorithms/03_search_dispatcher/",
+    "en/06_algorithms/04_hashing_dispatcher/",
+    "en/06_algorithms/05_list_data_structure/",
     "en/06_algorithms/06_list_data_structure_lab/",
     "en/06_algorithms/09_search_hashing_lab/",
     "en/06_algorithms/11_sorting_lab/",
     "en/06_algorithms/13_trees_lab/",
     "en/06_algorithms/15_graphs_lab/",
+    "en/06_algorithms/16_greedy_dp_scheduling/",
     "en/06_algorithms/17_data_structures_package/",
     "en/06_algorithms/diagrams/graphs/",
     "en/06_algorithms/diagrams/greedy_dp/",
@@ -44,6 +55,7 @@ SHORT_ENGLISH = {
     "en/06_algorithms/diagrams/sorting/",
     "en/06_algorithms/diagrams/stack_queue_deque/",
     "en/06_algorithms/diagrams/trees/",
+    "en/06_algorithms/neo4j/",
     "en/07_concurrency/03_multithreaded_scraper/",
 }
 ROBOTS = '<meta name="robots" content="noindex, follow">'
