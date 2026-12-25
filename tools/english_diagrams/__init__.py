@@ -24,7 +24,9 @@ def traces():
 
 def pattern(key):
     lesson = "05_oop/patterns/" + key
-    text = (DOCS / (lesson + ".md")).read_text()
+    # A full chapter has several examples, so its short walkthrough is kept beside this script.
+    short = HERE / "patterns" / (key + ".md")
+    text = (short if short.is_file() else DOCS / (lesson + ".md")).read_text()
     title, question = text.split("\n\n")[:2]
     decision = text.split("## Follow the decision\n\n")[1].split("\n\n")[0]
     challenge = text.split("## Change one requirement\n\n")[1].split("\n\n")[0]

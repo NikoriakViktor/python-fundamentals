@@ -1,43 +1,175 @@
+---
+title: "Template method pattern in Python with an abstract base class"
+description: "The template method pattern in Python: a base class fixes the order of steps, subclasses fill in one step, abc catches a forgotten method early."
+---
+
 # Template method — share the order of operations
 
-How can every delivery option reject negative distances before calculating a price?
+A courier costs 8 hryvnias per kilometre, a pickup costs nothing. Anna has two classes, and only one of them checks for a negative distance. “How can every delivery option reject it?” asks Maksym.
+
+**In short.** In the **template method** pattern the base class writes the sequence of steps and leaves one or more of them empty. Subclasses fill in the empty steps and do not touch the sequence.
+
+## The naive attempt: two similar methods
+
+```python
+class Courier:
+    def quote(self, km):
+        if km < 0:
+            raise ValueError("distance cannot be negative")
+        return f"Courier: {8 * km} UAH"
+
+class Taxi:
+    def quote(self, km):
+        return f"Taxi: {40 + 12 * km} UAH"
+
+print(Taxi().quote(-3))
+```
+
+```text
+Taxi: 4 UAH
+```
+
+A ride of minus three kilometres for four hryvnias. The check was forgotten in the copy. What is the same in both methods? Check, calculate, format. What differs? One formula and one name.
 
 ## Follow the decision
 
-The base operation fixes the sequence. Subclasses implement one step. This works when the sequence is stable and the implementations agree on the input contract.
-
 ```mermaid
 flowchart TD
-Quote --> Validate
-Validate --> Cost
-Cost --> Courier
-Cost --> Pickup
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+    Quote["quote(km)<br>base class"] --> Validate["check the distance"]
+    Validate --> Cost["cost(km)<br>empty step"]
+    Cost --> Format["format the text"]
+    Courier["Courier: 8 * km"] -.-> Cost
+    Taxi["Taxi: 40 + 12 * km"] -.-> Cost
+    class Quote decision
+    class Validate,Format step
+    class Cost warning
+    class Courier,Taxi success
 ```
 
-## Run the example
-
 ```python
-class Delivery:
+from abc import ABC, abstractmethod
+
+class Delivery(ABC):
+    name = "Delivery"
+
     def quote(self, km):
         if km < 0:
-            raise ValueError("Distance")
-        return self.cost(km)
+            raise ValueError("distance cannot be negative")
+        return f"{self.name}: {self.cost(km)} UAH"
+
+    @abstractmethod
     def cost(self, km):
-        raise NotImplementedError
+        """Return the price in hryvnias."""
 
 class Courier(Delivery):
+    name = "Courier"
+
     def cost(self, km):
         return 8 * km
 
-class Pickup(Delivery):
+class Taxi(Delivery):
+    name = "Taxi"
+
+    def cost(self, km):
+        return 40 + 12 * km
+
+for option in (Courier(), Taxi()):
+    print(option.quote(3))
+Taxi().quote(-3)
+```
+
+```text
+Courier: 24 UAH
+Taxi: 76 UAH
+ValueError: distance cannot be negative
+```
+
+`quote` is the template. It calls `self.cost`, and Python finds the version of the object’s own class.
+
+## Forget a step
+
+🤔 **Predict first.** Anna adds `Drone` and forgets `cost`. When will she find out?
+
+```python
+class Drone(Delivery):
+    name = "Drone"
+
+Drone()
+```
+
+<details markdown="1">
+<summary>Check yourself</summary>
+
+```text
+TypeError: Can't instantiate abstract class Drone without an implementation for abstract method 'cost'
+```
+
+At once, when the object is created. Without `ABC` the program would run until the first guest asked for a drone.
+
+</details>
+
+## Optional steps
+
+Not every step has to be abstract. A step with a sensible default is often called a **hook**:
+
+```python
+class PoliteDelivery(Delivery):
+    def quote(self, km):
+        return super().quote(km) + self.note()
+
+    def note(self):
+        return ""
+
+class Pickup(PoliteDelivery):
+    name = "Pickup"
+
     def cost(self, km):
         return 0
 
-assert [m.quote(2) for m in (Courier(), Pickup())] == [16, 0]
+    def note(self):
+        return ", see you at the counter"
+
+print(Pickup().quote(2))
 ```
 
-## Change one requirement
+```text
+Pickup: 0 UAH, see you at the counter
+```
 
-Override quote instead of cost. Which guarantee could disappear? Add a test for both implementations.
+`super().quote(km)` extends the template and keeps its check. If a subclass replaces `quote` completely, the check disappears with it.
 
-[Analytics template — a shared filter](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_template_method_analytics/) · [All patterns](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/)
+## Template method or strategy?
+
+| | Template method | [Strategy](pattern_03_strategy.md) |
+|---|---|---|
+| what varies | a step inside a sequence | the whole rule |
+| connected by | inheritance | an argument |
+| chosen | when the class is written | for each call or object |
+
+If there is only one empty step and no shared state, a function with a parameter is simpler than a hierarchy.
+
+## Check your understanding
+
+<details markdown="1">
+<summary>Who calls <code>cost</code>: you or the base class?</summary>
+
+The base class. Your subclass supplies the step and waits to be called. Test frameworks and web frameworks work the same way.
+
+</details>
+
+<details markdown="1">
+<summary>A subclass returns <code>"free"</code> from <code>cost</code>. What breaks?</summary>
+
+This `quote` would print “free UAH”. Code that adds prices would fail. A subclass has to keep the promise of the base class: the same arguments and the same kind of result.
+
+</details>
+
+**Change one requirement.** Add a maximum distance that is different for each option. Is it a new step or a class attribute?
+
+[Analytics template: a shared filter](pattern_template_method_analytics.md) · [Inheritance and polymorphism](../03_inheritance_polymorphism.ipynb) · [All patterns](index.md)

@@ -315,7 +315,7 @@ Callback — один з найпоширеніших патернів у Python
 words = ["banana", "fig", "apple", "date"]
 
 # len — це callback! sorted викликає len(word) для кожного елемента
-sorted(words, key=len)       # ['fig', 'fig', 'date', 'apple', 'banana']
+sorted(words, key=len)       # ['fig', 'date', 'apple', 'banana']
 
 # lambda — анонімний callback
 sorted(words, key=lambda w: w[-1])  # сортування за останньою літерою
