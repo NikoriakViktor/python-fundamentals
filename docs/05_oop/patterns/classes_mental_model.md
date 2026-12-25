@@ -867,7 +867,7 @@ river()        # спрацює?
 2. Ні, бо в `River` (і в `object`) немає `__call__`.
 3. Так, адже `type(River)` — це `type`.
 
-<details>
+<details markdown="1">
 <summary>Відповідь</summary>
 
 **2.** Викликаємо `river`, тож Python дивиться в `type(river)` = `River` → `object`. `__call__` там немає, тому буде `TypeError: 'River' object is not callable`.

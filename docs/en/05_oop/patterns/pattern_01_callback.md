@@ -1,3 +1,8 @@
+---
+title: "Callback function in Python: pass behavior as an argument"
+description: "What a callback is in Python: pass a function to another function, let the caller choose the rule and keep the loop in one place."
+---
+
 # Callback — who decides what counts?
 
 The cashier counts paid orders. The kitchen counts packed orders. Should Anna copy the loop?

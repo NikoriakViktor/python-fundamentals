@@ -59,7 +59,7 @@ Activate.ps1  activate  activate.csh  activate.fish  pip  pip3  pip3.12  python 
 
 🤔 **Як думаєш:** у `.venv/bin` лежить свій `python`. Це копія Python на сотні мегабайт чи щось інше?
 
-<details>
+<details markdown="1">
 <summary>Перевір себе</summary>
 
 Не копія всього Python. Venv бере інтерпретатор і стандартну бібліотеку з базового Python, з якого його створили (на Linux `python` у `.venv/bin` — посилання на нього), а своє в нього — лише папка для бібліотек `lib/…/site-packages` і файл `pyvenv.cfg`, що вказує на базовий Python. Тому свіжий venv займає мало місця, а бібліотеки, які ти в нього поставиш, бачить тільки він. Докладно, з `sys.path`, — у [ментальній моделі Python](python_mental_model.md#venv-окрема-полиця-для-кожного-проєкту).
@@ -202,7 +202,7 @@ python -m ipykernel install --user --name python-course --display-name "Python C
 
 **1. Максим питає: «Ти активувала venv в одному терміналі, а потім відкрила другий і написала `pip install pandas`. Куди потрапив пакет?»**
 
-<details>
+<details markdown="1">
 <summary>Відповідь</summary>
 
 Не у venv. Активація змінює `PATH` лише в тому терміналі, де її виконали. У новому терміналі `pip` — це перший `pip`, який знайшовся в системному `PATH`, тобто той, що належить системному Python. Перевір `(.venv)` на початку рядка або `which pip` (на Windows — `where pip`).
@@ -211,7 +211,7 @@ python -m ipykernel install --user --name python-course --display-name "Python C
 
 **2. Чому venv не кладуть у Git, а `requirements.txt` — кладуть?**
 
-<details>
+<details markdown="1">
 <summary>Відповідь</summary>
 
 Venv — це сотні мегабайт файлів, зібраних під конкретну ОС і конкретний шлях на твоєму комп'ютері. `requirements.txt` — короткий список назв і версій, з якого на будь-якому комп'ютері можна відтворити таке саме середовище командою `pip install -r requirements.txt`.
@@ -220,7 +220,7 @@ Venv — це сотні мегабайт файлів, зібраних під 
 
 **3. Що змінює активація: саму мову Python, бібліотеки чи щось третє?**
 
-<details>
+<details markdown="1">
 <summary>Відповідь</summary>
 
 Третє — порядок пошуку команд. Активація ставить папку з `python` і `pip` середовища першою в `PATH`. Мова та сама, бібліотеки ставиш ти; активація лише вирішує, **який** Python відповість на команду `python`.

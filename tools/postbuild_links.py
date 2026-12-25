@@ -128,6 +128,14 @@ def translated_routes():
             yield page_url(source.relative_to(folder).as_posix())
 
 
+def front_matter(text: str) -> dict[str, str]:
+    """Return the quoted one-line title and description from a page's front matter."""
+    if not text.startswith("---\n"):
+        return {}
+    block = text[4:].partition("\n---\n")[0]
+    return dict(re.findall(r'^(title|description): "(.+)"$', block, re.M))
+
+
 def link_translations(site: Path) -> None:
     """Keep canonical URLs local to each edition and pair translations in both directions."""
     for route in translated_routes():
@@ -164,6 +172,16 @@ def link_translations(site: Path) -> None:
                         heading = re.search(r"^# (.+)$", article.read_text(encoding="utf-8"), re.M)
                         if heading:
                             title = html_module.escape(heading[1].strip()) + " | Python Fundamentals"
+                # A page's own front matter wins over its heading and its first paragraph.
+                for source in (route.rstrip("/") + ".md", route + "index.md"):
+                    source = Path("docs/en") / source
+                    if route and source.is_file():
+                        own = front_matter(source.read_text(encoding="utf-8"))
+                        if "title" in own:
+                            title = html_module.escape(own["title"]) + " | Python Fundamentals"
+                        if "description" in own:
+                            description = html_module.escape(own["description"])
+                        break
                 if title:
                     head = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head)
                     head = re.sub(r'(<meta (?:name|property)="(?:og|twitter):title" content=")[^"]*"', lambda m: m[1] + title + '"', head)

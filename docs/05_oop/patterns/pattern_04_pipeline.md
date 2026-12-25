@@ -491,7 +491,7 @@ pipeline = [clean, lower, no_punct, reverse, capitalize_first]
 print(run_pipeline("  HELLO!  ", pipeline))   # ?
 ```
 
-<details>
+<details markdown="1">
 <summary>Перевір себе</summary>
 
 ```text
