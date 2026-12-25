@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Create a project-specific Python environment, activate it in PowerShell or a Unix shell and verify where pip installs packages.">
+        <meta name="description" content="Create a venv in Python on Windows, macOS and Linux: python -m venv .venv, activate it, install packages with pip, check the path and fix common errors.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Create a Python virtual environment with venv | Python Fundamentals</title>
+        <title>Create a Python virtual environment: python -m venv .venv | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Create a Python virtual environment with venv | Python Fundamentals">
-<meta property="og:description" content="Create a project-specific Python environment, activate it in PowerShell or a Unix shell and verify where pip installs packages.">
+<meta property="og:title" content="Create a Python virtual environment: python -m venv .venv | Python Fundamentals">
+<meta property="og:description" content="Create a venv in Python on Windows, macOS and Linux: python -m venv .venv, activate it, install packages with pip, check the path and fix common errors.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/01_start/environment_setup/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Create a Python virtual environment with venv | Python Fundamentals">
-<meta name="twitter:description" content="Create a project-specific Python environment, activate it in PowerShell or a Unix shell and verify where pip installs packages.">
+<meta name="twitter:title" content="Create a Python virtual environment: python -m venv .venv | Python Fundamentals">
+<meta name="twitter:description" content="Create a venv in Python on Windows, macOS and Linux: python -m venv .venv, activate it, install packages with pip, check the path and fix common errors.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/01_start/environment_setup/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/01_start/environment_setup/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Create a Python virtual environment with venv | Python Fundamentals", "description": "Create a project-specific Python environment, activate it in PowerShell or a Unix shell and verify where pip installs packages.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/01_start/environment_setup/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Create a Python virtual environment: python -m venv .venv | Python Fundamentals", "description": "Create a venv in Python on Windows, macOS and Linux: python -m venv .venv, activate it, install packages with pip, check the path and fix common errors.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/01_start/environment_setup/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Virtual environments
+              Create a Python virtual environment: python -m venv .venv
             
           </span>
         </div>
@@ -471,10 +471,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#create-it-once" class="md-nav__link">
+  <a href="#create-the-environment-once" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Create it once
+        Create the environment once
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#activate" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Activate the environment
       </span>
     </span>
   </a>
@@ -493,10 +504,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#add-a-dependency-when-the-project-needs-one" class="md-nav__link">
+  <a href="#install-packages-into-the-environment" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Add a dependency when the project needs one
+        Install packages into the environment
       </span>
     </span>
   </a>
@@ -504,10 +515,65 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#leave-and-recreate-the-environment" class="md-nav__link">
+  <a href="#save-the-list-and-recreate-the-environment" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Leave and recreate the environment
+        Save the list and recreate the environment
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#leave-or-delete-the-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Leave or delete the environment
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Common errors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-the-environment-in-an-editor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Use the environment in an editor
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -5325,10 +5391,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#create-it-once" class="md-nav__link">
+  <a href="#create-the-environment-once" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Create it once
+        Create the environment once
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#activate" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Activate the environment
       </span>
     </span>
   </a>
@@ -5347,10 +5424,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#add-a-dependency-when-the-project-needs-one" class="md-nav__link">
+  <a href="#install-packages-into-the-environment" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Add a dependency when the project needs one
+        Install packages into the environment
       </span>
     </span>
   </a>
@@ -5358,10 +5435,65 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#leave-and-recreate-the-environment" class="md-nav__link">
+  <a href="#save-the-list-and-recreate-the-environment" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Leave and recreate the environment
+        Save the list and recreate the environment
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#leave-or-delete-the-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Leave or delete the environment
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Common errors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-the-environment-in-an-editor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Use the environment in an editor
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -5510,36 +5642,166 @@
 <p><a href="../../../01_start/environment_setup/">Українська</a> · <strong>English</strong> · <a href="../">Getting started</a></p>
 <p>The café needs a report. Anna has found a package that can read a spreadsheet. Her finger is on Enter when Maksym asks, “If another project needs a different version next month, which report will break?”</p>
 <p>A <strong>virtual environment</strong> gives a project its own Python executable or link and a separate location for installed packages. The folder name <code>.venv</code> is a convention. Keep the source file <code>hello.py</code> outside that folder.</p>
-<h2 id="create-it-once">Create it once<a class="headerlink" href="#create-it-once" title="Permanent link">&para;</a></h2>
-<p>Open the <code>cafe</code> folder from <a href="../install_python/">the installation lesson</a>. Choose the command for your system. The Python you use to create the environment determines its base version.</p>
+<p><strong>In short.</strong> Run these in the project folder:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Windows PowerShell</th>
+<th>macOS, Linux</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>create</td>
+<td><code>py -m venv .venv</code></td>
+<td><code>python3 -m venv .venv</code></td>
+</tr>
+<tr>
+<td>activate</td>
+<td><code>.\.venv\Scripts\Activate.ps1</code></td>
+<td><code>source .venv/bin/activate</code></td>
+</tr>
+<tr>
+<td>install</td>
+<td><code>python -m pip install pandas</code></td>
+<td><code>python -m pip install pandas</code></td>
+</tr>
+<tr>
+<td>leave</td>
+<td><code>deactivate</code></td>
+<td><code>deactivate</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="create-the-environment-once">Create the environment once<a class="headerlink" href="#create-the-environment-once" title="Permanent link">&para;</a></h2>
+<p>Open the <code>cafe</code> folder from <a href="../install_python/">the installation chapter</a>. Choose the command for your system. The Python you use to create the environment determines its base version.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c"># Windows PowerShell</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">py</span> <span class="n">-m</span> <span class="n">venv</span> <span class="p">.</span><span class="n">venv</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">.\.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">Activate</span><span class="p">.</span><span class="n">ps1</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># macOS or Linux, bash or zsh</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># macOS or Linux</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
 </code></pre></div>
-<p>The first command creates the environment. The second changes how this shell finds executables. Activate again when you open a new terminal, or call the environment’s Python directly.</p>
+<p><code>-m venv</code> means “run the standard module <code>venv</code>”. The second <code>.venv</code> is the name of the folder it creates. On Linux the folder looks like this:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>$ ls .venv
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>bin  include  lib  lib64  pyvenv.cfg
+</code></pre></div>
+<p>🤔 <strong>Predict first.</strong> There is a <code>python</code> inside. Is it a full copy of Python?</p>
+<details>
+<summary>Check yourself</summary>
+<p>No. The file <code>pyvenv.cfg</code> names the base Python, and the standard library comes from there:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>home = /usr/bin
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>include-system-site-packages = false
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>version = 3.12.3
+</code></pre></div>
+<p>What belongs to the environment is the folder for packages. A fresh one took 16 MB on our computer, almost all of it <code>pip</code>.</p>
+</details>
+<h2 id="activate">Activate the environment<a class="headerlink" href="#activate" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c"># Windows PowerShell</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p">.\.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">Activate</span><span class="p">.</span><span class="n">ps1</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">:</span><span class="c1">: Windows Command Prompt (cmd)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>.venv\Scripts\activate.bat
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># macOS or Linux, bash or zsh</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+</code></pre></div>
+<p>The prompt now starts with <code>(.venv)</code>. Activation installs nothing. It puts the environment’s folder first in <code>PATH</code>, the list of places where the shell looks for commands, and only in this terminal. Activate again when you open a new one, or call the environment’s Python directly.</p>
 <h2 id="prove-which-python-you-are-using">Prove which Python you are using<a class="headerlink" href="#prove-which-python-you-are-using" title="Permanent link">&para;</a></h2>
-<p>Anna spots <code>(.venv)</code> in the prompt. “Is that enough evidence?” Compare the following output with the path from the last lesson.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys; print(sys.executable); print(sys.prefix != sys.base_prefix)"</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>--version
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>python<span class="w"> </span>hello.py
+<p>Anna spots <code>(.venv)</code> in the prompt. “Is that enough evidence?” Compare the following output with the path from the last chapter.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys; print(sys.executable); print(sys.prefix != sys.base_prefix)"</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>--version
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>python<span class="w"> </span>hello.py
 </code></pre></div>
-<p>Look for the project’s <code>.venv</code> in the executable and pip paths. The comparison should print <code>True</code>. The café total should still be 125. The environment changed while the arithmetic stayed the same.</p>
-<p>If PowerShell blocks activation, run <code>.\.venv\Scripts\python.exe hello.py</code> directly. On macOS or Linux the equivalent is <code>.venv/bin/python hello.py</code>. No change to your system’s execution policy is needed.</p>
-<h2 id="add-a-dependency-when-the-project-needs-one">Add a dependency when the project needs one<a class="headerlink" href="#add-a-dependency-when-the-project-needs-one" title="Permanent link">&para;</a></h2>
-<p>The first receipt uses only Python’s built-in tools. For a later spreadsheet exercise, you could install pandas in the active environment.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>pandas
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pandas; print(pandas.__version__)"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>…/cafe/.venv/bin/python
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>True
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>pip 24.0 from …/cafe/.venv/lib/python3.12/site-packages/pip (python 3.12)
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>Smachno Café 125 UAH
 </code></pre></div>
+<p>Look for the project’s <code>.venv</code> in the executable and pip paths. <code>True</code> means that Python runs inside an environment. The café total is still 125: the environment changed while the arithmetic stayed the same.</p>
+<h2 id="install-packages-into-the-environment">Install packages into the environment<a class="headerlink" href="#install-packages-into-the-environment" title="Permanent link">&para;</a></h2>
+<p>Before the installation the import fails, even if another project on this computer has the package:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>(.venv) $ python -c "import requests"
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ModuleNotFoundError: No module named 'requests'
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>(.venv) $ python -m pip install requests
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>(.venv) $ python -c "import requests; print(requests.__file__)"
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>…/cafe/.venv/lib/python3.12/site-packages/requests/__init__.py
+</code></pre></div>
+<p>The package went into the project’s <code>.venv</code> and nowhere else. That is the answer to Maksym’s question: the other project keeps its own version.</p>
 <p>Using <code>python -m pip</code> ties the installer to the interpreter selected by <code>python</code>. If the import fails in your editor, compare its executable with the one above.</p>
-<h2 id="leave-and-recreate-the-environment">Leave and recreate the environment<a class="headerlink" href="#leave-and-recreate-the-environment" title="Permanent link">&para;</a></h2>
-<p>Run <code>deactivate</code>. Your installed packages remain in the environment. Open a fresh terminal and run the version check from the previous lesson. Which interpreter do you see now?</p>
-<p>Keep <code>.venv/</code> in the project’s <code>.gitignore</code>. Share the source code and dependency information. For a small exercise in a clean environment, <code>python -m pip freeze &gt; requirements.txt</code> records installed versions. Use a new filename if a requirements file already exists. In a fresh compatible environment, <code>python -m pip install -r requirements.txt</code> installs that list.</p>
+<h2 id="save-the-list-and-recreate-the-environment">Save the list and recreate the environment<a class="headerlink" href="#save-the-list-and-recreate-the-environment" title="Permanent link">&para;</a></h2>
+<p><code>requirements.txt</code> records what the project needs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>freeze<span class="w"> </span>&gt;<span class="w"> </span>requirements.txt
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>certifi==2026.11.20
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>charset-normalizer==3.5.3
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>idna==3.22
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>requests==2.34.2
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>urllib3==2.8.1
+</code></pre></div>
+<p>You asked for one package and got five lines: <code>requests</code> depends on the other four. Use a new filename if a requirements file already exists.</p>
+<p>On another computer, create and activate a fresh environment, then install the list:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</code></pre></div>
+<p>Keep <code>.venv/</code> in the project’s <code>.gitignore</code>. It is built for one system and one path, and the list restores it. For the same reason, do not move or rename the folder: delete it and create it again.</p>
+<h2 id="leave-or-delete-the-environment">Leave or delete the environment<a class="headerlink" href="#leave-or-delete-the-environment" title="Permanent link">&para;</a></h2>
+<p>Run <code>deactivate</code>. Your installed packages remain in the environment. To remove it completely, delete the <code>.venv</code> folder. Your code is outside, so nothing of yours disappears.</p>
+<h2 id="common-errors">Common errors<a class="headerlink" href="#common-errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message or symptom</th>
+<th>Cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PowerShell: running scripts is disabled</td>
+<td>Windows blocks <code>Activate.ps1</code></td>
+<td>run <code>.\.venv\Scripts\python.exe hello.py</code> without activation, no policy change needed; or allow local scripts for your account: <code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code></td>
+</tr>
+<tr>
+<td><code>ensurepip is not available</code> on Debian or Ubuntu</td>
+<td>the system Python comes without the module</td>
+<td>install the system package <code>python3-venv</code> and create the environment again</td>
+</tr>
+<tr>
+<td><code>externally-managed-environment</code> from pip</td>
+<td>you are installing into the system Python</td>
+<td>create and activate a virtual environment first</td>
+</tr>
+<tr>
+<td><code>python: command not found</code> before activation</td>
+<td>many systems have only <code>python3</code></td>
+<td>use <code>python3</code> to create it; after activation <code>python</code> works</td>
+</tr>
+<tr>
+<td>the package is installed, the import fails</td>
+<td>pip and the program use different interpreters</td>
+<td>compare <code>sys.executable</code>, install with <code>python -m pip</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="use-the-environment-in-an-editor">Use the environment in an editor<a class="headerlink" href="#use-the-environment-in-an-editor" title="Permanent link">&para;</a></h2>
+<p>PyCharm and VS Code do not read the activated terminal. Choose the interpreter once per project: <a href="../pycharm/">PyCharm</a>, <a href="../vscode/">VS Code</a>. A notebook needs a <a href="../jupyter/">kernel from the same environment</a>.</p>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>You activated the environment, opened a second terminal and ran <code>pip install pandas</code>. Where did the package go?</summary>
+<p>Not into <code>.venv</code>. Activation belongs to the first terminal. In the second one, <code>pip</code> is the first one found in the system <code>PATH</code>.</p>
+</details>
+<details>
+<summary>Why does Git keep <code>requirements.txt</code> but not <code>.venv</code>?</summary>
+<p>The list is a few lines and works on any computer. The folder holds thousands of files made for one system and one path.</p>
+</details>
+<details>
+<summary>Can you use an environment without activating it?</summary>
+<p>Yes. <code>.venv/bin/python hello.py</code> (on Windows <code>.\.venv\Scripts\python.exe hello.py</code>) does the same. Activation only saves typing.</p>
+</details>
 <p><strong>Try it yourself.</strong> Open two terminals. Activate the environment in one. Predict which path each terminal will report. This explains why two windows can disagree about an installed package.</p>
-<p><a href="../python_mental_model/">How Python runs your code</a> · <a href="https://docs.python.org/3/library/venv.html">Python venv documentation</a></p>
+<h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
+<p><a href="../python_mental_model/">How Python runs your code</a></p>
+<p><strong>Python documentation:</strong> <a href="https://docs.python.org/3/library/venv.html"><code>venv</code></a> · <a href="https://docs.python.org/3/tutorial/venv.html">Virtual environments and packages</a></p>
 
 
 
