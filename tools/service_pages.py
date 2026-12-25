@@ -5,6 +5,9 @@ The interactive section holds diagrams that belong to the chapters. Such a page 
 (no robots.txt rule): Google has to read the page to see the noindex.
 READING lists the pages of the section that are reading material in their own right. The English
 ones are still much shorter: add them here once they are written in full.
+SHORT_ENGLISH lists the English labs, projects and schemes that only outline the Ukrainian page
+(a hundred or two words against thousands). The Ukrainian pages stay in search. Delete a line here
+once its English page is written in full.
 """
 import gzip
 import re
@@ -16,6 +19,33 @@ from page_descriptions import shorten, text_of
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 SERVICE = re.compile(r"(?:en/)?interactive/")
 READING = re.compile(r"interactive/(?:(?:index\.html)?$|classes/|algorithms_live\.html$|classes_object_map\.html$)")
+SHORT_ENGLISH = {
+    "en/02_basics/projects/cafe_shift_quest/",
+    "en/02_basics/projects/parcel_puzzle/",
+    "en/02_basics/projects/restaurant_tips/",
+    "en/03_functions/08_streaming_transactions/",
+    "en/04_program/context_manager_scheme/",
+    "en/05_oop/02_classes_titanic_lab/",
+    "en/05_oop/04_inheritance_titanic_lab/",
+    "en/05_oop/06_cars_lab/",
+    "en/05_oop/08_descriptors_lab/",
+    "en/05_oop/09_analytics_engine_project/",
+    "en/06_algorithms/02_big_o_taxi_lab/",
+    "en/06_algorithms/06_list_data_structure_lab/",
+    "en/06_algorithms/09_search_hashing_lab/",
+    "en/06_algorithms/11_sorting_lab/",
+    "en/06_algorithms/13_trees_lab/",
+    "en/06_algorithms/15_graphs_lab/",
+    "en/06_algorithms/17_data_structures_package/",
+    "en/06_algorithms/diagrams/graphs/",
+    "en/06_algorithms/diagrams/greedy_dp/",
+    "en/06_algorithms/diagrams/list_data_structure/",
+    "en/06_algorithms/diagrams/search_hashing/",
+    "en/06_algorithms/diagrams/sorting/",
+    "en/06_algorithms/diagrams/stack_queue_deque/",
+    "en/06_algorithms/diagrams/trees/",
+    "en/07_concurrency/03_multithreaded_scraper/",
+}
 ROBOTS = '<meta name="robots" content="noindex, follow">'
 ANY_ROBOTS = re.compile(r'<meta\b[^>]*\bname="robots"[^>]*>\s*', re.I)
 HREFLANG = re.compile(r'<link\b(?=[^>]*\brel="?alternate)(?=[^>]*\bhreflang=)[^>]*>\s*', re.I)
@@ -23,6 +53,8 @@ HREFLANG = re.compile(r'<link\b(?=[^>]*\brel="?alternate)(?=[^>]*\bhreflang=)[^>
 
 def is_service(route):
     """`route` is the page's path from the root of the book: interactive/x.html, en/interactive/."""
+    if route.removesuffix("index.html") in SHORT_ENGLISH:
+        return True
     return bool(SERVICE.match(route)) and not READING.match(route)
 
 
@@ -48,7 +80,8 @@ def withhold(site, book):
     marked, reading = 0, []
     for path in sorted(site.rglob("*.html")):
         route = path.relative_to(site).as_posix()
-        if not SERVICE.match(route):
+        # Of the ordinary chapters only the short English pages and their Ukrainian pairs (hreflang) change.
+        if not SERVICE.match(route) and has_language_pair(route.removesuffix("index.html")):
             continue
         head, end, body = path.read_text(encoding="utf-8").partition("</head>")
         if not end:
@@ -57,7 +90,7 @@ def withhold(site, book):
         if is_service(route):
             head += ROBOTS + "\n"
             marked += 1
-        else:
+        elif SERVICE.match(route):
             head = describe(head, body)
             reading.append(book + ("interactive/" if route == "interactive/index.html" else route))  # its canonical
         if not has_language_pair(route):

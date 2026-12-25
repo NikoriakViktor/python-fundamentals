@@ -5,7 +5,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from service_pages import NS, ROBOTS, is_service, withhold
+from service_pages import NS, ROBOTS, SHORT_ENGLISH, is_service, withhold
 
 BOOK = "https://nikoriak.dev/python-fundamentals/"
 SERVICE = ["interactive/a.html", "en/interactive/", "en/interactive/a.html", "en/interactive/classes/list.html"]
@@ -53,6 +53,29 @@ class ServicePagesTests(unittest.TestCase):
         first = {p: p.read_bytes() for p in self.site.rglob("*") if p.is_file()}
         self.assertEqual(withhold(self.site, BOOK), (4, 0, 0))
         self.assertEqual(first, {p: p.read_bytes() for p in first})
+
+    def test_short_english_page_is_withheld_and_its_pair_stays(self):
+        slug = "06_algorithms/11_sorting_lab/"
+        for route in (slug, "en/" + slug):
+            path = self.file(route)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("<html><head>" + PAIR + "</head><body>text</body></html>", encoding="utf-8")
+        sitemap = self.site / "sitemap.xml"
+        rows = "".join(f"<url><loc>{BOOK}{route}</loc></url>" for route in (slug, "en/" + slug))
+        sitemap.write_text(sitemap.read_text().replace("</urlset>", rows + "</urlset>"))
+        withhold(self.site, BOOK)
+        self.assertIn(ROBOTS, self.file("en/" + slug).read_text())
+        self.assertNotIn("robots", self.file(slug).read_text())
+        for route in (slug, "en/" + slug):
+            self.assertNotIn("hreflang", self.file(route).read_text())
+        self.assertIn(BOOK + slug, sitemap.read_text())
+        self.assertNotIn(BOOK + "en/" + slug, sitemap.read_text())
+
+    def test_every_short_english_page_exists(self):
+        docs = Path(__file__).resolve().parent.parent / "docs"
+        for route in SHORT_ENGLISH:
+            page = docs / route.rstrip("/")
+            self.assertTrue(any(page.with_suffix(x).is_file() for x in (".md", ".ipynb")), route)
 
     def test_similar_paths_are_chapters(self):
         self.assertFalse(is_service("practice/interactive/"))
