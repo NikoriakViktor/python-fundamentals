@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How can every delivery option reject negative distances before calculating a price?">
+        <meta name="description" content="The template method pattern in Python: a base class fixes the order of steps, subclasses fill in one step, abc catches a forgotten method early.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Template method — share the order of operations | Python Fundamentals</title>
+        <title>Template method pattern in Python with an abstract base class | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Template method — share the order of operations | Python Fundamentals">
-<meta property="og:description" content="How can every delivery option reject negative distances before calculating a price?">
+<meta property="og:title" content="Template method pattern in Python with an abstract base class | Python Fundamentals">
+<meta property="og:description" content="The template method pattern in Python: a base class fixes the order of steps, subclasses fill in one step, abc catches a forgotten method early.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_template_method/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Template method — share the order of operations | Python Fundamentals">
-<meta name="twitter:description" content="How can every delivery option reject negative distances before calculating a price?">
+<meta name="twitter:title" content="Template method pattern in Python with an abstract base class | Python Fundamentals">
+<meta name="twitter:description" content="The template method pattern in Python: a base class fixes the order of steps, subclasses fill in one step, abc catches a forgotten method early.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/pattern_01_template_method/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_template_method/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Template method — share the order of operations | Python Fundamentals", "description": "How can every delivery option reject negative distances before calculating a price?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_template_method/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Template method pattern in Python with an abstract base class | Python Fundamentals", "description": "The template method pattern in Python: a base class fixes the order of steps, subclasses fill in one step, abc catches a forgotten method early.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_template_method/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Template method — share the order of operations
+              Template method pattern in Python with an abstract base class
             
           </span>
         </div>
@@ -3793,6 +3793,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-two-similar-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: two similar methods
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3804,10 +3815,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#forget-a-step" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Forget a step
       </span>
     </span>
   </a>
@@ -3815,10 +3826,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#optional-steps" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        Optional steps
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template-method-or-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Template method or strategy?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5812,6 +5845,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-two-similar-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: two similar methods
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5823,10 +5867,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#forget-a-step" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Forget a step
       </span>
     </span>
   </a>
@@ -5834,10 +5878,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#optional-steps" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        Optional steps
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template-method-or-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Template method or strategy?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6107,36 +6173,151 @@
 
 
 <h1 id="template-method--share-the-order-of-operations">Template method — share the order of operations<a class="headerlink" href="#template-method--share-the-order-of-operations" title="Permanent link">&para;</a></h1>
-<p>How can every delivery option reject negative distances before calculating a price?</p>
-<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>The base operation fixes the sequence. Subclasses implement one step. This works when the sequence is stable and the implementations agree on the input contract.</p>
-<pre class="mermaid"><code>flowchart TD
-Quote --&gt; Validate
-Validate --&gt; Cost
-Cost --&gt; Courier
-Cost --&gt; Pickup</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Delivery</span><span class="p">:</span>
+<p>A courier costs 8 hryvnias per kilometre, a pickup costs nothing. Anna has two classes, and only one of them checks for a negative distance. “How can every delivery option reject it?” asks Maksym.</p>
+<p><strong>In short.</strong> In the <strong>template method</strong> pattern the base class writes the sequence of steps and leaves one or more of them empty. Subclasses fill in the empty steps and do not touch the sequence.</p>
+<h2 id="the-naive-attempt-two-similar-methods">The naive attempt: two similar methods<a class="headerlink" href="#the-naive-attempt-two-similar-methods" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Courier</span><span class="p">:</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">quote</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="k">if</span> <span class="n">km</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Distance"</span><span class="p">)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="n">km</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">Courier</span><span class="p">(</span><span class="n">Delivery</span><span class="p">):</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="k">return</span> <span class="mi">8</span> <span class="o">*</span> <span class="n">km</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">class</span><span class="w"> </span><span class="nc">Pickup</span><span class="p">(</span><span class="n">Delivery</span><span class="p">):</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>        <span class="k">return</span> <span class="mi">0</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="k">assert</span> <span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="n">Courier</span><span class="p">(),</span> <span class="n">Pickup</span><span class="p">())]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"distance cannot be negative"</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Courier: </span><span class="si">{</span><span class="mi">8</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">km</span><span class="si">}</span><span class="s2"> UAH"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">class</span><span class="w"> </span><span class="nc">Taxi</span><span class="p">:</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">quote</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Taxi: </span><span class="si">{</span><span class="mi">40</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">km</span><span class="si">}</span><span class="s2"> UAH"</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">Taxi</span><span class="p">()</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">))</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Override quote instead of cost. Which guarantee could disappear? Add a test for both implementations.</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_template_method_analytics/">Analytics template — a shared filter</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Taxi: 4 UAH
+</code></pre></div>
+<p>A ride of minus three kilometres for four hryvnias. The check was forgotten in the copy. What is the same in both methods? Check, calculate, format. What differs? One formula and one name.</p>
+<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+    Quote["quote(km)&lt;br&gt;base class"] --&gt; Validate["check the distance"]
+    Validate --&gt; Cost["cost(km)&lt;br&gt;empty step"]
+    Cost --&gt; Format["format the text"]
+    Courier["Courier: 8 * km"] -.-&gt; Cost
+    Taxi["Taxi: 40 + 12 * km"] -.-&gt; Cost
+    class Quote decision
+    class Validate,Format step
+    class Cost warning
+    class Courier,Taxi success</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">Delivery</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">name</span> <span class="o">=</span> <span class="s2">"Delivery"</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">quote</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="k">if</span> <span class="n">km</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"distance cannot be negative"</span><span class="p">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="n">km</span><span class="p">)</span><span class="si">}</span><span class="s2"> UAH"</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="nd">@abstractmethod</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">        </span><span class="sd">"""Return the price in hryvnias."""</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="k">class</span><span class="w"> </span><span class="nc">Courier</span><span class="p">(</span><span class="n">Delivery</span><span class="p">):</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="n">name</span> <span class="o">=</span> <span class="s2">"Courier"</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>        <span class="k">return</span> <span class="mi">8</span> <span class="o">*</span> <span class="n">km</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="k">class</span><span class="w"> </span><span class="nc">Taxi</span><span class="p">(</span><span class="n">Delivery</span><span class="p">):</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">name</span> <span class="o">=</span> <span class="s2">"Taxi"</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>        <span class="k">return</span> <span class="mi">40</span> <span class="o">+</span> <span class="mi">12</span> <span class="o">*</span> <span class="n">km</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="k">for</span> <span class="n">option</span> <span class="ow">in</span> <span class="p">(</span><span class="n">Courier</span><span class="p">(),</span> <span class="n">Taxi</span><span class="p">()):</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">option</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="n">Taxi</span><span class="p">()</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Courier: 24 UAH
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Taxi: 76 UAH
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>ValueError: distance cannot be negative
+</code></pre></div>
+<p><code>quote</code> is the template. It calls <code>self.cost</code>, and Python finds the version of the object’s own class.</p>
+<h2 id="forget-a-step">Forget a step<a class="headerlink" href="#forget-a-step" title="Permanent link">&para;</a></h2>
+<p>🤔 <strong>Predict first.</strong> Anna adds <code>Drone</code> and forgets <code>cost</code>. When will she find out?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Drone</span><span class="p">(</span><span class="n">Delivery</span><span class="p">):</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">name</span> <span class="o">=</span> <span class="s2">"Drone"</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">Drone</span><span class="p">()</span>
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>TypeError: Can't instantiate abstract class Drone without an implementation for abstract method 'cost'
+</code></pre></div>
+<p>At once, when the object is created. Without <code>ABC</code> the program would run until the first guest asked for a drone.</p>
+</details>
+<h2 id="optional-steps">Optional steps<a class="headerlink" href="#optional-steps" title="Permanent link">&para;</a></h2>
+<p>Not every step has to be abstract. A step with a sensible default is often called a <strong>hook</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">PoliteDelivery</span><span class="p">(</span><span class="n">Delivery</span><span class="p">):</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">quote</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="n">km</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">note</span><span class="p">()</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">note</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>        <span class="k">return</span> <span class="s2">""</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="k">class</span><span class="w"> </span><span class="nc">Pickup</span><span class="p">(</span><span class="n">PoliteDelivery</span><span class="p">):</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="n">name</span> <span class="o">=</span> <span class="s2">"Pickup"</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>        <span class="k">return</span> <span class="mi">0</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">note</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>        <span class="k">return</span> <span class="s2">", see you at the counter"</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="nb">print</span><span class="p">(</span><span class="n">Pickup</span><span class="p">()</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Pickup: 0 UAH, see you at the counter
+</code></pre></div>
+<p><code>super().quote(km)</code> extends the template and keeps its check. If a subclass replaces <code>quote</code> completely, the check disappears with it.</p>
+<h2 id="template-method-or-strategy">Template method or strategy?<a class="headerlink" href="#template-method-or-strategy" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Template method</th>
+<th><a href="../pattern_03_strategy/">Strategy</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>what varies</td>
+<td>a step inside a sequence</td>
+<td>the whole rule</td>
+</tr>
+<tr>
+<td>connected by</td>
+<td>inheritance</td>
+<td>an argument</td>
+</tr>
+<tr>
+<td>chosen</td>
+<td>when the class is written</td>
+<td>for each call or object</td>
+</tr>
+</tbody>
+</table>
+<p>If there is only one empty step and no shared state, a function with a parameter is simpler than a hierarchy.</p>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>Who calls <code>cost</code>: you or the base class?</summary>
+<p>The base class. Your subclass supplies the step and waits to be called. Test frameworks and web frameworks work the same way.</p>
+</details>
+<details>
+<summary>A subclass returns <code>"free"</code> from <code>cost</code>. What breaks?</summary>
+<p>This <code>quote</code> would print “free UAH”. Code that adds prices would fail. A subclass has to keep the promise of the base class: the same arguments and the same kind of result.</p>
+</details>
+<p><strong>Change one requirement.</strong> Add a maximum distance that is different for each option. Is it a new step or a class attribute?</p>
+<p><a href="../pattern_template_method_analytics/">Analytics template: a shared filter</a> · <a href="../../03_inheritance_polymorphism/">Inheritance and polymorphism</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6145,6 +6326,9 @@ Cost --&gt; Pickup</code></pre>
 
 
 
+
+  
+  
 
 
 

@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How can Anna prove that the correct message would be sent without contacting a customer?">
+        <meta name="description" content="Dependency injection in Python without a framework: pass the SMS gateway as an argument, replace it with a fake or Mock in tests, know when to stop.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Dependency injection — test an SMS gateway offline | Python Fundamentals</title>
+        <title>Dependency injection in Python: a simple example with tests | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Dependency injection — test an SMS gateway offline | Python Fundamentals">
-<meta property="og:description" content="How can Anna prove that the correct message would be sent without contacting a customer?">
+<meta property="og:title" content="Dependency injection in Python: a simple example with tests | Python Fundamentals">
+<meta property="og:description" content="Dependency injection in Python without a framework: pass the SMS gateway as an argument, replace it with a fake or Mock in tests, know when to stop.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_dependency_injection/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Dependency injection — test an SMS gateway offline | Python Fundamentals">
-<meta name="twitter:description" content="How can Anna prove that the correct message would be sent without contacting a customer?">
+<meta name="twitter:title" content="Dependency injection in Python: a simple example with tests | Python Fundamentals">
+<meta name="twitter:description" content="Dependency injection in Python without a framework: pass the SMS gateway as an argument, replace it with a fake or Mock in tests, know when to stop.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/pattern_01_dependency_injection/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_dependency_injection/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Dependency injection — test an SMS gateway offline | Python Fundamentals", "description": "How can Anna prove that the correct message would be sent without contacting a customer?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_dependency_injection/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Dependency injection in Python: a simple example with tests | Python Fundamentals", "description": "Dependency injection in Python without a framework: pass the SMS gateway as an argument, replace it with a fake or Mock in tests, know when to stop.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_dependency_injection/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Dependency injection — test an SMS gateway offline
+              Dependency injection in Python: a simple example with tests
             
           </span>
         </div>
@@ -3726,6 +3726,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-create-it-inside" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: create it inside
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3737,10 +3748,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#what-if-the-gateway-fails" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        What if the gateway fails?
       </span>
     </span>
   </a>
@@ -3748,10 +3759,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#a-ready-made-fake-mock" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        A ready-made fake: <code>Mock</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inject-into-an-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inject into an object
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-to-inject-and-what-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What to inject and what not
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5785,6 +5829,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-create-it-inside" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: create it inside
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5796,10 +5851,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#what-if-the-gateway-fails" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        What if the gateway fails?
       </span>
     </span>
   </a>
@@ -5807,10 +5862,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#a-ready-made-fake-mock" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        A ready-made fake: <code>Mock</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inject-into-an-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inject into an object
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-to-inject-and-what-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What to inject and what not
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6078,30 +6166,145 @@
 
 
 <h1 id="dependency-injection--test-an-sms-gateway-offline">Dependency injection — test an SMS gateway offline<a class="headerlink" href="#dependency-injection--test-an-sms-gateway-offline" title="Permanent link">&para;</a></h1>
-<p>How can Anna prove that the correct message would be sent without contacting a customer?</p>
-<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>Pass a gateway into the notifier. A test double can record calls locally. The test checks the request that reached the gateway. Delivery confirmation would need a separate integration test.</p>
-<pre class="mermaid"><code>flowchart TD
-Notifier --&gt; Gateway
-Test --&gt; Recorder
-Recorder --&gt; Calls</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">RecordingGateway</span><span class="p">:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">calls</span> <span class="o">=</span> <span class="p">[]</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">calls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">notify</span><span class="p">(</span><span class="n">gateway</span><span class="p">,</span> <span class="n">number</span><span class="p">):</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">gateway</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Order </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2"> ready"</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">fake</span> <span class="o">=</span> <span class="n">RecordingGateway</span><span class="p">()</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">notify</span><span class="p">(</span><span class="n">fake</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="k">assert</span> <span class="n">fake</span><span class="o">.</span><span class="n">calls</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"Order 7 ready"</span><span class="p">]</span>
+<p>When an order is ready, the café sends an SMS. Anna writes a test, runs it five times and gets five messages on her own phone, each of them paid for. “How can you prove that the correct message would be sent, without sending it?” asks Maksym.</p>
+<p><strong>In short.</strong> <strong>Dependency injection</strong> means that a function or an object <em>receives</em> what it needs instead of creating it. In Python an argument is enough. The program passes the real gateway, the test passes a fake one.</p>
+<h2 id="the-naive-attempt-create-it-inside">The naive attempt: create it inside<a class="headerlink" href="#the-naive-attempt-create-it-inside" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">SmsGateway</span><span class="p">:</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">phone</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="k">raise</span> <span class="ne">ConnectionError</span><span class="p">(</span><span class="s2">"no network in this example"</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">notify</span><span class="p">(</span><span class="n">phone</span><span class="p">,</span> <span class="n">number</span><span class="p">):</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">gateway</span> <span class="o">=</span> <span class="n">SmsGateway</span><span class="p">()</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">gateway</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">phone</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Order </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2"> is ready"</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">notify</span><span class="p">(</span><span class="s2">"+380000000000"</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Make send raise an exception. Should the order remain ready if its notification failed?</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_service_aggregate/">Service and aggregate — dispatch a paid order</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ConnectionError: no network in this example
+</code></pre></div>
+<p><code>notify</code> has made two decisions: <em>what</em> to send and <em>through whom</em>. The test is interested only in the first, and cannot get to it without the second.</p>
+<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+    Program["program"] --&gt;|SmsGateway| Notify["notify(gateway, ...)"]
+    Test["test"] --&gt;|FakeGateway| Notify
+    Notify --&gt; Send["gateway.send(...)"]
+    class Program,Test decision
+    class Notify step
+    class Send success</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">FakeGateway</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">sent</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">phone</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">sent</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">phone</span><span class="p">,</span> <span class="n">text</span><span class="p">))</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">notify</span><span class="p">(</span><span class="n">gateway</span><span class="p">,</span> <span class="n">phone</span><span class="p">,</span> <span class="n">number</span><span class="p">):</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">gateway</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">phone</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Order </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2"> is ready"</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">fake</span> <span class="o">=</span> <span class="n">FakeGateway</span><span class="p">()</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">notify</span><span class="p">(</span><span class="n">fake</span><span class="p">,</span> <span class="s2">"+380000000000"</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">fake</span><span class="o">.</span><span class="n">sent</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>[('+380000000000', 'Order 7 is ready')]
+</code></pre></div>
+<p><code>FakeGateway</code> has no common parent with the real one. It only has a method <code>send</code> with the same arguments. The test looks into the list: no network, no bill.</p>
+<h2 id="what-if-the-gateway-fails">What if the gateway fails?<a class="headerlink" href="#what-if-the-gateway-fails" title="Permanent link">&para;</a></h2>
+<p>A real network fails sometimes. Without injection such a moment is hard to reproduce. With it, one more small class is enough:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">BrokenGateway</span><span class="p">:</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">phone</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>        <span class="k">raise</span> <span class="ne">ConnectionError</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">notify_safely</span><span class="p">(</span><span class="n">gateway</span><span class="p">,</span> <span class="n">phone</span><span class="p">,</span> <span class="n">number</span><span class="p">):</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        <span class="n">gateway</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">phone</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Order </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2"> is ready"</span><span class="p">)</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="k">except</span> <span class="ne">ConnectionError</span><span class="p">:</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>        <span class="k">return</span> <span class="kc">False</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="k">return</span> <span class="kc">True</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">notify_safely</span><span class="p">(</span><span class="n">fake</span><span class="p">,</span> <span class="s2">"+380000000000"</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="n">notify_safely</span><span class="p">(</span><span class="n">BrokenGateway</span><span class="p">(),</span> <span class="s2">"+380000000000"</span><span class="p">,</span> <span class="mi">7</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>True False
+</code></pre></div>
+<p>The order stays ready even if the message was not sent. Now that is a decision with a test, not an accident.</p>
+<h2 id="a-ready-made-fake-mock">A ready-made fake: <code>Mock</code><a class="headerlink" href="#a-ready-made-fake-mock" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">unittest.mock</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mock</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">gateway</span> <span class="o">=</span> <span class="n">Mock</span><span class="p">()</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">notify</span><span class="p">(</span><span class="n">gateway</span><span class="p">,</span> <span class="s2">"+380000000000"</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">gateway</span><span class="o">.</span><span class="n">send</span><span class="o">.</span><span class="n">assert_called_once_with</span><span class="p">(</span><span class="s2">"+380000000000"</span><span class="p">,</span> <span class="s2">"Order 7 is ready"</span><span class="p">)</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">gateway</span><span class="o">.</span><span class="n">send</span><span class="o">.</span><span class="n">call_count</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>1
+</code></pre></div>
+<p>🤔 <strong>Predict first.</strong> <code>notify</code> has a typo and calls <code>gateway.sned(...)</code>. Will an ordinary <code>Mock()</code> complain?</p>
+<details>
+<summary>Check yourself</summary>
+<p>Not by itself. <code>Mock</code> accepts any method name. Only the check of <code>gateway.send</code> afterwards would fail. Give it the real class, and a wrong name fails at once:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">strict</span> <span class="o">=</span> <span class="n">Mock</span><span class="p">(</span><span class="n">spec</span><span class="o">=</span><span class="n">SmsGateway</span><span class="p">)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">strict</span><span class="o">.</span><span class="n">sned</span><span class="p">(</span><span class="s2">"+380000000000"</span><span class="p">,</span> <span class="s2">"Order 7 is ready"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>AttributeError: Mock object has no attribute 'sned'
+</code></pre></div>
+</details>
+<h2 id="inject-into-an-object">Inject into an object<a class="headerlink" href="#inject-into-an-object" title="Permanent link">&para;</a></h2>
+<p>If several methods need the gateway, pass it once:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Notifier</span><span class="p">:</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gateway</span><span class="p">):</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">gateway</span> <span class="o">=</span> <span class="n">gateway</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">ready</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">phone</span><span class="p">,</span> <span class="n">number</span><span class="p">):</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">gateway</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">phone</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Order </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2"> is ready"</span><span class="p">)</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">delayed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">phone</span><span class="p">,</span> <span class="n">number</span><span class="p">,</span> <span class="n">minutes</span><span class="p">):</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">gateway</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">phone</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Order </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">minutes</span><span class="si">}</span><span class="s2"> more minutes"</span><span class="p">)</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="n">fake</span> <span class="o">=</span> <span class="n">FakeGateway</span><span class="p">()</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="n">Notifier</span><span class="p">(</span><span class="n">fake</span><span class="p">)</span><span class="o">.</span><span class="n">delayed</span><span class="p">(</span><span class="s2">"+380000000000"</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">fake</span><span class="o">.</span><span class="n">sent</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Order 7: 10 more minutes
+</code></pre></div>
+<p>The real gateway is then created in one place, where the program starts. Frameworks can do the passing for you: in FastAPI you write <code>Depends(...)</code>. The idea is the same.</p>
+<h2 id="what-to-inject-and-what-not">What to inject and what not<a class="headerlink" href="#what-to-inject-and-what-not" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Inject</th>
+<th>Leave inside</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>network, database, files</td>
+<td>pure calculations</td>
+</tr>
+<tr>
+<td>current time, random numbers</td>
+<td><code>len</code>, <code>sorted</code>, formatting</td>
+</tr>
+<tr>
+<td>paid or slow services</td>
+<td>constants that never vary</td>
+</tr>
+</tbody>
+</table>
+<p>A fake proves that your code <em>asked</em> for the right message. Whether the operator delivers it needs a separate check with the real service.</p>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>Is a framework necessary?</summary>
+<p>No. An argument of a function or of <code>__init__</code> is dependency injection.</p>
+</details>
+<details>
+<summary>A function calls <code>datetime.now()</code> inside. What makes it hard to test?</summary>
+<p>The result depends on the moment of the run. Pass the time as an argument, and the test can choose it.</p>
+</details>
+<p><strong>Change one requirement.</strong> Send the same message by email too. Does <code>notify</code> need to know?</p>
+<p><a href="../pattern_02_service_aggregate/">Service and aggregate: dispatch a paid order</a> · <a href="../../../04_program/09_pytest/">Testing with pytest</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6110,6 +6313,9 @@ Recorder --&gt; Calls</code></pre>
 
 
 
+
+  
+  
 
 
 

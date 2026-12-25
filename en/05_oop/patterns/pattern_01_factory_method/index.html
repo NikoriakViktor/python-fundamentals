@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How can a pickup order inherit a parser and still produce a Pickup?">
+        <meta name="description" content="Use @classmethod as an alternative constructor in Python: Order.from_line builds an object from text, cls keeps subclasses working, checks stay in __init__.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Factory method — construct an order from text | Python Fundamentals</title>
+        <title>Factory method in Python: alternative constructor with @classmethod | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Factory method — construct an order from text | Python Fundamentals">
-<meta property="og:description" content="How can a pickup order inherit a parser and still produce a Pickup?">
+<meta property="og:title" content="Factory method in Python: alternative constructor with @classmethod | Python Fundamentals">
+<meta property="og:description" content="Use @classmethod as an alternative constructor in Python: Order.from_line builds an object from text, cls keeps subclasses working, checks stay in __init__.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_factory_method/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Factory method — construct an order from text | Python Fundamentals">
-<meta name="twitter:description" content="How can a pickup order inherit a parser and still produce a Pickup?">
+<meta name="twitter:title" content="Factory method in Python: alternative constructor with @classmethod | Python Fundamentals">
+<meta name="twitter:description" content="Use @classmethod as an alternative constructor in Python: Order.from_line builds an object from text, cls keeps subclasses working, checks stay in __init__.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/pattern_01_factory_method/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_factory_method/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Factory method — construct an order from text | Python Fundamentals", "description": "How can a pickup order inherit a parser and still produce a Pickup?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_factory_method/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Factory method in Python: alternative constructor with @classmethod | Python Fundamentals", "description": "Use @classmethod as an alternative constructor in Python: Order.from_line builds an object from text, cls keeps subclasses working, checks stay in __init__.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_factory_method/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Factory method — construct an order from text
+              Factory method in Python: alternative constructor with @classmethod
             
           </span>
         </div>
@@ -3685,6 +3685,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-parse-everywhere" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: parse everywhere
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3696,10 +3707,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#why-cls-and-not-order" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Why <code>cls</code> and not <code>Order</code>
       </span>
     </span>
   </a>
@@ -3707,10 +3718,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#classmethod-staticmethod-or-a-function" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        <code>classmethod</code>, <code>staticmethod</code> or a function?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-you-have-met-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where you have met it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5812,6 +5845,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-parse-everywhere" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: parse everywhere
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5823,10 +5867,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#why-cls-and-not-order" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Why <code>cls</code> and not <code>Order</code>
       </span>
     </span>
   </a>
@@ -5834,10 +5878,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#classmethod-staticmethod-or-a-function" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        <code>classmethod</code>, <code>staticmethod</code> or a function?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-you-have-met-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where you have met it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6107,30 +6173,117 @@
 
 
 <h1 id="factory-method--construct-an-order-from-text">Factory method — construct an order from text<a class="headerlink" href="#factory-method--construct-an-order-from-text" title="Permanent link">&para;</a></h1>
-<p>How can a pickup order inherit a parser and still produce a Pickup?</p>
-<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>The class method receives the class used for the call. Calling cls preserves that choice. This is an alternative constructor for a simple two-field format.</p>
-<pre class="mermaid"><code>flowchart TD
-Line --&gt; Parser
-Parser --&gt;|cls| Order
-Parser --&gt;|cls| Pickup</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
+<p>The till exports orders as lines: <code>"tea,2"</code>. Anna splits the line wherever she needs an order. “The till will add a price next week,” says Maksym. “How many places will you correct?”</p>
+<p><strong>In short.</strong> A class has one <code>__init__</code>, but it can have several ways in. An <strong>alternative constructor</strong> is a <code>@classmethod</code> that prepares the data and calls <code>cls(...)</code>. By convention its name starts with <code>from_</code>.</p>
+<h2 id="the-naive-attempt-parse-everywhere">The naive attempt: parse everywhere<a class="headerlink" href="#the-naive-attempt-parse-everywhere" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Order</span><span class="p">:</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="n">count</span><span class="p">):</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">item</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="n">item</span><span class="p">,</span> <span class="n">count</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="nd">@classmethod</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">from_line</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">line</span><span class="p">):</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="n">item</span><span class="p">,</span> <span class="n">count</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span> <span class="nb">int</span><span class="p">(</span><span class="n">count</span><span class="p">))</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">Pickup</span><span class="p">(</span><span class="n">Order</span><span class="p">):</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">pass</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="k">assert</span> <span class="nb">type</span><span class="p">(</span><span class="n">Pickup</span><span class="o">.</span><span class="n">from_line</span><span class="p">(</span><span class="s2">"tea,2"</span><span class="p">))</span> <span class="ow">is</span> <span class="n">Pickup</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">line</span> <span class="o">=</span> <span class="s2">"tea, 2"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">item</span><span class="p">,</span> <span class="n">count</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">order</span> <span class="o">=</span> <span class="n">Order</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">count</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="o">.</span><span class="n">count</span> <span class="o">*</span> <span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Add quantity validation that also runs for direct construction. Where should that rule live?</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_state_machine/">State machine — prevent a second collection</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a> 2 2 2
+</code></pre></div>
+<p>Three portions should make 6. The count stayed text, and each copy of the parsing code can forget <code>int</code> in its own way. Should <code>__init__</code> accept a line instead? Then code that already has an item and a number would have to build text first.</p>
+<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+    Line["'tea, 2'"] --&gt; Parser["from_line"]
+    Values["'tea', 2"] --&gt; Init["__init__&lt;br&gt;checks the values"]
+    Parser --&gt;|"cls(...)"| Init
+    Init --&gt; Order["Order"]
+    class Line,Values step
+    class Parser warning
+    class Init decision
+    class Order success</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Order</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="n">count</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="k">if</span> <span class="n">count</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"count must be positive, got </span><span class="si">{</span><span class="n">count</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">item</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="n">item</span><span class="p">,</span> <span class="n">count</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="nd">@classmethod</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">from_line</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">line</span><span class="p">):</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="n">item</span><span class="p">,</span> <span class="n">count</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span> <span class="nb">int</span><span class="p">(</span><span class="n">count</span><span class="p">))</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">order</span> <span class="o">=</span> <span class="n">Order</span><span class="o">.</span><span class="n">from_line</span><span class="p">(</span><span class="s2">"tea, 2"</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="o">.</span><span class="n">item</span><span class="p">,</span> <span class="n">order</span><span class="o">.</span><span class="n">count</span> <span class="o">*</span> <span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">Order</span><span class="o">.</span><span class="n">from_line</span><span class="p">(</span><span class="s2">"tea, 0"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>tea 6
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ValueError: count must be positive, got 0
+</code></pre></div>
+<p>The rule lives in <code>__init__</code>, so it protects both ways in. <code>from_line</code> only translates text into values.</p>
+<h2 id="why-cls-and-not-order">Why <code>cls</code> and not <code>Order</code><a class="headerlink" href="#why-cls-and-not-order" title="Permanent link">&para;</a></h2>
+<p>🤔 <strong>Predict first.</strong> <code>Pickup</code> inherits <code>from_line</code>. What type will it create?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Pickup</span><span class="p">(</span><span class="n">Order</span><span class="p">):</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="k">pass</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Pickup</span><span class="o">.</span><span class="n">from_line</span><span class="p">(</span><span class="s2">"tea,2"</span><span class="p">))</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Pickup
+</code></pre></div>
+<p><code>cls</code> is the class through which the method was called. If the method said <code>return Order(...)</code>, a pickup order would silently become an ordinary one.</p>
+</details>
+<h2 id="classmethod-staticmethod-or-a-function"><code>classmethod</code>, <code>staticmethod</code> or a function?<a class="headerlink" href="#classmethod-staticmethod-or-a-function" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>First argument</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ordinary</td>
+<td><code>self</code>, the object</td>
+<td>it works with one existing object</td>
+</tr>
+<tr>
+<td><code>@classmethod</code></td>
+<td><code>cls</code>, the class</td>
+<td>it creates an object</td>
+</tr>
+<tr>
+<td><code>@staticmethod</code></td>
+<td>nothing</td>
+<td>it is a helper that needs neither</td>
+</tr>
+</tbody>
+</table>
+<h2 id="where-you-have-met-it">Where you have met it<a class="headerlink" href="#where-you-have-met-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">date</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="s2">"2026-12-25"</span><span class="p">)</span><span class="o">.</span><span class="n">year</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">print</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">([</span><span class="s2">"tea"</span><span class="p">,</span> <span class="s2">"coffee"</span><span class="p">],</span> <span class="mi">0</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>2026
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>{'tea': 0, 'coffee': 0}
+</code></pre></div>
+<p>In the classic book on patterns, <strong>Factory Method</strong> means something wider: a base class calls a creation method, and subclasses override it to choose the product. In Python, the alternative constructor is the form you will meet most often. When the choice depends on data, a dictionary of classes is usually enough.</p>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>Why not put the check into <code>from_line</code>?</summary>
+<p><code>Order("tea", 0)</code> would then skip it. A rule about the object belongs where every object passes.</p>
+</details>
+<details>
+<summary>The till now also sends JSON. What do you add?</summary>
+<p>Another class method, for example <code>from_json</code>. <code>__init__</code> and <code>from_line</code> stay as they are.</p>
+</details>
+<p><strong>Change one requirement.</strong> The line gets a third field, the price. Count the places you have to change.</p>
+<p><a href="../pattern_01_state_machine/">State machine: prevent a second collection</a> · <a href="../../01_classes/">Classes</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6139,6 +6292,9 @@ Parser --&gt;|cls| Pickup</code></pre>
 
 
 
+
+  
+  
 
 
 

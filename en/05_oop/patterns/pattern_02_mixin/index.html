@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="If two classes implement cost, which one will Python call first?">
+        <meta name="description" content="What a mixin is in Python: add a night surcharge to several classes, read the method resolution order and see why the mixin goes first.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Mixin — trace a night surcharge | Python Fundamentals</title>
+        <title>Mixin in Python: how super() and the MRO work together | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Mixin — trace a night surcharge | Python Fundamentals">
-<meta property="og:description" content="If two classes implement cost, which one will Python call first?">
+<meta property="og:title" content="Mixin in Python: how super() and the MRO work together | Python Fundamentals">
+<meta property="og:description" content="What a mixin is in Python: add a night surcharge to several classes, read the method resolution order and see why the mixin goes first.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_mixin/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mixin — trace a night surcharge | Python Fundamentals">
-<meta name="twitter:description" content="If two classes implement cost, which one will Python call first?">
+<meta name="twitter:title" content="Mixin in Python: how super() and the MRO work together | Python Fundamentals">
+<meta name="twitter:description" content="What a mixin is in Python: add a night surcharge to several classes, read the method resolution order and see why the mixin goes first.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/pattern_02_mixin/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_mixin/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Mixin — trace a night surcharge | Python Fundamentals", "description": "If two classes implement cost, which one will Python call first?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_mixin/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Mixin in Python: how super() and the MRO work together | Python Fundamentals", "description": "What a mixin is in Python: add a night surcharge to several classes, read the method resolution order and see why the mixin goes first.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_mixin/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Mixin — trace a night surcharge
+              Mixin in Python: how super() and the MRO work together
             
           </span>
         </div>
@@ -3820,6 +3820,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-a-copy-in-each-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: a copy in each class
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3831,10 +3842,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#the-method-resolution-order" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        The method resolution order
       </span>
     </span>
   </a>
@@ -3842,10 +3853,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#the-order-of-parents-matters" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        The order of parents matters
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-mixins-together" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Two mixins together
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mixin-or-composition" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mixin or composition?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5812,6 +5856,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-a-copy-in-each-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: a copy in each class
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5823,10 +5878,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#the-method-resolution-order" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        The method resolution order
       </span>
     </span>
   </a>
@@ -5834,10 +5889,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#the-order-of-parents-matters" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        The order of parents matters
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-mixins-together" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Two mixins together
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mixin-or-composition" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mixin or composition?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6107,30 +6195,135 @@
 
 
 <h1 id="mixin--trace-a-night-surcharge">Mixin — trace a night surcharge<a class="headerlink" href="#mixin--trace-a-night-surcharge" title="Permanent link">&para;</a></h1>
-<p>If two classes implement cost, which one will Python call first?</p>
-<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>Read the method resolution order from left to right. NightMixin delegates to the next implementation and adds a fixed fee. Every participant needs a compatible signature.</p>
-<pre class="mermaid"><code>classDiagram
-NightMixin &lt;|-- NightCourier
-Courier &lt;|-- NightCourier</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">NightMixin</span><span class="p">:</span>
+<p>After ten in the evening every delivery costs 15 hryvnias more, by courier and by taxi. Anna starts writing <code>NightCourier</code> and <code>NightTaxi</code>, with the same formula in both. “If two classes implement <code>cost</code>, which one will Python call first?” asks Maksym.</p>
+<p><strong>In short.</strong> A <strong>mixin</strong> is a small class that adds one ability to other classes. It is not used alone. It calls <code>super()</code>, and Python passes the call to the next class in line. In the list of parents the mixin goes <strong>first</strong>.</p>
+<h2 id="the-naive-attempt-a-copy-in-each-class">The naive attempt: a copy in each class<a class="headerlink" href="#the-naive-attempt-a-copy-in-each-class" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Courier</span><span class="p">:</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="n">km</span><span class="p">)</span> <span class="o">+</span> <span class="mi">15</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="k">return</span> <span class="n">km</span> <span class="o">*</span> <span class="mi">8</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">Courier</span><span class="p">:</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">Taxi</span><span class="p">:</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="k">return</span> <span class="n">km</span> <span class="o">*</span> <span class="mi">8</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="k">return</span> <span class="mi">40</span> <span class="o">+</span> <span class="n">km</span> <span class="o">*</span> <span class="mi">12</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">NightCourier</span><span class="p">(</span><span class="n">NightMixin</span><span class="p">,</span> <span class="n">Courier</span><span class="p">):</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">pass</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="k">assert</span> <span class="n">NightCourier</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">39</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">NightCourier</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">NightCourier</span><span class="p">(</span><span class="n">Courier</span><span class="p">):</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="n">km</span><span class="p">)</span> <span class="o">+</span> <span class="mi">15</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">class</span><span class="w"> </span><span class="nc">NightTaxi</span><span class="p">(</span><span class="n">Taxi</span><span class="p">):</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="n">km</span><span class="p">)</span> <span class="o">+</span> <span class="mi">15</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">print</span><span class="p">(</span><span class="n">NightCourier</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">NightTaxi</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Reverse the bases. Why does the courier implementation end the lookup without adding a surcharge?</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_03_composition/">Composition — combine delivery and discounts</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>39 91
+</code></pre></div>
+<p>The answers are right. The surcharge is written twice, and a third kind of delivery will bring a third copy. The two methods are identical except for the parent. What if the parent did not have to be known in advance?</p>
+<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>classDiagram
+    class NightMixin {
+        &lt;&lt;mixin&gt;&gt;
+        +cost(km) super + 15
+    }
+    class Courier {
+        +cost(km)
+    }
+    class Taxi {
+        +cost(km)
+    }
+    NightMixin &lt;|-- NightCourier
+    Courier &lt;|-- NightCourier
+    NightMixin &lt;|-- NightTaxi
+    Taxi &lt;|-- NightTaxi</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">NightMixin</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="n">km</span><span class="p">)</span> <span class="o">+</span> <span class="mi">15</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">NightCourier</span><span class="p">(</span><span class="n">NightMixin</span><span class="p">,</span> <span class="n">Courier</span><span class="p">):</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="k">pass</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">class</span><span class="w"> </span><span class="nc">NightTaxi</span><span class="p">(</span><span class="n">NightMixin</span><span class="p">,</span> <span class="n">Taxi</span><span class="p">):</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="k">pass</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">NightCourier</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">NightTaxi</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>39 91
+</code></pre></div>
+<p><code>NightMixin</code> has no parent with a <code>cost</code> method. How can <code>super().cost(km)</code> work?</p>
+<h2 id="the-method-resolution-order">The method resolution order<a class="headerlink" href="#the-method-resolution-order" title="Permanent link">&para;</a></h2>
+<p><code>super()</code> does not mean “my parent”. It means “the next class in the line of this object”. The line is called the <strong>MRO</strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">print</span><span class="p">([</span><span class="n">c</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">NightCourier</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">])</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">print</span><span class="p">([</span><span class="n">c</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">NightTaxi</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">])</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>['NightCourier', 'NightMixin', 'Courier', 'object']
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>['NightTaxi', 'NightMixin', 'Taxi', 'object']
+</code></pre></div>
+<p>After <code>NightMixin</code> comes <code>Courier</code> in one line and <code>Taxi</code> in the other. The same code continues in different places.</p>
+<h2 id="the-order-of-parents-matters">The order of parents matters<a class="headerlink" href="#the-order-of-parents-matters" title="Permanent link">&para;</a></h2>
+<p>🤔 <strong>Predict first.</strong> Anna writes the parents the other way round. What does a three-kilometre night delivery cost?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">WrongNight</span><span class="p">(</span><span class="n">Courier</span><span class="p">,</span> <span class="n">NightMixin</span><span class="p">):</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="k">pass</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">WrongNight</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>24
+</code></pre></div>
+<p>Python finds <code>Courier.cost</code> first. It does not call <code>super()</code>, so the search ends there and the surcharge disappears. There is no error, only a lower price.</p>
+</details>
+<p>Alone, a mixin has nobody to pass the call to:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">NightMixin</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>AttributeError: 'super' object has no attribute 'cost'
+</code></pre></div>
+<h2 id="two-mixins-together">Two mixins together<a class="headerlink" href="#two-mixins-together" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">FragileMixin</span><span class="p">:</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">):</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="n">km</span><span class="p">)</span> <span class="o">*</span> <span class="mi">2</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">A</span><span class="p">(</span><span class="n">FragileMixin</span><span class="p">,</span> <span class="n">NightMixin</span><span class="p">,</span> <span class="n">Courier</span><span class="p">):</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    <span class="k">pass</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="k">class</span><span class="w"> </span><span class="nc">B</span><span class="p">(</span><span class="n">NightMixin</span><span class="p">,</span> <span class="n">FragileMixin</span><span class="p">,</span> <span class="n">Courier</span><span class="p">):</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>    <span class="k">pass</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">A</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">B</span><span class="p">()</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>78 63
+</code></pre></div>
+<p>In <code>A</code> the surcharge is doubled too: <code>(24 + 15) * 2</code>. In <code>B</code> it is not: <code>24 * 2 + 15</code>. Iryna has to decide which is right. The order of parents only carries out her decision.</p>
+<h2 id="mixin-or-composition">Mixin or composition?<a class="headerlink" href="#mixin-or-composition" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Choose</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a mixin</td>
+<td>the ability is chosen when you write the class and never changes</td>
+</tr>
+<tr>
+<td><a href="../pattern_03_composition/">composition</a></td>
+<td>the ability is chosen for each object, or while the program runs</td>
+</tr>
+</tbody>
+</table>
+<p>Django uses mixins widely: <code>class NoteList(LoginRequiredMixin, ListView)</code>. The rule is the same, the mixin on the left.</p>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>What happens if a mixin forgets <code>super()</code>?</summary>
+<p>The chain ends with it. The price of the delivery itself is lost, and only the mixin’s own value remains.</p>
+</details>
+<details>
+<summary>Why should a mixin keep the signature <code>cost(self, km)</code>?</summary>
+<p>It does not know who comes next. Every class in the line has to accept the same arguments.</p>
+</details>
+<p><strong>Change one requirement.</strong> The surcharge becomes 30 percent. How many classes do you change?</p>
+<p><a href="../pattern_03_composition/">Composition: combine delivery and discounts</a> · <a href="../../03_inheritance_polymorphism/">Inheritance and polymorphism</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6139,6 +6332,9 @@ Courier &lt;|-- NightCourier</code></pre>
 
 
 
+
+  
+  
 
 
 

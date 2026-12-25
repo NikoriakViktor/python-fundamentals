@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Trace a script from the shell to the interpreter, compare PATH and sys.path, and diagnose a package that imports in only one environment.">
+        <meta name="description" content="What happens when you run python hello.py: PATH finds the interpreter, code becomes bytecode, import searches sys.path. Fix ModuleNotFoundError for good.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>How Python runs your code and finds imports | Python Fundamentals</title>
+        <title>How Python runs your code: interpreter, PATH, sys.path, pip | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="How Python runs your code and finds imports | Python Fundamentals">
-<meta property="og:description" content="Trace a script from the shell to the interpreter, compare PATH and sys.path, and diagnose a package that imports in only one environment.">
+<meta property="og:title" content="How Python runs your code: interpreter, PATH, sys.path, pip | Python Fundamentals">
+<meta property="og:description" content="What happens when you run python hello.py: PATH finds the interpreter, code becomes bytecode, import searches sys.path. Fix ModuleNotFoundError for good.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/01_start/python_mental_model/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="How Python runs your code and finds imports | Python Fundamentals">
-<meta name="twitter:description" content="Trace a script from the shell to the interpreter, compare PATH and sys.path, and diagnose a package that imports in only one environment.">
+<meta name="twitter:title" content="How Python runs your code: interpreter, PATH, sys.path, pip | Python Fundamentals">
+<meta name="twitter:description" content="What happens when you run python hello.py: PATH finds the interpreter, code becomes bytecode, import searches sys.path. Fix ModuleNotFoundError for good.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/01_start/python_mental_model/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/01_start/python_mental_model/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "How Python runs your code and finds imports | Python Fundamentals", "description": "Trace a script from the shell to the interpreter, compare PATH and sys.path, and diagnose a package that imports in only one environment.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/01_start/python_mental_model/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "How Python runs your code: interpreter, PATH, sys.path, pip | Python Fundamentals", "description": "What happens when you run python hello.py: PATH finds the interpreter, code becomes bytecode, import searches sys.path. Fix ModuleNotFoundError for good.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/01_start/python_mental_model/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              How Python runs code
+              How Python runs your code: interpreter, PATH, sys.path, pip
             
           </span>
         </div>
@@ -498,10 +498,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#follow-a-single-command" class="md-nav__link">
+  <a href="#the-experiment-one-file-three-interpreters" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Follow a single command
+        The experiment: one file, three interpreters
       </span>
     </span>
   </a>
@@ -509,10 +509,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#compare-two-runs-of-the-same-file" class="md-nav__link">
+  <a href="#program-process-interpreter" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Compare two runs of the same file
+        Program, process, interpreter
       </span>
     </span>
   </a>
@@ -520,10 +520,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#two-searches-with-similar-names" class="md-nav__link">
+  <a href="#step-1-the-shell-finds-python" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Two searches with similar names
+        Step 1: the shell finds <code>python</code>
       </span>
     </span>
   </a>
@@ -531,10 +531,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-module-with-the-wrong-name" class="md-nav__link">
+  <a href="#step-2-text-becomes-bytecode" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        A module with the wrong name
+        Step 2: text becomes bytecode
       </span>
     </span>
   </a>
@@ -542,10 +542,104 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#one-check-across-four-environments" class="md-nav__link">
+  <a href="#step-3-import-searches-syspath" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        One check across four environments
+        Step 3: <code>import</code> searches <code>sys.path</code>
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step 3: import searches sys.path">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-file-with-the-wrong-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A file with the wrong name
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-4-pip-puts-packages-on-one-shelf" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Step 4: pip puts packages on one shelf
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#path-and-syspath-are-different-lists" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>PATH</code> and <code>sys.path</code> are different lists
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-diagnostic-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A diagnostic script
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notebooks-the-same-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notebooks: the same model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-to-fix-modulenotfounderror" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How to fix <code>ModuleNotFoundError</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -5336,10 +5430,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#follow-a-single-command" class="md-nav__link">
+  <a href="#the-experiment-one-file-three-interpreters" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Follow a single command
+        The experiment: one file, three interpreters
       </span>
     </span>
   </a>
@@ -5347,10 +5441,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#compare-two-runs-of-the-same-file" class="md-nav__link">
+  <a href="#program-process-interpreter" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Compare two runs of the same file
+        Program, process, interpreter
       </span>
     </span>
   </a>
@@ -5358,10 +5452,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#two-searches-with-similar-names" class="md-nav__link">
+  <a href="#step-1-the-shell-finds-python" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Two searches with similar names
+        Step 1: the shell finds <code>python</code>
       </span>
     </span>
   </a>
@@ -5369,10 +5463,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-module-with-the-wrong-name" class="md-nav__link">
+  <a href="#step-2-text-becomes-bytecode" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        A module with the wrong name
+        Step 2: text becomes bytecode
       </span>
     </span>
   </a>
@@ -5380,10 +5474,104 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#one-check-across-four-environments" class="md-nav__link">
+  <a href="#step-3-import-searches-syspath" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        One check across four environments
+        Step 3: <code>import</code> searches <code>sys.path</code>
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step 3: import searches sys.path">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-file-with-the-wrong-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A file with the wrong name
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-4-pip-puts-packages-on-one-shelf" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Step 4: pip puts packages on one shelf
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#path-and-syspath-are-different-lists" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>PATH</code> and <code>sys.path</code> are different lists
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-diagnostic-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A diagnostic script
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notebooks-the-same-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notebooks: the same model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-to-fix-modulenotfounderror" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How to fix <code>ModuleNotFoundError</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -5533,26 +5721,135 @@
 <p>“It’s installed. I can see it.” Anna points to the terminal. Her editor still reports <code>ModuleNotFoundError</code>.</p>
 <p>“What would have to be the same in both windows for that to surprise you?” Maksym asks.</p>
 <p>Anna writes down three things to compare. Which interpreter is running? Where does it look for imports? Where did pip put the package?</p>
-<h2 id="follow-a-single-command">Follow a single command<a class="headerlink" href="#follow-a-single-command" title="Permanent link">&para;</a></h2>
-<p>When you enter <code>python hello.py</code> in an activated environment, the shell resolves the command and starts a <strong>process</strong>. The interpreter reads the script, compiles its source into bytecode and executes the instructions. An unhandled syntax error in the file stops that compilation before any statement in the file runs.</p>
-<p>In CPython, imported modules can leave cached bytecode in <code>__pycache__</code>. The absence of that folder beside a directly executed script tells you very little about whether the script ran.</p>
-<h2 id="compare-two-runs-of-the-same-file">Compare two runs of the same file<a class="headerlink" href="#compare-two-runs-of-the-same-file" title="Permanent link">&para;</a></h2>
-<p>Save the next block as <code>where_am_i.py</code> beside <code>hello.py</code>. These are diagnostic tools. You can use the script now and return to the import syntax later.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">importlib.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_spec</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Interpreter:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Working directory:"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">())</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Environment:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">prefix</span><span class="p">)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Base installation:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">base_prefix</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"First import location:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"pandas:"</span><span class="p">,</span> <span class="n">find_spec</span><span class="p">(</span><span class="s2">"pandas"</span><span class="p">))</span>
+<p><strong>In short.</strong> The terminal finds a file called <code>python</code> through <code>PATH</code> and starts it as a process. That process compiles your file to bytecode and executes it. When it reaches <code>import</code>, it searches the folders in <code>sys.path</code>. Every interpreter has its own list, so the same file can work with one Python and fail with another.</p>
+<h2 id="the-experiment-one-file-three-interpreters">The experiment: one file, three interpreters<a class="headerlink" href="#the-experiment-one-file-three-interpreters" title="Permanent link">&para;</a></h2>
+<p>Anna saves this as <code>hello.py</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Python:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"requests"</span><span class="p">,</span> <span class="n">requests</span><span class="o">.</span><span class="n">__version__</span><span class="p">,</span> <span class="s2">"from"</span><span class="p">,</span> <span class="n">requests</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span>
 </code></pre></div>
-<p>First run the file with the interpreter you used before creating the virtual environment. Then run it with the project interpreter. In the project folder on Windows use <code>.\.venv\Scripts\python.exe where_am_i.py</code>. On macOS or Linux use <code>.venv/bin/python where_am_i.py</code>.</p>
-<p><strong>Predict first.</strong> If both runs read the same script, which lines could still differ?</p>
-<p>The executable and environment paths can differ. A package available to one interpreter may be missing from the other. A result of <code>None</code> means this interpreter could not locate the module. A module specification tells you where Python found a candidate. Importing it can still fail while its code runs.</p>
-<h2 id="two-searches-with-similar-names">Two searches with similar names<a class="headerlink" href="#two-searches-with-similar-names" title="Permanent link">&para;</a></h2>
+<p>Next to it there are two <a href="../environment_setup/">virtual environments</a>. She installed <code>requests</code> into <code>.venv</code>. The other one, <code>other_env</code>, is empty.</p>
+<p>🤔 <strong>Predict first.</strong> She runs the same file with the system Python, then with <code>.venv</code>, then with <code>other_env</code>. How many different results will she see?</p>
+<details>
+<summary>Check yourself</summary>
+<p>Three:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>$ python3 hello.py
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Python: /usr/bin/python3
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>requests 2.31.0 from /usr/lib/python3/dist-packages/requests/__init__.py
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>$ .venv/bin/python hello.py
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Python: …/cafe/.venv/bin/python
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>requests 2.34.2 from …/cafe/.venv/lib/python3.12/site-packages/requests/__init__.py
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>$ other_env/bin/python hello.py
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Python: …/cafe/other_env/bin/python
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Traceback (most recent call last):
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  File "…/cafe/hello.py", line 4, in &lt;module&gt;
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    import requests
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>ModuleNotFoundError: No module named 'requests'
+</code></pre></div>
+<p>This Ubuntu computer had an older <code>requests</code> for the system’s own use. Without it, the first run would fail like the third.</p>
+</details>
+<p>The file did not change. The interpreter did, and with it the place where imports are looked up. The rest of this chapter explains each step.</p>
+<h2 id="program-process-interpreter">Program, process, interpreter<a class="headerlink" href="#program-process-interpreter" title="Permanent link">&para;</a></h2>
+<p><code>hello.py</code> is text. The processor cannot execute it. The <strong>interpreter</strong> can: it is an ordinary program, a file on your disk.</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>The interpreter’s file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>system Python on Linux</td>
+<td><code>/usr/bin/python3</code></td>
+</tr>
+<tr>
+<td>environment on macOS, Linux</td>
+<td><code>.venv/bin/python</code></td>
+</tr>
+<tr>
+<td>environment on Windows</td>
+<td><code>.venv\Scripts\python.exe</code></td>
+</tr>
+</tbody>
+</table>
+<p>When the file is started, the operating system creates a <strong>process</strong>, a running program with its own memory. When the process ends, its variables are gone.</p>
+<h2 id="step-1-the-shell-finds-python">Step 1: the shell finds <code>python</code><a class="headerlink" href="#step-1-the-shell-finds-python" title="Permanent link">&para;</a></h2>
+<p>You type <code>python hello.py</code>. The shell goes through the folders in <strong><code>PATH</code></strong> from left to right and starts the first <code>python</code> it finds. Activating an environment puts its folder at the front:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>before activation:     python not found
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>after activation:      …/cafe/.venv/bin/python
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>first folder in PATH:  …/cafe/.venv/bin
+</code></pre></div>
+<p>That is all activation does. The language stays the same, and nothing is installed.</p>
+<p>An editor does not search <code>PATH</code>. It starts the interpreter chosen in the project settings by its full path. So the terminal and the Run button can use different ones: see <a href="../pycharm/">PyCharm</a> and <a href="../vscode/">VS Code</a>.</p>
+<h2 id="step-2-text-becomes-bytecode">Step 2: text becomes bytecode<a class="headerlink" href="#step-2-text-becomes-bytecode" title="Permanent link">&para;</a></h2>
+<p>Python does not read a line, run it and read the next. First it compiles the <strong>whole file</strong> into simple instructions called <strong>bytecode</strong>. Then it executes them one by one. You can look at them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dis</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">dis</span><span class="o">.</span><span class="n">dis</span><span class="p">(</span><span class="nb">compile</span><span class="p">(</span><span class="s1">'print("Hello!")'</span><span class="p">,</span> <span class="s2">"hello.py"</span><span class="p">,</span> <span class="s2">"exec"</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>  0           0 RESUME                   0
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  1           2 PUSH_NULL
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>              4 LOAD_NAME                0 (print)
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>              6 LOAD_CONST               0 ('Hello!')
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>              8 CALL                     1
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>             16 POP_TOP
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>             18 RETURN_CONST             1 (None)
+</code></pre></div>
+<p>Find the name, take the text, call the function. This is the output of Python 3.12. Other versions use slightly different instructions.</p>
+<p>🤔 <strong>Predict first.</strong> In <code>bad.py</code> the second line has no closing bracket. Will the first line print?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"first line"</span><span class="p">)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"second"</span>
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<p>No. Compilation stops before anything runs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>  File "…/cafe/bad.py", line 2
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    print("second"
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>         ^
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>SyntaxError: '(' was never closed
+</code></pre></div>
+<p>A <code>NameError</code> behaves differently. It appears only when execution reaches its line, so the lines above it have already printed.</p>
+</details>
+<p>The folder <code>__pycache__</code> holds the bytecode of <em>imported</em> modules, so that Python can skip compiling them next time. After running <code>use.py</code>, which imports <code>greet.py</code>, it contained one file: <code>greet.cpython-312.pyc</code>. You can delete the folder safely.</p>
+<h2 id="step-3-import-searches-syspath">Step 3: <code>import</code> searches <code>sys.path</code><a class="headerlink" href="#step-3-import-searches-syspath" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="k">for</span> <span class="n">folder</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="p">:</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+</code></pre></div>
+<p>With the project’s <code>.venv</code> this prints:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>…/cafe
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>/usr/lib/python312.zip
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>/usr/lib/python3.12
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>/usr/lib/python3.12/lib-dynload
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>…/cafe/.venv/lib/python3.12/site-packages
+</code></pre></div>
+<ol>
+<li><strong>The folder of the script.</strong> Your own files.</li>
+<li><strong>The standard library.</strong> <code>json</code>, <code>statistics</code> and others that came with Python.</li>
+<li><strong><code>site-packages</code>.</strong> Libraries installed by pip. Each environment has its own.</li>
+</ol>
+<p>The first match wins. If there is none, you get <code>ModuleNotFoundError</code>.</p>
+<h3 id="a-file-with-the-wrong-name">A file with the wrong name<a class="headerlink" href="#a-file-with-the-wrong-name" title="Permanent link">&para;</a></h3>
+<p>Your folder comes first. Anna called an experiment <code>statistics.py</code>, and the standard module became invisible:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>AttributeError: module 'statistics' has no attribute 'mean'
+</code></pre></div>
+<p><code>print(statistics.__file__)</code> shows the path of the module Python really took. If it is your own file, rename it and start again.</p>
+<h2 id="step-4-pip-puts-packages-on-one-shelf">Step 4: pip puts packages on one shelf<a class="headerlink" href="#step-4-pip-puts-packages-on-one-shelf" title="Permanent link">&para;</a></h2>
+<p><code>pip install</code> does not install “on the computer”. It installs into the <code>site-packages</code> of the interpreter that pip itself belongs to. The first line of the <code>pip</code> script says which one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>#!…/cafe/.venv/bin/python3
+</code></pre></div>
+<p>If <code>pip</code> and <code>python</code> in your terminal come from different places, the package lands on the wrong shelf. This form removes the doubt:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>requests
+</code></pre></div>
+<p>It means: run the pip that belongs to <em>this</em> <code>python</code>.</p>
+<h2 id="path-and-syspath-are-different-lists"><code>PATH</code> and <code>sys.path</code> are different lists<a class="headerlink" href="#path-and-syspath-are-different-lists" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -5563,19 +5860,19 @@
 <tbody>
 <tr>
 <td>What command starts when I type <code>python</code>?</td>
-<td>Shell command resolution, including <code>PATH</code></td>
+<td><code>PATH</code>, read by the shell</td>
 </tr>
 <tr>
 <td>Which interpreter started?</td>
 <td><code>sys.executable</code></td>
 </tr>
 <tr>
-<td>Where does Python look for file-based modules?</td>
+<td>Where does Python look for modules?</td>
 <td><code>sys.path</code></td>
 </tr>
 <tr>
-<td>Where does a relative data path such as <code>orders.csv</code> start?</td>
-<td>The process’s working directory</td>
+<td>Where does a relative path such as <code>orders.csv</code> start?</td>
+<td>the working directory, <code>os.getcwd()</code></td>
 </tr>
 <tr>
 <td>Which pip belongs to this interpreter?</td>
@@ -5583,17 +5880,53 @@
 </tr>
 </tbody>
 </table>
-<p>When a script is run normally, its directory is usually first on the module search path. The working directory can be different. This distinction explains how Python can import a helper beside your script yet fail to open a CSV you expected it to find there.</p>
-<h2 id="a-module-with-the-wrong-name">A module with the wrong name<a class="headerlink" href="#a-module-with-the-wrong-name" title="Permanent link">&para;</a></h2>
-<p>Anna saves a quick experiment as <code>random.py</code>. A nearby script tries to import the standard library module <code>random</code> and gets unexpected behavior. Maksym asks her to check the location before installing anything.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">random</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span>
+<p>The script’s folder and the working directory can be different. That is why Python can import a helper beside your script and still fail to open a CSV in the same place.</p>
+<h2 id="a-diagnostic-script">A diagnostic script<a class="headerlink" href="#a-diagnostic-script" title="Permanent link">&para;</a></h2>
+<p>Save this as <code>where_am_i.py</code> and run it wherever something “does not see” a package:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">importlib.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_spec</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Interpreter:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">)</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Working directory:"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">())</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Environment:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">prefix</span><span class="p">)</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Base installation:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">base_prefix</span><span class="p">)</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"First import location:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"requests:"</span><span class="p">,</span> <span class="s2">"found"</span> <span class="k">if</span> <span class="n">find_spec</span><span class="p">(</span><span class="s2">"requests"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"not found"</span><span class="p">)</span>
 </code></pre></div>
-<p>If the path points to your own experiment, rename that file and restart the process. An interpreter can reuse a module already loaded in memory.</p>
-<h2 id="one-check-across-four-environments">One check across four environments<a class="headerlink" href="#one-check-across-four-environments" title="Permanent link">&para;</a></h2>
-<p>In an editor, run the diagnostic file with the project’s Run action. In Jupyter or Colab, run <code>import sys</code> and <code>print(sys.executable)</code> in a cell. Local Jupyter can use the project environment if its kernel is selected. A hosted Colab runtime has its own filesystem.</p>
-<p>Anna compares the two paths and finds that her editor selected the system installation. She selects the project interpreter and runs the same file again. What would you check next if the paths matched but the import still failed?</p>
-<p><a href="../zen_of_python/">The Zen of Python</a> · <a href="https://docs.python.org/3/tutorial/modules.html#the-module-search-path">Python module search path</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Interpreter: …/cafe/other_env/bin/python
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Working directory: …/cafe
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Environment: …/cafe/other_env
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Base installation: /usr
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>First import location: …/cafe
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>requests: not found
+</code></pre></div>
+<p>The first line and the last one explain Anna’s editor: it had selected the wrong environment.</p>
+<h2 id="notebooks-the-same-model">Notebooks: the same model<a class="headerlink" href="#notebooks-the-same-model" title="Permanent link">&para;</a></h2>
+<p>In Jupyter the browser only displays cells. A <strong>kernel</strong>, a separate Python process, executes them. Run <code>import sys; print(sys.executable)</code> in a cell to see which one, and install packages with <code>%pip install</code>, which uses the kernel’s own Python. <a href="../jupyter/">Jupyter</a> shows how to connect a project environment. In <a href="../colab/">Google Colab</a> the kernel runs on a Google computer, so it cannot see your files or packages.</p>
+<h2 id="how-to-fix-modulenotfounderror">How to fix <code>ModuleNotFoundError</code><a class="headerlink" href="#how-to-fix-modulenotfounderror" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Print <code>sys.executable</code> in the place where the import fails. Is it the project’s <code>.venv</code>? If not, choose the right interpreter or kernel.</li>
+<li>Run <code>python -m pip show &lt;name&gt;</code> with the same Python. If the package is missing, install it with <code>python -m pip install &lt;name&gt;</code>.</li>
+<li>Compare the names. Some packages are imported under another name: you install <code>beautifulsoup4</code> and import <code>bs4</code>.</li>
+<li>In a notebook, restart the kernel.</li>
+</ol>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>pip reported success, and the import still fails. Why?</summary>
+<p>pip belongs to one interpreter and the program ran with another. Compare <code>sys.executable</code> with <code>python -m pip --version</code>.</p>
+</details>
+<details>
+<summary>Why does a syntax error on the last line stop the first line from printing?</summary>
+<p>The whole file is compiled before any of it runs.</p>
+</details>
+<details>
+<summary>Do you have to activate an environment to use it?</summary>
+<p>No. <code>.venv/bin/python hello.py</code> works without activation. An editor does exactly that.</p>
+</details>
+<h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
+<p>Anna knows what runs her code. How should she <em>write</em> it, so that someone else can read it? <a href="../zen_of_python/">The Zen of Python</a></p>
+<p><strong>Python documentation:</strong> <a href="https://docs.python.org/3/tutorial/modules.html#the-module-search-path">Module search path</a> · <a href="https://docs.python.org/3/library/sys.html#sys.path"><code>sys.path</code></a> · <a href="https://docs.python.org/3/library/venv.html"><code>venv</code></a> · <a href="https://docs.python.org/3/library/dis.html"><code>dis</code></a></p>
 
 
 

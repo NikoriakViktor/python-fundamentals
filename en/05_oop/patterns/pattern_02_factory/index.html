@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Can a cashier select a voucher once and apply it to many baskets?">
+        <meta name="description" content="A function that returns a function: how a Python closure remembers a value, how to configure a discount once, and the late binding mistake in loops.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Function factory — configure a discount | Python Fundamentals</title>
+        <title>Function factory and closure in Python: explained with examples | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Function factory — configure a discount | Python Fundamentals">
-<meta property="og:description" content="Can a cashier select a voucher once and apply it to many baskets?">
+<meta property="og:title" content="Function factory and closure in Python: explained with examples | Python Fundamentals">
+<meta property="og:description" content="A function that returns a function: how a Python closure remembers a value, how to configure a discount once, and the late binding mistake in loops.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_factory/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Function factory — configure a discount | Python Fundamentals">
-<meta name="twitter:description" content="Can a cashier select a voucher once and apply it to many baskets?">
+<meta name="twitter:title" content="Function factory and closure in Python: explained with examples | Python Fundamentals">
+<meta name="twitter:description" content="A function that returns a function: how a Python closure remembers a value, how to configure a discount once, and the late binding mistake in loops.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/pattern_02_factory/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_factory/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Function factory — configure a discount | Python Fundamentals", "description": "Can a cashier select a voucher once and apply it to many baskets?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_factory/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Function factory and closure in Python: explained with examples | Python Fundamentals", "description": "A function that returns a function: how a Python closure remembers a value, how to configure a discount once, and the late binding mistake in loops.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_factory/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Function factory — configure a discount
+              Function factory and closure in Python: explained with examples
             
           </span>
         </div>
@@ -3541,6 +3541,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-twins" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: twins
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3552,10 +3563,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#where-does-the-value-live" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Where does the value live?
       </span>
     </span>
   </a>
@@ -3563,10 +3574,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#the-mistake-in-a-loop" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        The mistake in a loop
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changing-the-remembered-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changing the remembered value
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#factory-partial-or-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Factory, <code>partial</code> or class?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5758,6 +5802,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-twins" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: twins
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5769,10 +5824,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#where-does-the-value-live" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Where does the value live?
       </span>
     </span>
   </a>
@@ -5780,10 +5835,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#the-mistake-in-a-loop" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        The mistake in a loop
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changing-the-remembered-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changing the remembered value
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#factory-partial-or-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Factory, <code>partial</code> or class?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6049,26 +6137,128 @@
 
 
 <h1 id="function-factory--configure-a-discount">Function factory — configure a discount<a class="headerlink" href="#function-factory--configure-a-discount" title="Permanent link">&para;</a></h1>
-<p>Can a cashier select a voucher once and apply it to many baskets?</p>
-<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>The outer call fixes the voucher value. The inner function keeps access to it through a closure. Each factory call gets a separate binding.</p>
-<pre class="mermaid"><code>flowchart TD
-Voucher --&gt;|10| Small
-Voucher --&gt;|20| Large
-Small --&gt; Basket
-Large --&gt; Basket</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">voucher</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="n">total</span><span class="p">):</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">total</span> <span class="o">-</span> <span class="n">value</span><span class="p">)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">return</span> <span class="n">apply</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">small</span><span class="p">,</span> <span class="n">large</span> <span class="o">=</span> <span class="n">voucher</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="n">voucher</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">assert</span> <span class="p">(</span><span class="n">small</span><span class="p">(</span><span class="mi">15</span><span class="p">),</span> <span class="n">large</span><span class="p">(</span><span class="mi">15</span><span class="p">))</span> <span class="o">==</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<p>Iryna wants three discounts: 10, 20 and 50 hryvnias. Anna copies a function twice and changes one number. “What will you do when the total must never go below zero?” asks Maksym. Correct it three times.</p>
+<p><strong>In short.</strong> A <strong>function factory</strong> is a function that creates and returns another function. The inner one remembers the values from the call that created it. This memory is called a <strong>closure</strong>.</p>
+<h2 id="the-naive-attempt-twins">The naive attempt: twins<a class="headerlink" href="#the-naive-attempt-twins" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">minus_10</span><span class="p">(</span><span class="n">total</span><span class="p">):</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">return</span> <span class="n">total</span> <span class="o">-</span> <span class="mi">10</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">minus_20</span><span class="p">(</span><span class="n">total</span><span class="p">):</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">return</span> <span class="n">total</span> <span class="o">-</span> <span class="mi">20</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">minus_20</span><span class="p">(</span><span class="mi">15</span><span class="p">))</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Add an expiry check. Which values are known when the voucher is issued and which arrive at checkout?</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_04_callable_object/">Callable object — a configurable surge fee</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>-5
+</code></pre></div>
+<p>The café now owes the guest money, and the correction is needed in every copy. Why not one function <code>discount(total, value)</code>? Often that is enough. But <a href="../pattern_01_callback/">a callback</a> is called with <em>one</em> argument, the total. Who would supply the second?</p>
+<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
+<p>The outer call fixes the value. The inner function waits for the total.</p>
+<pre class="mermaid"><code>flowchart TD
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+    Voucher["voucher(value)"] --&gt;|10| Small["small&lt;br&gt;remembers 10"]
+    Voucher --&gt;|20| Large["large&lt;br&gt;remembers 20"]
+    Small --&gt; Basket["total from the till"]
+    Large --&gt; Basket
+    class Voucher warning
+    class Small,Large success
+    class Basket step</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">voucher</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="n">total</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">total</span> <span class="o">-</span> <span class="n">value</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">return</span> <span class="n">apply</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">small</span><span class="p">,</span> <span class="n">large</span> <span class="o">=</span> <span class="n">voucher</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="n">voucher</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">small</span><span class="p">(</span><span class="mi">15</span><span class="p">),</span> <span class="n">large</span><span class="p">(</span><span class="mi">15</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>5 0
+</code></pre></div>
+<p><code>return apply</code> has no parentheses: the factory returns the function, not a result. The rule about zero is written once.</p>
+<h2 id="where-does-the-value-live">Where does the value live?<a class="headerlink" href="#where-does-the-value-live" title="Permanent link">&para;</a></h2>
+<p>By the time you call <code>small(15)</code>, the call <code>voucher(10)</code> has ended. Yet 10 is still there. Python keeps it with the inner function:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">small</span><span class="o">.</span><span class="vm">__closure__</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">cell_contents</span><span class="p">,</span> <span class="n">large</span><span class="o">.</span><span class="vm">__closure__</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">cell_contents</span><span class="p">)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">small</span> <span class="ow">is</span> <span class="n">large</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>10 20
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>False
+</code></pre></div>
+<p>Every call of the factory creates a new function with its own memory.</p>
+<h2 id="the-mistake-in-a-loop">The mistake in a loop<a class="headerlink" href="#the-mistake-in-a-loop" title="Permanent link">&para;</a></h2>
+<p>🤔 <strong>Predict first.</strong> Anna creates three discounts in a loop. What will this print?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">discounts</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">50</span><span class="p">):</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="n">discounts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="k">lambda</span> <span class="n">total</span><span class="p">:</span> <span class="n">total</span> <span class="o">-</span> <span class="n">value</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">print</span><span class="p">([</span><span class="n">d</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">discounts</span><span class="p">])</span>
+</code></pre></div>
+<details>
+<summary>Check yourself</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[50, 50, 50]
+</code></pre></div>
+<p>A closure remembers the <em>variable</em>, not a copy of its value. All three functions look at the same <code>value</code>, and after the loop it is 50. The factory solves this, because each call has its own variable:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">discounts</span> <span class="o">=</span> <span class="p">[</span><span class="n">voucher</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">50</span><span class="p">)]</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">print</span><span class="p">([</span><span class="n">d</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">discounts</span><span class="p">])</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>[90, 80, 50]
+</code></pre></div>
+</details>
+<h2 id="changing-the-remembered-value">Changing the remembered value<a class="headerlink" href="#changing-the-remembered-value" title="Permanent link">&para;</a></h2>
+<p>To assign to the outer variable, the inner function must say <code>nonlocal</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">voucher_with_limit</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">uses</span><span class="p">):</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="n">total</span><span class="p">):</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>        <span class="k">nonlocal</span> <span class="n">uses</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>        <span class="k">if</span> <span class="n">uses</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>            <span class="k">return</span> <span class="n">total</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>        <span class="n">uses</span> <span class="o">-=</span> <span class="mi">1</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">total</span> <span class="o">-</span> <span class="n">value</span><span class="p">)</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>    <span class="k">return</span> <span class="n">apply</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="n">gift</span> <span class="o">=</span> <span class="n">voucher_with_limit</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="n">uses</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">gift</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="n">gift</span><span class="p">(</span><span class="mi">100</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>70 100
+</code></pre></div>
+<h2 id="factory-partial-or-class">Factory, <code>partial</code> or class?<a class="headerlink" href="#factory-partial-or-class" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You need</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fix an argument of an existing function</td>
+<td><code>functools.partial</code></td>
+</tr>
+<tr>
+<td>a small rule with one or two settings</td>
+<td>a function factory</td>
+</tr>
+<tr>
+<td>several operations on the same data</td>
+<td>a class, or <a href="../pattern_04_callable_object/">a callable object</a></td>
+</tr>
+</tbody>
+</table>
+<p>You have probably met factories already: a <a href="../pattern_03_decorator/">decorator</a> with parameters is one.</p>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>What does <code>voucher(10)(15)</code> return?</summary>
+<ol>
+<li>The first call creates the function, the second one calls it.</li>
+</ol>
+</details>
+<details>
+<summary>Two tills use the same <code>gift</code>. What could go wrong?</summary>
+<p>They share one counter. If each till should have its own, call the factory once for each.</p>
+</details>
+<p><strong>Change one requirement.</strong> Add an expiry date. Which values are known when the voucher is issued, and which arrive at checkout?</p>
+<p><a href="../pattern_03_decorator/">Decorator: record a successful quote</a> · <a href="../../../03_functions/03_namespaces_legb/">Namespaces and scope</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6077,6 +6267,9 @@ Large --&gt; Basket</code></pre>
 
 
 
+
+  
+  
 
 
 

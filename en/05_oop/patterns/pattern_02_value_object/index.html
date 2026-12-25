@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Are two separately created amounts interchangeable?">
+        <meta name="description" content="Make a value object in Python with @dataclass(frozen=True): compare by value, use it in sets and dicts, refuse to add money to minutes.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Value object — compare money by meaning | Python Fundamentals</title>
+        <title>Value object in Python: frozen dataclass with equality and hash | Python Fundamentals</title>
       
     
     
@@ -79,21 +79,21 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Value object — compare money by meaning | Python Fundamentals">
-<meta property="og:description" content="Are two separately created amounts interchangeable?">
+<meta property="og:title" content="Value object in Python: frozen dataclass with equality and hash | Python Fundamentals">
+<meta property="og:description" content="Make a value object in Python with @dataclass(frozen=True): compare by value, use it in sets and dicts, refuse to add money to minutes.">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_value_object/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Value object — compare money by meaning | Python Fundamentals">
-<meta name="twitter:description" content="Are two separately created amounts interchangeable?">
+<meta name="twitter:title" content="Value object in Python: frozen dataclass with equality and hash | Python Fundamentals">
+<meta name="twitter:description" content="Make a value object in Python with @dataclass(frozen=True): compare by value, use it in sets and dicts, refuse to add money to minutes.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/pattern_02_value_object/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_value_object/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Value object — compare money by meaning | Python Fundamentals", "description": "Are two separately created amounts interchangeable?", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_value_object/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Value object in Python: frozen dataclass with equality and hash | Python Fundamentals", "description": "Make a value object in Python with @dataclass(frozen=True): compare by value, use it in sets and dicts, refuse to add money to minutes.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_value_object/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -160,7 +160,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Value object — compare money by meaning
+              Value object in Python: frozen dataclass with equality and hash
             
           </span>
         </div>
@@ -3658,6 +3658,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-a-plain-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: a plain class
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3669,10 +3680,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#now-the-mistake-is-visible" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Now the mistake is visible
       </span>
     </span>
   </a>
@@ -3680,10 +3691,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#why-it-must-not-change" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        Why it must not change
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#value-or-entity" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Value or entity?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -5812,6 +5845,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-naive-attempt-a-plain-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The naive attempt: a plain class
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5823,10 +5867,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#now-the-mistake-is-visible" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Now the mistake is visible
       </span>
     </span>
   </a>
@@ -5834,10 +5878,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#change-one-requirement" class="md-nav__link">
+  <a href="#why-it-must-not-change" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change one requirement
+        Why it must not change
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#value-or-entity" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Value or entity?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check your understanding
       </span>
     </span>
   </a>
@@ -6107,29 +6173,126 @@
 
 
 <h1 id="value-object--compare-money-by-meaning">Value object — compare money by meaning<a class="headerlink" href="#value-object--compare-money-by-meaning" title="Permanent link">&para;</a></h1>
-<p>Are two separately created amounts interchangeable?</p>
-<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
-<p>Compare integer minor units together with currency. A frozen dataclass gives these immutable fields consistent equality and hashing, so equal amounts collapse in a set.</p>
-<pre class="mermaid"><code>flowchart TD
-ReceiptA --&gt; AmountA
-ReceiptB --&gt; AmountB
-AmountA --&gt; Equality
-AmountB --&gt; Equality</code></pre>
-<h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">Money</span><span class="p">:</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">units</span><span class="p">:</span> <span class="nb">int</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">currency</span><span class="p">:</span> <span class="nb">str</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">a</span> <span class="o">=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="s2">"UAH"</span><span class="p">)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">b</span> <span class="o">=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="s2">"UAH"</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">assert</span> <span class="n">a</span> <span class="o">==</span> <span class="n">b</span> <span class="ow">and</span> <span class="n">a</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">b</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">({</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="s2">"EUR"</span><span class="p">)})</span> <span class="o">==</span> <span class="mi">2</span>
+<p>The developer of the café’s app added 95 hryvnias to 20 minutes. The program answered 115. “Why did nothing complain?” asks Anna. “What did you tell it about these numbers?” replies Maksym.</p>
+<p><strong>In short.</strong> A <strong>value object</strong> is a small immutable object that is equal to another one when their contents are equal. In Python the shortest way to write it is <code>@dataclass(frozen=True)</code>.</p>
+<h2 id="the-naive-attempt-a-plain-class">The naive attempt: a plain class<a class="headerlink" href="#the-naive-attempt-a-plain-class" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Money</span><span class="p">:</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">units</span><span class="p">,</span> <span class="n">currency</span><span class="p">):</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">units</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">currency</span> <span class="o">=</span> <span class="n">units</span><span class="p">,</span> <span class="n">currency</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">a</span> <span class="o">=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="s2">"UAH"</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">b</span> <span class="o">=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="s2">"UAH"</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="o">==</span> <span class="n">b</span><span class="p">,</span> <span class="nb">len</span><span class="p">({</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">}))</span>
 </code></pre></div>
-<h2 id="change-one-requirement">Change one requirement<a class="headerlink" href="#change-one-requirement" title="Permanent link">&para;</a></h2>
-<p>Would two different orders with the same price also be interchangeable? Identify the missing identity field.</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_factory_method/">Factory method — construct an order from text</a> · <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">All patterns</a></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>False 2
+</code></pre></div>
+<p>By default Python compares objects by identity: are they the same object in memory? For two banknotes of a hundred that is the wrong question. The guest does not care which one they get back.</p>
+<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+    A["receipt A&lt;br&gt;100 UAH"] --&gt; Eq{"same units,&lt;br&gt;same currency?"}
+    B["receipt B&lt;br&gt;100 UAH"] --&gt; Eq
+    Eq --&gt;|yes| Same["equal"]
+    Eq --&gt;|no| Diff["not equal"]
+    class A,B step
+    class Eq decision
+    class Same success
+    class Diff warning</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Money</span><span class="p">:</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">units</span><span class="p">:</span> <span class="nb">int</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">currency</span><span class="p">:</span> <span class="nb">str</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Money</span><span class="p">):</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>            <span class="k">return</span> <span class="bp">NotImplemented</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="k">if</span> <span class="n">other</span><span class="o">.</span><span class="n">currency</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">currency</span><span class="p">:</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cannot add </span><span class="si">{</span><span class="n">other</span><span class="o">.</span><span class="n">currency</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">currency</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="k">return</span> <span class="n">Money</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">units</span> <span class="o">+</span> <span class="n">other</span><span class="o">.</span><span class="n">units</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">currency</span><span class="p">)</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">a</span> <span class="o">=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="s2">"UAH"</span><span class="p">)</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">b</span> <span class="o">=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="s2">"UAH"</span><span class="p">)</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="o">==</span> <span class="n">b</span><span class="p">,</span> <span class="n">a</span> <span class="ow">is</span> <span class="n">b</span><span class="p">,</span> <span class="nb">len</span><span class="p">({</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="s2">"EUR"</span><span class="p">)}))</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">Money</span><span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="s2">"UAH"</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>True False 2
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Money(units=125, currency='UAH')
+</code></pre></div>
+<p>The decorator wrote <code>__init__</code>, <code>__eq__</code>, <code>__hash__</code> and a readable <code>__repr__</code>. Anna wrote only the rule for addition.</p>
+<h2 id="now-the-mistake-is-visible">Now the mistake is visible<a class="headerlink" href="#now-the-mistake-is-visible" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">a</span> <span class="o">+</span> <span class="mi">20</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>TypeError: unsupported operand type(s) for +: 'Money' and 'int'
+</code></pre></div>
+<p><code>return NotImplemented</code> tells Python: “I cannot do this, ask the other operand.” If nobody can, Python raises <code>TypeError</code>. Currencies are protected too:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">a</span> <span class="o">+</span> <span class="n">Money</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"EUR"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ValueError: cannot add EUR to UAH
+</code></pre></div>
+<h2 id="why-it-must-not-change">Why it must not change<a class="headerlink" href="#why-it-must-not-change" title="Permanent link">&para;</a></h2>
+<p>🤔 <strong>Predict first.</strong> What does <code>a.units = 1</code> do?</p>
+<details>
+<summary>Check yourself</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">a</span><span class="o">.</span><span class="n">units</span> <span class="o">=</span> <span class="mi">1</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>dataclasses.FrozenInstanceError: cannot assign to field 'units'
+</code></pre></div>
+</details>
+<p>A set and a dictionary find an object by its hash. If the content could change after the object was stored, the hash would no longer match, and the object would be lost inside its own set. To get another value, create another object:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="mi">90</span><span class="p">),</span> <span class="n">a</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Money(units=90, currency='UAH') Money(units=100, currency='UAH')
+</code></pre></div>
+<p><code>frozen=True</code> protects the fields, not what is inside them. A field with a list can still be changed with <code>append</code>, and such an object cannot be hashed. Use a tuple.</p>
+<h2 id="value-or-entity">Value or entity?<a class="headerlink" href="#value-or-entity" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Value object</th>
+<th>Entity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>equal when</td>
+<td>the contents are equal</td>
+<td>the identifier is the same</td>
+</tr>
+<tr>
+<td>changes</td>
+<td>never, you create a new one</td>
+<td>over time</td>
+</tr>
+<tr>
+<td>example</td>
+<td>money, date, address, coordinates</td>
+<td>order, guest, employee</td>
+</tr>
+</tbody>
+</table>
+<p>You know several value objects already: <code>str</code>, <code>date</code>, <code>Decimal</code>, <code>Path</code>.</p>
+<p>Keep money in whole units, for example in kopiykas, or in <code>Decimal</code>. With <code>float</code>, <code>0.1 + 0.2</code> is not exactly <code>0.3</code>.</p>
+<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>Two orders cost 100 hryvnias each. Are they interchangeable?</summary>
+<p>No. The prices are equal, the orders are not. An order is an entity, so it needs its own number.</p>
+</details>
+<details>
+<summary>What would <code>@dataclass</code> without <code>frozen=True</code> change?</summary>
+<p>Objects would still compare by content. But the fields could be reassigned, and the class would not be hashable: <code>{a, b}</code> would raise <code>TypeError</code>.</p>
+</details>
+<p><strong>Change one requirement.</strong> Add multiplication by a whole number of portions. Should <code>Money * Money</code> work?</p>
+<p><a href="../pattern_01_factory_method/">Factory method: construct an order from text</a> · <a href="../../07_property_dunder/">Properties and dunder methods</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -6138,6 +6301,9 @@ AmountB --&gt; Equality</code></pre>
 
 
 
+
+  
+  
 
 
 
