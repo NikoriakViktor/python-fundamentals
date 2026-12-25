@@ -650,7 +650,7 @@ dict(slug="BaseException", title="BaseException", family="exc", cls="BaseExcepti
  lessons=[L20, L26], related=["Exception"]),
 
 dict(slug="Exception", title="Exception", family="exc", cls="Exception",
- about="База всіх «звичайних» помилок програми. Від неї наслідують і власні винятки: <code>class EmptyError(LookupError)</code> в уроці 29.",
+ about="База всіх «звичайних» помилок програми. Від неї наслідують і власні винятки: <code>class EmptyError(LookupError)</code>.",
  when="<code>except Exception</code> — лише на межі програми (записати в лог і відповісти користувачу). Усередині — лови конкретний виняток.",
  trap="Широкий <code>except Exception: pass</code> ховає баги, які мали б впасти.",
  setup="class EmptyError(LookupError):\n    pass\n",
@@ -724,7 +724,7 @@ dict(slug="AttributeError", title="AttributeError", family="exc", cls="Attribute
  lessons=[L20, L22], related=["property", "Exception"]),
 
 dict(slug="NotImplementedError", title="NotImplementedError", family="exc", cls="NotImplementedError",
- about="«Цей метод мусить визначити підклас». Ставлять у батьківському класі як заглушку: <code>Delivery.fare()</code> в уроці 21.",
+ about="«Цей метод мусить визначити підклас». Ставлять у батьківському класі як заглушку: <code>Delivery.fare()</code>.",
  when="Абстрактний крок шаблонного методу.",
  trap="Не плутай з <code>NotImplemented</code> — значенням, яке <b>повертають</b> оператори.",
  setup="class Delivery:\n    def fare(self):\n        raise NotImplementedError(f'{type(self).__name__} має визначити fare()')\nclass Pickup(Delivery):\n    def fare(self): return 0\n",
@@ -738,7 +738,7 @@ dict(slug="NotImplementedError", title="NotImplementedError", family="exc", cls=
 # ─────────────────────────────── Опис даних
 dict(slug="NamedTuple", title="typing.NamedTuple", family="data", cls="__import__('typing').NamedTuple",
  about="Кортеж з іменованими полями. Під час роботи це справжній <code>tuple</code>: незмінний, хешований, розпаковується.",
- when="Маленький незмінний запис: <code>Delivery(district, fare)</code> в уроці 19, <code>Order</code> в уроці 27.",
+ when="Маленький незмінний запис: <code>Delivery(district, fare)</code>, <code>Order</code>.",
  trap="Типи в анотаціях не перевіряються: <code>Delivery(fare='багато')</code> створиться без помилки.",
  setup="from typing import NamedTuple\nclass Delivery(NamedTuple):\n    district: str\n    fare: int = 60\nd = Delivery('Поділ')\n",
  methods=[
@@ -753,7 +753,7 @@ dict(slug="NamedTuple", title="typing.NamedTuple", family="data", cls="__import_
 
 dict(slug="TypedDict", title="typing.TypedDict", family="data", cls=None,
  about="Опис форми словника для перевірки типів (mypy, редактор). Під час роботи — звичайний <code>dict</code>: нічого не перевіряє і нічого не додає.",
- when="JSON-подібні дані, які лишаються словниками: <code>Order</code>, <code>Ride</code> в уроці 19.",
+ when="JSON-подібні дані, які лишаються словниками: <code>Order</code>, <code>Ride</code>.",
  trap="<code>Ride(district=5)</code> спрацює — перевірку робить лише статичний аналізатор, а не Python.",
  setup="from typing import TypedDict, NotRequired\nclass Ride(TypedDict):\n    district: str\n    km: float\n    promo: NotRequired[str]\n",
  methods=[
@@ -766,7 +766,7 @@ dict(slug="TypedDict", title="typing.TypedDict", family="data", cls=None,
 
 dict(slug="dataclass", title="@dataclasses.dataclass", family="data", cls=None,
  about="Декоратор, який генерує <code>__init__</code>, <code>__repr__</code>, <code>__eq__</code> (і за бажанням порівняння, хеш) з анотацій полів. Результат — звичайний клас, у який можна додати свої методи.",
- when="Модель предметної області з поведінкою: <code>Money</code>, <code>CartItem</code> в уроці 24.",
+ when="Модель предметної області з поведінкою: <code>Money</code>, <code>CartItem</code>.",
  trap="Змінне значення за замовчуванням — лише через <code>field(default_factory=list)</code>: <code>tags: list = []</code> Python заборонить.",
  setup="from dataclasses import dataclass, field\n@dataclass\nclass CartItem:\n    dish: str\n    price: int\n    qty: int = 1\n    tags: list = field(default_factory=list)\n    def __post_init__(self):\n        if self.qty < 1:\n            raise ValueError(f'кількість має бути від 1, а маємо {self.qty}')\n    @property\n    def total(self):\n        return self.price * self.qty\n",
  methods=[
@@ -796,7 +796,7 @@ dict(slug="TestCase", title="unittest.TestCase", family="test", cls="__import__(
 
 dict(slug="Mock", title="unittest.mock.Mock", family="test", cls="__import__('unittest.mock').mock.Mock",
  about="Тестовий двійник: будь-який атрибут — теж <code>Mock</code>, будь-який виклик записується. Можна задати, що повернути (<code>return_value</code>) або який виняток кинути (<code>side_effect</code>).",
- when="Підмінити мережу, базу, SMS-шлюз у тесті: <code>notify_client(..., gateway=Mock())</code> в уроці 26.",
+ when="Підмінити мережу, базу, SMS-шлюз у тесті: <code>notify_client(..., gateway=Mock())</code>.",
  trap="Mock приймає <b>будь-що</b>, навіть одруківку в імені методу. <code>Mock(spec=SmsGateway)</code> обмежить його справжніми методами.",
  setup="from unittest.mock import Mock\nclass SmsGateway:\n    def send(self, phone, text): ...\n",
  methods=[

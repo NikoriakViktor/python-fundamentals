@@ -7,7 +7,7 @@ from pipeline import calc_kpis, enrich_all, load_orders
 st.title("🍽️ Bistro Analytics")
 
 orders = load_orders()
-kpis = calc_kpis(enrich_all(orders))      # transformer → reducer, як в уроці 8
+kpis = calc_kpis(enrich_all(orders))      # transformer → reducer, так само, як у pipeline.py
 
 st.caption(f"Аналітика ресторану · {kpis['count']} чеків")
 st.metric("💰 Виручка", f"${kpis['revenue']:,.0f}")
