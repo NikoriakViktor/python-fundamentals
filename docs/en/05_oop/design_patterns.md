@@ -110,10 +110,9 @@ The chapter [Classes and instances](https://nikoriak.dev/python-fundamentals/en/
 
 After that come a **UML class diagram** (the structure), an **interaction diagram** (how the roles talk at run time), the **code** and the **output**.
 
-> [!NOTE]
-> **Python is not Java**
->
-> Most GoF patterns were described for languages where you cannot pass a function as a value or create a class "on the fly". In Python, functions are first-class objects ([Functions as first-class objects](https://nikoriak.dev/python-fundamentals/en/03_functions/04_function_objects/)), and there are duck typing, generators, decorators and modules. That is why some patterns shrink to a few lines in Python or are built into the language. For each pattern, the part "The Pythonic way" shows this shorter form. You still need to know the classic form: you will meet it in Django, in FastAPI, in libraries and at job interviews.
+!!! note "Python is not Java"
+
+    Most GoF patterns were described for languages where you cannot pass a function as a value or create a class "on the fly". In Python, functions are first-class objects ([Functions as first-class objects](https://nikoriak.dev/python-fundamentals/en/03_functions/04_function_objects/)), and there are duck typing, generators, decorators and modules. That is why some patterns shrink to a few lines in Python or are built into the language. For each pattern, the part "The Pythonic way" shows this shorter form. You still need to know the classic form: you will meet it in Django, in FastAPI, in libraries and at job interviews.
 
 ---
 
@@ -634,10 +633,9 @@ classDiagram
 | **Inheritance** (generalization) | solid line, empty triangle | `A <\|-- B` | B *is* an A | `class B(A)` |
 | **Realization** | dashed line, empty triangle | `A <\|.. B` | B *fulfills the contract* of A | `class B(A)` for an ABC, or matching a `Protocol` |
 
-> [!WARNING]
-> **In Mermaid the arrow symbol stands next to the "main" class**
->
-> `Bike <|-- Courier` reads "Courier inherits from Bike": the triangle is next to the parent. In `Menu *-- Dish` the diamond is next to the whole, that is, next to the menu.
+!!! warning "In Mermaid the arrow symbol stands next to the &quot;main&quot; class"
+
+    `Bike <|-- Courier` reads "Courier inherits from Bike": the triangle is next to the parent. In `Menu *-- Dish` the diamond is next to the whole, that is, next to the menu.
 
 Here are the same six relationships in code, so that you can "read" each line in Python:
 
@@ -2248,10 +2246,9 @@ print(a is b, b.tariffs["km"])
 True 14
 ```
 
-> [!WARNING]
-> **Trap: `__init__` is called every time**
->
-> `__new__` returns the same object, but after it Python calls `__init__` **every time**. If the initialization is in `__init__`, the second call overwrites the state from the first one:
+!!! warning "Trap: `__init__` is called every time"
+
+    `__new__` returns the same object, but after it Python calls `__init__` **every time**. If the initialization is in `__init__`, the second call overwrites the state from the first one:
 
 ```python
 class Settings:
@@ -2454,10 +2451,9 @@ The second check under the lock (**double-checked locking**) is needed because, 
 | **Metaclass** | `metaclass=SingletonMeta` | clean separation; a separate instance for each class | metaclasses are hard to read |
 | **Borg** | a shared `__dict__` | you can inherit from it and create as many objects as you like | `is` returns `False`, which surprises the reader |
 
-> [!WARNING]
-> **Singletons and tests**
->
-> A singleton carries state from one test to another: test A changed the tariff, and test B fails "all by itself". This is why FastAPI code gets its settings through `Depends(get_settings)`: a test can replace the dependency. This is **Dependency Injection**, the best cure for unnecessary singletons.
+!!! warning "Singletons and tests"
+
+    A singleton carries state from one test to another: test A changed the tariff, and test B fails "all by itself". This is why FastAPI code gets its settings through `Depends(get_settings)`: a test can replace the dependency. This is **Dependency Injection**, the best cure for unnecessary singletons.
 
 Refactoring from a singleton to a passed dependency is one change in the signature:
 
@@ -2881,10 +2877,9 @@ The client loop does not check `isinstance`: both a dish and a category respond 
 | **When not to use it** | there is only one addition and it is permanent: put it in the class |
 | **The Pythonic way** | for **functions**, `@` decorators ([Decorators](https://nikoriak.dev/python-fundamentals/en/03_functions/05_decorators/)): logging, caching, retries, access checks |
 
-> [!NOTE]
-> **Two kinds of "decorators"**
->
-> The Decorator pattern wraps an **object** in an object with the same interface. The `@decorator` syntax in Python wraps a **function** in a function. The idea is the same (a wrapper that adds behavior and delegates the rest), but these are different mechanisms. You can also apply `@` to a class, and you can implement the pattern without `@`.
+!!! note "Two kinds of &quot;decorators&quot;"
+
+    The Decorator pattern wraps an **object** in an object with the same interface. The `@decorator` syntax in Python wraps a **function** in a function. The idea is the same (a wrapper that adds behavior and delegates the rest), but these are different mechanisms. You can also apply `@` to a class, and you can implement the pattern without `@`.
 
 **The canonical GoF structure:**
 
@@ -5858,10 +5853,9 @@ def test_assign_emits_event():
 | A test without a database and SMS | impossible | fakes in the ports |
 | Patterns | inheritance, mixin | Strategy, Decorator, Factory, State, Observer, Repository, Service Layer |
 
-> [!WARNING]
-> **Do not do everything at once**
->
-> In a real project these steps are spread over time: each one is done **when the matching requirement arrives**. If there will never be a drone or promo codes, `NightTaxi` from the chapter on inheritance is perfectly normal code. Refactoring for imaginary requirements is already an antipattern (section 10, YAGNI).
+!!! warning "Do not do everything at once"
+
+    In a real project these steps are spread over time: each one is done **when the matching requirement arrives**. If there will never be a drone or promo codes, `NightTaxi` from the chapter on inheritance is perfectly normal code. Refactoring for imaginary requirements is already an antipattern (section 10, YAGNI).
 
 ### 8.9. A second example: the Titanic (the lab on classes)
 
