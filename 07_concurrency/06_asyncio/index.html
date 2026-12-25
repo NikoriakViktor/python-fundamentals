@@ -6196,7 +6196,7 @@ response ◄──────  yield from  ◄──────  yield result
 <h2 id="yield-from-await">Міст: від <code>yield from</code> до <code>await</code><a class="anchor-link headerlink" href="#yield-from-await">¶</a></h2>
 <h3 id="python">Еволюція асинхронного Python<a class="anchor-link headerlink" href="#python">¶</a></h3>
 <pre><code>Python 2.5  (2006):  .send() + .throw()  — перша корутина через yield
-Python 3.4  (2014):  yield from           — делегування + asyncio
+Python 3.3–3.4 (2012–2014): yield from    — делегування, потім asyncio
 Python 3.5  (2015):  async def / await   — синтаксичний цукор
 Python 3.10 (2021):  match + async       — доповнення
 </code></pre>
@@ -6341,7 +6341,7 @@ await asyncio.sleep(1)    →    loop.call_later(1, task.send, None)
 data = yield              ← двонаправлений: отримуємо через .send()
     │
     ▼
-result = yield from sub() ← прозоре делегування (Python 3.4)
+result = yield from sub() ← прозоре делегування (Python 3.3)
     │
     ▼
 result = await coro()     ← сучасний синтаксис (Python 3.5+)
@@ -6448,7 +6448,7 @@ Event Loop                ← той, хто викликає .send() автом
 <span class="k">class</span><span class="w"> </span><span class="nc">Task</span><span class="p">(</span><span class="n">Future</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coro</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_coro</span> <span class="o">=</span> <span class="n">coro</span>          <span class="c1"># корутина що виконується</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_step</span><span class="p">()</span>               <span class="c1"># запускає перший .send(None)</span>
+        <span class="n">loop</span><span class="o">.</span><span class="n">call_soon</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_step</span><span class="p">)</span> <span class="c1"># перший .send(None) — на наступному оберті циклу</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">result</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
         <span class="k">try</span><span class="p">:</span>
@@ -6692,17 +6692,17 @@ NIC/kernel:   "пакет прийшов → DMA → ring buffer → interrupt �
 <tr>
 <td>TCP туди й назад</td>
 <td>100 мс</td>
-<td>11 місяців</td>
+<td>9,5 року</td>
 </tr>
 <tr>
 <td>виклик зовнішнього API</td>
 <td>500 мс</td>
-<td><strong>5,5 року</strong></td>
+<td><strong>близько 48 років</strong></td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p>Синхронний сервер змушує потік <strong>чекати 5,5 року</strong> між двома рядками Python.
+<p>Синхронний сервер змушує потік <strong>чекати майже пів століття</strong> між двома рядками Python.
 Asyncio за цей час обслуговує тисячі інших з'єднань.</p>
 </blockquote>
 </div>
@@ -6803,7 +6803,7 @@ RuntimeWarning: coroutine 'send_promo' was never awaited
           send_promo()            ← Виклик функції (НЕ виконує!)
                     │
     ┌─────────────────────────┐
-    │  coroutine object       │  ← СТАН: GEN_CREATED (заморожений)
+    │  coroutine object       │  ← СТАН: CORO_CREATED (заморожений)
     │  code: рядки 3-5        │
     │  locals: {}             │
     │  state: CREATED         │
@@ -6812,10 +6812,10 @@ RuntimeWarning: coroutine 'send_promo' was never awaited
           await send_promo()  або  asyncio.run(send_promo())
                     │
     ┌─────────────────────────┐
-    │  СТАН: GEN_RUNNING      │  ← Виконується
+    │  СТАН: CORO_RUNNING     │  ← Виконується
     │  print("Надсилаю...")   │
-    │  await asyncio.sleep(1) │  ← ПАУЗА, СТАН: GEN_SUSPENDED
-    │  print("SMS надіслано") │  ← Відновлення, СТАН: GEN_CLOSED
+    │  await asyncio.sleep(1) │  ← ПАУЗА, СТАН: CORO_SUSPENDED
+    │  print("SMS надіслано") │  ← Відновлення, СТАН: CORO_CLOSED
     └─────────────────────────┘
 </code></pre>
 <h2 id="3">3 способи запустити корутину<a class="anchor-link headerlink" href="#3">¶</a></h2>
@@ -7222,10 +7222,11 @@ Task завершено, done=True
   2. Автоматично загортає в Tasks
   3. Чекає поки ВСІ завершаться
   4. Повертає список результатів у тому ж порядку
-  5. Якщо одна впала → всі отримують виняток (якщо return_exceptions=False)
+  5. Якщо одна впала → її виняток отримує той, хто чекає gather; решта працює далі
+     (return_exceptions=True: винятки — у списку результатів)
 
 asyncio.create_task(coro):
-  1. Планує виконання ЗАРАЗ (не чекає await)
+  1. Ставить у чергу циклу одразу; перший крок — на найближчому await
   2. Повертає Task об'єкт негайно
   3. Корисно для fire-and-forget з явним контролем
   4. УВАГА: якщо main() завершується раніше Task — Task зникає!
@@ -7611,7 +7612,7 @@ PYTHONASYNCIODEBUG=1 — вмикай завжди під час розробк�
   FastAPI автоматично детектує def
   Запускає в окремому потоці (threadpool)
   Event Loop вільний
-  Пропускна здатність: ~40 запитів/с (за кількістю потоків)
+  Пропускна здатність: ~20 запитів/с (40 потоків, кожен запит — 2 с)
 </code></pre>
 </div>
 </div>

@@ -6480,8 +6480,8 @@ buf2: 'Пропущено рядків каси: 5\n'
 </li>
 <li><p><code>__exit__</code> →</p>
 <ul>
-<li>якщо помилки <strong>не було</strong> → commit (залишає резерв)</li>
-<li>якщо помилка <strong>була</strong> → викликає <code>unreserve_items()</code></li>
+<li>виконується <strong>завжди</strong>: і після помилки, і після вдалої оплати</li>
+<li>якщо товари досі в резерві → викликає <code>unreserve_items()</code></li>
 </ul>
 </li>
 </ul>
@@ -6629,7 +6629,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 
 <span class="nd">@contextmanager</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">create_grocery_list</span><span class="p">(</span><span class="n">order_id</span><span class="p">,</span> <span class="n">items</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Резервує товари і гарантує скасування при помилці."""</span>
+<span class="w">    </span><span class="sd">"""Резервує товари і знімає резерв на виході з блоку, навіть після помилки."""</span>
     <span class="n">grocery_list</span> <span class="o">=</span> <span class="n">GroceryList</span><span class="p">(</span><span class="n">order_id</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">yield</span> <span class="n">grocery_list</span>  <span class="c1"># Передаємо список клієнтському коду</span>

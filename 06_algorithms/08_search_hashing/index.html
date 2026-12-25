@@ -6369,11 +6369,11 @@ Linear    Dict/Set   Linear   bisect
 Модуль:      843920194 % 8 = 2
 
 Масив buckets:
-┌───┬───────────────────────┬───┬───┬───┬───┬───┐
-│ 0 │         порожньо      │ 2 │ 3 │ 4 │ 5 │ 6 │
-└───┴───────────────────────┴───┴───┴───┴───┴───┘
-                              ↑
-                      "Оболонь" → тут (кошик 2)
+┌───┬───┬───────────┬───┬───┬───┬───┬───┐
+│ 0 │ 1 │ 2 Оболонь │ 3 │ 4 │ 5 │ 6 │ 7 │
+└───┴───┴───────────┴───┴───┴───┴───┴───┘
+              ↑
+      "Оболонь" → тут (кошик 2), решта порожні
 </code></pre>
 <p><strong>Чому <span class="arithmatex">\(O(1)\)</span>?</strong> Оскільки обчислення адреси масиву займає однаковий час незалежно від розміру масиву. Знаємо адресу — миттєво переходимо туди. Жодного циклу, жодного сканування.</p>
 <p>Для диспетчерської це означає: назви район, номер поїздки чи ім'я клієнта — і словник одразу скаже, де лежить запис.</p>
@@ -6716,7 +6716,7 @@ Linear    Dict/Set   Linear   bisect
 <h4 id="ma_keys">Таблиця ключів (<code>ma_keys</code>)<a class="anchor-link headerlink" href="#ma_keys">¶</a></h4>
 <p>Містить:</p>
 <div class="highlight"><pre><span></span>index → entry
-entry = (hash, key, value_index)
+entry = (hash, key, value)
 </pre></div>
 <p>або (спрощено):</p>
 <div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Entry</span><span class="p">:</span>
@@ -6808,8 +6808,8 @@ index → це позиція в таблиці</p>
 <div class="highlight"><pre><span></span><span class="n">perturb</span> <span class="o">=</span> <span class="nb">hash</span>
 
 <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-    <span class="n">index</span> <span class="o">=</span> <span class="p">(</span><span class="mi">5</span> <span class="o">*</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">perturb</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">mask</span>
     <span class="n">perturb</span> <span class="o">&gt;&gt;=</span> <span class="mi">5</span>
+    <span class="n">index</span> <span class="o">=</span> <span class="p">(</span><span class="mi">5</span> <span class="o">*</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">perturb</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">mask</span>
 </pre></div>
 <hr/>
 <h4 id="_14">Що тут відбувається?<a class="anchor-link headerlink" href="#_14">¶</a></h4>
@@ -6873,7 +6873,7 @@ index → це позиція в таблиці</p>
 <h4 id="_19">Що відбувається<a class="anchor-link headerlink" href="#_19">¶</a></h4>
 <ol>
 <li>створюється нова таблиця (×2)</li>
-<li>всі ключі <strong>перехешуються</strong></li>
+<li>для всіх ключів <strong>заново рахуються індекси</strong> (самі хеші вже збережені)</li>
 <li>DUMMY зникають</li>
 </ol>
 <hr/>
@@ -7010,7 +7010,7 @@ value
 </code></pre>
 <p><strong>Плюси:</strong> Проста реалізація, коефіцієнт завантаження може перевищувати 100%.
 <strong>Мінуси:</strong> Додаткова пам'ять на вказівники, втрата CPU cache locality.</p>
-<p><strong>Використовується:</strong> Java <code>HashMap</code>, Ruby <code>Hash</code>, старі реалізації Python (до 3.6 внутрішньо).</p>
+<p><strong>Використовується:</strong> Java <code>HashMap</code>, <code>std::unordered_map</code> у C++. Python <code>dict</code> ланцюжків не використовував ніколи.</p>
 <h3 id="2-open-addressing">Стратегія 2: відкрита адресація (Open Addressing)<a class="anchor-link headerlink" href="#2-open-addressing">¶</a></h3>
 <p><strong>Принцип:</strong> Всі елементи зберігаються <strong>безпосередньо в масиві</strong>. При колізії — знаходимо <strong>наступний вільний slot</strong> через зондування.</p>
 <p>Три підвиди зондування:</p>
@@ -7156,6 +7156,7 @@ Python тримає load factor &lt; 66%, щоб уникнути деграда
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Зростання нерівне: при 90,9 % колізій вийшло менше, ніж при 83,3 %. Для конкретних ключів багато важить, як вони лягли саме в цей розмір таблиці. Але загальний напрям видно: від 0,47 колізії на операцію до 7,42.</p>
 <h3 id="__hash__">Наївна спроба: «ліниве» <code>__hash__</code><a class="anchor-link headerlink" href="#__hash__">¶</a></h3>
 <p>У таблиці вище 100 ключів і чесна хеш-функція. Максим питає: «А що, якщо хеш-функція погана — наприклад, усі ключі дають <strong>той самий</strong> хеш?» Python не заборонить таке написати: метод <code>__hash__</code> повертає будь-яке ціле число.</p>
 <p>Анна загортає номери поїздок у два класи ключів: <code>BadKey</code> з «лінивим» хешем і <code>GoodKey</code>, чий хеш залежить від номера.</p>
@@ -7620,7 +7621,7 @@ d[my_list]  # Python шукає в кошику #99... але "value" в кош�
 <ul>
 <li>Після resize <strong>всі ключі</strong> змінюють свої фізичні позиції в масиві</li>
 <li>Саме тому <strong>не можна змінювати <code>dict</code> під час ітерації</strong> — <code>RuntimeError</code></li>
-<li>Ітератор вказує на конкретні фізичні адреси, які після resize стають невалідними</li>
+<li>Ітератор пам'ятає позицію в таблиці; після зміни розміру вона вже нічого не означає, тому CPython на кожному кроці звіряє розмір словника</li>
 </ul>
 <h3 id="python-37">Порядок вставки у Python 3.7+<a class="anchor-link headerlink" href="#python-37">¶</a></h3>
 <p>До Python 3.6 словники були <strong>невпорядковані</strong> (order залежав від внутрішнього хешу).
@@ -7917,9 +7918,9 @@ CPython використовує <strong>відкриту адресацію з 
 <p><strong>Запитання:</strong> Якщо додавати ключі до словника під час циклу <code>for</code>, Python кидає <code>RuntimeError</code>. Чому це заборонено на рівні пам'яті?</p>
 </blockquote>
 <p><strong>Коротка відповідь:</strong>
-Додавання ключів може перевищити ліміт завантаженості (load factor), змусити Python виділити <strong>більший масив</strong> і перехешувати всі елементи — ітератор вказуватиме на знищену область пам'яті.</p>
+Додавання ключів може перевищити ліміт завантаженості (load factor), змусити Python виділити <strong>більший масив</strong> і перерахувати місця всіх елементів — позиція, яку пам'ятає ітератор, втратить сенс.</p>
 <p><strong>Детальне пояснення:</strong>
-Для ефективного open addressing Python тримає ≥1/3 bucket'ів порожніми. При перевищенні 2/3 заповненості: виділяється новий більший масив → перераховуються всі індекси (<code>hash % new_size</code>) → всі елементи переміщуються. Ітератор вказує на конкретні фізичні адреси старого масиву — після resize вони вказують на «сміття». Саме тому <code>RuntimeError</code> — це захист на рівні пам'яті, не просто зручна перевірка.</p>
+Для ефективного open addressing Python тримає ≥1/3 bucket'ів порожніми. При перевищенні 2/3 заповненості: виділяється новий більший масив → перераховуються всі індекси (<code>hash % new_size</code>) → всі елементи переміщуються. Ітератор пам'ятає лише позицію, а після перебудови на ній може стояти інший ключ: одні ключі трапилися б двічі, інші — жодного разу. Тому CPython на кожному кроці порівнює розмір словника з початковим і кидає <code>RuntimeError</code>, замість того щоб мовчки дати неправильний обхід.</p>
 <div class="highlight"><pre><span></span><span class="n">d</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'a'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'b'</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s1">'c'</span><span class="p">:</span> <span class="mi">3</span><span class="p">}</span>
 
 <span class="c1"># RuntimeError: dictionary changed size during iteration</span>

@@ -6857,7 +6857,7 @@ None
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><code>\(</code> — екранована дужка (без <code>\</code> дужка означала б групу). Жадібний <code>(.*)</code> захопив усе від першої <code>(</code> до <strong>останньої</strong> <code>)</code>, разом з <code>прийнято, #105 (</code>; нежадібний <code>(.*?)</code> дав два окремі пояснення.</p>
 <h3 id="53">Приклад 5.3. Заперечений набір <code>[^…]</code> — точніше за <code>.*?</code><a class="anchor-link headerlink" href="#53">¶</a></h3>
-<p>Часто ще краще сказати прямо, <strong>що не може</strong> стояти всередині: «будь-що, крім закривної дужки». Такий шаблон не відступає взагалі — він фізично не може «перескочити» <code>]</code>.</p>
+<p>Часто ще краще сказати прямо, <strong>що не може</strong> стояти всередині: «будь-що, крім закривної дужки». Такий шаблон фізично не може «перескочити» <code>]</code>, тож зайвого не захопить.</p>
 </div>
 </div>
 </div>
@@ -7047,7 +7047,7 @@ None
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>На першому рядку відступів <strong>0</strong>: рядок і так закінчується на <code>&gt;</code>, тож <code>.*</code> одразу «влучив» в останню дужку. На другому — <strong>7</strong>: <code>.*</code> повертає по одному символу хвоста <code> 95 грн</code>, доки не натрапить на <code>&gt;</code>. В обох випадках збіг імітації такий самий, як у справжнього <code>re.search</code> (це перевіряє <code>assert</code>), — і закінчується він на <strong>останній</strong> <code>&gt;</code>.</p>
+<p>На першому рядку відступів <strong>0</strong>: рядок і так закінчується на <code>&gt;</code>, тож <code>.*</code> одразу «влучив» в останню дужку. На другому — <strong>7</strong>: <code>.*</code> повертає по одному символу хвоста <code> 95 грн</code>, доки не натрапить на <code>&gt;</code>. (Справжній рушій робить на один відступ більше: його <code>.*</code> спершу з'їдає і останню <code>&gt;</code>, а потім мусить її віддати.) В обох випадках збіг імітації такий самий, як у справжнього <code>re.search</code> (це перевіряє <code>assert</code>), — і закінчується він на <strong>останній</strong> <code>&gt;</code>.</p>
 <h3 id="56">Приклад 5.6. Катастрофічне відступання<a class="anchor-link headerlink" href="#56">¶</a></h3>
 <p>Максим попереджає: шаблон, який перевіряє повідомлення клієнтів, мусить бути швидким на <strong>будь-якому</strong> тексті — клієнт може написати що завгодно. Відступання зазвичай дешеве. Але вкладені квантифікатори на кшталт <code>(a+)+</code> на рядку, що <strong>майже</strong> підходить, змушують рушій перебрати всі способи розбити текст на групи — їх кількість росте експоненційно. Заміряємо на коротких рядках (довші завісили б клітинку).</p>
 <p>🤔 <strong>Як думаєш:</strong> на рядку з 22 літер <code>a</code> і <code>!</code> наприкінці у скільки разів <code>(a+)+</code> повільніший за <code>a+</code>? Обидва шаблони описують те саме — «одна чи більше <code>a</code>».</p>
@@ -7232,7 +7232,7 @@ n = 20: (a+)+ — 0.030 с,  a+ — 0.000035 с,  різниця — у 854 ра
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Жоден варіант не дав «вміст зовнішнього <code>div</code>» правильно: нежадібний зупинився на першому <code>&lt;/div&gt;</code> (внутрішньому) і дав <code>&lt;div&gt;Борщ</code>, жадібний — захопив теги разом з вмістом: <code>&lt;div&gt;Борщ&lt;/div&gt; 95 грн</code>. Regex не рахує вкладеність: для нього немає «цей <code>&lt;/div&gt;</code> закриває той <code>&lt;div&gt;</code>».</p>
+<p>Нежадібний зупинився на першому <code>&lt;/div&gt;</code> (внутрішньому) і дав <code>&lt;div&gt;Борщ</code>. Жадібний тут угадав: <code>&lt;div&gt;Борщ&lt;/div&gt; 95 грн</code>. Але лише тому, що блок на сторінці один: з двома блоками поспіль він захопив би все від першого <code>&lt;div&gt;</code> до останнього <code>&lt;/div&gt;</code>. Regex не рахує вкладеність: для нього немає «цей <code>&lt;/div&gt;</code> закриває той <code>&lt;div&gt;</code>».</p>
 <p>Реальний HTML ще й буває незакритим, з атрибутами в довільному порядку, коментарями та скриптами. Для HTML використовують парсери, що будують дерево елементів: <code>html.parser</code> зі стандартної бібліотеки (приклад 6.2), BeautifulSoup, lxml. Regex — для простих <strong>плоских</strong> шаблонів: номерів, дат, часу, кодів.</p>
 </div>
 </div>
