@@ -27,7 +27,7 @@ L27 = ("../06_algorithms/16_greedy_dp_scheduling.ipynb", "жадібні алг�
 L28 = ("../07_concurrency/01_concurrency_intro.ipynb", "вступ до конкурентності")
 L28A = ("../07_concurrency/01a_shared_state.ipynb", "стан гонитви і Lock")
 L28C = ("../07_concurrency/01c_asyncio_first_steps.ipynb", "перший asyncio")
-L29 = ("../06_algorithms/17_data_structures_package.ipynb", "пакет структур даних")
+L29 = ("../06_algorithms/17_data_structures_package.ipynb", "структури даних диспетчерської")
 LCM = ("../04_program/07_context_managers.ipynb", "контекстні менеджери")
 P = lambda path, text: (path, text)
 

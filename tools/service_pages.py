@@ -46,7 +46,6 @@ SHORT_ENGLISH = {
     "en/06_algorithms/11_sorting_lab/",
     "en/06_algorithms/13_trees_lab/",
     "en/06_algorithms/15_graphs_lab/",
-    "en/06_algorithms/17_data_structures_package/",
     "en/06_algorithms/diagrams/graphs/",
     "en/06_algorithms/diagrams/greedy_dp/",
     "en/06_algorithms/diagrams/list_data_structure/",
