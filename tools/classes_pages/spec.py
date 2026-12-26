@@ -25,6 +25,8 @@ L25 = ("../03_functions/09_iterators_advanced.ipynb", "ітератори і г�
 L26 = ("../04_program/09_pytest.ipynb", "тестування з pytest")
 L27 = ("../06_algorithms/16_greedy_dp_scheduling.ipynb", "жадібні алгоритми і ДП")
 L28 = ("../07_concurrency/01_concurrency_intro.ipynb", "вступ до конкурентності")
+L28A = ("../07_concurrency/01a_shared_state.ipynb", "стан гонитви і Lock")
+L28C = ("../07_concurrency/01c_asyncio_first_steps.ipynb", "перший asyncio")
 L29 = ("../06_algorithms/17_data_structures_package.ipynb", "пакет структур даних")
 LCM = ("../04_program/07_context_managers.ipynb", "контекстні менеджери")
 P = lambda path, text: (path, text)
@@ -831,7 +833,7 @@ dict(slug="Lock", title="threading.Lock", family="conc", cls="type(__import__('t
   ("acquire / release / locked", "mut", "Те саме вручну.", "lock = threading.Lock()\nlock.acquire(); a = lock.locked(); lock.release()\na, lock.locked()"),
   ("acquire(timeout)", "info", "Не чекати вічно.", "lock = threading.Lock(); lock.acquire()\nlock.acquire(timeout=0.05)"),
  ],
- lessons=[L28], related=["Thread", "contextmanager"]),
+ lessons=[L28A], related=["Thread", "contextmanager"]),
 
 dict(slug="ThreadPoolExecutor", title="concurrent.futures.ThreadPoolExecutor і Future", family="conc", cls="__import__('concurrent.futures').futures.ThreadPoolExecutor",
  about="Пул готових потоків. <code>submit(f, ...)</code> одразу повертає <code>Future</code> — «квитанцію» на майбутній результат; <code>map</code> — результати по порядку. <code>ProcessPoolExecutor</code> — те саме з процесами (для обчислень).",
@@ -857,7 +859,7 @@ dict(slug="coroutine", title="coroutine і asyncio.Task", family="conc", cls="__
   ("create_task → Task", "create", "Конкурентне виконання.", "async def main():\n    t = asyncio.create_task(cook('борщ', 0.01))\n    print(type(t).__name__)\n    return await t\nasyncio.run(main())"),
   ("gather", "info", "Кілька разом: час — найдовший, а не сума.", "async def main():\n    start = time.perf_counter()\n    res = await asyncio.gather(cook('борщ', 0.1), cook('чай', 0.1), cook('кава', 0.1))\n    return res, round(time.perf_counter() - start, 1)\nasyncio.run(main())"),
  ],
- lessons=[L28], related=["generator", "ThreadPoolExecutor"]),
+ lessons=[L28C], related=["generator", "ThreadPoolExecutor"]),
 ]
 
 # Власні класи книги: ведуть на HTML-сторінки патернів у docs/interactive/

@@ -35,6 +35,8 @@ DIAGRAMS = {
     "03_search_dispatcher": "flow_06_dispatch_lookup",
     "07_stack_queue_deque": "flow_06_dispatcher_queue",
     "01_concurrency_intro": "flow_07_wait_or_compute",
+    "01b_gil_processes": "flow_07_wait_or_compute",
+    "01c_asyncio_first_steps": "flow_07_event_loop",
     "06_asyncio": "flow_07_event_loop",
 }
 UI = {
