@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="У основах роботи з файлами вже порівняли try/finally і with та довели, що файл закривається при помилці. Тепер вивчаємо загальний механізм контекстного…">
+        <meta name="description" content="Контекстний менеджер — це об&#x27;єкт, який готує ресурс на вході в with (__enter__) і прибирає за ним на виході (__exit__), навіть якщо стався виняток.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Контекстні менеджери: архітектура гарантованого життєвого циклу</title>
+        <title>Контекстний менеджер у Python: with, __enter__, __exit__</title>
       
     
     
@@ -79,8 +79,8 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Основи Python — Viktor Nikoriak">
 <meta property="og:locale" content="uk_UA">
-<meta property="og:title" content="Контекстні менеджери: архітектура гарантованого життєвого циклу">
-<meta property="og:description" content="У основах роботи з файлами вже порівняли try/finally і with та довели, що файл закривається при помилці. Тепер вивчаємо загальний механізм контекстного…">
+<meta property="og:title" content="Контекстний менеджер у Python: with, __enter__, __exit__">
+<meta property="og:description" content="Контекстний менеджер — це об&#x27;єкт, який готує ресурс на вході в with (__enter__) і прибирає за ним на виході (__exit__), навіть якщо стався виняток.">
 <meta property="article:author" content="https://nikoriak.dev/about/">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card.png">
@@ -88,13 +88,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Основи Python — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Контекстні менеджери: архітектура гарантованого життєвого циклу">
-<meta name="twitter:description" content="У основах роботи з файлами вже порівняли try/finally і with та довели, що файл закривається при помилці. Тепер вивчаємо загальний механізм контекстного…">
+<meta name="twitter:title" content="Контекстний менеджер у Python: with, __enter__, __exit__">
+<meta name="twitter:description" content="Контекстний менеджер — це об&#x27;єкт, який готує ресурс на вході в with (__enter__) і прибирає за ним на виході (__exit__), навіть якщо стався виняток.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/04_program/07_context_managers/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["TechArticle", "Chapter"], "@id": "https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/#chapter", "headline": "Контекстні менеджери: архітектура гарантованого життєвого циклу", "name": "Контекстні менеджери: архітектура гарантованого життєвого циклу", "description": "У основах роботи з файлами вже порівняли try/finally і with та довели, що файл закривається при помилці. Тепер вивчаємо загальний механізм контекстного…", "url": "https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/", "mainEntityOfPage": "https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card.png", "inLanguage": "uk", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@id": "https://nikoriak.dev/python-fundamentals/#book"}, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "url": "https://nikoriak.dev/about/", "name": "Віктор Нікоряк"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Основи Python", "item": "https://nikoriak.dev/python-fundamentals/"}, {"@type": "ListItem", "position": 2, "name": "Контекстні менеджери: архітектура гарантованого життєвого циклу", "item": "https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["TechArticle", "Chapter"], "@id": "https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/#chapter", "headline": "Контекстний менеджер у Python: with, __enter__, __exit__", "name": "Контекстний менеджер у Python: with, __enter__, __exit__", "description": "Контекстний менеджер — це об'єкт, який готує ресурс на вході в with (__enter__) і прибирає за ним на виході (__exit__), навіть якщо стався виняток.", "url": "https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/", "mainEntityOfPage": "https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card.png", "inLanguage": "uk", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@id": "https://nikoriak.dev/python-fundamentals/#book"}, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "url": "https://nikoriak.dev/about/", "name": "Віктор Нікоряк"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Основи Python", "item": "https://nikoriak.dev/python-fundamentals/"}, {"@type": "ListItem", "position": 2, "name": "Контекстний менеджер у Python: with, __enter__, __exit__", "item": "https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/"}]}]}</script>
 </head>
   
   
@@ -161,7 +161,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Контекстні менеджери: архітектура гарантованого життєвого циклу
+              Контекстний менеджер у Python: with, __enter__, __exit__
             
           </span>
         </div>
@@ -1439,7 +1439,7 @@
   <span class="md-ellipsis">
     
   
-  Контекстні менеджери: архітектура гарантованого життєвого циклу
+  Контекстний менеджер у Python: with, __enter__, __exit__
 
     
   </span>
@@ -1456,7 +1456,7 @@
   <span class="md-ellipsis">
     
   
-  Контекстні менеджери: архітектура гарантованого життєвого циклу
+  Контекстний менеджер у Python: with, __enter__, __exit__
 
     
   </span>
@@ -1482,7 +1482,7 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Структура розділу
@@ -1516,7 +1516,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Пояснення: Крихкість ручного управління ресурсами
@@ -1538,7 +1538,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
+  <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Архітектурна ідея
@@ -1549,7 +1549,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_5" class="md-nav__link">
+  <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔧 Інсайт
@@ -1560,7 +1560,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_6" class="md-nav__link">
+  <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Ключова ідея
@@ -1610,7 +1610,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_7" class="md-nav__link">
+  <a href="#_6" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Візуальна модель виконання
@@ -1621,7 +1621,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_8" class="md-nav__link">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Важливий нюанс (часто пропускають)
@@ -1632,7 +1632,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_9" class="md-nav__link">
+  <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔧 Інсайт
@@ -1671,7 +1671,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_10" class="md-nav__link">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Рішення: транзакційний підхід
@@ -1682,7 +1682,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_11" class="md-nav__link">
+  <a href="#_10" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Як це працює
@@ -1704,7 +1704,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_12" class="md-nav__link">
+  <a href="#_11" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Архітектурний сенс
@@ -1715,7 +1715,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_13" class="md-nav__link">
+  <a href="#_12" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔥 Важливий інсайт
@@ -1726,7 +1726,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_14" class="md-nav__link">
+  <a href="#_13" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         📌 Реальні приклади
@@ -1754,7 +1754,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_15" class="md-nav__link">
+  <a href="#_14" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Пояснення: Захист глобального стану
@@ -1776,7 +1776,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_16" class="md-nav__link">
+  <a href="#_15" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Архітектурний сенс
@@ -1787,7 +1787,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_17" class="md-nav__link">
+  <a href="#_16" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔥 Інсайт
@@ -1798,7 +1798,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_18" class="md-nav__link">
+  <a href="#_17" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         📌 Реальні приклади зі стандартної бібліотеки
@@ -1837,7 +1837,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_19" class="md-nav__link">
+  <a href="#_18" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Як це працює
@@ -1848,7 +1848,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_20" class="md-nav__link">
+  <a href="#_19" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Що відбувається під капотом
@@ -1859,7 +1859,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_21" class="md-nav__link">
+  <a href="#_20" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ⚠️ Архітектурне правило: обробка винятків
@@ -1870,7 +1870,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_22" class="md-nav__link">
+  <a href="#_21" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ❗ Критично важливо
@@ -1881,7 +1881,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_23" class="md-nav__link">
+  <a href="#_22" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Правильний шаблон
@@ -1892,7 +1892,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_24" class="md-nav__link">
+  <a href="#_23" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Інсайт
@@ -1942,7 +1942,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_25" class="md-nav__link">
+  <a href="#_24" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Базове правило: безпечне звільнення блокування
@@ -1953,7 +1953,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_26" class="md-nav__link">
+  <a href="#_25" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ⚠️ Важливо
@@ -1975,7 +1975,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_27" class="md-nav__link">
+  <a href="#_26" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Архітектурне рішення: глобальний порядок блокувань
@@ -1986,7 +1986,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_28" class="md-nav__link">
+  <a href="#_27" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔬 Чому це працює
@@ -2008,7 +2008,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_29" class="md-nav__link">
+  <a href="#_28" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Інтуїція
@@ -2041,7 +2041,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_30" class="md-nav__link">
+  <a href="#_29" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Рішення
@@ -2052,7 +2052,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_31" class="md-nav__link">
+  <a href="#_30" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔥 Ключові терміни
@@ -2063,7 +2063,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_32" class="md-nav__link">
+  <a href="#_31" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Інсайт
@@ -2074,7 +2074,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_33" class="md-nav__link">
+  <a href="#_32" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ⚖️ Компроміс
@@ -2085,7 +2085,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_34" class="md-nav__link">
+  <a href="#_33" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔗 Зв’язок з контекстними менеджерами
@@ -2124,7 +2124,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_35" class="md-nav__link">
+  <a href="#_34" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ❗ Проблема без контекстного менеджера
@@ -2135,7 +2135,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_36" class="md-nav__link">
+  <a href="#_35" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Рішення: контекстний менеджер
@@ -2146,7 +2146,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_37" class="md-nav__link">
+  <a href="#_36" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔁 Що відбувається
@@ -2157,7 +2157,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_38" class="md-nav__link">
+  <a href="#_37" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Архітектурний сенс
@@ -2168,7 +2168,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_39" class="md-nav__link">
+  <a href="#_38" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔥 Інсайт
@@ -2179,7 +2179,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_40" class="md-nav__link">
+  <a href="#_39" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         📌 Важливе уточнення
@@ -2207,7 +2207,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_41" class="md-nav__link">
+  <a href="#_40" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Пояснення: Булевий перемикач — «пропустити» чи «придушити»
@@ -2240,7 +2240,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_42" class="md-nav__link">
+  <a href="#_41" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Важливий нюанс
@@ -2251,7 +2251,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_43" class="md-nav__link">
+  <a href="#_42" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ⚠️ Антипатерн: «Чорна діра»
@@ -2262,7 +2262,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_44" class="md-nav__link">
+  <a href="#_43" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Правильний підхід
@@ -2273,7 +2273,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_45" class="md-nav__link">
+  <a href="#_44" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔥 Інсайт
@@ -2312,7 +2312,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_46" class="md-nav__link">
+  <a href="#_45" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Порівняння підходів
@@ -2323,7 +2323,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_47" class="md-nav__link">
+  <a href="#_46" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Що відбувається під капотом
@@ -2334,7 +2334,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_48" class="md-nav__link">
+  <a href="#_47" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔥 Інсайт
@@ -2345,7 +2345,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_49" class="md-nav__link">
+  <a href="#_48" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ⚠️ Важливе обмеження
@@ -2356,7 +2356,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_50" class="md-nav__link">
+  <a href="#_49" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Правильний підхід
@@ -2372,7 +2372,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_51" class="md-nav__link">
+  <a href="#_50" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Підсумок: таблиця архітектурних патернів
@@ -2383,7 +2383,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_52" class="md-nav__link">
+  <a href="#_51" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧭 Перевір розуміння
@@ -2394,7 +2394,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_53" class="md-nav__link">
+  <a href="#_52" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Практика
@@ -2416,7 +2416,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_54" class="md-nav__link">
+  <a href="#_53" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Далі
@@ -2449,7 +2449,7 @@
   <span class="md-ellipsis">
     
   
-  Схема роботи контекстного менеджера
+  Як працює with у Python: порядок викликів і помилка
 
     
   </span>
@@ -2476,7 +2476,7 @@
   <span class="md-ellipsis">
     
   
-  Патерн: контекстний менеджер — ListTransaction і DataLoader
+  Клас контекстного менеджера в Python: __enter__ і __exit__
 
     
   </span>
@@ -2503,7 +2503,7 @@
   <span class="md-ellipsis">
     
   
-  Пошук у тексті: модуль re і «жадібність»
+  Регулярні вирази в Python: модуль re з прикладами
 
     
   </span>
@@ -2530,7 +2530,7 @@
   <span class="md-ellipsis">
     
   
-  Тестування з pytest і перевірка коду від AI
+  Тестування в Python: pytest, parametrize, fixtures, mock
 
     
   </span>
@@ -3294,7 +3294,7 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Структура розділу
@@ -3328,7 +3328,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Пояснення: Крихкість ручного управління ресурсами
@@ -3350,7 +3350,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
+  <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Архітектурна ідея
@@ -3361,7 +3361,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_5" class="md-nav__link">
+  <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔧 Інсайт
@@ -3372,7 +3372,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_6" class="md-nav__link">
+  <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Ключова ідея
@@ -3422,7 +3422,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_7" class="md-nav__link">
+  <a href="#_6" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Візуальна модель виконання
@@ -3433,7 +3433,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_8" class="md-nav__link">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Важливий нюанс (часто пропускають)
@@ -3444,7 +3444,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_9" class="md-nav__link">
+  <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔧 Інсайт
@@ -3483,7 +3483,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_10" class="md-nav__link">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Рішення: транзакційний підхід
@@ -3494,7 +3494,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_11" class="md-nav__link">
+  <a href="#_10" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Як це працює
@@ -3516,7 +3516,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_12" class="md-nav__link">
+  <a href="#_11" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Архітектурний сенс
@@ -3527,7 +3527,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_13" class="md-nav__link">
+  <a href="#_12" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔥 Важливий інсайт
@@ -3538,7 +3538,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_14" class="md-nav__link">
+  <a href="#_13" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         📌 Реальні приклади
@@ -3566,7 +3566,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_15" class="md-nav__link">
+  <a href="#_14" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Пояснення: Захист глобального стану
@@ -3588,7 +3588,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_16" class="md-nav__link">
+  <a href="#_15" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Архітектурний сенс
@@ -3599,7 +3599,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_17" class="md-nav__link">
+  <a href="#_16" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔥 Інсайт
@@ -3610,7 +3610,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_18" class="md-nav__link">
+  <a href="#_17" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         📌 Реальні приклади зі стандартної бібліотеки
@@ -3649,7 +3649,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_19" class="md-nav__link">
+  <a href="#_18" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Як це працює
@@ -3660,7 +3660,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_20" class="md-nav__link">
+  <a href="#_19" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Що відбувається під капотом
@@ -3671,7 +3671,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_21" class="md-nav__link">
+  <a href="#_20" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ⚠️ Архітектурне правило: обробка винятків
@@ -3682,7 +3682,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_22" class="md-nav__link">
+  <a href="#_21" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ❗ Критично важливо
@@ -3693,7 +3693,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_23" class="md-nav__link">
+  <a href="#_22" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Правильний шаблон
@@ -3704,7 +3704,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_24" class="md-nav__link">
+  <a href="#_23" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Інсайт
@@ -3754,7 +3754,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_25" class="md-nav__link">
+  <a href="#_24" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Базове правило: безпечне звільнення блокування
@@ -3765,7 +3765,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_26" class="md-nav__link">
+  <a href="#_25" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ⚠️ Важливо
@@ -3787,7 +3787,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_27" class="md-nav__link">
+  <a href="#_26" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Архітектурне рішення: глобальний порядок блокувань
@@ -3798,7 +3798,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_28" class="md-nav__link">
+  <a href="#_27" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔬 Чому це працює
@@ -3820,7 +3820,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_29" class="md-nav__link">
+  <a href="#_28" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Інтуїція
@@ -3853,7 +3853,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_30" class="md-nav__link">
+  <a href="#_29" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Рішення
@@ -3864,7 +3864,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_31" class="md-nav__link">
+  <a href="#_30" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔥 Ключові терміни
@@ -3875,7 +3875,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_32" class="md-nav__link">
+  <a href="#_31" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Інсайт
@@ -3886,7 +3886,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_33" class="md-nav__link">
+  <a href="#_32" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ⚖️ Компроміс
@@ -3897,7 +3897,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_34" class="md-nav__link">
+  <a href="#_33" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔗 Зв’язок з контекстними менеджерами
@@ -3936,7 +3936,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_35" class="md-nav__link">
+  <a href="#_34" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ❗ Проблема без контекстного менеджера
@@ -3947,7 +3947,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_36" class="md-nav__link">
+  <a href="#_35" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Рішення: контекстний менеджер
@@ -3958,7 +3958,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_37" class="md-nav__link">
+  <a href="#_36" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔁 Що відбувається
@@ -3969,7 +3969,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_38" class="md-nav__link">
+  <a href="#_37" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Архітектурний сенс
@@ -3980,7 +3980,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_39" class="md-nav__link">
+  <a href="#_38" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔥 Інсайт
@@ -3991,7 +3991,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_40" class="md-nav__link">
+  <a href="#_39" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         📌 Важливе уточнення
@@ -4019,7 +4019,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_41" class="md-nav__link">
+  <a href="#_40" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Пояснення: Булевий перемикач — «пропустити» чи «придушити»
@@ -4052,7 +4052,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_42" class="md-nav__link">
+  <a href="#_41" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Важливий нюанс
@@ -4063,7 +4063,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_43" class="md-nav__link">
+  <a href="#_42" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ⚠️ Антипатерн: «Чорна діра»
@@ -4074,7 +4074,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_44" class="md-nav__link">
+  <a href="#_43" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Правильний підхід
@@ -4085,7 +4085,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_45" class="md-nav__link">
+  <a href="#_44" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔥 Інсайт
@@ -4124,7 +4124,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_46" class="md-nav__link">
+  <a href="#_45" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Порівняння підходів
@@ -4135,7 +4135,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_47" class="md-nav__link">
+  <a href="#_46" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧠 Що відбувається під капотом
@@ -4146,7 +4146,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_48" class="md-nav__link">
+  <a href="#_47" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🔥 Інсайт
@@ -4157,7 +4157,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_49" class="md-nav__link">
+  <a href="#_48" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ⚠️ Важливе обмеження
@@ -4168,7 +4168,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_50" class="md-nav__link">
+  <a href="#_49" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         ✔️ Правильний підхід
@@ -4184,7 +4184,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_51" class="md-nav__link">
+  <a href="#_50" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Підсумок: таблиця архітектурних патернів
@@ -4195,7 +4195,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_52" class="md-nav__link">
+  <a href="#_51" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧭 Перевір розуміння
@@ -4206,7 +4206,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_53" class="md-nav__link">
+  <a href="#_52" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Практика
@@ -4228,7 +4228,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_54" class="md-nav__link">
+  <a href="#_53" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Далі
@@ -4821,9 +4821,10 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="_1">Контекстні менеджери: архітектура гарантованого життєвого циклу<a class="anchor-link headerlink" href="#_1">¶</a></h1>
+<h1 id="python-with-__enter__-__exit__">Контекстний менеджер у Python: <code>with</code>, <code>__enter__</code>, <code>__exit__</code><a class="anchor-link headerlink" href="#python-with-__enter__-__exit__">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
+<p><strong>Коротко.</strong> Контекстний менеджер — це об'єкт, який готує ресурс на вході в <code>with</code> (<code>__enter__</code>) і прибирає за ним на виході (<code>__exit__</code>), навіть якщо стався виняток. Простий менеджер можна написати функцією з <code>yield</code> і декоратором <code>@contextmanager</code>.</p>
 <blockquote>
 <p>У <a href="https://nikoriak.dev/python-fundamentals/02_basics/10a_files_basics/">основах роботи з файлами</a> вже порівняли try/finally і with та довели, що файл закривається при помилці. Тепер вивчаємо загальний механізм контекстного менеджера, протоколи, генератори й архітектурні патерни.</p>
 </blockquote>
@@ -4837,7 +4838,7 @@
 </blockquote>
 <p>Дійдемо до відповіді поступово: спершу заміряємо, скільки коштує забуте закриття, потім подивимося, як це лагодять вручну, і чому інструкція <code>with</code> надійніша.</p>
 <hr/>
-<h2 id="_2">Структура розділу<a class="anchor-link headerlink" href="#_2">¶</a></h2>
+<h2 id="_1">Структура розділу<a class="anchor-link headerlink" href="#_1">¶</a></h2>
 <table>
 <thead>
 <tr>
@@ -5018,7 +5019,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="_3">Пояснення: Крихкість ручного управління ресурсами<a class="anchor-link headerlink" href="#_3">¶</a></h3>
+<h3 id="_2">Пояснення: Крихкість ручного управління ресурсами<a class="anchor-link headerlink" href="#_2">¶</a></h3>
 <p>У традиційному підході (без контекстних менеджерів) управління ресурсами є <strong>багатослівним і крихким</strong>.
 Розробники змушені явно контролювати життєвий цикл ресурсу через блок <code>try...finally</code>:</p>
 <div class="highlight"><pre><span></span><span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'report_2024_07.txt'</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span>
@@ -5054,7 +5055,7 @@
 </ol>
 <p>Навіть якщо всередині блоку виникає виняток.</p>
 <hr/>
-<h3 id="_4">🧠 Архітектурна ідея<a class="anchor-link headerlink" href="#_4">¶</a></h3>
+<h3 id="_3">🧠 Архітектурна ідея<a class="anchor-link headerlink" href="#_3">¶</a></h3>
 <p><code>with</code> вводить важливий принцип:</p>
 <blockquote>
 <p><strong>Життєвий цикл ресурсу прив’язаний до області виконання (scope), а не до логіки коду.</strong></p>
@@ -5065,7 +5066,7 @@
 <li>Неважливо, як саме відбувся вихід (нормально чи через виняток)</li>
 </ul>
 <hr/>
-<h3 id="_5">🔧 Інсайт<a class="anchor-link headerlink" href="#_5">¶</a></h3>
+<h3 id="_4">🔧 Інсайт<a class="anchor-link headerlink" href="#_4">¶</a></h3>
 <p><code>with</code> — це не просто синтаксичний цукор для <code>try...finally</code>.</p>
 <p>Це:</p>
 <ul>
@@ -5150,7 +5151,7 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Тепер, коли видно і проблему, і рішення, можна сформулювати головне.</p>
-<h3 id="_6">Ключова ідея<a class="anchor-link headerlink" href="#_6">¶</a></h3>
+<h3 id="_5">Ключова ідея<a class="anchor-link headerlink" href="#_5">¶</a></h3>
 <p><strong>Контекстний менеджер — це відповідь Python на цю проблему.</strong></p>
 <p>Він перетворює роботу з ресурсом на чітко визначену <strong>область виконання (scope)</strong>:</p>
 <ul>
@@ -5243,7 +5244,7 @@ Python обчислює <code>expression</code>, отримуючи об’єк�
 <li>якщо <code>False</code> або <code>None</code> → виняток <strong>передається далі</strong> (propagates)</li>
 </ul>
 <hr/>
-<h3 id="_7">Візуальна модель виконання<a class="anchor-link headerlink" href="#_7">¶</a></h3>
+<h3 id="_6">Візуальна модель виконання<a class="anchor-link headerlink" href="#_6">¶</a></h3>
 <pre><code>with cm_object as resource:
     ┌────────────────────────────────────────┐
     │  cm_object.__enter__() викликано       │  ← setup
@@ -5254,14 +5255,14 @@ Python обчислює <code>expression</code>, отримуючи об’єк�
 </code></pre>
 <p><code>cm</code> — це скорочення від <strong>context manager</strong> (контекстний менеджер).</p>
 <hr/>
-<h3 id="_8">🧠 Важливий нюанс (часто пропускають)<a class="anchor-link headerlink" href="#_8">¶</a></h3>
+<h3 id="_7">🧠 Важливий нюанс (часто пропускають)<a class="anchor-link headerlink" href="#_7">¶</a></h3>
 <p>Якщо <strong>виняток виник у <code>__enter__()</code></strong>, тоді:</p>
 <ul>
 <li><code>__exit__()</code> <strong>не буде викликаний</strong></li>
 <li>тому вся логіка очищення має бути гарантована лише після успішного <code>__enter__</code></li>
 </ul>
 <hr/>
-<h3 id="_9">🔧 Інсайт<a class="anchor-link headerlink" href="#_9">¶</a></h3>
+<h3 id="_8">🔧 Інсайт<a class="anchor-link headerlink" href="#_8">¶</a></h3>
 <p>Контекстний менеджер — це фактично:</p>
 <ul>
 <li><p><strong>двофазний протокол</strong>:</p>
@@ -5402,13 +5403,13 @@ __exit__: виходимо з контексту — зміну закрито
 <p>Це одна з найнебезпечніших категорій помилок —
 дані виглядають «майже правильними», але вже порушують інваріанти системи.</p>
 <hr/>
-<h3 id="_10">Рішення: транзакційний підхід<a class="anchor-link headerlink" href="#_10">¶</a></h3>
+<h3 id="_9">Рішення: транзакційний підхід<a class="anchor-link headerlink" href="#_9">¶</a></h3>
 <p>Патерн <strong>Транзакція (Transaction / Unit of Work)</strong> вирішує це через механізм:</p>
 <blockquote>
 <p><strong>«або всі зміни застосовані, або жодна» (all-or-nothing)</strong></p>
 </blockquote>
 <hr/>
-<h3 id="_11">Як це працює<a class="anchor-link headerlink" href="#_11">¶</a></h3>
+<h3 id="_10">Як це працює<a class="anchor-link headerlink" href="#_10">¶</a></h3>
 <ul>
 <li>Усі зміни виконуються над <strong>робочою копією (working copy)</strong>, а не над оригіналом</li>
 <li>Оригінальні дані залишаються <strong>незмінними</strong> до моменту підтвердження</li>
@@ -5447,7 +5448,7 @@ __exit__: виходимо з контексту — зміну закрито
     <span class="c1"># rollback</span>
 </pre></div>
 <hr/>
-<h3 id="_12">🧠 Архітектурний сенс<a class="anchor-link headerlink" href="#_12">¶</a></h3>
+<h3 id="_11">🧠 Архітектурний сенс<a class="anchor-link headerlink" href="#_11">¶</a></h3>
 <p>Контекстний менеджер тут виступає як:</p>
 <ul>
 <li><strong>межа транзакції</strong></li>
@@ -5455,7 +5456,7 @@ __exit__: виходимо з контексту — зміну закрито
 <li><strong>контролер життєвого циклу змін</strong></li>
 </ul>
 <hr/>
-<h3 id="_13">🔥 Важливий інсайт<a class="anchor-link headerlink" href="#_13">¶</a></h3>
+<h3 id="_12">🔥 Важливий інсайт<a class="anchor-link headerlink" href="#_12">¶</a></h3>
 <p>Цей патерн гарантує:</p>
 <ul>
 <li>відсутність <strong>часткових змін</strong></li>
@@ -5463,7 +5464,7 @@ __exit__: виходимо з контексту — зміну закрито
 <li>передбачувану поведінку навіть при помилках</li>
 </ul>
 <hr/>
-<h3 id="_14">📌 Реальні приклади<a class="anchor-link headerlink" href="#_14">¶</a></h3>
+<h3 id="_13">📌 Реальні приклади<a class="anchor-link headerlink" href="#_13">¶</a></h3>
 <p>Це не теорія — це стандарт у production:</p>
 <ul>
 <li>ORM: <code>sqlalchemy.orm.Session</code></li>
@@ -5661,7 +5662,7 @@ ROLLBACK: помилка ConnectionError — оригінал збережено
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="_15">Пояснення: Захист глобального стану<a class="anchor-link headerlink" href="#_15">¶</a></h3>
+<h3 id="_14">Пояснення: Захист глобального стану<a class="anchor-link headerlink" href="#_14">¶</a></h3>
 <p>«А якщо прибрати треба не ресурс, а зміну, яку ти зробила лише на час?» — питає Максим.</p>
 <p>Іноді системі потрібно <strong>тимчасово змінити глобальний або процесний стан</strong> —
 рівень логування, точність обчислень, стандартний потік виводу — виконати операцію,
@@ -5675,7 +5676,7 @@ ROLLBACK: помилка ConnectionError — оригінал збережено
 <li><code>__exit__</code> → <strong>гарантовано відновлює попередній стан</strong> (навіть при виникненні винятку)</li>
 </ul>
 <hr/>
-<h3 id="_16">🧠 Архітектурний сенс<a class="anchor-link headerlink" href="#_16">¶</a></h3>
+<h3 id="_15">🧠 Архітектурний сенс<a class="anchor-link headerlink" href="#_15">¶</a></h3>
 <p>Цей патерн забезпечує:</p>
 <ul>
 <li><strong>ізоляцію змін</strong> (зміни діють лише в межах <code>with</code>)</li>
@@ -5683,7 +5684,7 @@ ROLLBACK: помилка ConnectionError — оригінал збережено
 <li><strong>детермінованість поведінки системи</strong></li>
 </ul>
 <hr/>
-<h3 id="_17">🔥 Інсайт<a class="anchor-link headerlink" href="#_17">¶</a></h3>
+<h3 id="_16">🔥 Інсайт<a class="anchor-link headerlink" href="#_16">¶</a></h3>
 <p>Контекстний менеджер тут працює як:</p>
 <blockquote>
 <p><strong>"знімок стану → тимчасова мутація → гарантоване відновлення"</strong></p>
@@ -5694,7 +5695,7 @@ ROLLBACK: помилка ConnectionError — оригінал збережено
 <li>savepoint у транзакціях</li>
 </ul>
 <hr/>
-<h3 id="_18">📌 Реальні приклади зі стандартної бібліотеки<a class="anchor-link headerlink" href="#_18">¶</a></h3>
+<h3 id="_17">📌 Реальні приклади зі стандартної бібліотеки<a class="anchor-link headerlink" href="#_17">¶</a></h3>
 <ul>
 <li><code>contextlib.redirect_stdout</code> — тимчасово перенаправляє <code>sys.stdout</code></li>
 <li><code>decimal.localcontext()</code> — змінює точність обчислень лише в межах блоку</li>
@@ -5822,7 +5823,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 <p>Модуль <code>contextlib</code> і декоратор <code>@contextmanager</code> дозволяють описати
 контекстний менеджер як <strong>функцію-генератор</strong>.</p>
 <hr/>
-<h3 id="_19">Як це працює<a class="anchor-link headerlink" href="#_19">¶</a></h3>
+<h3 id="_18">Як це працює<a class="anchor-link headerlink" href="#_18">¶</a></h3>
 <p>Ключове слово <code>yield</code> <strong>логічно розділяє функцію на дві частини</strong>:</p>
 <div class="highlight"><pre><span></span><span class="nd">@contextmanager</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">managed_resource</span><span class="p">():</span>
@@ -5833,7 +5834,7 @@ buf2: 'Пропущено рядків каси: 5\n'
     <span class="err">└─────────────────────────────────────┘</span>
 </pre></div>
 <hr/>
-<h3 id="_20">Що відбувається під капотом<a class="anchor-link headerlink" href="#_20">¶</a></h3>
+<h3 id="_19">Що відбувається під капотом<a class="anchor-link headerlink" href="#_19">¶</a></h3>
 <ol>
 <li><p>Викликається функція → повертається генератор</p>
 </li>
@@ -5849,7 +5850,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 </li>
 </ol>
 <hr/>
-<h3 id="_21">⚠️ Архітектурне правило: обробка винятків<a class="anchor-link headerlink" href="#_21">¶</a></h3>
+<h3 id="_20">⚠️ Архітектурне правило: обробка винятків<a class="anchor-link headerlink" href="#_20">¶</a></h3>
 <p>Якщо всередині блоку <code>with</code> виникає виняток:</p>
 <blockquote>
 <p>Python <strong>повертає його назад у генератор — у точку <code>yield</code></strong></p>
@@ -5859,14 +5860,14 @@ buf2: 'Пропущено рядків каси: 5\n'
 </pre></div>
 <p>фактично стає місцем, куди “повертається” виняток.</p>
 <hr/>
-<h3 id="_22">❗ Критично важливо<a class="anchor-link headerlink" href="#_22">¶</a></h3>
+<h3 id="_21">❗ Критично важливо<a class="anchor-link headerlink" href="#_21">¶</a></h3>
 <p>Якщо не обгорнути <code>yield</code> у <code>try/finally</code>:</p>
 <ul>
 <li>код після <code>yield</code> може <strong>не виконатися коректно</strong></li>
 <li>ти втратиш гарантію <strong>teardown (cleanup)</strong></li>
 </ul>
 <hr/>
-<h3 id="_23">✔️ Правильний шаблон<a class="anchor-link headerlink" href="#_23">¶</a></h3>
+<h3 id="_22">✔️ Правильний шаблон<a class="anchor-link headerlink" href="#_22">¶</a></h3>
 <div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
 
 <span class="nd">@contextmanager</span>
@@ -5878,7 +5879,7 @@ buf2: 'Пропущено рядків каси: 5\n'
         <span class="n">release</span><span class="p">(</span><span class="n">resource</span><span class="p">)</span>
 </pre></div>
 <hr/>
-<h3 id="_24">🧠 Інсайт<a class="anchor-link headerlink" href="#_24">¶</a></h3>
+<h3 id="_23">🧠 Інсайт<a class="anchor-link headerlink" href="#_23">¶</a></h3>
 <p><code>@contextmanager</code> — це:</p>
 <ul>
 <li><p><strong>синтаксичний адаптер</strong> генератора → у протокол <code>__enter__/__exit__</code></p>
@@ -6115,7 +6116,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 <p>У багатопотоковому середовищі керування м’ютексами (<code>lock</code>) є критично чутливим.
 Неправильна робота з блокуваннями може призвести до <strong>deadlock (взаємного блокування)</strong> — стану, коли потоки <strong>назавжди очікують один одного</strong>, і система фактично перестає виконуватись.</p>
 <hr/>
-<h3 id="_25">✔️ Базове правило: безпечне звільнення блокування<a class="anchor-link headerlink" href="#_25">¶</a></h3>
+<h3 id="_24">✔️ Базове правило: безпечне звільнення блокування<a class="anchor-link headerlink" href="#_24">¶</a></h3>
 <p>Використання:</p>
 <div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">lock</span><span class="p">:</span>
     <span class="c1"># критична секція</span>
@@ -6133,7 +6134,7 @@ buf2: 'Пропущено рядків каси: 5\n'
     <span class="n">lock</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
 </pre></div>
 <hr/>
-<h3 id="_26">⚠️ Важливо<a class="anchor-link headerlink" href="#_26">¶</a></h3>
+<h3 id="_25">⚠️ Важливо<a class="anchor-link headerlink" href="#_25">¶</a></h3>
 <p><code>with lock</code>:</p>
 <ul>
 <li>✅ вирішує проблему <strong>забутого <code>release()</code></strong></li>
@@ -6159,7 +6160,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 <p>→ виникає <strong>кругове очікування (circular wait)</strong>
 → жоден потік не може продовжити виконання</p>
 <hr/>
-<h3 id="_27">🧠 Архітектурне рішення: глобальний порядок блокувань<a class="anchor-link headerlink" href="#_27">¶</a></h3>
+<h3 id="_26">🧠 Архітектурне рішення: глобальний порядок блокувань<a class="anchor-link headerlink" href="#_26">¶</a></h3>
 <blockquote>
 <p><strong>Усі блокування мають захоплюватися в однаковому порядку</strong></p>
 </blockquote>
@@ -6175,7 +6176,7 @@ buf2: 'Пропущено рядків каси: 5\n'
         <span class="n">lock</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
 </pre></div>
 <hr/>
-<h3 id="_28">🔬 Чому це працює<a class="anchor-link headerlink" href="#_28">¶</a></h3>
+<h3 id="_27">🔬 Чому це працює<a class="anchor-link headerlink" href="#_27">¶</a></h3>
 <pre><code class="language-log">log
 1. Усі потоки дотримуються одного порядку
 2. Неможливо сформувати цикл очікування
@@ -6189,7 +6190,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 <p><strong>лише один потік може виконувати критичну секцію в один момент часу</strong></p>
 </blockquote>
 <hr/>
-<h3 id="_29">🧠 Інтуїція<a class="anchor-link headerlink" href="#_29">¶</a></h3>
+<h3 id="_28">🧠 Інтуїція<a class="anchor-link headerlink" href="#_28">¶</a></h3>
 <p>М’ютекс = <strong>замок на ресурсі</strong></p>
 <ul>
 <li><code>acquire()</code> → «зачинити двері»</li>
@@ -6218,7 +6219,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 <p>При паралельному виконанні:
 → значення може стати некоректним</p>
 <hr/>
-<h3 id="_30">✔️ Рішення<a class="anchor-link headerlink" href="#_30">¶</a></h3>
+<h3 id="_29">✔️ Рішення<a class="anchor-link headerlink" href="#_29">¶</a></h3>
 <div class="highlight"><pre><span></span><span class="n">lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">take_tip</span><span class="p">():</span>
@@ -6228,7 +6229,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 </pre></div>
 <p>→ операція стає <strong>захищеною (thread-safe)</strong></p>
 <hr/>
-<h3 id="_31">🔥 Ключові терміни<a class="anchor-link headerlink" href="#_31">¶</a></h3>
+<h3 id="_30">🔥 Ключові терміни<a class="anchor-link headerlink" href="#_30">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -6260,7 +6261,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 </tbody>
 </table>
 <hr/>
-<h3 id="_32">🧠 Інсайт<a class="anchor-link headerlink" href="#_32">¶</a></h3>
+<h3 id="_31">🧠 Інсайт<a class="anchor-link headerlink" href="#_31">¶</a></h3>
 <p>М’ютекс — це:</p>
 <ul>
 <li><p>контроль доступу до <strong>спільного стану</strong></p>
@@ -6276,14 +6277,14 @@ buf2: 'Пропущено рядків каси: 5\n'
 </li>
 </ul>
 <hr/>
-<h3 id="_33">⚖️ Компроміс<a class="anchor-link headerlink" href="#_33">¶</a></h3>
+<h3 id="_32">⚖️ Компроміс<a class="anchor-link headerlink" href="#_32">¶</a></h3>
 <pre><code class="language-log">log
 [ФАКТ] м'ютекс ≠ продуктивність
 [ФАКТ] м'ютекс = безпека
 [КОМПРОМІС] більше блокувань → менше паралелізму
 </code></pre>
 <hr/>
-<h3 id="_34">🔗 Зв’язок з контекстними менеджерами<a class="anchor-link headerlink" href="#_34">¶</a></h3>
+<h3 id="_33">🔗 Зв’язок з контекстними менеджерами<a class="anchor-link headerlink" href="#_33">¶</a></h3>
 <div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">lock</span><span class="p">:</span>
 </pre></div>
 <p>→ це і є <strong>ідеальний інтерфейс для mutex у Python</strong></p>
@@ -6478,7 +6479,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 <p>Повернімося до замовлення Ірини з початку розділу. Замовлення <strong>резервує товари на складі</strong>.
 Якщо оплата картою не пройде — ми <strong>зобов’язані скасувати резервування</strong>, інакше система залишиться в неконсистентному стані.</p>
 <hr/>
-<h3 id="_35">❗ Проблема без контекстного менеджера<a class="anchor-link headerlink" href="#_35">¶</a></h3>
+<h3 id="_34">❗ Проблема без контекстного менеджера<a class="anchor-link headerlink" href="#_34">¶</a></h3>
 <p>Якщо код виглядає так:</p>
 <div class="highlight"><pre><span></span><span class="n">reserve_items</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">inventory</span><span class="p">)</span>
 <span class="n">charge_credit_card</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
@@ -6489,13 +6490,13 @@ buf2: 'Пропущено рядків каси: 5\n'
 → товари залишаться «заблокованими»
 → виникає <strong>логічна помилка в даних</strong></p>
 <hr/>
-<h3 id="_36">✔️ Рішення: контекстний менеджер<a class="anchor-link headerlink" href="#_36">¶</a></h3>
+<h3 id="_35">✔️ Рішення: контекстний менеджер<a class="anchor-link headerlink" href="#_35">¶</a></h3>
 <p>Контекстний менеджер інкапсулює cleanup-логіку в самому об’єкті:</p>
 <div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">create_grocery_list</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">inventory</span><span class="p">)</span> <span class="k">as</span> <span class="n">lst</span><span class="p">:</span>
     <span class="n">charge_credit_card</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
 </pre></div>
 <hr/>
-<h3 id="_37">🔁 Що відбувається<a class="anchor-link headerlink" href="#_37">¶</a></h3>
+<h3 id="_36">🔁 Що відбувається<a class="anchor-link headerlink" href="#_36">¶</a></h3>
 <ul>
 <li><p><code>__enter__</code> → резервує товари</p>
 </li>
@@ -6510,7 +6511,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 </ul>
 <p>👉 cleanup виконується <strong>гарантовано</strong></p>
 <hr/>
-<h3 id="_38">🧠 Архітектурний сенс<a class="anchor-link headerlink" href="#_38">¶</a></h3>
+<h3 id="_37">🧠 Архітектурний сенс<a class="anchor-link headerlink" href="#_37">¶</a></h3>
 <p>Це приклад патерну:</p>
 <blockquote>
 <p><strong>Cleanup / Resource Safety / RAII (в Python-стилі)</strong></p>
@@ -6522,12 +6523,12 @@ buf2: 'Пропущено рядків каси: 5\n'
 <li>переносить відповідальність з розробника → у систему</li>
 </ul>
 <hr/>
-<h3 id="_39">🔥 Інсайт<a class="anchor-link headerlink" href="#_39">¶</a></h3>
+<h3 id="_38">🔥 Інсайт<a class="anchor-link headerlink" href="#_38">¶</a></h3>
 <blockquote>
 <p><strong>Правильний дизайн робить помилки неможливими, а не просто малоймовірними</strong></p>
 </blockquote>
 <hr/>
-<h3 id="_40">📌 Важливе уточнення<a class="anchor-link headerlink" href="#_40">¶</a></h3>
+<h3 id="_39">📌 Важливе уточнення<a class="anchor-link headerlink" href="#_39">¶</a></h3>
 <p>Цей патерн:</p>
 <ul>
 <li><p>не лише про файли чи lock-и</p>
@@ -6714,7 +6715,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="_41">Пояснення: Булевий перемикач — «пропустити» чи «придушити»<a class="anchor-link headerlink" href="#_41">¶</a></h3>
+<h3 id="_40">Пояснення: Булевий перемикач — «пропустити» чи «придушити»<a class="anchor-link headerlink" href="#_40">¶</a></h3>
 <p>Максим питає: «<code>__exit__</code> отримує виняток. Скажімо, середній чек за зміну, на якій не було жодного гостя, — це ділення на нуль. А чи може він вирішити, що це не біда і програма має йти далі?»</p>
 <p>Коли всередині блоку <code>with</code> виникає виняток, Python <strong>не піднімає його одразу</strong>.
 Спочатку він викликає <code>__exit__</code>, передаючи інформацію про помилку:</p>
@@ -6757,13 +6758,13 @@ buf2: 'Пропущено рядків каси: 5\n'
 → виконання продовжується з першого рядка <strong>після <code>with</code></strong></li>
 </ul>
 <hr/>
-<h3 id="_42">🧠 Важливий нюанс<a class="anchor-link headerlink" href="#_42">¶</a></h3>
+<h3 id="_41">🧠 Важливий нюанс<a class="anchor-link headerlink" href="#_41">¶</a></h3>
 <p>Якщо <strong>винятку не було</strong>:</p>
 <div class="highlight"><pre><span></span><span class="fm">__exit__</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
 </pre></div>
 <p>→ значення, яке повертає <code>__exit__</code>, <strong>ігнорується</strong></p>
 <hr/>
-<h3 id="_43">⚠️ Антипатерн: «Чорна діра»<a class="anchor-link headerlink" href="#_43">¶</a></h3>
+<h3 id="_42">⚠️ Антипатерн: «Чорна діра»<a class="anchor-link headerlink" href="#_42">¶</a></h3>
 <p>Ніколи не пиши:</p>
 <div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="o">...</span><span class="p">):</span>
     <span class="k">return</span> <span class="kc">True</span>
@@ -6783,7 +6784,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 </ul>
 <p>→ система стає <strong>непрозорою і небезпечною для дебагу</strong></p>
 <hr/>
-<h3 id="_44">✔️ Правильний підхід<a class="anchor-link headerlink" href="#_44">¶</a></h3>
+<h3 id="_43">✔️ Правильний підхід<a class="anchor-link headerlink" href="#_43">¶</a></h3>
 <div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc_val</span><span class="p">,</span> <span class="n">exc_tb</span><span class="p">):</span>
     <span class="k">if</span> <span class="n">exc_type</span> <span class="ow">is</span> <span class="n">SomeExpectedError</span><span class="p">:</span>
         <span class="n">handle</span><span class="p">()</span>
@@ -6791,7 +6792,7 @@ buf2: 'Пропущено рядків каси: 5\n'
     <span class="k">return</span> <span class="kc">False</span>
 </pre></div>
 <hr/>
-<h3 id="_45">🔥 Інсайт<a class="anchor-link headerlink" href="#_45">¶</a></h3>
+<h3 id="_44">🔥 Інсайт<a class="anchor-link headerlink" href="#_44">¶</a></h3>
 <p><code>__exit__</code> — це не просто cleanup.</p>
 <p>Це:</p>
 <ul>
@@ -6904,7 +6905,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 <p>Стандартна бібліотека Python реалізує той самий механізм через <code>contextlib.suppress</code>.
 Це елегантна заміна громіздким конструкціям <code>try: ... except: pass</code>.</p>
 <hr/>
-<h3 id="_46">✔️ Порівняння підходів<a class="anchor-link headerlink" href="#_46">¶</a></h3>
+<h3 id="_45">✔️ Порівняння підходів<a class="anchor-link headerlink" href="#_45">¶</a></h3>
 <div class="highlight"><pre><span></span><span class="c1"># Старий стиль</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s1">'tempfile.txt'</span><span class="p">)</span>
@@ -6916,7 +6917,7 @@ buf2: 'Пропущено рядків каси: 5\n'
     <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s1">'tempfile.txt'</span><span class="p">)</span>
 </pre></div>
 <hr/>
-<h3 id="_47">🧠 Що відбувається під капотом<a class="anchor-link headerlink" href="#_47">¶</a></h3>
+<h3 id="_46">🧠 Що відбувається під капотом<a class="anchor-link headerlink" href="#_46">¶</a></h3>
 <p><code>contextlib.suppress(FileNotFoundError)</code>:</p>
 <ul>
 <li><p>створює контекстний менеджер</p>
@@ -6930,13 +6931,13 @@ buf2: 'Пропущено рядків каси: 5\n'
 </li>
 </ul>
 <hr/>
-<h3 id="_48">🔥 Інсайт<a class="anchor-link headerlink" href="#_48">¶</a></h3>
+<h3 id="_47">🔥 Інсайт<a class="anchor-link headerlink" href="#_47">¶</a></h3>
 <blockquote>
 <p><code>suppress</code> — це <strong>безпечна версія <code>except: pass</code></strong>,
 яка пригнічує <strong>лише очікувані винятки</strong></p>
 </blockquote>
 <hr/>
-<h3 id="_49">⚠️ Важливе обмеження<a class="anchor-link headerlink" href="#_49">¶</a></h3>
+<h3 id="_48">⚠️ Важливе обмеження<a class="anchor-link headerlink" href="#_48">¶</a></h3>
 <div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
     <span class="o">...</span>
 </pre></div>
@@ -6947,7 +6948,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 <li>може приховати критичні збої</li>
 </ul>
 <hr/>
-<h3 id="_50">✔️ Правильний підхід<a class="anchor-link headerlink" href="#_50">¶</a></h3>
+<h3 id="_49">✔️ Правильний підхід<a class="anchor-link headerlink" href="#_49">¶</a></h3>
 <div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">PermissionError</span><span class="p">):</span>
     <span class="o">...</span>
 </pre></div>
@@ -7032,7 +7033,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="_51">Підсумок: таблиця архітектурних патернів<a class="anchor-link headerlink" href="#_51">¶</a></h2>
+<h2 id="_50">Підсумок: таблиця архітектурних патернів<a class="anchor-link headerlink" href="#_50">¶</a></h2>
 <hr/>
 <table>
 <thead>
@@ -7101,7 +7102,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="_52">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_52">¶</a></h2>
+<h2 id="_51">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_51">¶</a></h2>
 <ol>
 <li>Чому <code>with</code> надійніший за <code>try...finally</code>, хоча обидва гарантують <code>close()</code>?</li>
 <li>Чому <code>__exit__</code> не викликається, якщо виняток виник у <code>__enter__</code>?</li>
@@ -7128,7 +7129,7 @@ buf2: 'Пропущено рядків каси: 5\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="_53">Практика<a class="anchor-link headerlink" href="#_53">¶</a></h2>
+<h2 id="_52">Практика<a class="anchor-link headerlink" href="#_52">¶</a></h2>
 <p>Транзакція «все або нічого», каса, яку гарантовано закривають, вибіркове придушення винятків, перехоплення виводу і тимчасовий файл звіту — у зошиті <a href="https://nikoriak.dev/python-fundamentals/practice/04_program/04_context_managers/">«Контекстні менеджери»</a>: завдання з автоматичною перевіркою та прихованими розв'язками.</p>
 </div>
 </div>
@@ -7155,9 +7156,9 @@ buf2: 'Пропущено рядків каси: 5\n'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="_54">Далі<a class="anchor-link headerlink" href="#_54">¶</a></h2>
+<h2 id="_53">Далі<a class="anchor-link headerlink" href="#_53">¶</a></h2>
 <p><strong>Точка росту.</strong> Звіти, файли й замовлення постачальнику тепер прибирають за собою самі. Наступне прохання Ірини — про текст: водії «Смачно + Таксі» ведуть журнал, клієнти пишуть повідомлення, і з цього тексту треба дістати номери замовлень, суми й побажання. Це розділ <a href="https://nikoriak.dev/python-fundamentals/04_program/08_regex/">«Пошук у тексті: модуль <code>re</code>»</a>.</p>
-<p>Схема виконання <code>with</code> — на сторінці <a href="https://nikoriak.dev/python-fundamentals/04_program/context_manager_scheme/">«Схема роботи контекстного менеджера»</a>, UML і послідовність викликів <code>ListTransaction</code> — у <a href="https://nikoriak.dev/python-fundamentals/04_program/context_manager_pattern/">«Патерн: контекстний менеджер»</a>.</p>
+<p>Схема виконання <code>with</code> — на сторінці <a href="https://nikoriak.dev/python-fundamentals/04_program/context_manager_scheme/">«Як працює <code>with</code> у Python: порядок викликів і помилка»</a>, UML і послідовність викликів <code>ListTransaction</code> — у <a href="https://nikoriak.dev/python-fundamentals/04_program/context_manager_pattern/">«Патерн: контекстний менеджер»</a>.</p>
 </div>
 </div>
 </div>
@@ -7299,14 +7300,14 @@ buf2: 'Пропущено рядків каси: 5\n'
 
 
                 
-<aside class="nk-share" aria-label="Поділитися сторінкою" data-nk-share-url="https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/" data-nk-share-title="Контекстні менеджери: архітектура гарантованого життєвого циклу — Основи Python — Viktor Nikoriak">
+<aside class="nk-share" aria-label="Поділитися сторінкою" data-nk-share-url="https://nikoriak.dev/python-fundamentals/04_program/07_context_managers/" data-nk-share-title="Контекстний менеджер у Python: with, __enter__, __exit__ — Основи Python — Viktor Nikoriak">
   <span class="nk-share__label">Поділитися</span>
-  <a class="nk-share__btn" href="https://t.me/share/url?url=https%3A//nikoriak.dev/python-fundamentals/04_program/07_context_managers/&text=%D0%9A%D0%BE%D0%BD%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%BD%D1%96%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%D0%B8%3A%20%D0%B0%D1%80%D1%85%D1%96%D1%82%D0%B5%D0%BA%D1%82%D1%83%D1%80%D0%B0%20%D0%B3%D0%B0%D1%80%D0%B0%D0%BD%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%B6%D0%B8%D1%82%D1%82%D1%94%D0%B2%D0%BE%D0%B3%D0%BE%20%D1%86%D0%B8%D0%BA%D0%BB%D1%83%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496m115 168.7c-3.7 39.2-19.9 134.4-28.1 178.3-3.5 18.6-10.3 24.8-16.9 25.4-14.4 1.3-25.3-9.5-39.3-18.7-21.8-14.3-34.2-23.2-55.3-37.2-24.5-16.1-8.6-25 5.3-39.5 3.7-3.8 67.1-61.5 68.3-66.7.2-.7.3-3.1-1.2-4.4s-3.6-.8-5.1-.5c-2.2.5-37.1 23.5-104.6 69.1-9.9 6.8-18.9 10.1-26.9 9.9-8.9-.2-25.9-5-38.6-9.1-15.5-5-27.9-7.7-26.8-16.3.6-4.5 6.7-9 18.4-13.7 72.3-31.5 120.5-52.3 144.6-62.3 68.9-28.6 83.2-33.6 92.5-33.8 2.1 0 6.6.5 9.6 2.9 2 1.7 3.2 4.1 3.5 6.7.5 3.2.6 6.5.4 9.8z"/></svg></a>
-  <a class="nk-share__btn" href="viber://forward?text=%D0%9A%D0%BE%D0%BD%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%BD%D1%96%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%D0%B8%3A%20%D0%B0%D1%80%D1%85%D1%96%D1%82%D0%B5%D0%BA%D1%82%D1%83%D1%80%D0%B0%20%D0%B3%D0%B0%D1%80%D0%B0%D0%BD%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%B6%D0%B8%D1%82%D1%82%D1%94%D0%B2%D0%BE%D0%B3%D0%BE%20%D1%86%D0%B8%D0%BA%D0%BB%D1%83%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak%20https%3A//nikoriak.dev/python-fundamentals/04_program/07_context_managers/" title="Viber" aria-label="Viber"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M444.3 49.9C431.6 38.2 380.2.9 265.6.4c0 0-135.1-8.1-200.9 52.3C28.1 89.3 15.2 143 13.8 209.5s-3.1 191.1 117 224.9h.1l-.1 51.6s-.8 20.9 13 25.1c16.6 5.2 26.4-10.7 42.3-27.8 8.7-9.4 20.7-23.2 29.8-33.7 82.2 6.9 145.3-8.9 152.5-11.2 16.6-5.4 110.5-17.4 125.7-142 15.8-128.6-7.6-209.8-49.8-246.5M458.2 287c-12.9 104-89 110.6-103 115.1-6 1.9-61.5 15.7-131.2 11.2 0 0-52 62.7-68.2 79-5.3 5.3-11.1 4.8-11-5.7 0-6.9.4-85.7.4-85.7-101.8-28.2-95.8-134.3-94.7-189.8s11.6-101 42.6-131.6c55.7-50.5 170.4-43 170.4-43 96.9.4 143.3 29.6 154.1 39.4 35.7 30.6 53.9 103.8 40.6 211.1m-139-80.8c.4 8.6-12.5 9.2-12.9.6-1.1-22-11.4-32.7-32.6-33.9-8.6-.5-7.8-13.4.7-12.9 27.9 1.5 43.4 17.5 44.8 46.2m20.3 11.3c1-42.4-25.5-75.6-75.8-79.3-8.5-.6-7.6-13.5.9-12.9 58 4.2 88.9 44.1 87.8 92.5-.1 8.6-13.1 8.2-12.9-.3m47 13.4c.1 8.6-12.9 8.7-12.9.1-.6-81.5-54.9-125.9-120.8-126.4-8.5-.1-8.5-12.9 0-12.9 73.7.5 133 51.4 133.7 139.2M375.2 329v.2c-10.8 19-31 40-51.8 33.3l-.2-.3c-21.1-5.9-70.8-31.5-102.2-56.5-16.2-12.8-31-27.9-42.4-42.4-10.3-12.9-20.7-28.2-30.8-46.6-21.3-38.5-26-55.7-26-55.7-6.7-20.8 14.2-41 33.3-51.8h.2c9.2-4.8 18-3.2 23.9 3.9 0 0 12.4 14.8 17.7 22.1 5 6.8 11.7 17.7 15.2 23.8 6.1 10.9 2.3 22-3.7 26.6l-12 9.6c-6.1 4.9-5.3 14-5.3 14s17.8 67.3 84.3 84.3c0 0 9.1.8 14-5.3l9.6-12c4.6-6 15.7-9.8 26.6-3.7 14.7 8.3 33.4 21.2 45.8 32.9 7 5.7 8.6 14.4 3.8 23.6"/></svg></a>
-  <a class="nk-share__btn" href="https://wa.me/?text=%D0%9A%D0%BE%D0%BD%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%BD%D1%96%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%D0%B8%3A%20%D0%B0%D1%80%D1%85%D1%96%D1%82%D0%B5%D0%BA%D1%82%D1%83%D1%80%D0%B0%20%D0%B3%D0%B0%D1%80%D0%B0%D0%BD%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%B6%D0%B8%D1%82%D1%82%D1%94%D0%B2%D0%BE%D0%B3%D0%BE%20%D1%86%D0%B8%D0%BA%D0%BB%D1%83%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak%20https%3A//nikoriak.dev/python-fundamentals/04_program/07_context_managers/" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157m-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6m101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6"/></svg></a>
+  <a class="nk-share__btn" href="https://t.me/share/url?url=https%3A//nikoriak.dev/python-fundamentals/04_program/07_context_managers/&text=%D0%9A%D0%BE%D0%BD%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%BD%D0%B8%D0%B9%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%20%D1%83%20Python%3A%20with%2C%20__enter__%2C%20__exit__%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496m115 168.7c-3.7 39.2-19.9 134.4-28.1 178.3-3.5 18.6-10.3 24.8-16.9 25.4-14.4 1.3-25.3-9.5-39.3-18.7-21.8-14.3-34.2-23.2-55.3-37.2-24.5-16.1-8.6-25 5.3-39.5 3.7-3.8 67.1-61.5 68.3-66.7.2-.7.3-3.1-1.2-4.4s-3.6-.8-5.1-.5c-2.2.5-37.1 23.5-104.6 69.1-9.9 6.8-18.9 10.1-26.9 9.9-8.9-.2-25.9-5-38.6-9.1-15.5-5-27.9-7.7-26.8-16.3.6-4.5 6.7-9 18.4-13.7 72.3-31.5 120.5-52.3 144.6-62.3 68.9-28.6 83.2-33.6 92.5-33.8 2.1 0 6.6.5 9.6 2.9 2 1.7 3.2 4.1 3.5 6.7.5 3.2.6 6.5.4 9.8z"/></svg></a>
+  <a class="nk-share__btn" href="viber://forward?text=%D0%9A%D0%BE%D0%BD%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%BD%D0%B8%D0%B9%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%20%D1%83%20Python%3A%20with%2C%20__enter__%2C%20__exit__%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak%20https%3A//nikoriak.dev/python-fundamentals/04_program/07_context_managers/" title="Viber" aria-label="Viber"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M444.3 49.9C431.6 38.2 380.2.9 265.6.4c0 0-135.1-8.1-200.9 52.3C28.1 89.3 15.2 143 13.8 209.5s-3.1 191.1 117 224.9h.1l-.1 51.6s-.8 20.9 13 25.1c16.6 5.2 26.4-10.7 42.3-27.8 8.7-9.4 20.7-23.2 29.8-33.7 82.2 6.9 145.3-8.9 152.5-11.2 16.6-5.4 110.5-17.4 125.7-142 15.8-128.6-7.6-209.8-49.8-246.5M458.2 287c-12.9 104-89 110.6-103 115.1-6 1.9-61.5 15.7-131.2 11.2 0 0-52 62.7-68.2 79-5.3 5.3-11.1 4.8-11-5.7 0-6.9.4-85.7.4-85.7-101.8-28.2-95.8-134.3-94.7-189.8s11.6-101 42.6-131.6c55.7-50.5 170.4-43 170.4-43 96.9.4 143.3 29.6 154.1 39.4 35.7 30.6 53.9 103.8 40.6 211.1m-139-80.8c.4 8.6-12.5 9.2-12.9.6-1.1-22-11.4-32.7-32.6-33.9-8.6-.5-7.8-13.4.7-12.9 27.9 1.5 43.4 17.5 44.8 46.2m20.3 11.3c1-42.4-25.5-75.6-75.8-79.3-8.5-.6-7.6-13.5.9-12.9 58 4.2 88.9 44.1 87.8 92.5-.1 8.6-13.1 8.2-12.9-.3m47 13.4c.1 8.6-12.9 8.7-12.9.1-.6-81.5-54.9-125.9-120.8-126.4-8.5-.1-8.5-12.9 0-12.9 73.7.5 133 51.4 133.7 139.2M375.2 329v.2c-10.8 19-31 40-51.8 33.3l-.2-.3c-21.1-5.9-70.8-31.5-102.2-56.5-16.2-12.8-31-27.9-42.4-42.4-10.3-12.9-20.7-28.2-30.8-46.6-21.3-38.5-26-55.7-26-55.7-6.7-20.8 14.2-41 33.3-51.8h.2c9.2-4.8 18-3.2 23.9 3.9 0 0 12.4 14.8 17.7 22.1 5 6.8 11.7 17.7 15.2 23.8 6.1 10.9 2.3 22-3.7 26.6l-12 9.6c-6.1 4.9-5.3 14-5.3 14s17.8 67.3 84.3 84.3c0 0 9.1.8 14-5.3l9.6-12c4.6-6 15.7-9.8 26.6-3.7 14.7 8.3 33.4 21.2 45.8 32.9 7 5.7 8.6 14.4 3.8 23.6"/></svg></a>
+  <a class="nk-share__btn" href="https://wa.me/?text=%D0%9A%D0%BE%D0%BD%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%BD%D0%B8%D0%B9%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%20%D1%83%20Python%3A%20with%2C%20__enter__%2C%20__exit__%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak%20https%3A//nikoriak.dev/python-fundamentals/04_program/07_context_managers/" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157m-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6m101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6"/></svg></a>
   <a class="nk-share__btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nikoriak.dev/python-fundamentals/04_program/07_context_managers/" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M512 256C512 114.6 397.4 0 256 0S0 114.6 0 256c0 120 82.7 220.8 194.2 248.5V334.2h-52.8V256h52.8v-33.7c0-87.1 39.4-127.5 125-127.5 16.2 0 44.2 3.2 55.7 6.4V172c-6-.6-16.5-1-29.6-1-42 0-58.2 15.9-58.2 57.2V256h83.6l-14.4 78.2H287v175.9C413.8 494.8 512 386.9 512 256"/></svg></a>
   <a class="nk-share__btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nikoriak.dev/python-fundamentals/04_program/07_context_managers/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg></a>
-  <a class="nk-share__btn" href="https://x.com/intent/post?url=https%3A//nikoriak.dev/python-fundamentals/04_program/07_context_managers/&text=%D0%9A%D0%BE%D0%BD%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%BD%D1%96%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%D0%B8%3A%20%D0%B0%D1%80%D1%85%D1%96%D1%82%D0%B5%D0%BA%D1%82%D1%83%D1%80%D0%B0%20%D0%B3%D0%B0%D1%80%D0%B0%D0%BD%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%B6%D0%B8%D1%82%D1%82%D1%94%D0%B2%D0%BE%D0%B3%D0%BE%20%D1%86%D0%B8%D0%BA%D0%BB%D1%83%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak" target="_blank" rel="noopener" title="X" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M357.2 48h70.6L273.6 224.2 455 464H313L201.7 318.6 74.5 464H3.8l164.9-188.5L-5.2 48h145.6l100.5 132.9zm-24.8 373.8h39.1L119.1 88h-42z"/></svg></a>
+  <a class="nk-share__btn" href="https://x.com/intent/post?url=https%3A//nikoriak.dev/python-fundamentals/04_program/07_context_managers/&text=%D0%9A%D0%BE%D0%BD%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%BD%D0%B8%D0%B9%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%20%D1%83%20Python%3A%20with%2C%20__enter__%2C%20__exit__%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak" target="_blank" rel="noopener" title="X" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M357.2 48h70.6L273.6 224.2 455 464H313L201.7 318.6 74.5 464H3.8l164.9-188.5L-5.2 48h145.6l100.5 132.9zm-24.8 373.8h39.1L119.1 88h-42z"/></svg></a>
   <button class="nk-share__btn nk-share__copy" type="button" title="Копіювати посилання" aria-label="Копіювати посилання" data-nk-done="Посилання скопійовано"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42"/></svg></button>
   <button class="nk-share__btn nk-share__native" type="button" hidden title="Поділитися…" aria-label="Поділитися…"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg></button>
   <span class="nk-share__status" role="status" aria-live="polite"></span>
@@ -7351,13 +7352,13 @@ buf2: 'Пропущено рядків каси: 5\n'
         
         
           
-          <a href="../context_manager_scheme/" class="md-footer__link md-footer__link--next" aria-label="Вперед: Схема роботи контекстного менеджера">
+          <a href="../context_manager_scheme/" class="md-footer__link md-footer__link--next" aria-label="Вперед: Як працює with у Python: порядок викликів і помилка">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Вперед
               </span>
               <div class="md-ellipsis">
-                Схема роботи контекстного менеджера
+                Як працює with у Python: порядок викликів і помилка
               </div>
             </div>
             <div class="md-footer__button md-icon">
