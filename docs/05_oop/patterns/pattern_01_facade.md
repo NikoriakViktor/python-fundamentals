@@ -81,4 +81,4 @@ print(d.assign("Оля"), d.assign("Петро"), d.undo(), d.assign("Іра"), 
 
 ---
 
-← [Патерн: впровадження залежності і тестовий двійник — `SmsGateway`](pattern_01_dependency_injection.md) · [зміст](index.md) · [Патерн: контекстний менеджер — `ListTransaction` і `DataLoader`](../../04_program/context_manager_pattern.md) →
+← [Патерн: впровадження залежності і тестовий двійник — `SmsGateway`](pattern_01_dependency_injection.md) · [зміст](index.md) · [Клас контекстного менеджера в Python: `__enter__` і `__exit__`](../../04_program/context_manager_pattern.md) →

@@ -340,7 +340,7 @@ rex()            →  шукаємо в type(rex)  = Dog   → Dog → Animal �
 ## Практика
 
 - [Наслідування і поліморфізм](../../practice/05_oop/03_inheritance_polymorphism.ipynb) — базові класи й перевизначені методи з автоматичною перевіркою.
-- [Метакласи: хто створює сам клас](../08b_metaclasses.ipynb) — той самий `type`, але вже як інструмент.
+- [Що таке метаклас у Python: `type` і `__init_subclass__`](../08b_metaclasses.ipynb) — той самий `type`, але вже як інструмент.
 
 ## Документація Python
 

@@ -1,6 +1,6 @@
 # UML лабораторної «Машини»: інкапсуляція
 
-> **Розділ:** [Автомобілі як об'єкти](../06_cars_lab.ipynb) · **Інтерактивна версія:** [cars_uml_encapsulation.html](../../interactive/cars_uml_encapsulation.html)
+> **Розділ:** [Приклад ООП у Python: клас `Car`, інкапсуляція, `__call__`](../06_cars_lab.ipynb) · **Інтерактивна версія:** [cars_uml_encapsulation.html](../../interactive/cars_uml_encapsulation.html)
 > **Як читати UML і всі патерни розділу:** [зміст](index.md) · ментальна модель класів — [`classes_mental_model.md`](classes_mental_model.md)
 > Усі приклади — для Python 3.12.
 

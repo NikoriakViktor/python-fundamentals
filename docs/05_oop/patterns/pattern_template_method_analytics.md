@@ -60,4 +60,4 @@ classDiagram
 
 ---
 
-← [Патерн: контекстний менеджер — `ListTransaction` і `DataLoader`](../../04_program/context_manager_pattern.md) · [зміст](index.md) · [SOLID на класах розділу ООП](solid_principles.md) →
+← [Клас контекстного менеджера в Python: `__enter__` і `__exit__`](../../04_program/context_manager_pattern.md) · [зміст](index.md) · [SOLID на класах розділу ООП](solid_principles.md) →

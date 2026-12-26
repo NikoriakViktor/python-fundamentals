@@ -1,9 +1,11 @@
 ---
 title: "Python context manager class: __enter__ and __exit__"
-description: "Write a context manager class in Python with __enter__ and __exit__: roll back a list, close a file after an error, or use contextlib."
+description: "For a class to work with with, it needs two methods: __enter__ returns the object for as, and __exit__ cleans up and receives the data about the exception."
 ---
 
-# Context manager patterns — ListTransaction and DataLoader
+# Python context manager class: `__enter__` and `__exit__`
+
+**In short.** For a class to work with `with`, it needs two methods: `__enter__` returns the object for `as`, and `__exit__` cleans up and receives the data about the exception. If `__exit__` returns `True`, the exception is suppressed.
 
 Anna wants to reuse the “all or nothing” code from the [context managers chapter](07_context_managers.ipynb) when she imports a file. “What should survive after the block ends?” asks Maksym.
 
