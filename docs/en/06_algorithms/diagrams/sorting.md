@@ -1,4 +1,11 @@
-# Stable sorting with tied fares
+---
+title: "Stable vs unstable sorting: a diagram with equal keys"
+description: "A stable sort keeps the order of items with equal keys. Here two rides cost 8: the first path keeps A before B, and the second one swaps them."
+---
+
+# Stable vs unstable sorting: a diagram with equal keys
+
+**In short.** A stable sort keeps the order of items with equal keys. Here two rides cost 8: the first path keeps A before B, and the second one swaps them.
 
 Two bookings share a fare of 8. Their labels record which booking arrived first.
 

@@ -54,6 +54,22 @@ class ServicePagesTests(unittest.TestCase):
         self.assertEqual(withhold(self.site, BOOK), (4, 0, 0))
         self.assertEqual(first, {p: p.read_bytes() for p in first})
 
+    def test_twin_notebook_names_the_reference_page_as_canonical(self):
+        notebook, main = "reference/lists/", "reference/python_core/lists/"
+        for route in (notebook, main):
+            path = self.file(route)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f'<html><head><link rel="canonical" href="{BOOK}{route}"></head><body>text</body></html>', encoding="utf-8")
+        sitemap = self.site / "sitemap.xml"
+        rows = "".join(f"<url><loc>{BOOK}{route}</loc></url>" for route in (notebook, main))
+        sitemap.write_text(sitemap.read_text().replace("</urlset>", rows + "</urlset>"))
+        withhold(self.site, BOOK)
+        for route in (notebook, main):
+            self.assertIn(f'<link rel="canonical" href="{BOOK}{main}">', self.file(route).read_text())
+            self.assertNotIn("robots", self.file(route).read_text())
+        self.assertNotIn(BOOK + notebook, sitemap.read_text())
+        self.assertIn(BOOK + main, sitemap.read_text())
+
     def test_short_english_page_is_withheld_and_its_pair_stays(self):
         slug = "06_algorithms/11_sorting_lab/"
         for route in (slug, "en/" + slug):

@@ -1,4 +1,13 @@
-# Винятки Python — короткий довідник
+---
+title: "Винятки Python: ValueError, TypeError, KeyError та інші"
+description: "ValueError означає неправильне значення, TypeError — несумісні типи, KeyError — ключа немає у словнику, IndexError — індекс поза списком."
+---
+
+# Винятки Python: `ValueError`, `TypeError`, `KeyError` та інші
+
+**Коротко.** `ValueError` означає неправильне значення, `TypeError` — несумісні типи, `KeyError` — ключа немає у словнику, `IndexError` — індекс поза списком. Лови конкретний виняток через `except ValueError`, а не всі одразу.
+
+💻 Запустити код: [Винятки Python: зошит із прикладами для Google Colab](../exceptions.ipynb).
 
 Короткий довідник по обробці винятків у Python. Повний, поступово побудований конспект із наскрізним сценарієм — [Винятки](../../04_program/03_exceptions.ipynb).
 
@@ -107,4 +116,4 @@ BaseException
 
 ## Далі
 
-Контекстні менеджери (`with`), які гарантують `finally`-подібне закриття ресурсу навіть при винятку, розкриті в [Довідник: File I/O та JSON](file_io_json.md) і в розділі [Менеджери контексту](../../04_program/07_context_managers.ipynb).
+Контекстні менеджери (`with`), які гарантують `finally`-подібне закриття ресурсу навіть при винятку, розкриті в [`open()` і `json.dump()` у Python: режими та параметри](file_io_json.md) і в розділі [Менеджери контексту](../../04_program/07_context_managers.ipynb).

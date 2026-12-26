@@ -1,4 +1,11 @@
-# Read a binary search tree
+---
+title: "Binary search tree diagram: search and in-order traversal"
+description: "A search compares one key per level: to find 6 it visits 8, 4 and 6. In-order traversal gives the keys in ascending order: 4, 6, 8, 12."
+---
+
+# Binary search tree diagram: search and in-order traversal
+
+**In short.** A search compares one key per level: to find 6 it visits 8, 4 and 6. In-order traversal gives the keys in ascending order: 4, 6, 8, 12.
 
 Find 6 by comparing one key per level. Then visit the entire tree in ascending order.
 

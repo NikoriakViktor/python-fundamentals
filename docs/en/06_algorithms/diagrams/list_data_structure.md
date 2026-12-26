@@ -1,4 +1,11 @@
-# Insert a stop without losing the route
+---
+title: "Linked list insertion diagram: keep the next node"
+description: "To insert a node, first point the new one to the next node, then point the previous one to the new. In the other order you lose the rest of the list."
+---
+
+# Linked list insertion diagram: keep the next node
+
+**In short.** To insert a node, first point the new one to the next node, then point the previous one to the new. In the other order you lose the rest of the list.
 
 Keep a reference to the successor before changing a link. Only one existing link needs to change after the predecessor is known.
 

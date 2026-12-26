@@ -117,7 +117,7 @@ def entries(folder: Path, indent: int):
     if section in ("05_oop", "en/05_oop"):   # descriptors grow out of @property (07c), and their address stays the same
         key = lambda p: "07d" if p.name == "07a_descriptors.ipynb" else p.name
     if section == "01_start" and (docs / "learning_path.md").is_file():
-        out.append(f'{pad}- "Карта навчання Анни": learning_path.md')
+        out.append(f'{pad}- "План вивчення Python": learning_path.md')
     if section in ("05_oop/patterns", "en/05_oop/patterns"):
         english_groups = {
             "Від функції до конвеєра": "From functions to pipelines",
