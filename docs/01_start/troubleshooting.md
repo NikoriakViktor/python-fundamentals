@@ -1,4 +1,11 @@
-# Часті проблеми
+---
+title: "Python не запускається: часті помилки і як їх виправити"
+description: "Спершу з'ясуй, який Python запускається: python --version і python -c \"import sys; print(sys.executable)\"."
+---
+
+# Python не запускається: часті помилки і як їх виправити
+
+**Коротко.** Спершу з'ясуй, який Python запускається: `python --version` і `python -c "import sys; print(sys.executable)"`. Якщо шлях веде не в `.venv` твого проєкту, активуй середовище. Так зникає більшість помилок `ModuleNotFoundError`.
 
 [English](../en/01_start/troubleshooting.md) · **Українська**
 
@@ -31,8 +38,8 @@ print(sys.executable)
 
 | Симптом | Питання Максима | Що робити |
 |---|---|---|
-| `python: command not found` / «не є внутрішньою або зовнішньою командою» | «А команда `python3` чи `py` знаходиться?» | на macOS і Linux пиши `python3`; на Windows перевір, що встановлено Python install manager, і спробуй `py`. Докладно — [Анна встановлює Python](install_python.md#типові-проблеми) |
-| Windows: на `python` відкривається Microsoft Store | «Ти встановлювала Python чи тільки ярлик?» | встанови Python install manager; у меню Пуск відкрий «Manage app execution aliases» і перевір, що псевдоніми «Python (default)» увімкнені (так радить розділ Troubleshooting документації Python для Windows); докладно — [Анна встановлює Python](install_python.md#windows-python-install-manager) |
+| `python: command not found` / «не є внутрішньою або зовнішньою командою» | «А команда `python3` чи `py` знаходиться?» | на macOS і Linux пиши `python3`; на Windows перевір, що встановлено Python install manager, і спробуй `py`. Докладно — [Як встановити Python на Windows, macOS і Linux](install_python.md#типові-проблеми) |
+| Windows: на `python` відкривається Microsoft Store | «Ти встановлювала Python чи тільки ярлик?» | встанови Python install manager; у меню Пуск відкрий «Manage app execution aliases» і перевір, що псевдоніми «Python (default)» увімкнені (так радить розділ Troubleshooting документації Python для Windows); докладно — [Як встановити Python на Windows, macOS і Linux](install_python.md#windows-python-install-manager) |
 | PowerShell: «виконання сценаріїв вимкнено» під час активації venv | «Хто забороняє запуск — Python чи Windows?» | один раз виконай `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` — див. [Налаштування середовища](environment_setup.md), крок 2 |
 | `python3 -m venv .venv` скаржиться на `ensurepip` (Debian, Ubuntu) | «Модуль `venv` точно встановлений?» | встанови системний пакет `python3-venv` і створи venv знову |
 | `ModuleNotFoundError`, хоча `pip install` пройшов | «У який Python поставив пакет `pip` — і який Python запускає код?» | активуй venv і став через `python -m pip install назва`; у ноутбуці — `%pip install назва` |
@@ -45,11 +52,11 @@ print(sys.executable)
 |---|---|
 | ноутбук не бачить бібліотеку | вибери кернел свого venv або встанови пакет через `%pip install`; докладно — [Jupyter локально](jupyter.md), «Типові проблеми» |
 | змінна «не визначена», хоча клітинка з нею є | кернел перезапускався, і клітинку не виконано знову: **Restart Kernel and Run All** (у Colab — **Restart session and run all**) |
-| у Colab зникли файли або бібліотеки | віртуальну машину відключили; див. [Ноутбуки в Google Colab](colab.md), «Типові проблеми в Colab» |
+| у Colab зникли файли або бібліотеки | віртуальну машину відключили; див. [Google Colab для Python: як відкрити й запустити ноутбук](colab.md), «Типові проблеми в Colab» |
 
 ## Colab: «Could not find … .ipynb» / «There was an error loading this notebook»
 
-Кнопка Colab веде на шлях, де файлу вже немає (ноутбук перенесли або кнопка веде на інший репозиторій). Знайди ноутбук у репозиторії книги або заміни в адресі GitHub `https://github.com/` на `https://colab.research.google.com/github/`. Докладно: [Ноутбуки в Google Colab](colab.md).
+Кнопка Colab веде на шлях, де файлу вже немає (ноутбук перенесли або кнопка веде на інший репозиторій). Знайди ноутбук у репозиторії книги або заміни в адресі GitHub `https://github.com/` на `https://colab.research.google.com/github/`. Докладно: [Google Colab для Python: як відкрити й запустити ноутбук](colab.md).
 
 ## Git: локальна копія книги
 

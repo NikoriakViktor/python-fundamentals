@@ -1,8 +1,11 @@
 ---
-description: Learn Python with Anna as she writes a checkout program for a café. Choose Colab or a local environment and run your first notebook.
+title: "Learn Python from scratch: how to use this book"
+description: "Learn Python with Anna as she writes a checkout program for a café. Choose Colab or a local environment and run your first notebook."
 ---
 
-# How to use Python Fundamentals
+# Learn Python from scratch: how to use this book
+
+**In short.** Start with one thing: install Python or open a notebook in Google Colab and run your first program. Then go through the chapters in order: each one adds a tool that was missing in the previous one. Do not only read the code, run it and change it.
 
 [Українська](../../01_start/index.md) · **English** · [Book home](../index.md)
 
@@ -10,7 +13,7 @@ Anna has promised to write a program that prints receipts for Iryna’s café in
 
 Maksym asks her a question. “When you press Run, which program actually executes your code?”
 
-If you want to try the experiment now, open [Your first Python program](01_first_program.ipynb) and choose **Open in Colab**. You can run the lesson in your browser. Continue in English through [Language Fundamentals and its projects](../practice/02_basics/index.md).
+If you want to try the experiment now, open [Your first Python program: `print()`, REPL and running a script](01_first_program.ipynb) and choose **Open in Colab**. You can run the lesson in your browser. Continue in English through [Language Fundamentals and its projects](../practice/02_basics/index.md).
 
 ## Meet the people in the book
 

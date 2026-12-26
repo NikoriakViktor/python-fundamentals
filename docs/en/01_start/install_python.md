@@ -5,6 +5,8 @@ description: "Install Python 3 on Windows, macOS or Linux, check the version and
 
 # How to install Python on Windows, macOS and Linux
 
+**In short.** Download Python only from the official site python.org: on Windows it is the Python install manager, on macOS it is an installer, and on Linux Python is usually there already. Check the result in the terminal with `python --version` (on macOS and Linux `python3 --version`).
+
 [Українська](../../01_start/install_python.md) · **English** · [Getting started](index.md)
 
 Anna has already installed an editor. She types `print("Smachno")`, saves the file and waits. Nothing happens.

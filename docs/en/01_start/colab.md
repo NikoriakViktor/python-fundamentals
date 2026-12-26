@@ -3,7 +3,9 @@ title: "Google Colab notebook: run Python in the browser"
 description: "Open a Google Colab notebook, run Python cells, install packages with %pip, upload files, mount Google Drive and see what disappears after a restart."
 ---
 
-# Run a Python notebook in Google Colab
+# Google Colab notebook: run Python in the browser
+
+**In short.** Google Colab runs Python notebooks in the browser, and you do not have to install anything on your computer. Open a notebook, save a copy to your Google Drive and run the cells with Shift+Enter. After a disconnect the variables and the installed packages disappear.
 
 [Українська](../../01_start/colab.md) · **English** · [Getting started](index.md)
 

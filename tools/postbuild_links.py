@@ -116,7 +116,6 @@ EN_TITLES = {
     "practice/02_basics/": "Python Language Fundamentals — Exercises and Projects",
     "practice/03_functions/": "Python Functions — 28 Exercises and a Pricing Project",
     "practice/04_program/": "Building Python Programs — 24 Exercises",
-    FIRST: "Your First Python Program — REPL, Scripts and print()",
 }
 
 
@@ -157,7 +156,7 @@ def link_translations(site: Path) -> None:
                     "04_program/context_manager_pattern/": "Compare list rollback with file cleanup and test a DataLoader that closes a stream after a failed import.",
                     "04_program/context_manager_scheme/": "Trace Python with statements through successful entry, cleanup, exception suppression and nested failures.",
                 }.get(route)
-                if notebook.is_file() and route != FIRST:
+                if notebook.is_file():
                     metadata = json.loads(notebook.read_text(encoding="utf-8"))["metadata"]
                     title = html_module.escape(metadata["title"]) + " | Python Fundamentals"
                     description = html_module.escape(metadata["description"])
@@ -185,9 +184,6 @@ def link_translations(site: Path) -> None:
                 if title:
                     head = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", head)
                     head = re.sub(r'(<meta (?:name|property)="(?:og|twitter):title" content=")[^"]*"', lambda m: m[1] + title + '"', head)
-                if route == FIRST:
-                    description = ("Write your first Python script in Google Colab. Compare the REPL with a saved file, "
-                                   "fix a syntax error and print a café receipt using variables.")
                 if description:
                     head = re.sub(r'(<meta (?:name|property)="(?:(?:og|twitter):)?description" content=")[^"]*"', lambda m: m[1] + description + '"', head)
             else:                               # a Ukrainian notebook may carry its own title and description too
