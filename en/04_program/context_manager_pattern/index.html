@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Compare list rollback with file cleanup and test a DataLoader that closes a stream after a failed import.">
+        <meta name="description" content="Write a context manager class in Python with __enter__ and __exit__: roll back a list, close a file after an error, or use contextlib.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Context manager patterns — ListTransaction and DataLoader | Python Fundamentals</title>
+        <title>Python context manager class: __enter__ and __exit__ | Python Fundamentals</title>
       
     
     
@@ -79,8 +79,8 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Context manager patterns — ListTransaction and DataLoader | Python Fundamentals">
-<meta property="og:description" content="Compare list rollback with file cleanup and test a DataLoader that closes a stream after a failed import.">
+<meta property="og:title" content="Python context manager class: __enter__ and __exit__ | Python Fundamentals">
+<meta property="og:description" content="Write a context manager class in Python with __enter__ and __exit__: roll back a list, close a file after an error, or use contextlib.">
 <meta property="article:author" content="https://nikoriak.dev/about/">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/04_program/context_manager_pattern/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
@@ -88,13 +88,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Context manager patterns — ListTransaction and DataLoader | Python Fundamentals">
-<meta name="twitter:description" content="Compare list rollback with file cleanup and test a DataLoader that closes a stream after a failed import.">
+<meta name="twitter:title" content="Python context manager class: __enter__ and __exit__ | Python Fundamentals">
+<meta name="twitter:description" content="Write a context manager class in Python with __enter__ and __exit__: roll back a list, close a file after an error, or use contextlib.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/04_program/context_manager_pattern/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/04_program/context_manager_pattern/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Context manager patterns — ListTransaction and DataLoader | Python Fundamentals", "description": "Compare list rollback with file cleanup and test a DataLoader that closes a stream after a failed import.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/04_program/context_manager_pattern/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python context manager class: __enter__ and __exit__ | Python Fundamentals", "description": "Write a context manager class in Python with __enter__ and __exit__: roll back a list, close a file after an error, or use contextlib.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/04_program/context_manager_pattern/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -161,7 +161,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Context manager patterns — ListTransaction and DataLoader
+              Python context manager class: __enter__ and __exit__
             
           </span>
         </div>
@@ -780,7 +780,7 @@
   <span class="md-ellipsis">
     
   
-  Handling input errors with try and except
+  Python try and except: handling input errors
 
     
   </span>
@@ -861,7 +861,7 @@
   <span class="md-ellipsis">
     
   
-  Characters, indexing, ord and chr
+  Python ord and chr: characters, indexing and Unicode
 
     
   </span>
@@ -942,7 +942,7 @@
   <span class="md-ellipsis">
     
   
-  Structural pattern matching with match and case
+  Python match and case: structural pattern matching
 
     
   </span>
@@ -1760,7 +1760,7 @@
   <span class="md-ellipsis">
     
   
-  Functions as first-class objects
+  Functions as first-class objects in Python
 
     
   </span>
@@ -1922,7 +1922,7 @@
   <span class="md-ellipsis">
     
   
-  Recursion, merge sort and backtracking
+  Recursion in Python: merge sort and backtracking
 
     
   </span>
@@ -2645,10 +2645,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#read-the-relationships" class="md-nav__link">
+  <a href="#the-naive-version-and-its-hole" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Read the relationships
+        The naive version and its hole
       </span>
     </span>
   </a>
@@ -2656,10 +2656,65 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#build-the-second-manager" class="md-nav__link">
+  <a href="#two-methods-make-a-promise" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Build the second manager
+        Two methods make a promise
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-same-shape-another-promise" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The same shape, another promise
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-short-form" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The short form
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-a-class-is-worth-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When a class is worth it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#-check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python documentation
       </span>
     </span>
   </a>
@@ -4007,7 +4062,7 @@
   <span class="md-ellipsis">
     
   
-  Stacks, queues and double-ended queues
+  Stack, queue and deque in Python
 
     
   </span>
@@ -4142,7 +4197,7 @@
   <span class="md-ellipsis">
     
   
-  Binary search trees and traversal
+  Binary search tree in Python: insert, search, traversal
 
     
   </span>
@@ -4196,7 +4251,7 @@
   <span class="md-ellipsis">
     
   
-  Graphs — reachability and shortest hop counts
+  Graphs in Python: BFS, DFS and Dijkstra
 
     
   </span>
@@ -4929,7 +4984,7 @@
   <span class="md-ellipsis">
     
   
-  Processes — what crosses the boundary?
+  Python multiprocessing: processes, pools and pickling
 
     
   </span>
@@ -5306,10 +5361,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#read-the-relationships" class="md-nav__link">
+  <a href="#the-naive-version-and-its-hole" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Read the relationships
+        The naive version and its hole
       </span>
     </span>
   </a>
@@ -5317,10 +5372,65 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#build-the-second-manager" class="md-nav__link">
+  <a href="#two-methods-make-a-promise" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Build the second manager
+        Two methods make a promise
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-same-shape-another-promise" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The same shape, another promise
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-short-form" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The short form
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-a-class-is-worth-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When a class is worth it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#-check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python documentation
       </span>
     </span>
   </a>
@@ -5513,7 +5623,115 @@
 <h1 id="context-manager-patterns--listtransaction-and-dataloader">Context manager patterns — ListTransaction and DataLoader<a class="headerlink" href="#context-manager-patterns--listtransaction-and-dataloader" title="Permanent link">&para;</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p>Anna wants to reuse the tray rollback code when importing a file. “What should survive after the block ends?” asks Maksym.</p>
+<p>Anna wants to reuse the “all or nothing” code from the <a href="../07_context_managers/">context managers chapter</a> when she imports a file. “What should survive after the block ends?” asks Maksym.</p>
+<p>The answer differs from resource to resource. A list should keep its changes on success and forget them on failure. A file should be closed in both cases. The <strong>pattern</strong> is the same: put the promise about the end next to the beginning, and let <code>with</code> keep it.</p>
+<h2 id="the-naive-version-and-its-hole">The naive version and its hole<a class="headerlink" href="#the-naive-version-and-its-hole" title="Permanent link">&para;</a></h2>
+<p>🤔 <strong>Predict first:</strong> the second payment is damaged. Is the file closed after this function fails?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">folder</span> <span class="o">=</span> <span class="n">TemporaryDirectory</span><span class="p">()</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="o">.</span><span class="n">name</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"orders.txt"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"45</span><span class="se">\n</span><span class="s2">bad</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">opened</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">total_naive</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">source</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">opened</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">source</span><span class="p">)</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">source</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="k">return</span> <span class="n">total</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">total_naive</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"ValueError:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"closed:"</span><span class="p">,</span> <span class="n">opened</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">closed</span><span class="p">)</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">opened</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ValueError: invalid literal for int() with base 10: 'bad\n'
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>closed: False
+</code></pre></div>
+<p>The line with <code>close()</code> was never reached. <code>try</code> / <code>finally</code> would repair it, but every function that opens a file would have to repeat it, and one of them will forget.</p>
+<h2 id="two-methods-make-a-promise">Two methods make a promise<a class="headerlink" href="#two-methods-make-a-promise" title="Permanent link">&para;</a></h2>
+<p>An object works with <code>with</code> if its class has two methods:</p>
+<ul>
+<li><code>__enter__</code> prepares the resource. What it returns goes into the name after <code>as</code>.</li>
+<li><code>__exit__</code> runs on every way out of the block and receives information about the error, or three <code>None</code> values.</li>
+</ul>
+<pre class="mermaid"><code>sequenceDiagram
+    participant C as Your code
+    participant M as Manager
+    C-&gt;&gt;M: with DataLoader(path) as rows
+    M--&gt;&gt;C: #95;#95;enter#95;#95; returns the stream
+    C-&gt;&gt;C: the body of the block
+    alt no exception
+        C-&gt;&gt;M: #95;#95;exit#95;#95;(None, None, None)
+    else ValueError
+        C-&gt;&gt;M: #95;#95;exit#95;#95;(ValueError, error, traceback)
+    end
+    M--&gt;&gt;C: the stream is closed</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">DataLoader</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="n">path</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="n">traceback</span><span class="p">):</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"closed, error:"</span><span class="p">,</span> <span class="n">kind</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">if</span> <span class="n">kind</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="k">return</span> <span class="kc">False</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="k">with</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">rows</span><span class="p">:</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>        <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"ValueError:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"closed:"</span><span class="p">,</span> <span class="n">rows</span><span class="o">.</span><span class="n">closed</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>closed, error: ValueError
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ValueError: invalid literal for int() with base 10: 'bad\n'
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>closed: True
+</code></pre></div>
+<p>The order of the lines matters: first the clean-up, then the exception goes on to the caller. <code>return False</code> means “I did not handle the error”. Return <code>True</code> only if swallowing it is the purpose of the class, otherwise a damaged payment goes unnoticed.</p>
+<h2 id="the-same-shape-another-promise">The same shape, another promise<a class="headerlink" href="#the-same-shape-another-promise" title="Permanent link">&para;</a></h2>
+<p><code>ListTransaction</code> gives the block a <strong>working copy</strong> and decides at the end what to do with it.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">ListTransaction</span><span class="p">:</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">original</span><span class="p">):</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">original</span> <span class="o">=</span> <span class="n">original</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">copy</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">original</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">copy</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="n">traceback</span><span class="p">):</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>        <span class="k">if</span> <span class="n">kind</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">original</span><span class="p">[:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">copy</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>        <span class="k">return</span> <span class="kc">False</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">tray</span> <span class="o">=</span> <span class="p">[</span><span class="mi">45</span><span class="p">]</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="k">with</span> <span class="n">ListTransaction</span><span class="p">(</span><span class="n">tray</span><span class="p">)</span> <span class="k">as</span> <span class="n">draft</span><span class="p">:</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    <span class="n">draft</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">55</span><span class="p">)</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"after success:"</span><span class="p">,</span> <span class="n">tray</span><span class="p">)</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>    <span class="k">with</span> <span class="n">ListTransaction</span><span class="p">(</span><span class="n">tray</span><span class="p">)</span> <span class="k">as</span> <span class="n">draft</span><span class="p">:</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>        <span class="n">draft</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">70</span><span class="p">)</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>        <span class="k">raise</span> <span class="ne">ConnectionError</span><span class="p">(</span><span class="s2">"the terminal went offline"</span><span class="p">)</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="k">except</span> <span class="ne">ConnectionError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"error:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"after failure:"</span><span class="p">,</span> <span class="n">tray</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>after success: [45, 55]
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>error: the terminal went offline
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>after failure: [45, 55]
+</code></pre></div>
+<p><code>self.original[:] = ...</code> replaces the <strong>contents</strong> of the existing list, so everyone who holds this list sees the result. Writing <code>self.original = self.copy</code> would only move a name inside the manager.</p>
 <table>
 <thead>
 <tr>
@@ -5525,68 +5743,88 @@
 <tbody>
 <tr>
 <td>Who owns the resource?</td>
-<td>The caller owns the tray.</td>
-<td>The loader opens the file.</td>
+<td>the caller owns the list</td>
+<td>the manager opens the file</td>
 </tr>
 <tr>
-<td>What does entry return?</td>
-<td>The original list.</td>
-<td>A readable stream.</td>
+<td>What does <code>__enter__</code> return?</td>
+<td>a working copy</td>
+<td>an open stream</td>
 </tr>
 <tr>
 <td>What happens on success?</td>
-<td>The changes stay.</td>
-<td>The stream closes.</td>
+<td>the copy replaces the contents</td>
+<td>the stream closes</td>
 </tr>
 <tr>
 <td>What happens on failure?</td>
-<td>Restore the shallow snapshot.</td>
-<td>Close the stream.</td>
+<td>the copy is forgotten</td>
+<td>the stream closes</td>
 </tr>
 </tbody>
 </table>
-<h2 id="read-the-relationships">Read the relationships<a class="headerlink" href="#read-the-relationships" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>classDiagram
-    class ListTransaction {
-        +__enter__()
-        +__exit__(kind, error, traceback)
-    }
-    class DataLoader {
-        +__enter__()
-        +__exit__(kind, error, traceback)
-    }
-    ListTransaction --&gt; Tray : borrows
-    DataLoader --&gt; Stream : opens and closes</code></pre>
-<h2 id="build-the-second-manager">Build the second manager<a class="headerlink" href="#build-the-second-manager" title="Permanent link">&para;</a></h2>
-<p>Run this after the <a href="../07_context_managers/">context manager lesson</a>. Use a fresh manager for each block.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">DataLoader</span><span class="p">:</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="n">path</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="n">traceback</span><span class="p">):</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        <span class="k">return</span> <span class="kc">False</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">folder</span><span class="p">:</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"orders.txt"</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"45</span><span class="se">\n</span><span class="s2">bad</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>        <span class="k">with</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">rows</span><span class="p">:</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>            <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="k">assert</span> <span class="n">rows</span><span class="o">.</span><span class="n">closed</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">"The damaged payment went unnoticed"</span><span class="p">)</span>
+<p>🤔 <strong>Predict first:</strong> the copy is shallow. What happens to a nested list?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">tray</span> <span class="o">=</span> <span class="p">[[</span><span class="s2">"tea"</span><span class="p">,</span> <span class="mi">1</span><span class="p">]]</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="k">with</span> <span class="n">ListTransaction</span><span class="p">(</span><span class="n">tray</span><span class="p">)</span> <span class="k">as</span> <span class="n">draft</span><span class="p">:</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>        <span class="n">draft</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">99</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>        <span class="k">raise</span> <span class="ne">ConnectionError</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="k">except</span> <span class="ne">ConnectionError</span><span class="p">:</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"after failure:"</span><span class="p">,</span> <span class="n">tray</span><span class="p">)</span>
 </code></pre></div>
-<p>For ordinary file reading, using path.open directly already gives you a context manager. A custom class earns its place if it also owns a recurring policy such as configuring an import stream.</p>
-<p><strong>Predict the failure.</strong> Delete the write_text line. Does rows receive a new value? Which manager is responsible for cleanup if open fails? <a href="../context_manager_scheme/">Follow the execution paths</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>after failure: [['tea', 99]]
+</code></pre></div>
+<p>The outer list was protected, the inner one is shared by both copies. For nested data use <code>copy.deepcopy</code> or store tuples.</p>
+<h2 id="the-short-form">The short form<a class="headerlink" href="#the-short-form" title="Permanent link">&para;</a></h2>
+<p>For a simple pair “prepare, clean up” a generator is enough. The code before <code>yield</code> is <code>__enter__</code>, the code after it is <code>__exit__</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nd">@contextmanager</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">transaction</span><span class="p">(</span><span class="n">original</span><span class="p">):</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="n">copy</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">original</span><span class="p">)</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="k">yield</span> <span class="n">copy</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="n">original</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">copy</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="n">tray</span> <span class="o">=</span> <span class="p">[</span><span class="mi">45</span><span class="p">]</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="k">with</span> <span class="n">transaction</span><span class="p">(</span><span class="n">tray</span><span class="p">)</span> <span class="k">as</span> <span class="n">draft</span><span class="p">:</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>    <span class="n">draft</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">55</span><span class="p">)</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">tray</span><span class="p">)</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    <span class="k">with</span> <span class="n">transaction</span><span class="p">(</span><span class="n">tray</span><span class="p">)</span> <span class="k">as</span> <span class="n">draft</span><span class="p">:</span>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>        <span class="n">draft</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">70</span><span class="p">)</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>        <span class="k">raise</span> <span class="ne">ConnectionError</span>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="k">except</span> <span class="ne">ConnectionError</span><span class="p">:</span>
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">tray</span><span class="p">)</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="n">folder</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>[45, 55]
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>[45, 55]
+</code></pre></div>
+<p>An error in the block is raised at the <code>yield</code>, so the last line is skipped, and that is the rollback. If something must run in both cases, such as closing a file, put <code>yield</code> inside <code>try</code> / <code>finally</code>.</p>
+<h2 id="when-a-class-is-worth-it">When a class is worth it<a class="headerlink" href="#when-a-class-is-worth-it" title="Permanent link">&para;</a></h2>
+<p>For ordinary file reading <code>path.open()</code> is already a context manager, so <code>with path.open() as rows:</code> does everything <code>DataLoader</code> does. Your own manager earns its place when it holds a rule you would otherwise repeat: commit or roll back, take and release a lock, switch a setting and restore it, start and stop a timer.</p>
+<p>You will meet the pattern in <code>with lock:</code>, in <code>with session.begin():</code> in SQLAlchemy and in <code>with transaction.atomic():</code> in Django.</p>
+<h2 id="-check-your-understanding">🧭 Check your understanding<a class="headerlink" href="#-check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>If <code>open</code> fails inside <code>__enter__</code>, does <code>__exit__</code> run?</summary>
+<p>No. The block was never entered, so there is nothing to leave. If <code>__enter__</code> takes two resources and the second fails, it must release the first one itself.</p>
+</details>
+<details>
+<summary>What changes if <code>__exit__</code> returns True?</summary>
+<p>The exception disappears, and the program continues after the block as if all were well. <code>contextlib.suppress</code> does this on purpose for the types you name.</p>
+</details>
+<details>
+<summary>Can one manager object be used in two blocks?</summary>
+<p>It depends on the class. Here each <code>__enter__</code> prepares a new resource, so one block after another works, but nesting the same object would overwrite <code>self.copy</code>. Creating a new manager for each block is the safe habit.</p>
+</details>
+<h2 id="python-documentation">Python documentation<a class="headerlink" href="#python-documentation" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/contextlib.html">contextlib</a>: <code>contextmanager</code>, <code>suppress</code>, <code>closing</code></li>
+<li><a href="https://docs.python.org/3/reference/datamodel.html#context-managers">With statement context managers</a>: the protocol itself</li>
+</ul>
+<p><a href="../context_manager_scheme/">Follow the execution paths</a> · <a href="../../05_oop/patterns/">All patterns</a></p>
 
 
 
@@ -5595,6 +5833,9 @@
 
 
 
+
+  
+  
 
 
 

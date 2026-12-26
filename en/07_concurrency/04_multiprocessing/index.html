@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Run a spawn-based process pool from a notebook and measure serialization, startup and computation.">
+        <meta name="description" content="Use ProcessPoolExecutor safely: why memory is not shared, the main guard, the GIL, the cost of pickling, futures and hidden errors.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Processes — what crosses the boundary? | Python Fundamentals</title>
+        <title>Python multiprocessing: processes, pools and pickling | Python Fundamentals</title>
       
     
     
@@ -79,8 +79,8 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Processes — what crosses the boundary? | Python Fundamentals">
-<meta property="og:description" content="Run a spawn-based process pool from a notebook and measure serialization, startup and computation.">
+<meta property="og:title" content="Python multiprocessing: processes, pools and pickling | Python Fundamentals">
+<meta property="og:description" content="Use ProcessPoolExecutor safely: why memory is not shared, the main guard, the GIL, the cost of pickling, futures and hidden errors.">
 <meta property="article:author" content="https://nikoriak.dev/about/">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
@@ -88,13 +88,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Processes — what crosses the boundary? | Python Fundamentals">
-<meta name="twitter:description" content="Run a spawn-based process pool from a notebook and measure serialization, startup and computation.">
+<meta name="twitter:title" content="Python multiprocessing: processes, pools and pickling | Python Fundamentals">
+<meta name="twitter:description" content="Use ProcessPoolExecutor safely: why memory is not shared, the main guard, the GIL, the cost of pickling, futures and hidden errors.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/07_concurrency/04_multiprocessing/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Processes — what crosses the boundary? | Python Fundamentals", "description": "Run a spawn-based process pool from a notebook and measure serialization, startup and computation.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python multiprocessing: processes, pools and pickling | Python Fundamentals", "description": "Use ProcessPoolExecutor safely: why memory is not shared, the main guard, the GIL, the cost of pickling, futures and hidden errors.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -161,7 +161,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Processes — what crosses the boundary?
+              Python multiprocessing: processes, pools and pickling
             
           </span>
         </div>
@@ -780,7 +780,7 @@
   <span class="md-ellipsis">
     
   
-  Handling input errors with try and except
+  Python try and except: handling input errors
 
     
   </span>
@@ -861,7 +861,7 @@
   <span class="md-ellipsis">
     
   
-  Characters, indexing, ord and chr
+  Python ord and chr: characters, indexing and Unicode
 
     
   </span>
@@ -942,7 +942,7 @@
   <span class="md-ellipsis">
     
   
-  Structural pattern matching with match and case
+  Python match and case: structural pattern matching
 
     
   </span>
@@ -1760,7 +1760,7 @@
   <span class="md-ellipsis">
     
   
-  Functions as first-class objects
+  Functions as first-class objects in Python
 
     
   </span>
@@ -1922,7 +1922,7 @@
   <span class="md-ellipsis">
     
   
-  Recursion, merge sort and backtracking
+  Recursion in Python: merge sort and backtracking
 
     
   </span>
@@ -3936,7 +3936,7 @@
   <span class="md-ellipsis">
     
   
-  Stacks, queues and double-ended queues
+  Stack, queue and deque in Python
 
     
   </span>
@@ -4071,7 +4071,7 @@
   <span class="md-ellipsis">
     
   
-  Binary search trees and traversal
+  Binary search tree in Python: insert, search, traversal
 
     
   </span>
@@ -4125,7 +4125,7 @@
   <span class="md-ellipsis">
     
   
-  Graphs — reachability and shortest hop counts
+  Graphs in Python: BFS, DFS and Dijkstra
 
     
   </span>
@@ -4869,7 +4869,7 @@
   <span class="md-ellipsis">
     
   
-  Processes — what crosses the boundary?
+  Python multiprocessing: processes, pools and pickling
 
     
   </span>
@@ -4886,7 +4886,7 @@
   <span class="md-ellipsis">
     
   
-  Processes — what crosses the boundary?
+  Python multiprocessing: processes, pools and pickling
 
     
   </span>
@@ -4923,10 +4923,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#return-the-evidence" class="md-nav__link">
+  <a href="#the-illusion-of-a-shared-list" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Return the evidence
+        The illusion of a shared list
       </span>
     </span>
   </a>
@@ -4934,10 +4934,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#measure-the-payload" class="md-nav__link">
+  <a href="#why-the-entry-point-needs-a-guard" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Measure the payload
+        Why the entry point needs a guard
       </span>
     </span>
   </a>
@@ -4945,10 +4945,65 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#compare-equal-work" class="md-nav__link">
+  <a href="#threads-processes-or-neither" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Compare equal work
+        Threads, processes or neither?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-invisible-wall-the-price-of-sending" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The invisible wall: the price of sending
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#futures-and-hidden-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Futures and hidden errors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-the-workers-must-share" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When the workers must share
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python documentation
       </span>
     </span>
   </a>
@@ -5339,10 +5394,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#return-the-evidence" class="md-nav__link">
+  <a href="#the-illusion-of-a-shared-list" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Return the evidence
+        The illusion of a shared list
       </span>
     </span>
   </a>
@@ -5350,10 +5405,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#measure-the-payload" class="md-nav__link">
+  <a href="#why-the-entry-point-needs-a-guard" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Measure the payload
+        Why the entry point needs a guard
       </span>
     </span>
   </a>
@@ -5361,10 +5416,65 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#compare-equal-work" class="md-nav__link">
+  <a href="#threads-processes-or-neither" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Compare equal work
+        Threads, processes or neither?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-invisible-wall-the-price-of-sending" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The invisible wall: the price of sending
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#futures-and-hidden-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Futures and hidden errors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-the-workers-must-share" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When the workers must share
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python documentation
       </span>
     </span>
   </a>
@@ -6017,37 +6127,47 @@
 <!-- End of mermaid configuration -->
 <div class="jupyter-wrapper" data-jp-theme-light="true" data-jupyter-dark-scheme="slate" data-jupyter-theme="">
 <div class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=concurrency-3-0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c000">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><a href="https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/en/07_concurrency/04_multiprocessing.ipynb" target="_parent"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"/></a></p>
-<h1 id="processes-what-crosses-the-boundary">Processes — what crosses the boundary?<a class="anchor-link headerlink" href="#processes-what-crosses-the-boundary">¶</a></h1>
+<h1 id="python-multiprocessing-processes-pools-and-pickling">Python multiprocessing: processes, pools and pickling<a class="anchor-link headerlink" href="#python-multiprocessing-processes-pools-and-pickling">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=concurrency-3-1">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c001">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Anna gives two workers a shared-looking order list. Each appends a receipt. Back in the parent, the list is empty. “Did the workers receive the same object?” asks Maksym.</p>
+<p>Threads live in one kitchen and see the same table. <strong>Processes</strong> are separate kitchens: each has its own memory and its own Python. That is why they can calculate at the same time, and why nothing is shared by accident.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c002">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="use-a-real-entry-point">Use a real entry point<a class="anchor-link headerlink" href="#use-a-real-entry-point">¶</a></h2>
-<p>A spawned worker starts a fresh interpreter. It must be able to import the worker function. The helper below writes a temporary Python file and runs it as a script, so the worker never needs to import a notebook cell. Run locally if your notebook host disallows child processes.</p>
+<p>A worker process may start a fresh interpreter and import your file to find the function it has to run. A notebook cell cannot be imported, so the helper below writes a temporary script and runs it. In your own project this is simply a <code>.py</code> file.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=concurrency-3-2">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=c003">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[1]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -6063,137 +6183,531 @@
                                 <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">returncode</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">rstrip</span><span class="p">())</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=concurrency-3-3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c004">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="return-the-evidence">Return the evidence<a class="anchor-link headerlink" href="#return-the-evidence">¶</a></h2>
-<p>The parent creates a list. Each job receives a serialized argument and returns a result. Predict the three lists. A pool may reuse a worker, so two jobs need not have different process IDs.</p>
+<h2 id="the-illusion-of-a-shared-list">The illusion of a shared list<a class="anchor-link headerlink" href="#the-illusion-of-a-shared-list">¶</a></h2>
+<p>🤔 <strong>Predict first:</strong> what does the parent’s list contain after both jobs have finished?</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=concurrency-3-4">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c005">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[2]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">run_script</span><span class="p">(</span><span class="s2">"""</span>
-<span class="s2">import os</span>
 <span class="s2">from concurrent.futures import ProcessPoolExecutor</span>
 <span class="s2">from multiprocessing import get_context</span>
 
 <span class="s2">def add(items, number):</span>
 <span class="s2">    items.append(number)</span>
-<span class="s2">    return os.getpid(), items</span>
+<span class="s2">    return items</span>
 
 <span class="s2">if __name__ == "__main__":</span>
 <span class="s2">    original = []</span>
 <span class="s2">    with ProcessPoolExecutor(2, mp_context=get_context("spawn")) as pool:</span>
 <span class="s2">        results = list(pool.map(add, [original, original], [17, 18]))</span>
-<span class="s2">    print(os.getpid(), original, results)</span>
-<span class="s2">    assert original == []</span>
-<span class="s2">    assert [row for pid, row in results] == [[17], [18]]</span>
+<span class="s2">    print("parent:  ", original)</span>
+<span class="s2">    print("returned:", results)</span>
 <span class="s2">"""</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=concurrency-3-5">
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>parent:   []
+returned: [[17], [18]]
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c006">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The entry-point guard prevents child imports from creating more pools. Each process has its own interpreter. Separate workers can execute Python loops on different CPU cores when resources allow.</p>
-<h2 id="measure-the-payload">Measure the payload<a class="anchor-link headerlink" href="#measure-the-payload">¶</a></h2>
-<p>Which is cheaper to send to a worker that can generate its own sequence, a list of a hundred thousand integers or the two bounds?</p>
+<details markdown="1">
+<summary>Check yourself</summary>
+<p>It is empty. The argument was turned into bytes, sent to the worker and rebuilt there. Each worker changed its own copy. The only thing that comes back is what the function <strong>returns</strong>.</p>
+</details>
+<p>So write workers as plain functions: everything needed goes in through the arguments, and the result comes out through <code>return</code>.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=concurrency-3-6">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c007">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="why-the-entry-point-needs-a-guard">Why the entry point needs a guard<a class="anchor-link headerlink" href="#why-the-entry-point-needs-a-guard">¶</a></h2>
+<p>The line <code>if __name__ == "__main__":</code> is not decoration. With the <code>spawn</code> start method each worker imports the main file. Without the guard it would reach the line that creates a pool and try to start workers of its own.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c008">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[3]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
-<span class="n">payload</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">100_000</span><span class="p">))</span>
-<span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100_000</span><span class="p">)):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">pickle</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">value</span><span class="p">)),</span> <span class="s2">"bytes"</span><span class="p">)</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
+    <span class="n">run_script</span><span class="p">(</span><span class="s2">"""</span>
+<span class="s2">from concurrent.futures import ProcessPoolExecutor</span>
+<span class="s2">from multiprocessing import get_context</span>
+
+<span class="s2">def double(x):</span>
+<span class="s2">    return 2 * x</span>
+
+<span class="s2">with ProcessPoolExecutor(2, mp_context=get_context("spawn")) as pool:</span>
+<span class="s2">    print(list(pool.map(double, [1, 2])))</span>
+<span class="s2">"""</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"BrokenProcessPool:"</span><span class="p">,</span> <span class="s2">"BrokenProcessPool"</span> <span class="ow">in</span> <span class="n">text</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Mentions the bootstrapping phase:"</span><span class="p">,</span> <span class="s2">"bootstrapping phase"</span> <span class="ow">in</span> <span class="n">text</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=concurrency-3-7">
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>BrokenProcessPool: True
+Mentions the bootstrapping phase: True
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c009">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="compare-equal-work">Compare equal work<a class="anchor-link headerlink" href="#compare-equal-work">¶</a></h2>
-<p>Measure the complete pool lifetime. Startup can dominate small jobs. Why should a test check the numerical results instead of requiring a particular speedup?</p>
+<p>Python notices the attempt, stops the worker and reports a broken pool. The message mentions the “bootstrapping phase”, which is hard to understand until you know this story.</p>
+<p>How the new process starts depends on the system:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What happens</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spawn</code></td>
+<td>a fresh Python imports your file</td>
+<td>Windows and macOS by default</td>
+</tr>
+<tr>
+<td><code>fork</code></td>
+<td>a copy of the running process</td>
+<td>Linux by default up to Python 3.13</td>
+</tr>
+<tr>
+<td><code>forkserver</code></td>
+<td>a clean helper process makes the copies</td>
+<td>Linux by default since Python 3.14</td>
+</tr>
+</tbody>
+</table>
+<p><code>fork</code> starts quickly but is dangerous if the parent already has threads. Code that works with <code>spawn</code> works everywhere, so the examples ask for it explicitly.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=concurrency-3-8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c010">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="threads-processes-or-neither">Threads, processes or neither?<a class="anchor-link headerlink" href="#threads-processes-or-neither">¶</a></h2>
+<p>In the usual build of Python only one thread at a time executes Python code. The lock behind this is called the <strong>GIL</strong>. Threads therefore help when the program waits (network, disk) and do not speed up pure Python calculations. Each process has its own GIL.</p>
+<p>🤔 <strong>Predict first:</strong> in which row will the results differ from the others?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c011">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[4]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">run_script</span><span class="p">(</span><span class="s2">"""</span>
-<span class="s2">from concurrent.futures import ProcessPoolExecutor</span>
+<span class="s2">from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor</span>
 <span class="s2">from multiprocessing import get_context</span>
 <span class="s2">from time import perf_counter</span>
 
 <span class="s2">def score(bounds):</span>
 <span class="s2">    a, b = bounds</span>
-<span class="s2">    return sum(x*x for x in range(a, b))</span>
+<span class="s2">    return sum(x * x for x in range(a, b))</span>
 
 <span class="s2">if __name__ == "__main__":</span>
-<span class="s2">    parts = [(i, i+100_000) for i in range(0, 400_000, 100_000)]</span>
-<span class="s2">    t = perf_counter()</span>
+<span class="s2">    parts = [(i, i + 1_500_000) for i in range(0, 6_000_000, 1_500_000)]</span>
 <span class="s2">    expected = list(map(score, parts))</span>
-<span class="s2">    print("Sequential", perf_counter()-t)</span>
-<span class="s2">    t = perf_counter()</span>
+<span class="s2">    answers = </span><span class="si">{}</span>
+<span class="s2">    with ThreadPoolExecutor(2) as pool:</span>
+<span class="s2">        answers["threads"] = list(pool.map(score, parts))</span>
 <span class="s2">    with ProcessPoolExecutor(2, mp_context=get_context("spawn")) as pool:</span>
-<span class="s2">        actual = list(pool.map(score, parts))</span>
-<span class="s2">    print("Process pool", perf_counter()-t)</span>
-<span class="s2">    assert actual == expected</span>
+<span class="s2">        list(pool.map(score, [(0, 1), (0, 1)]))      # let the workers start</span>
+<span class="s2">        start = perf_counter()</span>
+<span class="s2">        answers["processes"] = list(pool.map(score, parts))</span>
+<span class="s2">        in_pool = perf_counter() - start</span>
+<span class="s2">    start = perf_counter()</span>
+<span class="s2">    list(map(score, parts))</span>
+<span class="s2">    alone = perf_counter() - start</span>
+<span class="s2">    for name, answer in answers.items():</span>
+<span class="s2">        print(f"</span><span class="si">{name:10}</span><span class="s2"> same results: {answer == expected}")</span>
+<span class="s2">    print("two processes faster than one:", in_pool &lt; alone)</span>
 <span class="s2">"""</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=concurrency-3-9">
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>threads    same results: True
+processes  same results: True
+two processes faster than one: True
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c012">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Try it.</strong> Increase work per job while keeping the job count fixed. Then repeat several batches in one long-lived pool. Report both cold and warm times. Avoid passing open files or local lambdas to spawned workers. Use module-level functions and small, explicit inputs.</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/05_flood_pipeline_lab/">Next lesson</a> · <a href="https://nikoriak.dev/python-fundamentals/en/practice/07_concurrency/">Practice — Concurrency</a></p>
+<p>In none. All three ways must give the same numbers, and that is the first thing to test. Speed depends on the machine: with two free cores, two processes approach half the time. A test that demands a particular speed-up will fail on somebody’s busy laptop.</p>
+<table>
+<thead>
+<tr>
+<th>The task</th>
+<th>Take</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Waits for the network or disk</td>
+<td>threads or <code>asyncio</code></td>
+</tr>
+<tr>
+<td>Calculates in pure Python</td>
+<td>processes</td>
+</tr>
+<tr>
+<td>Calculates in NumPy and similar</td>
+<td>try without anything first, they often release the GIL themselves</td>
+</tr>
+<tr>
+<td>Takes a few milliseconds</td>
+<td>nothing: starting a process costs more</td>
+</tr>
+</tbody>
+</table>
+<p>There are also free-threaded builds of Python without the GIL. In them threads can calculate in parallel, but the libraries you use must support them.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c013">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="the-invisible-wall-the-price-of-sending">The invisible wall: the price of sending<a class="anchor-link headerlink" href="#the-invisible-wall-the-price-of-sending">¶</a></h2>
+<p>Arguments and results travel as bytes, made by the <code>pickle</code> module.</p>
+<p>🤔 <strong>Predict first:</strong> a worker needs the numbers from 0 to 100,000. Which is cheaper to send, the list or the two bounds?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c014">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[5]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
+
+<span class="n">payload</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">100_000</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100_000</span><span class="p">)):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">:</span><span class="s2">6</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pickle</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">value</span><span class="p">))</span><span class="si">:</span><span class="s2">7</span><span class="si">}</span><span class="s2"> bytes"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>list    368931 bytes
+tuple       21 bytes
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c015">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Send a <strong>description</strong> of the work rather than the data: bounds, a file path, a key in a database. The worker reads the data itself.</p>
+<p><code>chunksize</code> lowers the price for many small jobs. <code>pool.map(score, jobs, chunksize=100)</code> sends them a hundred at a time instead of one by one.</p>
+<p>Not everything can be packed:</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c016">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"function"</span><span class="p">:</span> <span class="nb">len</span><span class="p">,</span> <span class="s2">"lambda"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"open file"</span><span class="p">:</span> <span class="nb">open</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">pickle</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">10</span><span class="si">}</span><span class="s2"> ok"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">10</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"open file"</span><span class="p">:</span>
+        <span class="n">value</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>function   ok
+lambda     PicklingError
+open file  TypeError
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c017">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>A function is sent by name, and the worker imports it. A lambda has no name to import, and an open file belongs to its process. Define worker functions at the top level of a module and open files inside the worker.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c018">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="futures-and-hidden-errors">Futures and hidden errors<a class="anchor-link headerlink" href="#futures-and-hidden-errors">¶</a></h2>
+<p><code>submit</code> starts one job and returns a <code>Future</code>, a ticket for the result.</p>
+<p>🤔 <strong>Predict first:</strong> one receipt is damaged. Will the program report it if nobody asks for the results?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c019">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">run_script</span><span class="p">(</span><span class="s2">"""</span>
+<span class="s2">from concurrent.futures import ProcessPoolExecutor, as_completed</span>
+<span class="s2">from multiprocessing import get_context</span>
+
+<span class="s2">def total(text):</span>
+<span class="s2">    return sum(int(part) for part in text.split(","))</span>
+
+<span class="s2">if __name__ == "__main__":</span>
+<span class="s2">    with ProcessPoolExecutor(2, mp_context=get_context("spawn")) as pool:</span>
+<span class="s2">        for text in ["55,70", "95,oops"]:</span>
+<span class="s2">            pool.submit(total, text)</span>
+<span class="s2">    print("silent version: finished, no errors")</span>
+
+<span class="s2">    with ProcessPoolExecutor(2, mp_context=get_context("spawn")) as pool:</span>
+<span class="s2">        jobs = {pool.submit(total, text): text for text in ["55,70", "95,oops"]}</span>
+<span class="s2">        report = </span><span class="si">{}</span>
+<span class="s2">        for job in as_completed(jobs):</span>
+<span class="s2">            try:</span>
+<span class="s2">                report[jobs[job]] = job.result()</span>
+<span class="s2">            except ValueError as error:</span>
+<span class="s2">                report[jobs[job]] = f"failed: </span><span class="si">{error}</span><span class="s2">"</span>
+<span class="s2">    for text in sorted(report):</span>
+<span class="s2">        print(text, "-&gt;", report[text])</span>
+<span class="s2">"""</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>silent version: finished, no errors
+55,70 -&gt; 125
+95,oops -&gt; failed: invalid literal for int() with base 10: 'oops'
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c020">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The first pool swallowed the error. An exception in a worker is stored in the <code>Future</code> and raised again only when you call <code>result()</code>. Always collect the results, even if the function returns nothing useful.</p>
+<p>A second trap is calling <code>result()</code> immediately after each <code>submit</code>. It waits for that job, so the jobs run one after another and the pool is useless. First submit everything, then collect. <code>as_completed</code> gives the jobs in the order in which they finish.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c021">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="when-the-workers-must-share">When the workers must share<a class="anchor-link headerlink" href="#when-the-workers-must-share">¶</a></h2>
+<p>Separate memory is the rule. The module has tools for the exceptions:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>return values</td>
+<td>almost always enough</td>
+</tr>
+<tr>
+<td><code>multiprocessing.Queue</code></td>
+<td>a stream of tasks or results</td>
+</tr>
+<tr>
+<td><code>Value</code>, <code>Array</code> with a lock</td>
+<td>a counter or a block of numbers</td>
+</tr>
+<tr>
+<td><code>shared_memory</code></td>
+<td>large arrays without copying</td>
+</tr>
+</tbody>
+</table>
+<p>A shared counter brings back the race conditions known from threads, together with the locks. If the partial results can be added up in the parent, do that instead.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c022">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="check-your-understanding">🧭 Check your understanding<a class="anchor-link headerlink" href="#check-your-understanding">¶</a></h2>
+<details markdown="1">
+<summary>Why did the worker’s <code>append</code> not reach the parent?</summary>
+<p>The worker received a copy made from bytes. Processes have separate memory, so a change to a copy stays in the worker.</p>
+</details>
+<details markdown="1">
+<summary>A pool made the program slower. Name two likely reasons.</summary>
+<p>The jobs are too short compared with starting the processes, or the arguments and results are too large to send. Give each worker more work and less data.</p>
+</details>
+<details markdown="1">
+<summary>How many workers should a calculation have?</summary>
+<p>About as many as there are free cores. More workers than cores only take turns. For jobs that wait, threads are lighter.</p>
+</details>
+<p><strong>Try it.</strong> Increase the work per job and keep the number of jobs. At what size do two processes begin to win on your computer? Then compare a new pool for every batch with one long-lived pool.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c023">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="python-documentation">Python documentation<a class="anchor-link headerlink" href="#python-documentation">¶</a></h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/concurrent.futures.html">concurrent.futures</a>: pools and futures</li>
+<li><a href="https://docs.python.org/3/library/multiprocessing.html">multiprocessing</a>: start methods, queues, shared memory and programming guidelines</li>
+<li><a href="https://docs.python.org/3/library/pickle.html#what-can-be-pickled-and-unpickled">pickle</a>: what can be sent</li>
+</ul>
+<p><a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/05_flood_pipeline_lab/">Next chapter</a> · <a href="https://nikoriak.dev/python-fundamentals/en/practice/07_concurrency/">Practice — Concurrency</a></p>
 </div>
 </div>
 </div>
@@ -6335,14 +6849,14 @@
 
 
                 
-<p id="lesson-actions"><a href="https://nikoriak.dev/python-fundamentals/en/practice/07_concurrency/04_processes/">Try the exercises</a></p><aside class="nk-share" aria-label="Share this page" data-nk-share-url="https://nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/" data-nk-share-title="Processes — what crosses the boundary? — Python Fundamentals">
+<p id="lesson-actions"><a href="https://nikoriak.dev/python-fundamentals/en/practice/07_concurrency/04_processes/">Try the exercises</a></p><aside class="nk-share" aria-label="Share this page" data-nk-share-url="https://nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/" data-nk-share-title="Python multiprocessing: processes, pools and pickling — Python Fundamentals">
   <span class="nk-share__label">Share</span>
-  <a class="nk-share__btn" href="https://t.me/share/url?url=https%3A//nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/&text=Processes%20%E2%80%94%20what%20crosses%20the%20boundary%3F%20%E2%80%94%20Python%20Fundamentals" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496m115 168.7c-3.7 39.2-19.9 134.4-28.1 178.3-3.5 18.6-10.3 24.8-16.9 25.4-14.4 1.3-25.3-9.5-39.3-18.7-21.8-14.3-34.2-23.2-55.3-37.2-24.5-16.1-8.6-25 5.3-39.5 3.7-3.8 67.1-61.5 68.3-66.7.2-.7.3-3.1-1.2-4.4s-3.6-.8-5.1-.5c-2.2.5-37.1 23.5-104.6 69.1-9.9 6.8-18.9 10.1-26.9 9.9-8.9-.2-25.9-5-38.6-9.1-15.5-5-27.9-7.7-26.8-16.3.6-4.5 6.7-9 18.4-13.7 72.3-31.5 120.5-52.3 144.6-62.3 68.9-28.6 83.2-33.6 92.5-33.8 2.1 0 6.6.5 9.6 2.9 2 1.7 3.2 4.1 3.5 6.7.5 3.2.6 6.5.4 9.8z"/></svg></a>
-  <a class="nk-share__btn" href="viber://forward?text=Processes%20%E2%80%94%20what%20crosses%20the%20boundary%3F%20%E2%80%94%20Python%20Fundamentals%20https%3A//nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/" title="Viber" aria-label="Viber"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M444.3 49.9C431.6 38.2 380.2.9 265.6.4c0 0-135.1-8.1-200.9 52.3C28.1 89.3 15.2 143 13.8 209.5s-3.1 191.1 117 224.9h.1l-.1 51.6s-.8 20.9 13 25.1c16.6 5.2 26.4-10.7 42.3-27.8 8.7-9.4 20.7-23.2 29.8-33.7 82.2 6.9 145.3-8.9 152.5-11.2 16.6-5.4 110.5-17.4 125.7-142 15.8-128.6-7.6-209.8-49.8-246.5M458.2 287c-12.9 104-89 110.6-103 115.1-6 1.9-61.5 15.7-131.2 11.2 0 0-52 62.7-68.2 79-5.3 5.3-11.1 4.8-11-5.7 0-6.9.4-85.7.4-85.7-101.8-28.2-95.8-134.3-94.7-189.8s11.6-101 42.6-131.6c55.7-50.5 170.4-43 170.4-43 96.9.4 143.3 29.6 154.1 39.4 35.7 30.6 53.9 103.8 40.6 211.1m-139-80.8c.4 8.6-12.5 9.2-12.9.6-1.1-22-11.4-32.7-32.6-33.9-8.6-.5-7.8-13.4.7-12.9 27.9 1.5 43.4 17.5 44.8 46.2m20.3 11.3c1-42.4-25.5-75.6-75.8-79.3-8.5-.6-7.6-13.5.9-12.9 58 4.2 88.9 44.1 87.8 92.5-.1 8.6-13.1 8.2-12.9-.3m47 13.4c.1 8.6-12.9 8.7-12.9.1-.6-81.5-54.9-125.9-120.8-126.4-8.5-.1-8.5-12.9 0-12.9 73.7.5 133 51.4 133.7 139.2M375.2 329v.2c-10.8 19-31 40-51.8 33.3l-.2-.3c-21.1-5.9-70.8-31.5-102.2-56.5-16.2-12.8-31-27.9-42.4-42.4-10.3-12.9-20.7-28.2-30.8-46.6-21.3-38.5-26-55.7-26-55.7-6.7-20.8 14.2-41 33.3-51.8h.2c9.2-4.8 18-3.2 23.9 3.9 0 0 12.4 14.8 17.7 22.1 5 6.8 11.7 17.7 15.2 23.8 6.1 10.9 2.3 22-3.7 26.6l-12 9.6c-6.1 4.9-5.3 14-5.3 14s17.8 67.3 84.3 84.3c0 0 9.1.8 14-5.3l9.6-12c4.6-6 15.7-9.8 26.6-3.7 14.7 8.3 33.4 21.2 45.8 32.9 7 5.7 8.6 14.4 3.8 23.6"/></svg></a>
-  <a class="nk-share__btn" href="https://wa.me/?text=Processes%20%E2%80%94%20what%20crosses%20the%20boundary%3F%20%E2%80%94%20Python%20Fundamentals%20https%3A//nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157m-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6m101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6"/></svg></a>
+  <a class="nk-share__btn" href="https://t.me/share/url?url=https%3A//nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/&text=Python%20multiprocessing%3A%20processes%2C%20pools%20and%20pickling%20%E2%80%94%20Python%20Fundamentals" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496m115 168.7c-3.7 39.2-19.9 134.4-28.1 178.3-3.5 18.6-10.3 24.8-16.9 25.4-14.4 1.3-25.3-9.5-39.3-18.7-21.8-14.3-34.2-23.2-55.3-37.2-24.5-16.1-8.6-25 5.3-39.5 3.7-3.8 67.1-61.5 68.3-66.7.2-.7.3-3.1-1.2-4.4s-3.6-.8-5.1-.5c-2.2.5-37.1 23.5-104.6 69.1-9.9 6.8-18.9 10.1-26.9 9.9-8.9-.2-25.9-5-38.6-9.1-15.5-5-27.9-7.7-26.8-16.3.6-4.5 6.7-9 18.4-13.7 72.3-31.5 120.5-52.3 144.6-62.3 68.9-28.6 83.2-33.6 92.5-33.8 2.1 0 6.6.5 9.6 2.9 2 1.7 3.2 4.1 3.5 6.7.5 3.2.6 6.5.4 9.8z"/></svg></a>
+  <a class="nk-share__btn" href="viber://forward?text=Python%20multiprocessing%3A%20processes%2C%20pools%20and%20pickling%20%E2%80%94%20Python%20Fundamentals%20https%3A//nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/" title="Viber" aria-label="Viber"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M444.3 49.9C431.6 38.2 380.2.9 265.6.4c0 0-135.1-8.1-200.9 52.3C28.1 89.3 15.2 143 13.8 209.5s-3.1 191.1 117 224.9h.1l-.1 51.6s-.8 20.9 13 25.1c16.6 5.2 26.4-10.7 42.3-27.8 8.7-9.4 20.7-23.2 29.8-33.7 82.2 6.9 145.3-8.9 152.5-11.2 16.6-5.4 110.5-17.4 125.7-142 15.8-128.6-7.6-209.8-49.8-246.5M458.2 287c-12.9 104-89 110.6-103 115.1-6 1.9-61.5 15.7-131.2 11.2 0 0-52 62.7-68.2 79-5.3 5.3-11.1 4.8-11-5.7 0-6.9.4-85.7.4-85.7-101.8-28.2-95.8-134.3-94.7-189.8s11.6-101 42.6-131.6c55.7-50.5 170.4-43 170.4-43 96.9.4 143.3 29.6 154.1 39.4 35.7 30.6 53.9 103.8 40.6 211.1m-139-80.8c.4 8.6-12.5 9.2-12.9.6-1.1-22-11.4-32.7-32.6-33.9-8.6-.5-7.8-13.4.7-12.9 27.9 1.5 43.4 17.5 44.8 46.2m20.3 11.3c1-42.4-25.5-75.6-75.8-79.3-8.5-.6-7.6-13.5.9-12.9 58 4.2 88.9 44.1 87.8 92.5-.1 8.6-13.1 8.2-12.9-.3m47 13.4c.1 8.6-12.9 8.7-12.9.1-.6-81.5-54.9-125.9-120.8-126.4-8.5-.1-8.5-12.9 0-12.9 73.7.5 133 51.4 133.7 139.2M375.2 329v.2c-10.8 19-31 40-51.8 33.3l-.2-.3c-21.1-5.9-70.8-31.5-102.2-56.5-16.2-12.8-31-27.9-42.4-42.4-10.3-12.9-20.7-28.2-30.8-46.6-21.3-38.5-26-55.7-26-55.7-6.7-20.8 14.2-41 33.3-51.8h.2c9.2-4.8 18-3.2 23.9 3.9 0 0 12.4 14.8 17.7 22.1 5 6.8 11.7 17.7 15.2 23.8 6.1 10.9 2.3 22-3.7 26.6l-12 9.6c-6.1 4.9-5.3 14-5.3 14s17.8 67.3 84.3 84.3c0 0 9.1.8 14-5.3l9.6-12c4.6-6 15.7-9.8 26.6-3.7 14.7 8.3 33.4 21.2 45.8 32.9 7 5.7 8.6 14.4 3.8 23.6"/></svg></a>
+  <a class="nk-share__btn" href="https://wa.me/?text=Python%20multiprocessing%3A%20processes%2C%20pools%20and%20pickling%20%E2%80%94%20Python%20Fundamentals%20https%3A//nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157m-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6m101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6"/></svg></a>
   <a class="nk-share__btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M512 256C512 114.6 397.4 0 256 0S0 114.6 0 256c0 120 82.7 220.8 194.2 248.5V334.2h-52.8V256h52.8v-33.7c0-87.1 39.4-127.5 125-127.5 16.2 0 44.2 3.2 55.7 6.4V172c-6-.6-16.5-1-29.6-1-42 0-58.2 15.9-58.2 57.2V256h83.6l-14.4 78.2H287v175.9C413.8 494.8 512 386.9 512 256"/></svg></a>
   <a class="nk-share__btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg></a>
-  <a class="nk-share__btn" href="https://x.com/intent/post?url=https%3A//nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/&text=Processes%20%E2%80%94%20what%20crosses%20the%20boundary%3F%20%E2%80%94%20Python%20Fundamentals" target="_blank" rel="noopener" title="X" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M357.2 48h70.6L273.6 224.2 455 464H313L201.7 318.6 74.5 464H3.8l164.9-188.5L-5.2 48h145.6l100.5 132.9zm-24.8 373.8h39.1L119.1 88h-42z"/></svg></a>
+  <a class="nk-share__btn" href="https://x.com/intent/post?url=https%3A//nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/&text=Python%20multiprocessing%3A%20processes%2C%20pools%20and%20pickling%20%E2%80%94%20Python%20Fundamentals" target="_blank" rel="noopener" title="X" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M357.2 48h70.6L273.6 224.2 455 464H313L201.7 318.6 74.5 464H3.8l164.9-188.5L-5.2 48h145.6l100.5 132.9zm-24.8 373.8h39.1L119.1 88h-42z"/></svg></a>
   <button class="nk-share__btn nk-share__copy" type="button" title="Copy link" aria-label="Copy link" data-nk-done="Link copied"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42"/></svg></button>
   <button class="nk-share__btn nk-share__native" type="button" hidden title="Share…" aria-label="Share…"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg></button>
   <span class="nk-share__status" role="status" aria-live="polite"></span>

@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Anna sees a value in vars(order), but order.total returns a different number. Maksym asks her to inspect the class before changing the dictionary.">
+        <meta name="description" content="How Python finds obj.attr: data descriptors, the instance dictionary, class attributes and MRO, and __getattr__ versus __getattribute__.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>How Python looks up an attribute | Python Fundamentals</title>
+        <title>How Python looks up an attribute: __getattribute__ and __getattr__ | Python Fundamentals</title>
       
     
     
@@ -79,8 +79,8 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="How Python looks up an attribute | Python Fundamentals">
-<meta property="og:description" content="Anna sees a value in vars(order), but order.total returns a different number. Maksym asks her to inspect the class before changing the dictionary.">
+<meta property="og:title" content="How Python looks up an attribute: __getattribute__ and __getattr__ | Python Fundamentals">
+<meta property="og:description" content="How Python finds obj.attr: data descriptors, the instance dictionary, class attributes and MRO, and __getattr__ versus __getattribute__.">
 <meta property="article:author" content="https://nikoriak.dev/about/">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/getattribute/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
@@ -88,13 +88,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="How Python looks up an attribute | Python Fundamentals">
-<meta name="twitter:description" content="Anna sees a value in vars(order), but order.total returns a different number. Maksym asks her to inspect the class before changing the dictionary.">
+<meta name="twitter:title" content="How Python looks up an attribute: __getattribute__ and __getattr__ | Python Fundamentals">
+<meta name="twitter:description" content="How Python finds obj.attr: data descriptors, the instance dictionary, class attributes and MRO, and __getattr__ versus __getattribute__.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/getattribute/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/getattribute/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "How Python looks up an attribute | Python Fundamentals", "description": "Anna sees a value in vars(order), but order.total returns a different number. Maksym asks her to inspect the class before changing the dictionary.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/getattribute/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "How Python looks up an attribute: __getattribute__ and __getattr__ | Python Fundamentals", "description": "How Python finds obj.attr: data descriptors, the instance dictionary, class attributes and MRO, and __getattr__ versus __getattribute__.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/getattribute/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
 </head>
   
   
@@ -161,7 +161,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              How Python looks up an attribute
+              How Python looks up an attribute: __getattribute__ and __getattr__
             
           </span>
         </div>
@@ -780,7 +780,7 @@
   <span class="md-ellipsis">
     
   
-  Handling input errors with try and except
+  Python try and except: handling input errors
 
     
   </span>
@@ -861,7 +861,7 @@
   <span class="md-ellipsis">
     
   
-  Characters, indexing, ord and chr
+  Python ord and chr: characters, indexing and Unicode
 
     
   </span>
@@ -942,7 +942,7 @@
   <span class="md-ellipsis">
     
   
-  Structural pattern matching with match and case
+  Python match and case: structural pattern matching
 
     
   </span>
@@ -1760,7 +1760,7 @@
   <span class="md-ellipsis">
     
   
-  Functions as first-class objects
+  Functions as first-class objects in Python
 
     
   </span>
@@ -1922,7 +1922,7 @@
   <span class="md-ellipsis">
     
   
-  Recursion, merge sort and backtracking
+  Recursion in Python: merge sort and backtracking
 
     
   </span>
@@ -3343,6 +3343,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-order-of-the-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The order of the search
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#predict-the-winner" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3354,10 +3365,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#avoid-a-recursive-lookup" class="md-nav__link">
+  <a href="#a-method-can-be-hidden-a-property-cannot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Avoid a recursive lookup
+        A method can be hidden, a property cannot
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#__getattr__-and-__getattribute__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>__getattr__</code> and <code>__getattribute__</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-to-look-when-the-value-is-a-surprise" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where to look when the value is a surprise
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#-check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python documentation
       </span>
     </span>
   </a>
@@ -4007,7 +4062,7 @@
   <span class="md-ellipsis">
     
   
-  Stacks, queues and double-ended queues
+  Stack, queue and deque in Python
 
     
   </span>
@@ -4142,7 +4197,7 @@
   <span class="md-ellipsis">
     
   
-  Binary search trees and traversal
+  Binary search tree in Python: insert, search, traversal
 
     
   </span>
@@ -4196,7 +4251,7 @@
   <span class="md-ellipsis">
     
   
-  Graphs — reachability and shortest hop counts
+  Graphs in Python: BFS, DFS and Dijkstra
 
     
   </span>
@@ -4929,7 +4984,7 @@
   <span class="md-ellipsis">
     
   
-  Processes — what crosses the boundary?
+  Python multiprocessing: processes, pools and pickling
 
     
   </span>
@@ -5306,6 +5361,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-order-of-the-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The order of the search
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#predict-the-winner" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5317,10 +5383,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#avoid-a-recursive-lookup" class="md-nav__link">
+  <a href="#a-method-can-be-hidden-a-property-cannot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Avoid a recursive lookup
+        A method can be hidden, a property cannot
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#__getattr__-and-__getattribute__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>__getattr__</code> and <code>__getattribute__</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-to-look-when-the-value-is-a-surprise" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where to look when the value is a surprise
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#-check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python documentation
       </span>
     </span>
   </a>
@@ -5517,9 +5627,36 @@
 <h1 id="how-python-looks-up-an-attribute">How Python looks up an attribute<a class="headerlink" href="#how-python-looks-up-an-attribute" title="Permanent link">&para;</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p>Anna sees a value in vars(order), but order.total returns a different number. Maksym asks her to inspect the class before changing the dictionary.</p>
+<p>Anna sees <code>total: 1</code> in <code>vars(order)</code>, but <code>order.total</code> returns 90. She is about to edit the dictionary. Maksym stops her: “First find out <strong>where</strong> Python looked.”</p>
+<p>Behind every dot there is a fixed search. Once you know its order, properties, methods, class constants and <code>__getattr__</code> stop being separate rules.</p>
+<h2 id="the-order-of-the-search">The order of the search<a class="headerlink" href="#the-order-of-the-search" title="Permanent link">&para;</a></h2>
+<p>For <code>obj.attr</code> Python calls <code>__getattribute__</code>. The standard version goes through these steps and stops at the first success:</p>
+<pre class="mermaid"><code>flowchart TD
+    A["obj.attr"] --&gt; B{"data descriptor&lt;br&gt;in the class?"}
+    B -- yes --&gt; B1["call __get__"]
+    B -- no --&gt; C{"in the instance&lt;br&gt;dictionary?"}
+    C -- yes --&gt; C1["return the value"]
+    C -- no --&gt; D{"non-data&lt;br&gt;descriptor?"}
+    D -- yes --&gt; D1["call __get__"]
+    D -- no --&gt; E{"in the class&lt;br&gt;or its parents?"}
+    E -- yes --&gt; E1["return the value"]
+    E -- no --&gt; F["AttributeError,&lt;br&gt;then __getattr__"]
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    class A step;
+    class B,C,D,E decision;
+    class B1,C1,D1,E1 success;
+    class F error;</code></pre>
+<p>Two terms are needed to read it:</p>
+<ul>
+<li>A <strong>descriptor</strong> is an object stored in a class that has a <code>__get__</code> method.</li>
+<li>A <strong>data descriptor</strong> also has <code>__set__</code> or <code>__delete__</code>. <code>property</code> is one, even if you wrote no setter. An ordinary function is a non-data descriptor, and that is how <code>obj.method</code> gets its <code>self</code>.</li>
+</ul>
+<p>“In the class” always means the class and its parents, in the order of <code>type(obj).__mro__</code>.</p>
 <h2 id="predict-the-winner">Predict the winner<a class="headerlink" href="#predict-the-winner" title="Permanent link">&para;</a></h2>
-<p>For ordinary instance lookup, the default <code>object.__getattribute__</code> first looks for a matching class attribute through the method resolution order. A data descriptor with a getter takes priority over the instance dictionary. Next comes the instance dictionary, followed by a non-data descriptor or ordinary class value. If lookup raises AttributeError, normal dot access can fall back to <code>__getattr__</code>.</p>
+<p>🤔 <strong>Predict first:</strong> the instance dictionary contains both <code>total</code> and <code>currency</code>. Which of them wins over the class?</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Order</span><span class="p">:</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">currency</span> <span class="o">=</span> <span class="s2">"UAH"</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -5527,20 +5664,147 @@
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="k">return</span> <span class="mi">90</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">def</span><span class="w"> </span><span class="err">`</span><span class="fm">__getattr__</span><span class="err">`</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"label"</span><span class="p">:</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">total</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">currency</span><span class="si">}</span><span class="s2">"</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">order</span> <span class="o">=</span> <span class="n">Order</span><span class="p">()</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">vars</span><span class="p">(</span><span class="n">order</span><span class="p">)</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">total</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">currency</span><span class="o">=</span><span class="s2">"EUR"</span><span class="p">)</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">assert</span> <span class="n">order</span><span class="o">.</span><span class="n">total</span> <span class="o">==</span> <span class="mi">90</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="k">assert</span> <span class="n">order</span><span class="o">.</span><span class="n">currency</span> <span class="o">==</span> <span class="s2">"EUR"</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="k">assert</span> <span class="n">order</span><span class="o">.</span><span class="n">label</span> <span class="o">==</span> <span class="s2">"90 EUR"</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">order</span> <span class="o">=</span> <span class="n">Order</span><span class="p">()</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nb">vars</span><span class="p">(</span><span class="n">order</span><span class="p">)</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">total</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">currency</span><span class="o">=</span><span class="s2">"EUR"</span><span class="p">)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">order</span><span class="p">))</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"total:   "</span><span class="p">,</span> <span class="n">order</span><span class="o">.</span><span class="n">total</span><span class="p">)</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"currency:"</span><span class="p">,</span> <span class="n">order</span><span class="o">.</span><span class="n">currency</span><span class="p">,</span> <span class="s2">"| class still has"</span><span class="p">,</span> <span class="n">Order</span><span class="o">.</span><span class="n">currency</span><span class="p">)</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"label:   "</span><span class="p">,</span> <span class="n">order</span><span class="o">.</span><span class="n">label</span><span class="p">)</span>
 </code></pre></div>
-<p>The property is a data descriptor even without a public setter. The currency is an ordinary class value. The example deliberately changes the label without converting the amount.</p>
-<h2 id="avoid-a-recursive-lookup">Avoid a recursive lookup<a class="headerlink" href="#avoid-a-recursive-lookup" title="Permanent link">&para;</a></h2>
-<p>Inside a custom <code>__getattribute__</code>, reading self.name starts another lookup. Delegate through <code>super().__getattribute__(name)</code> to follow the normal path. Prefer <code>__getattr__</code> when only missing names need special treatment.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{'total': 1, 'currency': 'EUR'}
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>total:    90
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>currency: EUR | class still has UAH
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>label:    90 EUR
+</code></pre></div>
+<ul>
+<li><code>total</code> is a property, a data descriptor. It beats the instance dictionary, so the stored <code>1</code> is unreachable through the dot.</li>
+<li><code>currency</code> is an ordinary class value. The instance dictionary comes earlier and hides it.</li>
+<li><code>label</code> exists nowhere. The search ended with <code>AttributeError</code>, and Python gave <code>__getattr__</code> a last chance.</li>
+</ul>
+<p>That is the answer to Anna’s puzzle. Editing the dictionary would have changed nothing.</p>
+<h2 id="a-method-can-be-hidden-a-property-cannot">A method can be hidden, a property cannot<a class="headerlink" href="#a-method-can-be-hidden-a-property-cannot" title="Permanent link">&para;</a></h2>
+<p>🤔 <strong>Predict first:</strong> a method is found in the class too. What happens if the instance gets a value with the same name?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Courier</span><span class="p">:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="k">return</span> <span class="s2">"a courier"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="nd">@property</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">zone</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="k">return</span> <span class="s2">"centre"</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">taras</span> <span class="o">=</span> <span class="n">Courier</span><span class="p">()</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">taras</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">taras</span><span class="o">.</span><span class="n">describe</span> <span class="o">=</span> <span class="k">lambda</span><span class="p">:</span> <span class="s2">"on holiday"</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">taras</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="n">taras</span><span class="o">.</span><span class="n">zone</span> <span class="o">=</span> <span class="s2">"suburbs"</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"AttributeError:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>a courier
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>on holiday
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>AttributeError: property 'zone' of 'Courier' object has no setter
+</code></pre></div>
+<p>A function has no <code>__set__</code>, so the instance dictionary comes first and the new value wins, for this one courier. Tests use the trick to replace a method. The property controls writing as well as reading, and it refused.</p>
+<h2 id="__getattr__-and-__getattribute__"><code>__getattr__</code> and <code>__getattribute__</code><a class="headerlink" href="#__getattr__-and-__getattribute__" title="Permanent link">&para;</a></h2>
+<p>The names differ by a few letters, the jobs differ a lot.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>__getattr__</code></th>
+<th><code>__getattribute__</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Called</td>
+<td>only after the usual search failed</td>
+<td>for <strong>every</strong> <code>obj.attr</code></td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>names calculated on demand, wrappers</td>
+<td>almost never: tracing, special proxies</td>
+</tr>
+<tr>
+<td>Danger</td>
+<td>hides a typo if it does not raise <code>AttributeError</code></td>
+<td>endless recursion</td>
+</tr>
+</tbody>
+</table>
+<p>Here is the recursion. Reading <code>self.name</code> inside <code>__getattribute__</code> starts the same search again:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Broken</span><span class="p">:</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"till"</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__getattribute__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attr</span><span class="p">):</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">Traced</span><span class="p">:</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"till"</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__getattribute__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attr</span><span class="p">):</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"looking for"</span><span class="p">,</span> <span class="n">attr</span><span class="p">)</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__getattribute__</span><span class="p">(</span><span class="n">attr</span><span class="p">)</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>    <span class="n">Broken</span><span class="p">()</span><span class="o">.</span><span class="n">name</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="k">except</span> <span class="ne">RecursionError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"RecursionError"</span><span class="p">)</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="nb">print</span><span class="p">(</span><span class="n">Traced</span><span class="p">()</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>RecursionError
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>looking for name
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>till
+</code></pre></div>
+<p><code>super().__getattribute__(attr)</code> hands the request to the standard search. If you only need to react to missing names, choose <code>__getattr__</code>.</p>
+<p>There is one more catch: an <code>AttributeError</code> raised <strong>inside a property</strong> also triggers <code>__getattr__</code>, and the real mistake is replaced by a message about something else. If a property seems not to exist, call its code directly and look at the original error.</p>
+<h2 id="where-to-look-when-the-value-is-a-surprise">Where to look when the value is a surprise<a class="headerlink" href="#where-to-look-when-the-value-is-a-surprise" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">name</span> <span class="o">=</span> <span class="s2">"total"</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"in the instance:"</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">order</span><span class="p">))</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"in the class:   "</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">type</span><span class="p">(</span><span class="n">order</span><span class="p">)</span><span class="o">.</span><span class="vm">__mro__</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">c</span><span class="p">)])</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"data descriptor:"</span><span class="p">,</span> <span class="nb">hasattr</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">Order</span><span class="p">)[</span><span class="n">name</span><span class="p">]),</span> <span class="s2">"__set__"</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>in the instance: True
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>in the class:    ['Order']
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>data descriptor: True
+</code></pre></div>
+<p>Three questions, in the order of the search. <code>vars</code> shows what is really stored, without starting the search itself.</p>
+<p>Special methods are an exception. For <code>len(obj)</code> or <code>obj + other</code> Python looks only in the <strong>class</strong>, so adding <code>__len__</code> to an instance has no effect.</p>
+<h2 id="-check-your-understanding">🧭 Check your understanding<a class="headerlink" href="#-check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>Why did <code>order.total</code> ignore the value in the instance dictionary?</summary>
+<p>A property is a data descriptor in the class, and data descriptors are checked before the instance dictionary.</p>
+</details>
+<details>
+<summary>You write <code>order.currency = "USD"</code>. Does it change the other orders?</summary>
+<p>No. The assignment creates an entry in this instance’s dictionary. The class value stays the same, and other orders still see it.</p>
+</details>
+<details>
+<summary>Why must <code>__getattr__</code> raise AttributeError for unknown names?</summary>
+<p><code>hasattr</code> and <code>getattr</code> with a default rely on it. Without it every misspelled name would seem to exist and return <code>None</code>.</p>
+</details>
+<h2 id="python-documentation">Python documentation<a class="headerlink" href="#python-documentation" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.python.org/3/howto/descriptor.html">Descriptor guide</a>: the search order with a version in pure Python</li>
+<li><a href="https://docs.python.org/3/reference/datamodel.html#customizing-attribute-access">Customizing attribute access</a>: the exact rules for <code>__getattr__</code> and <code>__getattribute__</code></li>
+</ul>
 <p><a href="../patterns/cars_uml_descriptors/">Inspect descriptor storage</a></p>
 
 
@@ -5550,6 +5814,9 @@
 
 
 
+
+  
+  
 
 
 
