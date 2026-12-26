@@ -7,12 +7,19 @@ CHAPTERS = (
     ("Diagrams", "interactive/"),
     ("Start", "01_start/"), ("Basics", "02_basics/01_variables_and_types/"),
     ("Functions", "03_functions/01_functions/"), ("Programs", "04_program/01_modules_stdlib/"),
+    ("Functional", "03_functions/04_function_objects/"), ("Reliability", "04_program/07_context_managers/"),
     ("OOP", "05_oop/01_classes/"), ("Algorithms", "06_algorithms/01_big_o/"),
     ("Concurrency", "07_concurrency/01_concurrency_intro/"),
 )
+# The chapters of these folders that belong to the earlier of their two parts, as in STORY of gen_mkdocs.py.
+EARLY_PART = {
+    "03_functions": {"01_functions", "02_functions_abstraction", "03_namespaces_legb"},
+    "04_program": {"01_modules_stdlib", "02_modules_summary", "03_exceptions", "04_exceptions_summary",
+                   "05_files_json", "06_files_json_summary"},
+}
 # One entry per numbered lesson. The values are workbook numbers, not nav positions.
 WORKBOOKS = {
-    "03_functions": [1, 1, 2, 3, 4, 4, 5, 6, 5, 7],
+    "03_functions": [1, 1, 2, 3, 4, 4, 5, 6, 5, 7, 3, 3, 3, 3],
     "04_program": [1, 1, 2, 2, 3, 3, 4, 5, 6],
     "05_oop": [1, 2, 3, 3, 4, 4, 5, 6, 7],
     "06_algorithms": [1, 1, 2, 3, 4, 4, 5, 2, 3, 6, 6, 7, 7, 8, 8, 9, 5],
@@ -61,6 +68,9 @@ def english_navigation(body, book, route):
     for name, path in (("Home", ""), *CHAPTERS):
         chapter = path.split("/")[0]
         active = route.split("/")[0] == chapter
+        if active and chapter in EARLY_PART:   # one folder, two parts of the book
+            here = route.split("/")[1] if "/" in route else ""
+            active = (here not in EARLY_PART[chapter]) == (name in ("Functional", "Reliability"))
         cls = "md-tabs__item" + (" md-tabs__item--active" if active else "")
         tabs.append(f'<li class="{cls}"><a class="md-tabs__link" href="{book}en/{path}">{name}</a></li>')
     before = re.sub(r'(<ul class="md-tabs__list"[^>]*>).*?</ul>',

@@ -49,7 +49,7 @@ For the quickest start, use [Google Colab](colab.md). To work on your own comput
 | `docs/06_algorithms/` | Compare search algorithms and see how running time grows with input size. |
 | `docs/07_concurrency/` | Distinguish I/O-bound tasks from CPU-bound tasks and choose between threads, processes and `asyncio`. |
 
-The [learning map](../learning_path.md) follows all seven stages. You will also find short exercises in `docs/practice/`, reference material in `docs/reference/`, diagrams in `docs/interactive/`, working projects in `projects/` and sample datasets in `data/`.
+The [learning map](../learning_path.md) follows all nine stages. You will also find short exercises in `docs/practice/`, reference material in `docs/reference/`, diagrams in `docs/interactive/`, working projects in `projects/` and sample datasets in `data/`.
 
 ## Keep a local copy
 

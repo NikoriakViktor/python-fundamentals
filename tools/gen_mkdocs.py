@@ -7,8 +7,9 @@ BOOKS = {
  "python-fundamentals": dict(
    name="Основи Python — Viktor Nikoriak",
    desc="Відкрита книга українською: Python від першої програми до ООП, алгоритмів і конкурентності. Інтерактивні схеми та ноутбуки Google Colab.",
-   parts=[("Початок роботи", "01_start"), ("Основи мови", "02_basics"), ("Функції", "03_functions"),
-          ("Програма: модулі, помилки, файли, тести", "04_program"), ("ООП і патерни", "05_oop"),
+   parts=[("Початок роботи", "01_start"), ("Основи мови", "02_basics"), ("Функції", "functions"),
+          ("Програма: модулі, винятки, файли", "program"), ("Функціональний Python", "functional"),
+          ("Надійна програма: ресурси, текст, тести", "reliable"), ("ООП і патерни", "05_oop"),
           ("Алгоритми та структури даних", "06_algorithms"), ("Конкурентність", "07_concurrency"),
           ("Інтерактивні схеми", "interactive"), ("Довідник", "reference")]),
  "data-science-visualization": dict(
@@ -58,6 +59,29 @@ PATTERN_GROUPS = {
     ]
 }
 
+# Folders 03_functions and 04_program feed two parts of the story each, and the addresses of their pages stay the same.
+# Every part answers the question the part before it ends with. Modules, exceptions and files need only plain functions;
+# context managers and pytest need decorators and generators. A str is a page, a tuple is a submenu (label, English label, pages).
+STORY = {
+    "functions": ("03_functions", ["01_functions.ipynb", "02_functions_abstraction.ipynb", "03_namespaces_legb.ipynb"],
+                  ["index.md", "01_functions_args.ipynb", "02_namespaces_legb.ipynb"]),
+    "program": ("04_program", ["01_modules_stdlib.ipynb", "03_exceptions.ipynb", "05_files_json.ipynb",
+                               ("Шпаргалки", "Field guides", ["02_modules_summary.ipynb", "04_exceptions_summary.ipynb",
+                                                              "06_files_json_summary.ipynb"])],
+                ["index.md", "01_modules_stdlib.ipynb", "02_exceptions.ipynb", "03_files_json.ipynb"]),
+    "functional": ("03_functions", ["04_function_objects.ipynb", "05_decorators.ipynb", "06_decorators_architecture.ipynb",
+                                    "07_iterators_generators.ipynb", "08_streaming_transactions.ipynb",
+                                    "09_iterators_advanced.ipynb", "10_recursion.ipynb",
+                                    ("Функціональний дизайн", "Functional design",
+                                     ["11_higher_order_functions.ipynb", "11a_map_filter_reduce.ipynb", "12_callbacks_closures.ipynb",
+                                      "13_function_pipeline.ipynb", "14_pure_core.ipynb", "04_first_class_functions.ipynb"])],
+                   ["03_first_class.ipynb", "04_decorators.ipynb", "05_iterators_generators.ipynb",
+                    "06_streaming.ipynb", "07_recursion.ipynb"]),
+    "reliable": ("04_program", ["07_context_managers.ipynb", "context_manager_scheme.md", "context_manager_pattern.md",
+                                "08_regex.ipynb", "09_pytest.ipynb"],
+                 ["04_context_managers.ipynb", "05_regex.ipynb", "06_pytest.ipynb"]),
+}
+
 def title(p: Path) -> str:
     if p.suffix == ".ipynb":
         nb = json.loads(p.read_text(encoding="utf-8"))
@@ -78,10 +102,7 @@ def entries(folder: Path, indent: int):
                           "pycharm.md", "vscode.md", "jupyter.md", "colab.md", "01_first_program.ipynb", "troubleshooting.md"]}
     order = ORDER.get(folder.name, [])
     key = lambda p: (order.index(p.name) if p.name in order else len(order), p.name)
-    # The project concludes Functions. Its historical URL sorts before decorators.
     section = folder.relative_to(docs).as_posix()
-    if section in ("03_functions", "en/03_functions"):
-        key = lambda p: (p.name == "04_first_class_functions.ipynb", p.name)
     if section in ("practice/02_basics", "en/practice/02_basics"):
         before = {"09_errors_imports.ipynb": "01z", "10_files_formats.ipynb": "07z"}
         key = lambda p: before.get(p.name, p.name)
@@ -122,10 +143,40 @@ def entries(folder: Path, indent: int):
             out.append(f'{pad}- "{label}":'); out += entries(p, indent + 2)
     return out
 
+def story(base: Path, part: str, indent: int, practice=False):
+    folder, theory, exercises = STORY[part]
+    folder = (base / "practice" if practice else base) / folder
+    def lines(names, pad):
+        out = []
+        for n in names:
+            if isinstance(n, tuple):
+                out.append(f'{pad}- "{n[1] if base.name == "en" else n[0]}":'); out += lines(n[2], pad + "  ")
+            elif n == "index.md":
+                out.append(f"{pad}- {(folder / n).relative_to(docs).as_posix()}")
+            else:
+                out.append(f'{pad}- "{title(folder / n)}": {(folder / n).relative_to(docs).as_posix()}')
+        return out
+    return lines(exercises if practice else theory, " " * indent)
+
+def flat(names):
+    return [q for n in names for q in (flat(n[2]) if isinstance(n, tuple) else [n])]
+
+for base in (docs, docs / "en"):   # a page left out of STORY would silently vanish from the menu
+    for f in ("03_functions", "04_program"):
+        for where, i in ((base / f, 1), (base / "practice" / f, 2)):
+            if root.name == "python-fundamentals" and where.is_dir():
+                listed = {n for v in STORY.values() if v[0] == f for n in flat(v[i])}
+                there = {p.name for p in where.iterdir() if p.suffix in (".md", ".ipynb")}
+                assert listed == there, f"{where}: update STORY, {sorted(listed ^ there)}"
+
 nav = ["nav:", "  - Про книгу: index.md"]   # the way back to nikoriak.dev is the menu bar in overrides/main.html
 if cfg["parts"]:
     for label, d in cfg["parts"]:
-        nav.append(f'  - "{label}":'); nav += entries(docs / d, 4)
+        nav.append(f'  - "{label}":')
+        if d in STORY:
+            nav += story(docs, d, 4) + ['    - "Практика":'] + story(docs, d, 6, practice=True)
+            continue
+        nav += entries(docs / d, 4)
         if (docs / "practice" / d).is_dir():   # practice goes right after the theory of its part
             nav.append('    - "Практика":'); nav += entries(docs / "practice" / d, 6)
 else:
@@ -139,16 +190,18 @@ if cfg["parts"] and (docs / "en").is_dir():
         if not item.endswith("en/01_start/index.md"):
             nav.append(item)
     for label, folder in (("Language Fundamentals", "02_basics"), ("Practice — Language Fundamentals", "practice/02_basics"),
-                          ("Functions", "03_functions"), ("Practice — Functions", "practice/03_functions"),
-                          ("Building Python Programs", "04_program"),
-                          ("Practice — Building Python Programs", "practice/04_program"),
+                          ("Functions", "functions"), ("Programs: modules, exceptions, files", "program"),
+                          ("Functional Python", "functional"), ("Reliable programs: resources, text, tests", "reliable"),
                           ("Object-Oriented Programming", "05_oop"),
                           ("Practice — Object-Oriented Programming", "practice/05_oop"),
                           ("Algorithms and Data Structures", "06_algorithms"),
                           ("Practice — Algorithms and Data Structures", "practice/06_algorithms"),
                           ("Concurrency", "07_concurrency"),
                           ("Practice — Concurrency", "practice/07_concurrency")):
-        if (docs / "en" / folder).is_dir():
+        if folder in STORY:
+            nav += [f'    - "{label}":'] + story(docs / "en", folder, 6)
+            nav += [f'    - "Practice — {label.split(":")[0]}":'] + story(docs / "en", folder, 6, practice=True)
+        elif (docs / "en" / folder).is_dir():
             nav.append(f'    - "{label}":')
             nav += entries(docs / "en" / folder, 6)
     if (docs / "en/interactive/index.md").is_file():

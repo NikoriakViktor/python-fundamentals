@@ -15,7 +15,7 @@
     related  — slug'и схожих класів
 """
 
-L19 = ("../03_functions/04_first_class_functions.ipynb", "функції як об'єкти першого класу")
+L19 = ("../03_functions/11_higher_order_functions.ipynb", "функції вищого порядку")
 L20 = ("../05_oop/01_classes.ipynb", "класи і простір імен")
 L20M = ("classes_mental_model.html", "ментальна модель класів")
 L21 = ("../05_oop/03_inheritance_polymorphism.ipynb", "успадкування і поліморфізм")

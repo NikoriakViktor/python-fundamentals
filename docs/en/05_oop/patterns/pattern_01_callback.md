@@ -165,4 +165,4 @@ No. `sorted` calls `key` immediately, before it returns. A button calls its call
 
 **Change one requirement.** Replace the rule with a function that also records each visit in a list. Compare the length of the list with the result of `count`.
 
-[Function factory: configure a discount](pattern_02_factory.md) · [Functions as objects](../../03_functions/04_first_class_functions.ipynb) · [All patterns](index.md)
+[Function factory: configure a discount](pattern_02_factory.md) · [Functions as objects](../../03_functions/04_function_objects.ipynb) · [All patterns](index.md)

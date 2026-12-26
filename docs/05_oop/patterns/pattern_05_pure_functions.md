@@ -1,7 +1,7 @@
 # Патерн 5: Pure Functions & Immutability (Чисті функції)
 
 > **Рівень:** Beginner → Intermediate
-> **Розділ:** [Функції як об'єкти першого класу](../../03_functions/04_first_class_functions.ipynb) · **Інтерактивна версія:** [pattern_05_pure_functions.html](../../interactive/pattern_05_pure_functions.html)
+> **Розділ:** [«Конвеєр із функцій»](../../03_functions/13_function_pipeline.ipynb) · **Інтерактивна версія:** [pattern_05_pure_functions.html](../../interactive/pattern_05_pure_functions.html)
 
 Одна функція звіту кафе тихо змінила список замовлень, і наступна порахувала виторг уже з іншими даними. Максим назвав це **побічним ефектом** — коли функція, крім повернення результату, змінює щось поза собою, — і показав, як від нього захищаються.
 

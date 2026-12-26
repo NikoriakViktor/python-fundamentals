@@ -577,7 +577,7 @@ print('str(rex)       =', str(rex)[:25], '...')         # <__main__.Dog object .
 
 ## 15. 🟢 Функції — теж об'єкти
 
-Функція ([Функції як об'єкти першого класу](../../03_functions/04_first_class_functions.ipynb)) — такий самий об'єкт, як `540` чи `[1, 2]`. Її створює оператор `def`, а її клас — `function`:
+Функція ([«Функції як об'єкти першого класу»](../../03_functions/04_function_objects.ipynb)) — такий самий об'єкт, як `540` чи `[1, 2]`. Її створює оператор `def`, а її клас — `function`:
 
 ```python
 def apply_discount(bill, percent=10):
