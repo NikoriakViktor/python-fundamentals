@@ -464,4 +464,4 @@ A `NameError`. The namespace of the class is not part of the LEGB search for a m
 
 **Growth point.** `front.close` without parentheses is already something: it has `__func__` and `__self__`. So a method is an object too, and we can put it in a variable. What kind of object is it, when is it created, and how does it differ from a function, a lambda or a closure: [bound methods, `classmethod` and `staticmethod`](classes_model_functions.md).
 
-[Bound methods, `classmethod` and `staticmethod`](classes_model_functions.md) · [How Python looks up an attribute](../getattribute.md) · [All patterns](index.md)
+[Bound methods, `classmethod` and `staticmethod`](classes_model_functions.md) · [How Python looks up an attribute: `__getattribute__`, `__getattr__`](../getattribute.md) · [All patterns](index.md)

@@ -1,6 +1,6 @@
 # Патерн: дескриптор — `Positive` у `Tariff`
 
-> **Розділ:** [Дескриптори: одне правило на багато полів](../07a_descriptors.ipynb) · **Інтерактивна версія:** [pattern_01_descriptor.html](../../interactive/pattern_01_descriptor.html)
+> **Розділ:** [Дескриптори в Python: `__get__`, `__set__`, `__set_name__`](../07a_descriptors.ipynb) · **Інтерактивна версія:** [pattern_01_descriptor.html](../../interactive/pattern_01_descriptor.html)
 > **Як читати UML і всі патерни розділу:** [зміст](index.md) · ментальна модель класів — [`classes_mental_model.md`](classes_mental_model.md)
 > Усі приклади — для Python 3.12.
 

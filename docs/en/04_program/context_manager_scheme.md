@@ -1,4 +1,11 @@
-# How a with statement handles failure
+---
+title: "How the Python with statement works when an error happens"
+description: "Python first calls __enter__, then runs the body of with, and then always calls __exit__. If an exception happened in the body, __exit__ receives it and…"
+---
+
+# How the Python `with` statement works when an error happens
+
+**In short.** Python first calls `__enter__`, then runs the body of `with`, and then always calls `__exit__`. If an exception happened in the body, `__exit__` receives it and decides whether it goes further.
 
 The cashier sees an exception after the file has closed. “Did the failure happen before or after cleanup?” Anna asks. Maksym draws the order of calls.
 

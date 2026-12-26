@@ -1,6 +1,6 @@
 # Словники (Dict)
 
-> Довідник. Розділ, де словники з'являються вперше в контексті задачі (накопичувальний словник чайових), — [Словники, for, comprehensions](../../02_basics/10_dicts_and_comprehensions.ipynb).
+> Довідник. Розділ, де словники з'являються вперше в контексті задачі (накопичувальний словник чайових), — [Словники Python: `get`, `setdefault`, `Counter`, comprehensions](../../02_basics/10_dicts_and_comprehensions.ipynb).
 
 Словник (`dict`) у Python — це фундаментальна структура даних, яка зберігає довільну кількість об'єктів у вигляді пар «ключ-значення». Словники часто називають асоціативними масивами або хеш-таблицями.
 
@@ -156,4 +156,4 @@ print("Після del:", del_dict)
 
 ---
 
-Дивись також: [Списки](lists.md) · [Кортежі та `namedtuple`](tuples.md) · [Множини](sets.md) — і накопичувальний словник як патерн (Counting/Aggregation/Grouping, `defaultdict`, `Counter`) у розділі [Словники, for, comprehensions](../../02_basics/10_dicts_and_comprehensions.ipynb).
+Дивись також: [Списки](lists.md) · [Кортежі та `namedtuple`](tuples.md) · [Множини](sets.md) — і накопичувальний словник як патерн (Counting/Aggregation/Grouping, `defaultdict`, `Counter`) у розділі [Словники Python: `get`, `setdefault`, `Counter`, comprehensions](../../02_basics/10_dicts_and_comprehensions.ipynb).

@@ -190,6 +190,14 @@ def link_translations(site: Path) -> None:
                                    "fix a syntax error and print a café receipt using variables.")
                 if description:
                     head = re.sub(r'(<meta (?:name|property)="(?:(?:og|twitter):)?description" content=")[^"]*"', lambda m: m[1] + description + '"', head)
+            else:                               # a Ukrainian notebook may carry its own title and description too
+                notebook = Path("docs") / (route.rstrip("/") + ".ipynb")
+                own = json.loads(notebook.read_text(encoding="utf-8"))["metadata"] if route and notebook.is_file() else {}
+                for key in {"title", "description"} & own.keys():
+                    value = html_module.escape(own[key])
+                    head = re.sub(rf'(<meta (?:name|property)="(?:(?:og|twitter):)?{key}" content=")[^"]*"', lambda m: m[1] + value + '"', head)
+                    if key == "title":
+                        head = re.sub(r"<title>.*?</title>", lambda _: f"<title>{value}</title>", head)
             body = enrich(body, BOOK, route, lang)
             head = re.sub(r'<link[^>]+hreflang="(?:uk|en)"[^>]*>\s*', '', head)
             links = "\n".join(f'<link rel="alternate" hreflang="{key}" href="{url}">' for key, url in urls.items())

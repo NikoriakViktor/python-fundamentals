@@ -340,7 +340,7 @@ No. It only says that the class of `x` has `__call__`. The call can fail because
 ## Practice
 
 - [Inheritance and polymorphism](../../practice/05_oop/03_inheritance_polymorphism.ipynb): base classes and overridden methods with automatic checks.
-- [Metaclasses: who creates the class itself](../08b_metaclasses.ipynb): the same `type`, but now as a tool.
+- [Python metaclass explained: `type` and `__init_subclass__`](../08b_metaclasses.ipynb): the same `type`, but now as a tool.
 
 ## Python documentation
 

@@ -1,9 +1,11 @@
 ---
-title: "How Python looks up an attribute: __getattribute__ and __getattr__"
-description: "How Python finds obj.attr: data descriptors, the instance dictionary, class attributes and MRO, and __getattr__ versus __getattribute__."
+title: "How Python looks up an attribute: __getattribute__, __getattr__"
+description: "For obj.attr Python checks in turn: a data descriptor in the class, the dictionary obj.__dict__, an ordinary attribute or a method of the class by the MRO."
 ---
 
-# How Python looks up an attribute
+# How Python looks up an attribute: `__getattribute__`, `__getattr__`
+
+**In short.** For `obj.attr` Python checks in turn: a data descriptor in the class, the dictionary `obj.__dict__`, an ordinary attribute or a method of the class by the MRO. If nothing was found, it calls `__getattr__`, and without it gives `AttributeError`.
 
 Anna sees `total: 1` in `vars(order)`, but `order.total` returns 90. She is about to edit the dictionary. Maksym stops her: “First find out **where** Python looked.”
 

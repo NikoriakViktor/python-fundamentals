@@ -12,6 +12,6 @@ Work through 28 exercises in seven notebooks. The first two belong to the part F
 
 ## Final project
 
-[Project — Who gets the delivery discount?](https://nikoriak.dev/python-fundamentals/en/03_functions/04_first_class_functions/)
+[Functional programming in Python: a taxi service project](https://nikoriak.dev/python-fundamentals/en/03_functions/04_first_class_functions/)
 
-After the first two notebooks — [Modules and the Python standard library](https://nikoriak.dev/python-fundamentals/en/04_program/01_modules_stdlib/). After all seven — [Context managers and cleanup](https://nikoriak.dev/python-fundamentals/en/04_program/07_context_managers/)
+After the first two notebooks — [Python modules: `import`, `if __name__ == "__main__"`, packages](https://nikoriak.dev/python-fundamentals/en/04_program/01_modules_stdlib/). After all seven — [Python context manager: `with`, `__enter__`, `__exit__`](https://nikoriak.dev/python-fundamentals/en/04_program/07_context_managers/)
