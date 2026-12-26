@@ -1210,7 +1210,7 @@ classDiagram
 | `deque` | `deque([1, 2, 3], maxlen=3).append(4)` | `deque([2, 3, 4])` | з обмеженням `maxlen` старі елементи випадають з іншого кінця |
 | `deque` | потім `.appendleft(0)`, `.popleft()`, `.rotate(1)` | `[0, 2, 3]` → `0` → `[3, 2]` | обидва кінці за O(1) — черга (структури даних) |
 
-**`heapq` і `bisect` — не класи, а функції над звичайним `list`.** `heapq.heappush(h, x)` тримає список як купу (мінімум на `h[0]`), `bisect.bisect(sorted_list, x)` шукає місце двійковим пошуком. У `Dispatcher` ([структури даних](../../06_algorithms/17_data_structures_package.ipynb)) з них зроблено класи `MinHeap` і т. д. — див. [фасад](pattern_01_facade.md).
+**`heapq` і `bisect` — не класи, а функції над звичайним `list`.** `heapq.heappush(h, x)` тримає список як купу (мінімум на `h[0]`), `bisect.bisect(sorted_list, x)` шукає місце двійковим пошуком. У `Dispatcher` ([структури даних](../../06_algorithms/17d_dispatch_package.ipynb)) з них зроблено класи `MinHeap` і т. д. — див. [фасад](pattern_01_facade.md).
 
 ---
 

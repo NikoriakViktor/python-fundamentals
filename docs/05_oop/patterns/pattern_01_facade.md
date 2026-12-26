@@ -1,6 +1,6 @@
 # Патерн: фасад — `Dispatcher`
 
-> **Розділ:** [Структури даних диспетчерської → пакет `dispatch`](../../06_algorithms/17_data_structures_package.ipynb) · **Інтерактивна версія:** [pattern_01_facade.html](../../interactive/pattern_01_facade.html)
+> **Розділ:** [Структури даних диспетчерської → пакет `dispatch`](../../06_algorithms/17d_dispatch_package.ipynb) · **Інтерактивна версія:** [pattern_01_facade.html](../../interactive/pattern_01_facade.html)
 > **Як читати UML і всі патерни розділу:** [зміст](index.md) · ментальна модель класів — [`classes_mental_model.md`](classes_mental_model.md)
 > Усі приклади — для Python 3.12.
 

@@ -52,7 +52,7 @@
 ### [Тестування](../../04_program/09_pytest.ipynb)
 - [Впровадження залежності](pattern_01_dependency_injection.md): `notify_client` отримує шлюз ззовні, тому тест підставляє `FakeGateway` або `Mock`.
 
-### [Структури даних](../../06_algorithms/17_data_structures_package.ipynb)
+### [Структури даних](../../06_algorithms/17d_dispatch_package.ipynb)
 - [Фасад](pattern_01_facade.md): `Dispatcher` ховає п'ять структур за трьома простими діями.
 
 ### Поглиблення
@@ -112,7 +112,7 @@ classDiagram
 | 12 | Ітератор | [Ітератори](../../03_functions/09_iterators_advanced.ipynb) | `ShiftLog`, `ShiftLogIterator`, `Peekable` | обійти дані, не знаючи, як вони зберігаються | [`pattern_01_iterator.md`](pattern_01_iterator.md) |
 | 13 | Контекстний менеджер (транзакція) | [Контекстні менеджери](../../04_program/07_context_managers.ipynb) | `ListTransaction`, `DataLoader` | ресурс треба гарантовано закрити або відкотити | [`context_manager_pattern.md`](../../04_program/context_manager_pattern.md) |
 | 14 | Впровадження залежності + тестовий двійник | [pytest](../../04_program/09_pytest.ipynb) | `SmsGateway`, `FakeGateway`, `Mock` | код ходить у мережу, а тест — не повинен | [`pattern_01_dependency_injection.md`](pattern_01_dependency_injection.md) |
-| 15 | Фасад | [Структури даних](../../06_algorithms/17_data_structures_package.ipynb) | `Dispatcher` над `Queue`, `MinHeap`, `Stack`, `Trie`, `LRUCache` | п'ять структур даних, а користувачу потрібні три дії | [`pattern_01_facade.md`](pattern_01_facade.md) |
+| 15 | Фасад | [Структури даних](../../06_algorithms/17d_dispatch_package.ipynb) | `Dispatcher` над `Queue`, `MinHeap`, `Stack`, `Trie`, `LRUCache` | п'ять структур даних, а користувачу потрібні три дії | [`pattern_01_facade.md`](pattern_01_facade.md) |
 | 16 | Шаблонний метод у аналітиці | [Проєкт аналітики](../09_analytics_engine_project.ipynb) | `DatasetAnalyzer` → `SalesAnalyzer`, `ReturnAnalyzer` | спільний «двигун» звітів, різні метрики | [`pattern_template_method_analytics.md`](pattern_template_method_analytics.md) |
 | 17 | Титанік | [Титанік: класи](../02_classes_titanic_lab.ipynb), [Наслідування й MRO на прикладі «Титаніка](../04_inheritance_titanic_lab.ipynb) | `Passenger` → `FirstClassPassenger`…, `Lifeboat`, `RescueSystem`, `TitanicAnalyzer` | дані з таблиці стають поведінкою; евакуація за пріоритетом | [`titanic_uml_classes.md`](titanic_uml_classes.md) · [`titanic_uml_inheritance.md`](titanic_uml_inheritance.md) |
 | 18 | Машини | [Машини: інкапсуляція](../06_cars_lab.ipynb), [Машини: дескриптори](../08_descriptors_lab.ipynb) | `Car` → `GasolineCar`, `ElectricCar`, `CarFleet`, `PositiveNumber` | захист полів, порівняння, однакові перевірки | [`cars_uml_encapsulation.md`](cars_uml_encapsulation.md) · [`cars_uml_descriptors.md`](cars_uml_descriptors.md) |

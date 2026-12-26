@@ -1,6 +1,6 @@
 # dispatch — диспетчерська «Смачно + Таксі»
 
-Навчальний проєкт до розділу книги [«Структури даних диспетчерської → пакет `dispatch`»](../../docs/06_algorithms/17_data_structures_package.ipynb) (`docs/06_algorithms/17_data_structures_package.ipynb`).
+Навчальний проєкт до розділу книги [«Структури даних диспетчерської → пакет `dispatch`»](../../docs/06_algorithms/17d_dispatch_package.ipynb) (`docs/06_algorithms/17d_dispatch_package.ipynb`).
 
 ```text
 dispatch/
