@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from postbuild_links import BOOK, translated_routes
-from service_pages import has_language_pair, is_service
+from service_pages import SHORT_ENGLISH, has_language_pair, is_service
 
 
 class Head(HTMLParser):
@@ -103,7 +103,7 @@ def check_articles(site, sitemap):
 
 def check(site):
     sitemap = [v.text for v in ET.parse(site / "sitemap.xml").iterfind(".//{*}loc")]
-    check_articles(site, [*sitemap, BOOK + "en/interactive/"])
+    check_articles(site, [*sitemap, BOOK + "en/interactive/", *(BOOK + route for route in sorted(SHORT_ENGLISH))])
     assert not [u for u in sitemap if is_service(u.removeprefix(BOOK))], "Service pages in the sitemap"
     titles, descriptions = set(), set()
     diagrams = {p.relative_to(site).as_posix() for p in (site / "interactive").rglob("*.html")
