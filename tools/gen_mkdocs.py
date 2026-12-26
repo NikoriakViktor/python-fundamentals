@@ -72,6 +72,7 @@ STORY = {
                 ["index.md", "01_modules_stdlib.ipynb", "02_exceptions.ipynb", "03_files_json.ipynb"]),
     "functional": ("03_functions", ["04_function_objects.ipynb", "05_decorators.ipynb", "06_decorators_architecture.ipynb",
                                     "07_iterators_generators.ipynb", "07a_generator_pipeline.ipynb", "08_streaming_transactions.ipynb",
+                                    "08a_ndjson_csv_files.ipynb", "08b_transaction_pipeline.ipynb", "08c_one_pass_memory.ipynb", "08d_lazy_tools_pause.ipynb",
                                     "09_iterators_advanced.ipynb", "10_recursion.ipynb",
                                     ("Функціональний дизайн", "Functional design",
                                      ["11_higher_order_functions.ipynb", "11a_map_filter_reduce.ipynb", "12_callbacks_closures.ipynb",
