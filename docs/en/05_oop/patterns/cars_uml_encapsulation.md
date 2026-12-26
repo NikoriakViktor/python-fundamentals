@@ -107,7 +107,7 @@ print(car.litres_for(50))
 -2.5
 ```
 
-Python does not forbid it. The underscore is an agreement: “if you touch this, you are on your own”. When a value must be checked after creation as well, use a [property](../07_property_dunder.ipynb).
+Python does not forbid it. The underscore is an agreement: “if you touch this, you are on your own”. When a value must be checked after creation as well, use a [property](../07c_property.ipynb).
 
 ## When a class is too much
 

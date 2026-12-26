@@ -1,12 +1,12 @@
 # Патерн: сервіс і агрегат — `DeliveryService`
 
-> **Розділ:** [Класи і простір імен](../01_classes.ipynb) · **Інтерактивна версія:** [pattern_02_service_aggregate.html](../../interactive/pattern_02_service_aggregate.html)
+> **Розділ:** [Сервіс доставки](../01b_delivery_service.ipynb) · **Інтерактивна версія:** [pattern_02_service_aggregate.html](../../interactive/pattern_02_service_aggregate.html)
 > **Як читати UML і всі патерни розділу:** [зміст](index.md) · ментальна модель класів — [`classes_mental_model.md`](classes_mental_model.md)
 > Усі приклади — для Python 3.12.
 
 > 🧭 **Інтерактивна схема:** [Життя замовлення](https://nikoriak.dev/python-fundamentals/interactive/flow_05_oop_order_lifecycle.html) — сценарії «Рядок → номер» і «0 гостей»: рядок каси проходить `add_order`, `Order.from_line` і перевірки `__init__`, а `next_id` не губиться.
 
-Хтось дописав замовлення в список повз функцію — і номери пішли дублями. Ця сторінка — схема `DeliveryService`, яким Анна відповіла Ірині в розділі [Класи і простір імен](../01_classes.ipynb): один клас, через який проходить кожна зміна.
+Хтось дописав замовлення в список повз функцію — і номери пішли дублями. Ця сторінка — схема `DeliveryService`, яким Анна відповіла Ірині в розділі [Сервіс доставки](../01b_delivery_service.ipynb): один клас, через який проходить кожна зміна.
 
 ---
 

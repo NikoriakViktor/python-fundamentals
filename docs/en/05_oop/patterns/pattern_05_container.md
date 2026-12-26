@@ -137,4 +137,4 @@ Something like `<Menu object at 0x…>`. Printing is a separate question, and `_
 
 **Change one requirement.** Iryna wants `menu["tea"]` to return the price. What would you store inside?
 
-[Iterator: preview a shift log](pattern_01_iterator.md) · [Property and dunder methods](../07_property_dunder.ipynb) · [All patterns](index.md)
+[Iterator: preview a shift log](pattern_01_iterator.md) · [Special methods](../07_property_dunder.ipynb) · [All patterns](index.md)

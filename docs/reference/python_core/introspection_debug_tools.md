@@ -484,7 +484,7 @@ print("Сума зі стартовим значенням 100:", total_with_bon
 
 ```python
 scores = [72, 88, 55, 99, 61, 43]
-print("Бали студентів:", scores)
+print("Оцінки гостей:", scores)
 print("Найвищий бал:", max(scores))
 print("Найнижчий бал:", min(scores))
 
@@ -496,7 +496,7 @@ print(min(["banana", "apple", "cherry"]))
 ```
 
 ```text
-Бали студентів: [72, 88, 55, 99, 61, 43]
+Оцінки гостей: [72, 88, 55, 99, 61, 43]
 Найвищий бал: 99
 Найнижчий бал: 43
 Максимум з трьох чисел: 25
@@ -846,9 +846,9 @@ lottery_balls = range(1, 50)  # кулі від 1 до 49
 winning_numbers = random.sample(lottery_balls, 6)
 print("Переможні числа лотереї:", sorted(winning_numbers))
 
-students = ["Аня", "Богдан", "Василь", "Галя", "Дмитро", "Олена"]
-selected = random.sample(students, 3)
-print("\nВибрані студенти (без повторень):", selected)
+couriers = ["Аня", "Богдан", "Василь", "Галя", "Дмитро", "Олена"]
+selected = random.sample(couriers, 3)
+print("\nВибрані кур'єри (без повторень):", selected)
 ```
 
 Якщо `k > len(population)` — `random.sample()` підніме `ValueError` (недостатньо елементів для вибірки без повторень).
@@ -903,13 +903,13 @@ print("За довжиною:", sorted(words, key=len))
 print("Зворотньо:", sorted(words, reverse=True))
 print("Оригінал не змінився:", words)  # ← sorted не змінює оригінал!
 
-students = [
+couriers = [
     {"name": "Аня", "score": 88},
     {"name": "Богдан", "score": 72},
     {"name": "Василь", "score": 95},
 ]
-by_score = sorted(students, key=lambda s: s["score"], reverse=True)
-print("\nРейтинг студентів:")
+by_score = sorted(couriers, key=lambda s: s["score"], reverse=True)
+print("\nРейтинг кур'єрів:")
 for i, s in enumerate(by_score, 1):
     print(f"  {i}. {s['name']} — {s['score']} балів")
 ```
@@ -921,7 +921,7 @@ for i, s in enumerate(by_score, 1):
 Зворотньо: ['яблуко', 'ліс', 'кіт', 'буря', 'ананас']
 Оригінал не змінився: ['яблуко', 'кіт', 'ананас', 'буря', 'ліс']
 
-Рейтинг студентів:
+Рейтинг кур'єрів:
   1. Василь — 95 балів
   2. Аня — 88 балів
   3. Богдан — 72 балів

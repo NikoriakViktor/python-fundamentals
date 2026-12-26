@@ -63,14 +63,15 @@ PATTERN_GROUPS = {
 # Every part answers the question the part before it ends with. Modules, exceptions and files need only plain functions;
 # context managers and pytest need decorators and generators. A str is a page, a tuple is a submenu (label, English label, pages).
 STORY = {
-    "functions": ("03_functions", ["01_functions.ipynb", "02_functions_abstraction.ipynb", "03_namespaces_legb.ipynb"],
+    "functions": ("03_functions", ["01_functions.ipynb", "02_functions_abstraction.ipynb", "02a_args_kwargs.ipynb",
+                                   "02b_four_patterns.ipynb", "03_namespaces_legb.ipynb"],
                   ["index.md", "01_functions_args.ipynb", "02_namespaces_legb.ipynb"]),
     "program": ("04_program", ["01_modules_stdlib.ipynb", "03_exceptions.ipynb", "05_files_json.ipynb",
                                ("Шпаргалки", "Field guides", ["02_modules_summary.ipynb", "04_exceptions_summary.ipynb",
                                                               "06_files_json_summary.ipynb"])],
                 ["index.md", "01_modules_stdlib.ipynb", "02_exceptions.ipynb", "03_files_json.ipynb"]),
     "functional": ("03_functions", ["04_function_objects.ipynb", "05_decorators.ipynb", "06_decorators_architecture.ipynb",
-                                    "07_iterators_generators.ipynb", "08_streaming_transactions.ipynb",
+                                    "07_iterators_generators.ipynb", "07a_generator_pipeline.ipynb", "08_streaming_transactions.ipynb",
                                     "09_iterators_advanced.ipynb", "10_recursion.ipynb",
                                     ("Функціональний дизайн", "Functional design",
                                      ["11_higher_order_functions.ipynb", "11a_map_filter_reduce.ipynb", "12_callbacks_closures.ipynb",
@@ -106,6 +107,8 @@ def entries(folder: Path, indent: int):
     if section in ("practice/02_basics", "en/practice/02_basics"):
         before = {"09_errors_imports.ipynb": "01z", "10_files_formats.ipynb": "07z"}
         key = lambda p: before.get(p.name, p.name)
+    if section in ("05_oop", "en/05_oop"):   # descriptors grow out of @property (07c), and their address stays the same
+        key = lambda p: "07d" if p.name == "07a_descriptors.ipynb" else p.name
     if section == "01_start" and (docs / "learning_path.md").is_file():
         out.append(f'{pad}- "Карта навчання Анни": learning_path.md')
     if section in ("05_oop/patterns", "en/05_oop/patterns"):

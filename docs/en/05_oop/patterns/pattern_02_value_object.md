@@ -156,4 +156,4 @@ Objects would still compare by content. But the fields could be reassigned, and 
 
 **Change one requirement.** Add multiplication by a whole number of portions. Should `Money * Money` work?
 
-[Factory method: construct an order from text](pattern_01_factory_method.md) · [Properties and dunder methods](../07_property_dunder.ipynb) · [All patterns](index.md)
+[Factory method: construct an order from text](pattern_01_factory_method.md) · [Class decorators and `@dataclass`](../07b_class_decorators.ipynb) · [All patterns](index.md)
