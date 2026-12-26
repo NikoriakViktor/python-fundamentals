@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How Python finds a method on an instance: attribute lookup from the object to the class, bound methods, self, and what happens with class attributes.">
+        <meta name="description" content="What a class, an instance and self are in Python: class vs instance attributes, how a method is found, LEGB and isinstance, with diagrams and examples.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -22,7 +22,7 @@
         <link rel="prev" href="../pattern_05_pure_functions/">
       
       
-        <link rel="next" href="../titanic_uml_classes/">
+        <link rel="next" href="../classes_model_functions/">
       
       
         
@@ -33,7 +33,7 @@
     
     
       
-        <title>How Python finds a method: self, bound methods and __func__ | Python Fundamentals</title>
+        <title>Python classes and objects: self, attributes and methods | Python Fundamentals</title>
       
     
     
@@ -79,8 +79,8 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="How Python finds a method: self, bound methods and __func__ | Python Fundamentals">
-<meta property="og:description" content="How Python finds a method on an instance: attribute lookup from the object to the class, bound methods, self, and what happens with class attributes.">
+<meta property="og:title" content="Python classes and objects: self, attributes and methods | Python Fundamentals">
+<meta property="og:description" content="What a class, an instance and self are in Python: class vs instance attributes, how a method is found, LEGB and isinstance, with diagrams and examples.">
 <meta property="article:author" content="https://nikoriak.dev/about/">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
@@ -88,14 +88,14 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="How Python finds a method: self, bound methods and __func__ | Python Fundamentals">
-<meta name="twitter:description" content="How Python finds a method on an instance: attribute lookup from the object to the class, bound methods, self, and what happens with class attributes.">
+<meta name="twitter:title" content="Python classes and objects: self, attributes and methods | Python Fundamentals">
+<meta name="twitter:description" content="What a class, an instance and self are in Python: class vs instance attributes, how a method is found, LEGB and isinstance, with diagrams and examples.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/patterns/classes_mental_model/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/">
-<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "How Python finds a method: self, bound methods and __func__ | Python Fundamentals", "description": "How Python finds a method on an instance: attribute lookup from the object to the class, bound methods, self, and what happens with class attributes.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Python Fundamentals", "item": "https://nikoriak.dev/python-fundamentals/en/"}, {"@type": "ListItem", "position": 2, "name": "Patterns by problem", "item": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/"}, {"@type": "ListItem", "position": 3, "name": "How an instance finds a method", "item": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/"}]}]}</script>
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python classes and objects: self, attributes and methods | Python Fundamentals", "description": "What a class, an instance and self are in Python: class vs instance attributes, how a method is found, LEGB and isinstance, with diagrams and examples.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Python Fundamentals", "item": "https://nikoriak.dev/python-fundamentals/en/"}, {"@type": "ListItem", "position": 2, "name": "Patterns by problem", "item": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/"}, {"@type": "ListItem", "position": 3, "name": "Python classes and objects: what self is and how methods are found", "item": "https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/"}]}]}</script>
 </head>
   
   
@@ -162,7 +162,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              How Python finds a method: self, bound methods and __func__
+              Python classes and objects: self, attributes and methods
             
           </span>
         </div>
@@ -4199,6 +4199,18 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -4268,7 +4280,7 @@
   <span class="md-ellipsis">
     
   
-  How an instance finds a method
+  Python classes and objects: what self is and how methods are found
 
     
   </span>
@@ -4285,7 +4297,7 @@
   <span class="md-ellipsis">
     
   
-  How an instance finds a method
+  Python classes and objects: what self is and how methods are found
 
     
   </span>
@@ -4311,6 +4323,123 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#how-to-read-it-seven-chapters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How to read it: seven chapters
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-design-first-from-an-idea-to-an-instance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Design first: from an idea to an instance
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-everything-in-python-is-an-object-the-hierarchy-of-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Everything in Python is an object: the hierarchy of types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-class-vs-instance-what-is-the-difference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Class vs instance: what is the difference
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-a-variable-is-a-label-why-b--a-does-not-copy-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. A variable is a label: why <code>b = a</code> does not copy a list
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. A variable is a label: why b = a does not copy a list">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-old-wrong-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The old (wrong) model:
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-right-model-of-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The right model of Python:
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-class-attributes-vs-instance-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Class attributes vs instance attributes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-what-is-self-in-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. What is <code>self</code> in Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-how-python-finds-a-method-an-example-with-two-tills" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. How Python finds a method: an example with two tills
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. How Python finds a method: an example with two tills">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#the-naive-guess-every-object-has-its-own-copy" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4320,8 +4449,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4331,8 +4460,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#the-trap-data-in-the-class" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4342,12 +4471,83 @@
   </a>
   
 </li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
-  <a href="#check-your-understanding" class="md-nav__link">
+  <a href="#8-scopes-legb-and-classes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Check your understanding
+        8. Scopes (LEGB) and classes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-isinstance-vs-type-vs-issubclass" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9. <code>isinstance</code> vs <code>type</code> vs <code>issubclass</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-magic-dunder-methods-a-cheat-sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        10. Magic (dunder) methods: a cheat sheet
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#-check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Practice
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -4358,6 +4558,168 @@
   
 </nav>
       
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../classes_model_functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python bound methods, lambda, classmethod and staticmethod
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../classes_model_type/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python type and metaclass: why 'object is not callable'
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../classes_model_lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python __new__ vs __init__, MRO and UML class diagrams
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../classes_map_data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python data types: mutable vs immutable, collections, dataclass
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../classes_map_behavior/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python iterators, generators and context managers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../classes_map_errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python exception hierarchy, Mock, threads and coroutines
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -7035,6 +7397,123 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#how-to-read-it-seven-chapters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How to read it: seven chapters
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-design-first-from-an-idea-to-an-instance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Design first: from an idea to an instance
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-everything-in-python-is-an-object-the-hierarchy-of-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Everything in Python is an object: the hierarchy of types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-class-vs-instance-what-is-the-difference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Class vs instance: what is the difference
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-a-variable-is-a-label-why-b--a-does-not-copy-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. A variable is a label: why <code>b = a</code> does not copy a list
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. A variable is a label: why b = a does not copy a list">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-old-wrong-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The old (wrong) model:
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-right-model-of-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The right model of Python:
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-class-attributes-vs-instance-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Class attributes vs instance attributes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-what-is-self-in-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. What is <code>self</code> in Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-how-python-finds-a-method-an-example-with-two-tills" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. How Python finds a method: an example with two tills
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. How Python finds a method: an example with two tills">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#the-naive-guess-every-object-has-its-own-copy" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -7044,8 +7523,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#follow-the-decision" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -7055,8 +7534,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#the-trap-data-in-the-class" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -7066,12 +7545,83 @@
   </a>
   
 </li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
-  <a href="#check-your-understanding" class="md-nav__link">
+  <a href="#8-scopes-legb-and-classes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Check your understanding
+        8. Scopes (LEGB) and classes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-isinstance-vs-type-vs-issubclass" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9. <code>isinstance</code> vs <code>type</code> vs <code>issubclass</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-magic-dunder-methods-a-cheat-sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        10. Magic (dunder) methods: a cheat sheet
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#-check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Practice
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -7328,6 +7878,18 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -7367,28 +7929,260 @@
   
 
 
-<h1 id="how-an-instance-finds-a-method">How an instance finds a method<a class="headerlink" href="#how-an-instance-finds-a-method" title="Permanent link">&para;</a></h1>
+<h1 id="python-classes-and-objects-what-self-is-and-how-methods-are-found">Python classes and objects: what <code>self</code> is and how methods are found<a class="headerlink" href="#python-classes-and-objects-what-self-is-and-how-methods-are-found" title="Permanent link">&para;</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p>Two tills, <code>front</code> and <code>kitchen</code>, belong to one class. Anna writes <code>front.close()</code>. “Where is <code>close</code> stored,” asks Maksym, “and how does it know which till to close?”</p>
-<p><strong>In short.</strong> Methods live in the class, and data lives in the instance. When you write <code>front.close</code>, Python finds the function in the class and ties it to <code>front</code>. This pair is called a <strong>bound method</strong>, and <code>front</code> becomes <code>self</code>.</p>
-<h2 id="the-naive-guess-every-object-has-its-own-copy">The naive guess: every object has its own copy<a class="headerlink" href="#the-naive-guess-every-object-has-its-own-copy" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Shift</span><span class="p">:</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">closed</span> <span class="o">=</span> <span class="kc">True</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">front</span><span class="p">,</span> <span class="n">kitchen</span> <span class="o">=</span> <span class="n">Shift</span><span class="p">(</span><span class="s2">"front"</span><span class="p">),</span> <span class="n">Shift</span><span class="p">(</span><span class="s2">"kitchen"</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">front</span><span class="p">))</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"close"</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">front</span><span class="p">),</span> <span class="s2">"close"</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">Shift</span><span class="p">))</span>
+<p><strong>In short.</strong> A class in Python is a description used to create objects (instances). Data lives in the object, and methods live in the class, one copy for all. <code>self</code> is the object the method was called on: Python runs <code>dog1.speak()</code> as <code>Dog.speak(dog1)</code>.</p>
+<p>When Anna wrote <code>Order(...)</code> for the first time, she had many questions: what does Python do at this moment, where does the method <code>total</code> live, where does <code>self</code> come from, why does everybody see a class attribute? Maksym did not answer at once. He gave her this map and asked her to find every answer in it herself.</p>
+<blockquote>
+<p><strong>The main question of this chapter:</strong> where does the data of an object live, where do its methods live, and how does Python find both?</p>
+<p>A reference map of classes for the whole book, from first-class functions to concurrency. The main chapter is <a href="../../01_classes/">Classes and namespaces</a>; read the two side by side.
+The book's own classes as architectural patterns have one page per pattern (see <a href="../">the list</a>), and SOLID is on <a href="../solid_principles/">its own page</a>.
+An interactive companion: <a href="https://nikoriak.dev/python-fundamentals/en/interactive/classes_object_map.html">classes, instances and methods</a>.</p>
+</blockquote>
+<h2 id="how-to-read-it-seven-chapters">How to read it: seven chapters<a class="headerlink" href="#how-to-read-it-seven-chapters" title="Permanent link">&para;</a></h2>
+<p>Every chapter ends with a question that the next one answers. At the start the first two are enough (🟢 Beginner). You will need the rest (🔴 Advanced) in later parts of the book.</p>
+<table>
+<thead>
+<tr>
+<th>Chapter</th>
+<th>Level</th>
+<th>What is in it</th>
+<th>Where in the book</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>this one</td>
+<td>🟢</td>
+<td>object → class → method; designing a class; <code>self</code>; namespaces; mutable and immutable types</td>
+<td>classes</td>
+</tr>
+<tr>
+<td><a href="../classes_model_functions/">Bound methods, <code>classmethod</code> and <code>staticmethod</code></a></td>
+<td>🟢</td>
+<td><code>def</code>, <code>lambda</code>, closures, a method and a bound method</td>
+<td>first-class functions, classes</td>
+</tr>
+<tr>
+<td><a href="../classes_model_type/"><code>type</code>, metaclass and "object is not callable"</a></td>
+<td>🔴</td>
+<td>the metaclass <code>type</code>, two relations (<code>__class__</code> / <code>__bases__</code>), the rule of the call <code>X(...)</code></td>
+<td>inheritance, metaclasses</td>
+</tr>
+<tr>
+<td><a href="../classes_model_lifecycle/"><code>__new__</code> vs <code>__init__</code> and MRO</a></td>
+<td>🔴</td>
+<td>UML, <code>__new__</code> / <code>__init__</code>, MRO (C3), descriptors, the limits of simple diagrams</td>
+<td>inheritance, encapsulation, <code>@property</code> and dunder methods</td>
+</tr>
+<tr>
+<td><a href="../classes_map_data/">Python data types</a></td>
+<td>🔴</td>
+<td>numbers, collections, <code>dataclass</code> / <code>NamedTuple</code> / <code>TypedDict</code></td>
+<td>from functions to data structures</td>
+</tr>
+<tr>
+<td><a href="../classes_map_behavior/">Iterators, generators and context managers</a></td>
+<td>🔴</td>
+<td>functions and descriptors, iterators and generators, context managers</td>
+<td>functional Python</td>
+</tr>
+<tr>
+<td><a href="../classes_map_errors/">The exception hierarchy, <code>Mock</code> and threads</a></td>
+<td>🔴</td>
+<td>exceptions, tests, threads and coroutines</td>
+<td>exceptions, pytest, concurrency</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://nikoriak.dev/python-fundamentals/interactive/classes_object_map.html">full class browser</a> (in Ukrainian) has the same switch: 🟢 Beginner / 🔴 Advanced.</p>
+<hr />
+<h2 id="1-design-first-from-an-idea-to-an-instance">1. Design first: from an idea to an instance<a class="headerlink" href="#1-design-first-from-an-idea-to-an-instance" title="Permanent link">&para;</a></h2>
+<p>A class does <strong>not</strong> start with code. First we make the card of the class out of five questions: what this thing is, what data it has, what it can do, which rules it keeps and what it is not responsible for.</p>
+<p>The full path, from a thing in real life to a method call:</p>
+<pre class="mermaid"><code>flowchart TD
+    R["1. The thing: an order&lt;br/&gt;540 UAH, 2 guests"] --&gt; D["2. Design&lt;br/&gt;state, behavior, rules, limits"]
+    D --&gt; C["3. class Order&lt;br/&gt;#95;#95;init#95;#95;, total, per_guest"]
+    C --&gt;|create Order| E["4. The instance order&lt;br/&gt;bill = 540.0, guests = 2"]
+    E --&gt;|"order.total()"| M["5. The result: 590.0&lt;br/&gt;if tip = 50.0"]</code></pre>
+<p><strong>The card of a cafe order:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+<th>What will appear in the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What is this thing?</td>
+<td>an order; each one is separate</td>
+<td><code>class Order:</code>; every order is <code>Order(...)</code></td>
+</tr>
+<tr>
+<td>What does it know?</td>
+<td>its number, time, bill, tip, guests</td>
+<td><code>self.id</code>, <code>self.time</code>, <code>self.bill</code>, <code>self.tip</code>, <code>self.guests</code></td>
+</tr>
+<tr>
+<td>What can it do?</td>
+<td>the total with the tip, the sum per guest, show itself</td>
+<td><code>total()</code>, <code>per_guest()</code>, <code>__repr__()</code></td>
+</tr>
+<tr>
+<td>Which rules does it keep?</td>
+<td>the bill &gt; 0, guests ≥ 1</td>
+<td><code>raise ValueError</code> in <code>__init__</code></td>
+</tr>
+<tr>
+<td>What does it NOT do?</td>
+<td>it does not give itself a number, knows nothing about delivery and <code>print</code></td>
+<td>the number is given by <code>DeliveryService</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Somebody designed the built-in classes in the same way</strong>, and that is why they behave differently:</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Knows</th>
+<th>Can do</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>str</code></td>
+<td>characters</td>
+<td><code>upper()</code>, <code>split()</code>, <code>replace()</code></td>
+<td>immutable → the methods return a <strong>new</strong> string</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>elements in order</td>
+<td><code>append()</code>, <code>sort()</code>, <code>pop()</code></td>
+<td>mutable → the methods change <strong>the same</strong> list</td>
+</tr>
+<tr>
+<td><code>tuple</code></td>
+<td>elements in order</td>
+<td><code>count()</code>, <code>index()</code></td>
+<td>immutable → there is <strong>no</strong> <code>append</code> or <code>sort</code> <strong>at all</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Three typical design mistakes:</strong></p>
+<ol>
+<li>Starting with code: methods appear "because we need one", and the class becomes a dump of functions.</li>
+<li>A class that can do nothing: perhaps a <code>NamedTuple</code> or a <code>dict</code> is enough.</li>
+<li>A class that does everything (reads a file, calculates, prints): the fifth question must have an answer.</li>
+</ol>
+<hr />
+<h2 id="2-everything-in-python-is-an-object-the-hierarchy-of-types">2. Everything in Python is an object: the hierarchy of types<a class="headerlink" href="#2-everything-in-python-is-an-object-the-hierarchy-of-types" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart BT
+    O["object — the base class"]
+    I["int"] -. "inherits from" .-&gt; O
+    S["str"] -. "inherits from" .-&gt; O
+    L["list"] -. "inherits from" .-&gt; O
+    D["dict"] -. "inherits from" .-&gt; O
+    V1["5, 42"] --&gt;|"type"| I
+    V2["'hi'"] --&gt;|"type"| S
+    V3["[1, 2, 3]"] --&gt;|"type"| L
+    V4["{}"] --&gt;|"type"| D</code></pre>
+<p><strong>Conclusion:</strong> your own class <code>class Dog(Animal):</code> automatically joins this tree too.</p>
+<hr />
+<h2 id="3-class-vs-instance-what-is-the-difference">3. Class vs instance: what is the difference<a class="headerlink" href="#3-class-vs-instance-what-is-the-difference" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    C["class Dog&lt;br/&gt;species = 'Canis'&lt;br/&gt;#95;#95;init#95;#95;(self, name)&lt;br/&gt;speak(self)"]
+    C --&gt;|"Dog('Rex')"| D1["dog1&lt;br/&gt;name = 'Rex'"]
+    C --&gt;|"Dog('Laika')"| D2["dog2&lt;br/&gt;name = 'Laika'"]
+    C --&gt;|"Dog('Sharik')"| D3["dog3&lt;br/&gt;name = 'Sharik'"]</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Dog</span><span class="p">:</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">species</span> <span class="o">=</span> <span class="s1">'Canis'</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">speak</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">: Woof!'</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">dog1</span><span class="p">,</span> <span class="n">dog2</span><span class="p">,</span> <span class="n">dog3</span> <span class="o">=</span> <span class="n">Dog</span><span class="p">(</span><span class="s1">'Rex'</span><span class="p">),</span> <span class="n">Dog</span><span class="p">(</span><span class="s1">'Laika'</span><span class="p">),</span> <span class="n">Dog</span><span class="p">(</span><span class="s1">'Sharik'</span><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">dog1</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">dog2</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">dog3</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">dog1</span><span class="o">.</span><span class="n">species</span> <span class="ow">is</span> <span class="n">dog3</span><span class="o">.</span><span class="n">species</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>{'name': 'front'}
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>False True
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Rex Laika Sharik True
+</code></pre></div>
+<p>One class, three separate objects. Each has its own <code>name</code>, while <code>species</code> and <code>speak</code> are shared.</p>
+<hr />
+<h2 id="4-a-variable-is-a-label-why-b--a-does-not-copy-a-list">4. A variable is a label: why <code>b = a</code> does not copy a list<a class="headerlink" href="#4-a-variable-is-a-label-why-b--a-does-not-copy-a-list" title="Permanent link">&para;</a></h2>
+<p>🤔 <strong>Predict first:</strong> after <code>b = a</code> and <code>b.append(4)</code>, what will be in <code>a</code>: <code>[1, 2, 3]</code> or <code>[1, 2, 3, 4]</code>?</p>
+<h3 id="the-old-wrong-model">The old (wrong) model:<a class="headerlink" href="#the-old-wrong-model" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart TD
+    A["a"] --&gt; X["A separate list [1, 2, 3]"]
+    B["b"] --&gt; Y["A separate list [1, 2, 3]"]</code></pre>
+<p>This is <strong>not</strong> what happens in the assignment <code>b = a</code>.</p>
+<h3 id="the-right-model-of-python">The right model of Python:<a class="headerlink" href="#the-right-model-of-python" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart TD
+    A["The name a"] --&gt; L["One list [1, 2, 3]"]
+    B["The name b"] --&gt; L</code></pre>
+<p>After <code>b = a</code> both names refer to the same object.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">b</span> <span class="o">=</span> <span class="n">a</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">b</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>           <span class="c1"># [1, 2, 3, 4] — it has changed!</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="nb">id</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>  <span class="c1"># True — one object</span>
+</code></pre></div>
+<p><strong>A copy has to be explicit:</strong> <code>b = a.copy()</code> or <code>b = list(a)</code> (a shallow copy)</p>
+<hr />
+<h2 id="5-class-attributes-vs-instance-attributes">5. Class attributes vs instance attributes<a class="headerlink" href="#5-class-attributes-vs-instance-attributes" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    D1["dog1&lt;br/&gt;name = 'Rex'"] --&gt;|"class"| C["Dog: the namespace of the class&lt;br/&gt;species = 'Canis'&lt;br/&gt;speak = function"]
+    D2["dog2&lt;br/&gt;name = 'Laika'"] --&gt;|"class"| C</code></pre>
+<p>In an ordinary class such as <code>Dog</code> every instance has its own dictionary of attributes. Class attributes and methods are available through the class. Not all Python objects have a <code>__dict__</code>.</p>
+<p><strong>The order in which the attribute <code>dog1.x</code> is looked up:</strong></p>
+<pre class="mermaid"><code>flowchart TD
+    X["dog1.x"] --&gt; I{"Is it in dog1.#95;#95;dict#95;#95;?"}
+    I --&gt;|yes| R["Return the attribute"]
+    I --&gt;|no| C{"Is it in Dog.#95;#95;dict#95;#95;?"}
+    C --&gt;|yes| R
+    C --&gt;|no| B{"Is it in the next classes of the MRO?"}
+    B --&gt;|yes| R
+    B --&gt;|no| E["AttributeError"]</code></pre>
+<blockquote>
+<p>🔴 This is a simplified order. How <code>@property</code> changes it is shown in the chapter <a href="../classes_model_lifecycle/">on the life of an object</a>.</p>
+</blockquote>
+<hr />
+<h2 id="6-what-is-self-in-python">6. What is <code>self</code> in Python<a class="headerlink" href="#6-what-is-self-in-python" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">dog1</span><span class="o">.</span><span class="n">speak</span><span class="p">()</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Python turns this into:</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">Dog</span><span class="o">.</span><span class="n">speak</span><span class="p">(</span><span class="n">dog1</span><span class="p">)</span>   <span class="c1"># dog1 is passed as self</span>
+</code></pre></div>
+<pre class="mermaid"><code>flowchart TD
+    A["dog1.speak()"] --&gt; B["Dog.speak(dog1)"]
+    B --&gt; C["self refers to dog1"]
+    C --&gt; D["self.name → dog1.name → 'Rex'"]</code></pre>
+<hr />
+<h2 id="7-how-python-finds-a-method-an-example-with-two-tills">7. How Python finds a method: an example with two tills<a class="headerlink" href="#7-how-python-finds-a-method-an-example-with-two-tills" title="Permanent link">&para;</a></h2>
+<p>The cafe has two tills, <code>front</code> and <code>kitchen</code>, and both are objects of one class. Anna writes <code>front.close()</code>. "Where is <code>close</code> stored," asks Maksym, "and how does it know which till to close?"</p>
+<h3 id="the-naive-guess-every-object-has-its-own-copy">The naive guess: every object has its own copy<a class="headerlink" href="#the-naive-guess-every-object-has-its-own-copy" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Shift</span><span class="p">:</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">closed</span> <span class="o">=</span> <span class="kc">True</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">front</span><span class="p">,</span> <span class="n">kitchen</span> <span class="o">=</span> <span class="n">Shift</span><span class="p">(</span><span class="s2">"front"</span><span class="p">),</span> <span class="n">Shift</span><span class="p">(</span><span class="s2">"kitchen"</span><span class="p">)</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">front</span><span class="p">))</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"close"</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">front</span><span class="p">),</span> <span class="s2">"close"</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">Shift</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{'name': 'front'}
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>False True
 </code></pre></div>
 <p>There is no <code>close</code> in the object. A thousand shifts share one function.</p>
-<h2 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h2>
+<h3 id="follow-the-decision">Follow the decision<a class="headerlink" href="#follow-the-decision" title="Permanent link">&para;</a></h3>
 <pre class="mermaid"><code>flowchart TD
     classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
     classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
@@ -7406,71 +8200,224 @@
         class Bind warning
         class Call success
         class Error error</code></pre>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">front</span><span class="o">.</span><span class="n">close</span><span class="o">.</span><span class="vm">__func__</span> <span class="ow">is</span> <span class="n">kitchen</span><span class="o">.</span><span class="n">close</span><span class="o">.</span><span class="vm">__func__</span><span class="p">)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">front</span><span class="o">.</span><span class="n">close</span><span class="o">.</span><span class="vm">__self__</span> <span class="ow">is</span> <span class="n">front</span><span class="p">)</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">front</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">front</span><span class="p">))</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">kitchen</span><span class="p">))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">front</span><span class="o">.</span><span class="n">close</span><span class="o">.</span><span class="vm">__func__</span> <span class="ow">is</span> <span class="n">kitchen</span><span class="o">.</span><span class="n">close</span><span class="o">.</span><span class="vm">__func__</span><span class="p">)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">front</span><span class="o">.</span><span class="n">close</span><span class="o">.</span><span class="vm">__self__</span> <span class="ow">is</span> <span class="n">front</span><span class="p">)</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">front</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">front</span><span class="p">))</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">kitchen</span><span class="p">))</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>True
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>True
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>{'name': 'front', 'closed': True}
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>{'name': 'kitchen'}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>True
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>True
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>{'name': 'front', 'closed': True}
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>{'name': 'kitchen'}
 </code></pre></div>
-<p>One function, two receivers. The call wrote <code>closed</code> into <code>front</code>, and <code>kitchen</code> did not change.</p>
-<p>🤔 <strong>Predict first.</strong> What does <code>Shift.close(kitchen)</code> do, and is it different from <code>kitchen.close()</code>?</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">Shift</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">kitchen</span><span class="p">)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">kitchen</span><span class="p">))</span>
+<p>One function, two receivers. The call wrote <code>closed</code> into <code>front</code>, and <code>kitchen</code> did not change. The pair "a function + an object" is called a <strong>bound method</strong>.</p>
+<p>🤔 <strong>Predict first:</strong> what does <code>Shift.close(kitchen)</code> do, and is it different from <code>kitchen.close()</code>?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">Shift</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">kitchen</span><span class="p">)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">kitchen</span><span class="p">))</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>{'name': 'kitchen', 'closed': True}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>{'name': 'kitchen', 'closed': True}
 </code></pre></div>
 <details>
 <summary>Check yourself</summary>
 <p>It does the same. Through the class you get the plain function, so you pass <code>self</code> yourself. The dot after an instance does it for you.</p>
 </details>
-<h2 id="the-trap-data-in-the-class">The trap: data in the class<a class="headerlink" href="#the-trap-data-in-the-class" title="Permanent link">&para;</a></h2>
+<h3 id="the-trap-data-in-the-class">The trap: data in the class<a class="headerlink" href="#the-trap-data-in-the-class" title="Permanent link">&para;</a></h3>
 <p>The same search explains a well-known surprise. A list written in the class is one list for everybody:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Till</span><span class="p">:</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="n">receipts</span> <span class="o">=</span> <span class="p">[]</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">receipts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">Till</span><span class="p">(),</span> <span class="n">Till</span><span class="p">()</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">a</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">receipts</span><span class="p">,</span> <span class="nb">vars</span><span class="p">(</span><span class="n">a</span><span class="p">))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Till</span><span class="p">:</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="n">receipts</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">receipts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">amount</span><span class="p">)</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">Till</span><span class="p">(),</span> <span class="n">Till</span><span class="p">()</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="n">a</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">receipts</span><span class="p">,</span> <span class="nb">vars</span><span class="p">(</span><span class="n">a</span><span class="p">))</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[100] {}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>[100] {}
 </code></pre></div>
 <p><code>self.receipts</code> was not found in the object, so Python took it from the class. Create the list in <code>__init__</code>, and each till gets its own.</p>
-<p>🤔 <strong>Predict first.</strong> And what if a method writes <code>self.count = self.count + 1</code>, where <code>count = 0</code> is in the class?</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Counter</span><span class="p">:</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">+</span> <span class="mi">1</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(),</span> <span class="n">Counter</span><span class="p">()</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">x</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">y</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">Counter</span><span class="o">.</span><span class="n">count</span><span class="p">)</span>
+<p>🤔 <strong>Predict first:</strong> and what if a method writes <code>self.count = self.count + 1</code>, where <code>count = 0</code> is in the class?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Counter</span><span class="p">:</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">+</span> <span class="mi">1</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(),</span> <span class="n">Counter</span><span class="p">()</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="n">x</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">y</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">Counter</span><span class="o">.</span><span class="n">count</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>1 0 0
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>1 0 0
 </code></pre></div>
 <details>
 <summary>Check yourself</summary>
 <p>Only <code>x</code> changes. Reading finds the zero in the class, and assignment always writes into the object. <code>append</code> was different because it changed the shared list and assigned nothing.</p>
 </details>
-<h2 id="check-your-understanding">Check your understanding<a class="headerlink" href="#check-your-understanding" title="Permanent link">&para;</a></h2>
+<hr />
+<h2 id="8-scopes-legb-and-classes">8. Scopes (LEGB) and classes<a class="headerlink" href="#8-scopes-legb-and-classes" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">X</span> <span class="o">=</span> <span class="s2">"global"</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">MyClass</span><span class="p">:</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="n">X</span> <span class="o">=</span> <span class="s2">"class level"</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>        <span class="n">X</span> <span class="o">=</span> <span class="s2">"local"</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>       <span class="c1"># local</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>        <span class="nb">print</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">X</span><span class="p">)</span>  <span class="c1"># class level</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">show_global</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>       <span class="c1"># global</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="n">obj</span> <span class="o">=</span> <span class="n">MyClass</span><span class="p">()</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="n">obj</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="n">obj</span><span class="o">.</span><span class="n">show_global</span><span class="p">()</span>
+</code></pre></div>
+<p><strong>Two independent ways of looking things up:</strong></p>
+<p>The search for a name stops at the first value found. Attributes use a different mechanism.</p>
+<pre class="mermaid"><code>flowchart TD
+    A["print(X)"] --&gt; L{"L: a local name??"}
+    L --&gt;|yes| LR["local"]
+    L --&gt;|no| E["E: enclosing functions, not the class"]
+    E --&gt;|"not found"| G["G: global names"]
+    G --&gt;|"not found"| B["B: built-in names"]
+    B --&gt;|"not found"| NE["NameError"]
+    S["print(self.X)"] --&gt; I["Attributes of the instance"]
+    I --&gt;|"if there is no X"| C["Attributes of MyClass and its base classes"]
+    C --&gt; CR["class level"]</code></pre>
+<p><strong>The rule:</strong></p>
+<ul>
+<li><code>print(X)</code> without <code>self</code> → looks in L → E → G → B. The namespace of the class is not E for an ordinary method.</li>
+<li><code>print(self.X)</code> → an attribute lookup: in the simple case in the instance, then in the class and its base classes. Descriptors can change the priority (<a href="../classes_model_lifecycle/">a more precise picture</a>).</li>
+</ul>
+<hr />
+<h2 id="9-isinstance-vs-type-vs-issubclass">9. <code>isinstance</code> vs <code>type</code> vs <code>issubclass</code><a class="headerlink" href="#9-isinstance-vs-type-vs-issubclass" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Animal</span><span class="p">:</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    <span class="k">pass</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Bird</span><span class="p">(</span><span class="n">Animal</span><span class="p">):</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    <span class="k">pass</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="k">class</span><span class="w"> </span><span class="nc">Fish</span><span class="p">(</span><span class="n">Animal</span><span class="p">):</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>    <span class="k">pass</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="n">duck</span> <span class="o">=</span> <span class="n">Bird</span><span class="p">()</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type(duck) is Bird</code></td>
+<td><code>True</code></td>
+<td>The exact type</td>
+</tr>
+<tr>
+<td><code>type(duck) is Animal</code></td>
+<td><code>False</code></td>
+<td>The exact type ignores inheritance</td>
+</tr>
+<tr>
+<td><code>isinstance(duck, Bird)</code></td>
+<td><code>True</code></td>
+<td>An instance of Bird</td>
+</tr>
+<tr>
+<td><code>isinstance(duck, Animal)</code></td>
+<td><code>True</code></td>
+<td>Takes base classes into account</td>
+</tr>
+<tr>
+<td><code>issubclass(Bird, Animal)</code></td>
+<td><code>True</code></td>
+<td>Bird inherits from Animal</td>
+</tr>
+<tr>
+<td><code>issubclass(Bird, Fish)</code></td>
+<td><code>False</code></td>
+<td>These are different branches of the hierarchy</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="10-magic-dunder-methods-a-cheat-sheet">10. Magic (dunder) methods: a cheat sheet<a class="headerlink" href="#10-magic-dunder-methods-a-cheat-sheet" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>When it is called</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__init__(self, ...)</code></td>
+<td><code>MyClass(args)</code></td>
+<td>Initializing the object</td>
+</tr>
+<tr>
+<td><code>__str__(self)</code></td>
+<td><code>print(obj)</code>, <code>str(obj)</code></td>
+<td>Output for people</td>
+</tr>
+<tr>
+<td><code>__repr__(self)</code></td>
+<td><code>repr(obj)</code>, the console</td>
+<td>Technical output for debugging</td>
+</tr>
+<tr>
+<td><code>__len__(self)</code></td>
+<td><code>len(obj)</code></td>
+<td>The length of the object</td>
+</tr>
+<tr>
+<td><code>__eq__(self, other)</code></td>
+<td><code>obj1 == obj2</code></td>
+<td>Comparing for equality</td>
+</tr>
+<tr>
+<td><code>__add__(self, other)</code></td>
+<td><code>obj1 + obj2</code></td>
+<td>The operator <code>+</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="-check-your-understanding">🧭 Check your understanding<a class="headerlink" href="#-check-your-understanding" title="Permanent link">&para;</a></h2>
+<details>
+<summary>You add a method to the class after creating <code>front</code>. Will <code>front</code> have it?</summary>
+<p>Yes. The search happens at every access, and the class already has the new method by then.</p>
+</details>
 <details>
 <summary>Why would a <code>@staticmethod</code> be awkward for <code>close</code>?</summary>
 <p>It receives no <code>self</code>, so it would not know which shift to close. A static method fits code that needs neither the object nor the class.</p>
 </details>
 <details>
-<summary>You add a method to the class after creating <code>front</code>. Will <code>front</code> have it?</summary>
-<p>Yes. The search happens at every access, and the class already has the new method by then.</p>
+<summary>A method says <code>print(X)</code>, and <code>X</code> is defined only in the body of the class. What will happen?</summary>
+<p>A <code>NameError</code>. The namespace of the class is not part of the LEGB search for a method. We reach a class attribute through <code>self.X</code> or <code>MyClass.X</code>.</p>
 </details>
-<p><strong>Change one requirement.</strong> Give <code>Shift</code> a parent class with a method <code>report</code>. At which step of the diagram is it found?</p>
-<p><a href="../pattern_01_factory_method/">Factory method: construct an order from text</a> · <a href="../../getattribute/">How Python looks up an attribute</a> · <a href="../">All patterns</a></p>
+<details>
+<summary>To check "is this a delivery?", why do we take <code>isinstance</code> and not <code>type(x) is Delivery</code>?</summary>
+<p><code>type(x) is Delivery</code> gives <code>False</code> for every subclass. <code>isinstance</code> takes base classes into account, so a <code>TaxiDelivery</code> counts as a delivery too.</p>
+</details>
+<h2 id="practice">Practice<a class="headerlink" href="#practice" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../../practice/05_oop/01_classes_instances/">Classes and instances</a>: the card of a class, <code>self</code> and <code>__repr__</code> with automatic checks.</li>
+<li><a href="../../../practice/05_oop/02_class_attributes/">Class attributes</a>: shared and own data, the trap with a list.</li>
+</ul>
+<h2 id="python-documentation">Python documentation<a class="headerlink" href="#python-documentation" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.python.org/3/tutorial/classes.html">Classes</a>: namespaces, instances, shared class variables.</li>
+<li><a href="https://docs.python.org/3/builtins/functions.html#isinstance"><code>isinstance</code> and <code>issubclass</code></a>: what exactly each of them checks.</li>
+</ul>
+<h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
+<p><strong>Growth point.</strong> <code>front.close</code> without parentheses is already something: it has <code>__func__</code> and <code>__self__</code>. So a method is an object too, and we can put it in a variable. What kind of object is it, when is it created, and how does it differ from a function, a lambda or a closure: <a href="../classes_model_functions/">bound methods, <code>classmethod</code> and <code>staticmethod</code></a>.</p>
+<p><a href="../classes_model_functions/">Bound methods, <code>classmethod</code> and <code>staticmethod</code></a> · <a href="../../getattribute/">How Python looks up an attribute</a> · <a href="../">All patterns</a></p>
 
 
 
@@ -7489,14 +8436,14 @@
 
 
                 
-<aside class="nk-share" aria-label="Share this page" data-nk-share-url="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/" data-nk-share-title="How an instance finds a method — Python Fundamentals">
+<aside class="nk-share" aria-label="Share this page" data-nk-share-url="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/" data-nk-share-title="Python classes and objects: what self is and how methods are found — Python Fundamentals">
   <span class="nk-share__label">Share</span>
-  <a class="nk-share__btn" href="https://t.me/share/url?url=https%3A//nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/&text=How%20an%20instance%20finds%20a%20method%20%E2%80%94%20Python%20Fundamentals" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496m115 168.7c-3.7 39.2-19.9 134.4-28.1 178.3-3.5 18.6-10.3 24.8-16.9 25.4-14.4 1.3-25.3-9.5-39.3-18.7-21.8-14.3-34.2-23.2-55.3-37.2-24.5-16.1-8.6-25 5.3-39.5 3.7-3.8 67.1-61.5 68.3-66.7.2-.7.3-3.1-1.2-4.4s-3.6-.8-5.1-.5c-2.2.5-37.1 23.5-104.6 69.1-9.9 6.8-18.9 10.1-26.9 9.9-8.9-.2-25.9-5-38.6-9.1-15.5-5-27.9-7.7-26.8-16.3.6-4.5 6.7-9 18.4-13.7 72.3-31.5 120.5-52.3 144.6-62.3 68.9-28.6 83.2-33.6 92.5-33.8 2.1 0 6.6.5 9.6 2.9 2 1.7 3.2 4.1 3.5 6.7.5 3.2.6 6.5.4 9.8z"/></svg></a>
-  <a class="nk-share__btn" href="viber://forward?text=How%20an%20instance%20finds%20a%20method%20%E2%80%94%20Python%20Fundamentals%20https%3A//nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/" title="Viber" aria-label="Viber"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M444.3 49.9C431.6 38.2 380.2.9 265.6.4c0 0-135.1-8.1-200.9 52.3C28.1 89.3 15.2 143 13.8 209.5s-3.1 191.1 117 224.9h.1l-.1 51.6s-.8 20.9 13 25.1c16.6 5.2 26.4-10.7 42.3-27.8 8.7-9.4 20.7-23.2 29.8-33.7 82.2 6.9 145.3-8.9 152.5-11.2 16.6-5.4 110.5-17.4 125.7-142 15.8-128.6-7.6-209.8-49.8-246.5M458.2 287c-12.9 104-89 110.6-103 115.1-6 1.9-61.5 15.7-131.2 11.2 0 0-52 62.7-68.2 79-5.3 5.3-11.1 4.8-11-5.7 0-6.9.4-85.7.4-85.7-101.8-28.2-95.8-134.3-94.7-189.8s11.6-101 42.6-131.6c55.7-50.5 170.4-43 170.4-43 96.9.4 143.3 29.6 154.1 39.4 35.7 30.6 53.9 103.8 40.6 211.1m-139-80.8c.4 8.6-12.5 9.2-12.9.6-1.1-22-11.4-32.7-32.6-33.9-8.6-.5-7.8-13.4.7-12.9 27.9 1.5 43.4 17.5 44.8 46.2m20.3 11.3c1-42.4-25.5-75.6-75.8-79.3-8.5-.6-7.6-13.5.9-12.9 58 4.2 88.9 44.1 87.8 92.5-.1 8.6-13.1 8.2-12.9-.3m47 13.4c.1 8.6-12.9 8.7-12.9.1-.6-81.5-54.9-125.9-120.8-126.4-8.5-.1-8.5-12.9 0-12.9 73.7.5 133 51.4 133.7 139.2M375.2 329v.2c-10.8 19-31 40-51.8 33.3l-.2-.3c-21.1-5.9-70.8-31.5-102.2-56.5-16.2-12.8-31-27.9-42.4-42.4-10.3-12.9-20.7-28.2-30.8-46.6-21.3-38.5-26-55.7-26-55.7-6.7-20.8 14.2-41 33.3-51.8h.2c9.2-4.8 18-3.2 23.9 3.9 0 0 12.4 14.8 17.7 22.1 5 6.8 11.7 17.7 15.2 23.8 6.1 10.9 2.3 22-3.7 26.6l-12 9.6c-6.1 4.9-5.3 14-5.3 14s17.8 67.3 84.3 84.3c0 0 9.1.8 14-5.3l9.6-12c4.6-6 15.7-9.8 26.6-3.7 14.7 8.3 33.4 21.2 45.8 32.9 7 5.7 8.6 14.4 3.8 23.6"/></svg></a>
-  <a class="nk-share__btn" href="https://wa.me/?text=How%20an%20instance%20finds%20a%20method%20%E2%80%94%20Python%20Fundamentals%20https%3A//nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157m-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6m101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6"/></svg></a>
+  <a class="nk-share__btn" href="https://t.me/share/url?url=https%3A//nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/&text=Python%20classes%20and%20objects%3A%20what%20self%20is%20and%20how%20methods%20are%20found%20%E2%80%94%20Python%20Fundamentals" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496m115 168.7c-3.7 39.2-19.9 134.4-28.1 178.3-3.5 18.6-10.3 24.8-16.9 25.4-14.4 1.3-25.3-9.5-39.3-18.7-21.8-14.3-34.2-23.2-55.3-37.2-24.5-16.1-8.6-25 5.3-39.5 3.7-3.8 67.1-61.5 68.3-66.7.2-.7.3-3.1-1.2-4.4s-3.6-.8-5.1-.5c-2.2.5-37.1 23.5-104.6 69.1-9.9 6.8-18.9 10.1-26.9 9.9-8.9-.2-25.9-5-38.6-9.1-15.5-5-27.9-7.7-26.8-16.3.6-4.5 6.7-9 18.4-13.7 72.3-31.5 120.5-52.3 144.6-62.3 68.9-28.6 83.2-33.6 92.5-33.8 2.1 0 6.6.5 9.6 2.9 2 1.7 3.2 4.1 3.5 6.7.5 3.2.6 6.5.4 9.8z"/></svg></a>
+  <a class="nk-share__btn" href="viber://forward?text=Python%20classes%20and%20objects%3A%20what%20self%20is%20and%20how%20methods%20are%20found%20%E2%80%94%20Python%20Fundamentals%20https%3A//nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/" title="Viber" aria-label="Viber"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M444.3 49.9C431.6 38.2 380.2.9 265.6.4c0 0-135.1-8.1-200.9 52.3C28.1 89.3 15.2 143 13.8 209.5s-3.1 191.1 117 224.9h.1l-.1 51.6s-.8 20.9 13 25.1c16.6 5.2 26.4-10.7 42.3-27.8 8.7-9.4 20.7-23.2 29.8-33.7 82.2 6.9 145.3-8.9 152.5-11.2 16.6-5.4 110.5-17.4 125.7-142 15.8-128.6-7.6-209.8-49.8-246.5M458.2 287c-12.9 104-89 110.6-103 115.1-6 1.9-61.5 15.7-131.2 11.2 0 0-52 62.7-68.2 79-5.3 5.3-11.1 4.8-11-5.7 0-6.9.4-85.7.4-85.7-101.8-28.2-95.8-134.3-94.7-189.8s11.6-101 42.6-131.6c55.7-50.5 170.4-43 170.4-43 96.9.4 143.3 29.6 154.1 39.4 35.7 30.6 53.9 103.8 40.6 211.1m-139-80.8c.4 8.6-12.5 9.2-12.9.6-1.1-22-11.4-32.7-32.6-33.9-8.6-.5-7.8-13.4.7-12.9 27.9 1.5 43.4 17.5 44.8 46.2m20.3 11.3c1-42.4-25.5-75.6-75.8-79.3-8.5-.6-7.6-13.5.9-12.9 58 4.2 88.9 44.1 87.8 92.5-.1 8.6-13.1 8.2-12.9-.3m47 13.4c.1 8.6-12.9 8.7-12.9.1-.6-81.5-54.9-125.9-120.8-126.4-8.5-.1-8.5-12.9 0-12.9 73.7.5 133 51.4 133.7 139.2M375.2 329v.2c-10.8 19-31 40-51.8 33.3l-.2-.3c-21.1-5.9-70.8-31.5-102.2-56.5-16.2-12.8-31-27.9-42.4-42.4-10.3-12.9-20.7-28.2-30.8-46.6-21.3-38.5-26-55.7-26-55.7-6.7-20.8 14.2-41 33.3-51.8h.2c9.2-4.8 18-3.2 23.9 3.9 0 0 12.4 14.8 17.7 22.1 5 6.8 11.7 17.7 15.2 23.8 6.1 10.9 2.3 22-3.7 26.6l-12 9.6c-6.1 4.9-5.3 14-5.3 14s17.8 67.3 84.3 84.3c0 0 9.1.8 14-5.3l9.6-12c4.6-6 15.7-9.8 26.6-3.7 14.7 8.3 33.4 21.2 45.8 32.9 7 5.7 8.6 14.4 3.8 23.6"/></svg></a>
+  <a class="nk-share__btn" href="https://wa.me/?text=Python%20classes%20and%20objects%3A%20what%20self%20is%20and%20how%20methods%20are%20found%20%E2%80%94%20Python%20Fundamentals%20https%3A//nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157m-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6m101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6"/></svg></a>
   <a class="nk-share__btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M512 256C512 114.6 397.4 0 256 0S0 114.6 0 256c0 120 82.7 220.8 194.2 248.5V334.2h-52.8V256h52.8v-33.7c0-87.1 39.4-127.5 125-127.5 16.2 0 44.2 3.2 55.7 6.4V172c-6-.6-16.5-1-29.6-1-42 0-58.2 15.9-58.2 57.2V256h83.6l-14.4 78.2H287v175.9C413.8 494.8 512 386.9 512 256"/></svg></a>
   <a class="nk-share__btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg></a>
-  <a class="nk-share__btn" href="https://x.com/intent/post?url=https%3A//nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/&text=How%20an%20instance%20finds%20a%20method%20%E2%80%94%20Python%20Fundamentals" target="_blank" rel="noopener" title="X" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M357.2 48h70.6L273.6 224.2 455 464H313L201.7 318.6 74.5 464H3.8l164.9-188.5L-5.2 48h145.6l100.5 132.9zm-24.8 373.8h39.1L119.1 88h-42z"/></svg></a>
+  <a class="nk-share__btn" href="https://x.com/intent/post?url=https%3A//nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/&text=Python%20classes%20and%20objects%3A%20what%20self%20is%20and%20how%20methods%20are%20found%20%E2%80%94%20Python%20Fundamentals" target="_blank" rel="noopener" title="X" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M357.2 48h70.6L273.6 224.2 455 464H313L201.7 318.6 74.5 464H3.8l164.9-188.5L-5.2 48h145.6l100.5 132.9zm-24.8 373.8h39.1L119.1 88h-42z"/></svg></a>
   <button class="nk-share__btn nk-share__copy" type="button" title="Copy link" aria-label="Copy link" data-nk-done="Link copied"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42"/></svg></button>
   <button class="nk-share__btn nk-share__native" type="button" hidden title="Share…" aria-label="Share…"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg></button>
   <span class="nk-share__status" role="status" aria-live="polite"></span>
@@ -7541,13 +8488,13 @@
         
         
           
-          <a href="../titanic_uml_classes/" class="md-footer__link md-footer__link--next" aria-label="Next: Passenger objects and a manifest">
+          <a href="../classes_model_functions/" class="md-footer__link md-footer__link--next" aria-label="Next: Python bound methods, lambda, classmethod and staticmethod">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Passenger objects and a manifest
+                Python bound methods, lambda, classmethod and staticmethod
               </div>
             </div>
             <div class="md-footer__button md-icon">
