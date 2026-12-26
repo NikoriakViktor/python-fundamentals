@@ -123,7 +123,7 @@ def f(**kw, *args): ...   SyntaxError: arguments cannot follow var-keyword argum
 - **Call-by-sharing:** параметр — ще одне ім'я для того самого об'єкта. Присвоєння `x = ...` всередині ззовні не видно, а мутацію `x.append(...)` видно.
 - **`**kwargs` ковтає описки:** `debyg=True` мовчки потрапляє в словник. Якщо імена відомі, оголошуй їх явно як keyword-only: `def f(data, *, debug=False)`.
 
-Детальні приклади з логуванням: [Функції](../../03_functions/01_functions.ipynb) та конспект [Функції та функціональна абстракція](../../03_functions/02_functions_abstraction.ipynb), Частина 6.
+Детальні приклади з логуванням: [Функції](../../03_functions/01_functions.ipynb) та глава [`*args` і `**kwargs`](../../03_functions/02a_args_kwargs.ipynb).
 
 ## 3. Область видимості (Scopes)
 

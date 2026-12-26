@@ -108,7 +108,7 @@ print(apply(200, []))
 
 ## Pipelines you already use
 
-`sum(x for x in rows if x > 0)` is a pipeline of a source, a filter and a total. In pandas you chain methods, and in a shell you write `cat log | grep error | wc -l`. [Generators](../../03_functions/07_iterators_generators.ipynb) let the steps work on one item at a time.
+`sum(x for x in rows if x > 0)` is a pipeline of a source, a filter and a total. In pandas you chain methods, and in a shell you write `cat log | grep error | wc -l`. [Generators](../../03_functions/07a_generator_pipeline.ipynb) let the steps work on one item at a time.
 
 ## When a pipeline does not fit
 

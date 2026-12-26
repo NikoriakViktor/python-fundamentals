@@ -1,6 +1,6 @@
 # UML лабораторної «Титанік»: успадкування
 
-> **Розділ:** [Наслідування, MRO та композиція на прикладі Titanic](../04_inheritance_titanic_lab.ipynb) · **Інтерактивна версія:** [titanic_uml_inheritance.html](../../interactive/titanic_uml_inheritance.html)
+> **Розділ:** [Наслідування й MRO на прикладі «Титаніка](../04_inheritance_titanic_lab.ipynb) · **Інтерактивна версія:** [titanic_uml_inheritance.html](../../interactive/titanic_uml_inheritance.html)
 > **Як читати UML і всі патерни розділу:** [зміст](index.md) · ментальна модель класів — [`classes_mental_model.md`](classes_mental_model.md)
 > Усі приклади — для Python 3.12.
 

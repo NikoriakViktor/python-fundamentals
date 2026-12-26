@@ -136,4 +136,4 @@ Another class method, for example `from_json`. `__init__` and `from_line` stay a
 
 **Change one requirement.** The line gets a third field, the price. Count the places you have to change.
 
-[State machine: prevent a second collection](pattern_01_state_machine.md) · [Classes](../01_classes.ipynb) · [All patterns](index.md)
+[State machine: prevent a second collection](pattern_01_state_machine.md) · [Rules of a class](../01a_class_rules.ipynb) · [All patterns](index.md)
