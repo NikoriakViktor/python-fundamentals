@@ -1,4 +1,11 @@
-# Search by identity or by interval
+---
+title: "Hash table or binary search: a decision diagram"
+description: "Many queries by an exact key need a dictionary, that is a hash table. Queries by a range of time need sorted data and binary search."
+---
+
+# Hash table or binary search: a decision diagram
+
+**In short.** Many queries by an exact key need a dictionary, that is a hash table. Queries by a range of time need sorted data and binary search.
 
 Start with the result the caller needs. The same log can support more than one index.
 

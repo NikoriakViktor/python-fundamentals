@@ -1,4 +1,11 @@
-# Which request leaves first?
+---
+title: "Stack vs queue diagram: LIFO and FIFO"
+description: "A stack gives back the last item, and a queue gives back the first. From requests 17, 18, 19 a stack takes 19 and a queue takes 17."
+---
+
+# Stack vs queue diagram: LIFO and FIFO
+
+**In short.** A stack gives back the last item, and a queue gives back the first. From requests 17, 18, 19 a stack takes 19 and a queue takes 17.
 
 Follow three requests arriving in order 17, 18, 19. Decide whether you are undoing an edit or serving a customer.
 

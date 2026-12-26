@@ -1,8 +1,11 @@
 ---
-description: "Follow nine Python learning milestones from running a notebook to handling concurrent requests. Use a new café problem to check your understanding at each step."
+title: "Python learning path for beginners: nine steps with tasks"
+description: "Learn Python in this order: run a program, types and loops, functions, modules and files, functional style, tests, classes, algorithms, concurrency."
 ---
 
-# Anna’s Python learning path
+# Python learning path for beginners: nine steps with tasks
+
+**In short.** Learn Python in this order: run a program, types and loops, functions, modules and files, functional style, tests, classes, algorithms, concurrency. Every step has a task: if you can solve and explain it, go on.
 
 [Українська](../learning_path.md) · **English** · [Book home](index.md)
 

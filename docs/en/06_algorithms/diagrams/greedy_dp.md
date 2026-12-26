@@ -1,4 +1,11 @@
-# Scheduling by count or by revenue
+---
+title: "Greedy vs dynamic programming diagram: count or revenue"
+description: "The earliest finish gives the most rides, but not always the most money. Here two short rides earn 80, and one long ride earns 110."
+---
+
+# Greedy vs dynamic programming diagram: count or revenue
+
+**In short.** The earliest finish gives the most rides, but not always the most money. Here two short rides earn 80, and one long ride earns 110.
 
 Two short rides fit back to back. A single long ride overlaps both. Decide what the dispatcher is maximizing.
 

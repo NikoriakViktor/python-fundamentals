@@ -1,8 +1,11 @@
 ---
-description: "Learn Python from scratch with Viktor Nikoriak. Follow Anna from a first café receipt to reusable Python programs with hands-on exercises in Jupyter and Colab."
+title: "Python Fundamentals: a free online book for beginners"
+description: "This is a free book for learning Python from scratch: from the first program to classes, algorithms and threads."
 ---
 
-# Python Fundamentals
+# Python Fundamentals: a free online book for beginners
+
+**In short.** This is a free book for learning Python from scratch: from the first program to classes, algorithms and threads. Read every chapter here or run it in Google Colab, then try the exercises, which check themselves and have solutions.
 
 ![The Python logo and a line from the Zen of Python: Now is better than never](../assets/img/now-is-better-than-never.webp){ width="1400" height="764" style="height:auto;border-radius:12px" }
 

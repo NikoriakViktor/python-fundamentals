@@ -1,4 +1,11 @@
-# A direct road or a faster detour?
+---
+title: "BFS vs Dijkstra diagram: a direct road or a faster detour?"
+description: "BFS finds the path with the fewest roads, and Dijkstra finds the fastest one. In this small graph the direct road takes 12 minutes, and the detour through B takes 9."
+---
+
+# BFS vs Dijkstra diagram: a direct road or a faster detour?
+
+**In short.** BFS finds the path with the fewest roads, and Dijkstra finds the fastest one. In this small graph the direct road takes 12 minutes, and the detour through B takes 9.
 
 Count the arrows first. Then add the minutes on each possible route from A to C.
 

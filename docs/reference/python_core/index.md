@@ -1,4 +1,11 @@
-# Довідник: Python Core
+---
+title: "Довідник Python українською: типи, методи, функції"
+description: "Тут зібрано методи списків, кортежів, множин, словників і рядків, режими open(), винятки, аргументи функцій та області видимості."
+---
+
+# Довідник Python українською: типи, методи, функції
+
+**Коротко.** Тут зібрано методи списків, кортежів, множин, словників і рядків, режими `open()`, винятки, аргументи функцій та області видимості. Відкривай сторінку, коли треба швидко згадати синтаксис, а не читай усе поспіль.
 
 Ці сторінки — повний довідник по базових темах Python, окремо від ноутбуків розділів.
 
@@ -11,27 +18,27 @@
 
 ## Типи даних
 
-- [Списки (list), методи та list comprehensions](lists.md)
-- [Кортежі (tuple) та іменовані кортежі (namedtuple)](tuples.md)
-- [Множини (set)](sets.md)
-- [Словники (dict)](dicts.md)
-- [Рядки (str)](strings.md)
+- [Методи списків Python: `append`, `insert`, `sort`, `remove`](lists.md)
+- [Кортежі Python: `tuple`, `namedtuple` і `NamedTuple`](tuples.md)
+- [Множини Python: об'єднання, перетин, різниця, методи](sets.md)
+- [Методи словників Python: `get`, `items`, `update`, `pop`](dicts.md)
+- [Методи рядків Python: `split`, `join`, `replace`, `strip`](strings.md)
 
 ## Функції та виконання коду
 
-- [Функції та функціональне програмування](functions.md) — визначення, `*args`/`**kwargs`, замикання, декоратори, `map`/`filter`/`reduce`
-- [Простори імен: `locals()`, `globals()` і LEGB](namespaces_legb.md)
-- [`eval()`: від зручної функції до дірки в безпеці](eval_and_safe_alternatives.md) — небезпека довільного вводу та безпечні альтернативи
+- [Аргументи функцій Python: порядок, `/`, `*`, `lambda`](functions.md) — визначення, `*args`/`**kwargs`, замикання, декоратори, `map`/`filter`/`reduce`
+- [`globals()` і `locals()` у Python: різниця та пастки](namespaces_legb.md)
+- [`eval()` у Python: що робить, чому небезпечний, чим замінити](eval_and_safe_alternatives.md) — небезпека довільного вводу та безпечні альтернативи
 
 ## Помилки та введення-виведення
 
-- [Exceptions & Error Handling](exceptions.md) — швидкий довідник по `try`/`except`/`else`/`finally`
-- [File I/O та JSON](file_io_json.md) — режими `open()`, context managers, серіалізація
+- [Винятки Python: `ValueError`, `TypeError`, `KeyError` та інші](exceptions.md) — швидкий довідник по `try`/`except`/`else`/`finally`
+- [`open()` і `json.dump()` у Python: режими та параметри](file_io_json.md) — режими `open()`, context managers, серіалізація
 
 ## Інструменти
 
-- [Python Helper Toolkit: інтроспекція, дебаг і вбудовані функції](introspection_debug_tools.md) — `dir`, `type`, `isinstance`, `vars`, модель пам'яті, каталог вбудованих функцій
+- [`dir()`, `type()`, `id()`, `help()` у Python: дослідити об'єкт](introspection_debug_tools.md) — `dir`, `type`, `isinstance`, `vars`, модель пам'яті, каталог вбудованих функцій
 
 ---
 
-Джерело цих сторінок — довідкові ноутбуки з папки `docs/reference/` (оригінали збережено без змін).
+Код більшості цих сторінок можна запустити й змінити в Google Colab: посилання «Запустити код» стоїть на початку сторінки.

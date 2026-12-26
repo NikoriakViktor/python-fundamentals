@@ -8,6 +8,8 @@ ones are still much shorter: add them here once they are written in full.
 SHORT_ENGLISH lists the English labs, projects, summaries and schemes that only outline the Ukrainian page
 (a hundred or two words against thousands). The Ukrainian pages stay in search. Delete a line here
 once its English page is written in full.
+TWINS lists the notebooks of the reference that repeat a page of reference/python_core/ so that a reader can run
+the code in Colab. Both stay on the site; the notebook names the reference page as canonical and leaves the sitemap.
 """
 import gzip
 import re
@@ -56,6 +58,10 @@ SHORT_ENGLISH = {
     "en/06_algorithms/neo4j/",
     "en/07_concurrency/03_multithreaded_scraper/",
 }
+TWINS = {f"reference/{name}/": f"reference/python_core/{name}/" for name in (
+    "dicts", "exceptions", "file_io_json", "functions", "lists", "sets", "strings", "tuples")}
+TWINS["reference/python_helper_toolkit/"] = "reference/python_core/introspection_debug_tools/"
+CANONICAL = re.compile(r'(<link rel="canonical" href=")[^"]*(")')
 ROBOTS = '<meta name="robots" content="noindex, follow">'
 ANY_ROBOTS = re.compile(r'<meta\b[^>]*\bname="robots"[^>]*>\s*', re.I)
 HREFLANG = re.compile(r'<link\b(?=[^>]*\brel="?alternate)(?=[^>]*\bhreflang=)[^>]*>\s*', re.I)
@@ -85,8 +91,24 @@ def describe(head, body):
     return head
 
 
+def point_twins(site, book):
+    """Give every notebook of TWINS the canonical address of its reference page."""
+    for route, main in TWINS.items():
+        path = site / route / "index.html"
+        if not path.is_file():
+            continue
+        if not (site / main / "index.html").is_file():
+            raise ValueError(f"service_pages: {route} points at a missing page {main}")
+        head, end, body = path.read_text(encoding="utf-8").partition("</head>")
+        head, found = CANONICAL.subn(lambda m: m[1] + book + main + m[2], head)
+        if found != 1:
+            raise ValueError(f"service_pages: {found} canonical links in {path}")
+        path.write_text(head + end + body, encoding="utf-8")
+
+
 def withhold(site, book):
     """Mark service pages noindex, drop them from the sitemap and list the reading pages of the section there."""
+    point_twins(site, book)
     marked, reading = 0, []
     for path in sorted(site.rglob("*.html")):
         route = path.relative_to(site).as_posix()
@@ -111,8 +133,8 @@ def withhold(site, book):
     ET.register_namespace("", NS)
     tree = ET.parse(sitemap)
     root = tree.getroot()
-    dropped = [entry for entry in root
-               if is_service(entry.findtext(f"{{{NS}}}loc", "").strip().removeprefix(book))]
+    routes = {entry: entry.findtext(f"{{{NS}}}loc", "").strip().removeprefix(book) for entry in root}
+    dropped = [entry for entry, route in routes.items() if is_service(route) or route in TWINS]
     for entry in dropped:
         root.remove(entry)
     known = {entry.findtext(f"{{{NS}}}loc", "").strip() for entry in root}

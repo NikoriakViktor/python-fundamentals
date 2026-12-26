@@ -110,7 +110,7 @@ BOOK = "https://nikoriak.dev/python-fundamentals/"
 FIRST = "01_start/01_first_program/"
 EN_TITLES = {
     "interactive/": "Interactive Python Diagrams and Class Explorer",
-    "": "Python Fundamentals — Free Python Book by Viktor Nikoriak",
+    "": "Python Fundamentals: a free online book for beginners",
     "learning_path/": "Python Learning Path from First Script to Concurrency",
     "01_start/": "Getting Started with Python — Setup and First Steps",
     "practice/02_basics/": "Python Language Fundamentals — Exercises and Projects",
@@ -133,6 +133,29 @@ def front_matter(text: str) -> dict[str, str]:
         return {}
     block = text[4:].partition("\n---\n")[0]
     return dict(re.findall(r'^(title|description): "(.+)"$', block, re.M))
+
+
+def notebook_head(head: str, route: str) -> str:
+    """Put the title and the description from a Ukrainian notebook's metadata into the page's head."""
+    notebook = Path("docs") / (route.rstrip("/") + ".ipynb")
+    own = json.loads(notebook.read_text(encoding="utf-8"))["metadata"] if route and notebook.is_file() else {}
+    for key in {"title", "description"} & own.keys():
+        value = html_module.escape(own[key])
+        head = re.sub(rf'(<meta (?:name|property)="(?:(?:og|twitter):)?{key}" content=")[^"]*"', lambda m: m[1] + value + '"', head)
+        if key == "title":
+            head = re.sub(r"<title>.*?</title>", lambda _: f"<title>{value}</title>", head)
+    return head
+
+
+def describe_untranslated(site: Path) -> None:
+    """Notebooks without an English page are not in link_translations: the reference section."""
+    for notebook in sorted(Path("docs/reference").glob("*.ipynb")):
+        route = f"reference/{notebook.stem}/"
+        if (Path("docs/en") / "reference" / notebook.name).is_file():
+            continue
+        path = site / route / "index.html"
+        head, end, body = path.read_text(encoding="utf-8").partition("</head>")
+        path.write_text(notebook_head(head, route) + end + body, encoding="utf-8")
 
 
 def link_translations(site: Path) -> None:
@@ -187,13 +210,7 @@ def link_translations(site: Path) -> None:
                 if description:
                     head = re.sub(r'(<meta (?:name|property)="(?:(?:og|twitter):)?description" content=")[^"]*"', lambda m: m[1] + description + '"', head)
             else:                               # a Ukrainian notebook may carry its own title and description too
-                notebook = Path("docs") / (route.rstrip("/") + ".ipynb")
-                own = json.loads(notebook.read_text(encoding="utf-8"))["metadata"] if route and notebook.is_file() else {}
-                for key in {"title", "description"} & own.keys():
-                    value = html_module.escape(own[key])
-                    head = re.sub(rf'(<meta (?:name|property)="(?:(?:og|twitter):)?{key}" content=")[^"]*"', lambda m: m[1] + value + '"', head)
-                    if key == "title":
-                        head = re.sub(r"<title>.*?</title>", lambda _: f"<title>{value}</title>", head)
+                head = notebook_head(head, route)
             body = enrich(body, BOOK, route, lang)
             head = re.sub(r'<link[^>]+hreflang="(?:uk|en)"[^>]*>\s*', '', head)
             links = "\n".join(f'<link rel="alternate" hreflang="{key}" href="{url}">' for key, url in urls.items())
@@ -249,6 +266,7 @@ def main() -> None:
     from english_diagrams import build
     build(site, BOOK)
     link_translations(site)
+    describe_untranslated(site)
     normalize_headings(site)
     print(f"postbuild_links: rewrote links in {done} pages")
 
