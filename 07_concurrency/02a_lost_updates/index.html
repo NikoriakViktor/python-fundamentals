@@ -1,0 +1,5343 @@
+
+
+
+<!doctype html>
+<html lang="uk" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="У «Стані гонитви» Анна вже бачила, як чотири каси гублять оплати, і поставила замок. Та лічильник знову розходиться з касою. Щойно кілька потоків…">
+      
+      
+        <meta name="author" content="Viktor Nikoriak">
+      
+      
+        <link rel="canonical" href="https://nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/">
+      
+      
+      
+      
+        <link rel="prev" href="../02_threading/">
+      
+      
+        <link rel="next" href="../02b_deadlock/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>Загублені оновлення: що саме захищає Lock — Python</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/notebooks.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/share.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    <meta property="og:type" content="article">
+<meta property="og:site_name" content="Основи Python — Viktor Nikoriak">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Загублені оновлення: що саме захищає Lock — Python">
+<meta property="og:description" content="У «Стані гонитви» Анна вже бачила, як чотири каси гублять оплати, і поставила замок. Та лічильник знову розходиться з касою. Щойно кілька потоків…">
+<meta property="article:author" content="https://nikoriak.dev/about/">
+<meta property="og:url" content="https://nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/">
+<meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Основи Python — Viktor Nikoriak">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Загублені оновлення: що саме захищає Lock — Python">
+<meta name="twitter:description" content="У «Стані гонитви» Анна вже бачила, як чотири каси гублять оплати, і поставила замок. Та лічильник знову розходиться з касою. Щойно кілька потоків…">
+<meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card.png">
+
+  <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/">
+<link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/02a_lost_updates/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["TechArticle", "Chapter"], "@id": "https://nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/#chapter", "headline": "Загублені оновлення: що саме захищає Lock", "name": "Загублені оновлення: що саме захищає Lock", "description": "У «Стані гонитви» Анна вже бачила, як чотири каси гублять оплати, і поставила замок. Та лічильник знову розходиться з касою. Щойно кілька потоків…", "url": "https://nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/", "mainEntityOfPage": "https://nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card.png", "inLanguage": "uk", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@id": "https://nikoriak.dev/python-fundamentals/#book"}, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "url": "https://nikoriak.dev/about/", "name": "Віктор Нікоряк"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Основи Python", "item": "https://nikoriak.dev/python-fundamentals/"}, {"@type": "ListItem", "position": 2, "name": "Загублені оновлення: що саме захищає Lock", "item": "https://nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/"}]}]}</script>
+</head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Перейти до змісту
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            <nav class="nk-sitebar" aria-label="Сайт nikoriak.dev">
+  <a class="nk-sitebar__home" href="https://nikoriak.dev/">← nikoriak.dev</a>
+  <a href="https://nikoriak.dev/projects/">Проєкти</a>
+  <a href="https://nikoriak.dev/books/">Книги</a>
+  <a href="https://nikoriak.dev/about/">Про мене</a>
+  <a href="https://nikoriak.dev/contact/">Контакти</a>
+</nav>
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Хедер">
+    <a href="https://nikoriak.dev/" title="Основи Python — Viktor Nikoriak" class="md-header__button md-logo" aria-label="Основи Python — Viktor Nikoriak" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Навігація</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Основи Python — Viktor Nikoriak
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Загублені оновлення: що саме захищає Lock
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Темна тема"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Темна тема" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Світла тема"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Світла тема" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Шукати</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Шукати">
+  <button type="button" class="md-search__button">
+    Шукати
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/NikoriakViktor/python-fundamentals" title="Перейти до вихідного коду" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    NikoriakViktor/python-fundamentals
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Вкладки" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Про книгу
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../01_start/" class="md-tabs__link">
+          
+  
+  Початок роботи
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../02_basics/01_variables_and_types/" class="md-tabs__link">
+          
+  
+  Основи мови
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../03_functions/01_functions/" class="md-tabs__link">
+          
+  
+  Функції
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../04_program/01_modules_stdlib/" class="md-tabs__link">
+          
+  
+  Програма: модулі, винятки, файли
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../03_functions/04_function_objects/" class="md-tabs__link">
+          
+  
+  Функціональний Python
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../04_program/07_context_managers/" class="md-tabs__link">
+          
+  
+  Надійна програма: ресурси, текст, тести
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../05_oop/01_classes/" class="md-tabs__link">
+          
+  
+  ООП і патерни
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../06_algorithms/01_big_o/" class="md-tabs__link">
+          
+  
+  Алгоритми та структури даних
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../01_concurrency_intro/" class="md-tabs__link">
+          
+  
+  Конкурентність
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../interactive/" class="md-tabs__link">
+          
+  
+  Інтерактивні схеми
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/builtin_functions/" class="md-tabs__link">
+          
+  
+  Довідник
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../en/" class="md-tabs__link">
+          
+  
+  English
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Навігація" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="https://nikoriak.dev/" title="Основи Python — Viktor Nikoriak" class="md-nav__button md-logo" aria-label="Основи Python — Viktor Nikoriak" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Основи Python — Viktor Nikoriak
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/NikoriakViktor/python-fundamentals" title="Перейти до вихідного коду" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    NikoriakViktor/python-fundamentals
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Про книгу
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../01_start/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Початок роботи
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../02_basics/01_variables_and_types/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Основи мови
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../03_functions/01_functions/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Функції
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../04_program/01_modules_stdlib/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Програма: модулі, винятки, файли
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../03_functions/04_function_objects/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Функціональний Python
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../04_program/07_context_managers/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Надійна програма: ресурси, текст, тести
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../05_oop/01_classes/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ООП і патерни
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../06_algorithms/01_big_o/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Алгоритми та структури даних
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Конкурентність
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_10">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Конкурентність
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_concurrency_intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Чекати чи рахувати: ранковий звіт диспетчерської
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01a_shared_state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Стан гонитви: чому каса не сходиться
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01b_gil_processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GIL і процеси: рахувати на кількох ядрах
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01c_asyncio_first_steps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Перший asyncio: багато очікувань в одному потоці
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01d_asyncio_failures_limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  asyncio, коли щось іде не так: помилки, тайм-аути, обмеження
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_threading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Потоки і конкурентність: як Python керує потоками
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Загублені оновлення: що саме захищає Lock
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Загублені оновлення: що саме захищає Lock
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Зміст">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Зміст
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Ілюзія атомарності: лічильник кліків
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Зіткнення крок за кроком
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Зіткнення крок за кроком">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#c-20-000" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Відповідь: <strong>C — випадкове число, менше за 20 000</strong>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Чому новачки помиляються
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Покрокове зіткнення
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Те саме з рахунком кафе
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dis" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>dis</code>: дивимося на байткод
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Гонитва, яку видно щоразу: останній квиток
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-lock" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. <code>Lock</code>: виправляємо стан гонитви
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Lock: виправляємо стан гонитви">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lock_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Що таке <code>Lock</code> (м'ютекс)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lock_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Пояснення: як <code>Lock</code> виправляє проблему
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lock_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Як <code>Lock</code> працює всередині
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Скільки коштує замок
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Скільки коштує замок">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Замок навколо всієї роботи — вузьке місце
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Замок навколо всього рішення: бонуси Олени
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Замок навколо всього рішення: бонуси Олени">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lock_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Пояснення: де саме потрібен <code>Lock</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Повертаємося до останнього квитка
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. Чий це номер: стек проти купи
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Чий це номер: стек проти купи">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#b" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Відповідь: <strong>B — потоки прочитають чуже замовлення</strong>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Чому виникає ця плутанина
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#threadinglocal" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Рішення: <code>threading.local()</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-gunicorn" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Так працює вебсервер: потоки-працівники Gunicorn
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Що запам'ятати
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Перевір розуміння
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Практика
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Документація Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02b_deadlock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Взаємне блокування: програма, що зависає назавжди
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02c_pool_and_queue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Пул потоків і черга: надійна робота без ручних замків
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_multithreaded_scraper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Багатопотоковий скрапер новин
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_multiprocessing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Multiprocessing: справжній паралелізм і архітектура виконавців
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_flood_pipeline_lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Лабораторна: конвеєр обробки знімків під час повені
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_asyncio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  asyncio: кооперативна багатозадачність і архітектура циклу подій
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_14" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../practice/07_concurrency/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Практика
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10_14" id="__nav_10_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_14_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_10_14">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Практика
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/07_concurrency/01_wait_or_compute/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Чекати чи рахувати: вимірювання
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/07_concurrency/02_threads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Потоки: Thread, ThreadPoolExecutor, Lock
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/07_concurrency/03_scraper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Скрапер без мережі
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/07_concurrency/04_processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Процеси: ProcessPoolExecutor
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/07_concurrency/05_asyncio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  asyncio: корутини, gather, Semaphore
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../interactive/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Інтерактивні схеми
+
+    
+  </span>
+  
+  
+
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../reference/builtin_functions/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Довідник
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+  
+    <a href="../../en/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  English
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Зміст">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Зміст
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Ілюзія атомарності: лічильник кліків
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Зіткнення крок за кроком
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Зіткнення крок за кроком">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#c-20-000" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Відповідь: <strong>C — випадкове число, менше за 20 000</strong>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Чому новачки помиляються
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Покрокове зіткнення
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Те саме з рахунком кафе
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dis" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>dis</code>: дивимося на байткод
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Гонитва, яку видно щоразу: останній квиток
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-lock" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. <code>Lock</code>: виправляємо стан гонитви
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Lock: виправляємо стан гонитви">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lock_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Що таке <code>Lock</code> (м'ютекс)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lock_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Пояснення: як <code>Lock</code> виправляє проблему
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lock_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Як <code>Lock</code> працює всередині
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Скільки коштує замок
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Скільки коштує замок">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Замок навколо всієї роботи — вузьке місце
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Замок навколо всього рішення: бонуси Олени
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Замок навколо всього рішення: бонуси Олени">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lock_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Пояснення: де саме потрібен <code>Lock</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Повертаємося до останнього квитка
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. Чий це номер: стек проти купи
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Чий це номер: стек проти купи">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#b" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Відповідь: <strong>B — потоки прочитають чуже замовлення</strong>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Чому виникає ця плутанина
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#threadinglocal" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Рішення: <code>threading.local()</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-gunicorn" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Так працює вебсервер: потоки-працівники Gunicorn
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Що запам'ятати
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Перевір розуміння
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Практика
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Документація Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Далі
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Навігація" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Про книгу
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../01_concurrency_intro/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Конкурентність
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset"><p id="edition-link"><a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/02a_lost_updates/" lang="en">Read in English</a></p>
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/NikoriakViktor/python-fundamentals/edit/main/docs/07_concurrency/02a_lost_updates.ipynb" title="Редагувати сторінку" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Редагувати сторінку</span>
+    </a>
+  
+  
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
+<script type="module">
+  document.addEventListener("DOMContentLoaded", async () => {
+    const diagrams = document.querySelectorAll(".jp-Mermaid > pre.mermaid");
+    // do not load mermaidjs if not needed
+    if (!diagrams.length) {
+      return;
+    }
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
+    const parser = new DOMParser();
+
+    mermaid.initialize({
+      maxTextSize: 100000,
+      maxEdges: 100000,
+      startOnLoad: false,
+      fontFamily: window
+        .getComputedStyle(document.body)
+        .getPropertyValue("--jp-ui-font-family"),
+      theme: document.querySelector("body[data-jp-theme-light='true']")
+        ? "default"
+        : "dark",
+    });
+
+    let _nextMermaidId = 0;
+
+    function makeMermaidImage(svg) {
+      const img = document.createElement("img");
+      const doc = parser.parseFromString(svg, "image/svg+xml");
+      const svgEl = doc.querySelector("svg");
+      const { maxWidth } = svgEl?.style || {};
+      const firstTitle = doc.querySelector("title");
+      const firstDesc = doc.querySelector("desc");
+
+      img.setAttribute("src", `data:image/svg+xml,${encodeURIComponent(svg)}`);
+      if (maxWidth) {
+        img.width = parseInt(maxWidth);
+      }
+      if (firstTitle) {
+        img.setAttribute("alt", firstTitle.textContent);
+      }
+      if (firstDesc) {
+        const caption = document.createElement("figcaption");
+        caption.className = "sr-only";
+        caption.textContent = firstDesc.textContent;
+        return [img, caption];
+      }
+      return [img];
+    }
+
+    async function makeMermaidError(text) {
+      let errorMessage = "";
+      try {
+        await mermaid.parse(text);
+      } catch (err) {
+        errorMessage = `${err}`;
+      }
+
+      const result = document.createElement("details");
+      result.className = 'jp-RenderedMermaid-Details';
+      const summary = document.createElement("summary");
+      summary.className = 'jp-RenderedMermaid-Summary';
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.innerText = text;
+      pre.appendChild(code);
+      summary.appendChild(pre);
+      result.appendChild(summary);
+
+      const warning = document.createElement("pre");
+      warning.innerText = errorMessage;
+      result.appendChild(warning);
+      return [result];
+    }
+
+    async function renderOneMarmaid(src) {
+      const id = `jp-mermaid-${_nextMermaidId++}`;
+      const parent = src.parentNode;
+      let raw = src.textContent.trim();
+      const el = document.createElement("div");
+      el.style.visibility = "hidden";
+      document.body.appendChild(el);
+      let results = null;
+      let output = null;
+      try {
+        let { svg } = await mermaid.render(id, raw, el);
+        svg = cleanMermaidSvg(svg);
+        results = makeMermaidImage(svg);
+        output = document.createElement("figure");
+        results.map(output.appendChild, output);
+      } catch (err) {
+        parent.classList.add("jp-mod-warning");
+        results = await makeMermaidError(raw);
+        output = results[0];
+      } finally {
+        el.remove();
+      }
+      parent.classList.add("jp-RenderedMermaid");
+      parent.appendChild(output);
+    }
+
+
+    /**
+     * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
+     */
+    function cleanMermaidSvg(svg) {
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
+    }
+
+
+    /**
+     * A regular expression for all void elements, which may include attributes and
+     * a slash.
+     *
+     * @see https://developer.mozilla.org/en-US/docs/Glossary/Void_element
+     *
+     * Of these, only `<br>` is generated by Mermaid in place of `\n`,
+     * but _any_ "malformed" tag will break the SVG rendering entirely.
+     */
+    const RE_VOID_ELEMENT =
+      /<\s*(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\s*([^>]*?)\s*>/gi;
+
+    /**
+     * Ensure a void element is closed with a slash, preserving any attributes.
+     */
+    function replaceVoidElement(match, tag, rest) {
+      rest = rest.trim();
+      if (!rest.endsWith('/')) {
+        rest = `${rest} /`;
+      }
+      return `<${tag} ${rest}>`;
+    }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
+
+    void Promise.all([...diagrams].map(renderOneMarmaid));
+  });
+</script>
+<style>
+  .jp-Mermaid:not(.jp-RenderedMermaid) {
+    display: none;
+  }
+
+  .jp-RenderedMermaid {
+    overflow: auto;
+    display: flex;
+  }
+
+  .jp-RenderedMermaid.jp-mod-warning {
+    width: auto;
+    padding: 0.5em;
+    margin-top: 0.5em;
+    border: var(--jp-border-width) solid var(--jp-warn-color2);
+    border-radius: var(--jp-border-radius);
+    color: var(--jp-ui-font-color1);
+    font-size: var(--jp-ui-font-size1);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .jp-RenderedMermaid figure {
+    margin: 0;
+    overflow: auto;
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid img {
+    max-width: 100%;
+  }
+
+  .jp-RenderedMermaid-Details > pre {
+    margin-top: 1em;
+  }
+
+  .jp-RenderedMermaid-Summary {
+    color: var(--jp-warn-color2);
+  }
+
+  .jp-RenderedMermaid:not(.jp-mod-warning) pre {
+    display: none;
+  }
+
+  .jp-RenderedMermaid-Summary > pre {
+    display: inline-block;
+    white-space: normal;
+  }
+</style>
+<!-- End of mermaid configuration -->
+<div class="jupyter-wrapper" data-jp-theme-light="true" data-jupyter-dark-scheme="slate" data-jupyter-theme="">
+<div class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-000">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><a href="https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/07_concurrency/02a_lost_updates.ipynb" target="_parent"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"/></a></p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-001">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="lock">Загублені оновлення: що саме захищає <code>Lock</code><a class="anchor-link headerlink" href="#lock">¶</a></h1>
+<div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
+
+<p>У <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/01a_shared_state/">«Стані гонитви»</a> Анна вже бачила, як чотири каси гублять оплати, і поставила замок. Та лічильник знову розходиться з касою. Щойно кілька потоків змінюють спільні дані — бонусний рахунок клієнтки, лічильник кліків по меню, словник «яке замовлення зараз у роботі», — частина змін тихо зникає, без жодного винятку.</p>
+<p>— Замок є, — показує Анна. — Ось, навколо запису.</p>
+<p>— А читаєш ти до замка чи після? — питає Максим.</p>
+<blockquote>
+<p><strong>Головне питання глави:</strong> які саме кроки мають бути під замком, скільки він коштує і коли можна обійтися без нього?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Розділ</th>
+<th>Що всередині</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>лічильник, який «працює» без замка, і чому це пастка</td>
+</tr>
+<tr>
+<td>2</td>
+<td>покрокове зіткнення двох кас і байткод</td>
+</tr>
+<tr>
+<td>3</td>
+<td>останній квиток, проданий двічі: гонитва, яку видно щоразу</td>
+</tr>
+<tr>
+<td>4–5</td>
+<td>як працює <code>Lock</code> і скільки він коштує</td>
+</tr>
+<tr>
+<td>6</td>
+<td>«прочитати — перевірити — записати» під одним замком</td>
+</tr>
+<tr>
+<td>7</td>
+<td>своє значення для кожного потоку: <code>threading.local()</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-002">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="1">1. Ілюзія атомарності: лічильник кліків<a class="anchor-link headerlink" href="#1">¶</a></h2>
+<p><strong>Контекст.</strong> Анна будує для Ірини панель аналітики сайту доставки: скільки разів клієнти клацали меню. Кожен клік запускає фоновий потік, який збільшує глобальний лічильник. Імітуємо пікове навантаження: 100 потоків, кожен робить 100 000 збільшень.</p>
+<p>🤔 <strong>Як думаєш:</strong> скільки кліків покаже <code>menu_clicks</code> після роботи всіх потоків?</p>
+<ul>
+<li><strong>A)</strong> Рівно 10 000 000</li>
+<li><strong>B)</strong> Рівно 100 000</li>
+<li><strong>C)</strong> Випадкове число, трохи менше за 10 000 000</li>
+<li><strong>D)</strong> <code>RuntimeError: ConcurrentModification</code></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a-003">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[1]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+
+<span class="n">menu_clicks</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># живе в купі — спільна пам'ять для всіх 100 потоків</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">add_clicks</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">menu_clicks</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100_000</span><span class="p">):</span>
+        <span class="n">menu_clicks</span> <span class="o">+=</span> <span class="mi">1</span>  <span class="c1"># виглядає як 1 крок → насправді ПРОЧИТАТИ + ДОДАТИ + ЗАПИСАТИ</span>
+
+<span class="n">threads</span> <span class="o">=</span> <span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">add_clicks</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span>
+    <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span>
+    <span class="n">t</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Очікували: 10,000,000"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Отримали:  </span><span class="si">{</span><span class="n">menu_clicks</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Втрачено:  </span><span class="si">{</span><span class="mi">10_000_000</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">menu_clicks</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> кліків (</span><span class="si">{</span><span class="p">(</span><span class="mi">10_000_000</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">menu_clicks</span><span class="p">)</span><span class="o">/</span><span class="mi">10_000_000</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%)"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Очікували: 10,000,000
+Отримали:  10,000,000
+Втрачено:  0 кліків (0.0%)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-004">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Відповідь.</strong> На CPython 3.10+ ти найчастіше побачиш рівно 10 000 000 — і це пастка. Інтерпретатор перемикає потоки лише в певних точках байткоду (переходи в циклі, виклики функцій), тож між «прочитати» і «записати» в <code>menu_clicks += 1</code> перемикання трапляється рідко. Код від цього не став правильним: на старіших версіях, у збірці без GIL (3.13t/3.14t) чи з будь-яким викликом усередині циклу втрати повертаються — як у наступному розділі, де <code>time.sleep(0)</code> між читанням і записом з'їсть половину збільшень. Правильна відповідь «за специфікацією» — <strong>C</strong>: результат не гарантований.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-005">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="2">2. Зіткнення крок за кроком<a class="anchor-link headerlink" href="#2">¶</a></h2>
+<p>Ірина показує Анні звіт: оплат зараховано менше, ніж їх було насправді. Максим відтворює це на найпростішому лічильнику оплат <code>payments</code>: дві каси — сайт і застосунок — зараховують кожна по 10 000 оплат. Зупинись. Перед тим як запустити — <strong>передбач результат</strong>.</p>
+<p>🤔 <strong>Як думаєш:</strong> два потоки-каси, кожна збільшує <code>payments</code> на 1 десять тисяч разів. Між читанням і записом стоїть <code>time.sleep(0)</code> — він лише дозволяє іншому потоку вклинитися.
+Що виведе <code>print(payments)</code> в кінці?</p>
+<ul>
+<li><strong>A)</strong> Рівно 20 000</li>
+<li><strong>B)</strong> Рівно 10 000</li>
+<li><strong>C)</strong> Випадкове число, майже завжди менше 20 000</li>
+<li><strong>D)</strong> Падіння з <code>ConcurrentModificationError</code></li>
+</ul>
+<p><em>Відповідь після коду.</em></p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a-006">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[2]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">payments</span> <span class="o">=</span> <span class="mi">0</span>   <span class="c1"># скільки оплат зараховано за день</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">register_payments</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">payments</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10_000</span><span class="p">):</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="n">payments</span>      <span class="c1"># READ</span>
+
+        <span class="c1"># ШТУЧНО даємо іншій касі шанс вклинитися</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+        <span class="n">current</span> <span class="o">=</span> <span class="n">current</span> <span class="o">+</span> <span class="mi">1</span>   <span class="c1"># MODIFY</span>
+
+        <span class="n">payments</span> <span class="o">=</span> <span class="n">current</span>      <span class="c1"># WRITE</span>
+
+<span class="n">cashboxes</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">register_payments</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"сайт"</span><span class="p">),</span>
+    <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">register_payments</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"застосунок"</span><span class="p">),</span>
+<span class="p">]</span>
+
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">cashboxes</span><span class="p">:</span>
+    <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">cashboxes</span><span class="p">:</span>
+    <span class="n">t</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Очікували: 20,000"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Отримали:  </span><span class="si">{</span><span class="n">payments</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Втрачено:  </span><span class="si">{</span><span class="mi">20_000</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">payments</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Очікували: 20,000
+Отримали:  10,000
+Втрачено:  10,000
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-007">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="c-20-000">Відповідь: <strong>C — випадкове число, менше за 20 000</strong><a class="anchor-link headerlink" href="#c-20-000">¶</a></h3>
+<p>Подивись на вивід ще раз: у запуску вище вийшло рівно 10 000 замість 20 000 — зникла половина роботи двох потоків. Жодного винятку, жодного попередження — просто неправильне число.</p>
+<p>А звідки береться ця втрата, якщо кожен потік чесно додав свої 10 000?</p>
+<h3 id="_1">Чому новачки помиляються<a class="anchor-link headerlink" href="#_1">¶</a></h3>
+<p>Новачки думають, що <code>payments += 1</code> — <strong>атомарна</strong> (неподільна) операція. Це міф.</p>
+<p>Насправді <code>payments += 1</code> компілюється у <strong>4 інструкції байткоду</strong>:</p>
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">dis</span>
+<span class="n">dis</span><span class="o">.</span><span class="n">dis</span><span class="p">(</span><span class="s2">"payments += 1"</span><span class="p">)</span>
+
+<span class="c1">#  LOAD_NAME    payments   ← 1. Прочитати значення з пам'яті</span>
+<span class="c1">#  LOAD_CONST   1          ← 2. Завантажити константу 1</span>
+<span class="c1">#  BINARY_OP    +=         ← 3. Додати</span>
+<span class="c1">#  STORE_NAME   payments   ← 4. Записати результат</span>
+</pre></div>
+<p>Python не обіцяє, що ці інструкції виконаються як один крок. Інший потік може отримати чергу після читання й до запису.</p>
+<h3 id="_2">Покрокове зіткнення<a class="anchor-link headerlink" href="#_2">¶</a></h3>
+<pre><code>Час | Каса «сайт» (T1)               | Каса «застосунок» (T2)    | payments
+----+--------------------------------+---------------------------+--------
+ 1  | ЧИТАЄ payments → бачить 10     |                           | 10
+ 2  | [T1 НА ПАУЗІ]                  | [T2 отримує процесор]     | 10
+ 3  | (спить з числом 10 «у голові») | ЧИТАЄ payments → бачить 10| 10
+ 4  |                                | ДОДАЄ 1 → 11              | 10
+ 5  |                                | ЗАПИСУЄ 11                | 11
+ 6  | [T1 продовжує]                 |                           | 11
+ 7  | ДОДАЄ 1 до СТАРОГО 10 → 11     |                           | 11
+ 8  | ЗАПИСУЄ 11 ← ПЕРЕЗАПИСУЄ T2!   |                           | 11 ❌
+
+Результат: 2 оплати, а payments виріс лише на 1!
+</code></pre>
+<h3 id="_3">Те саме з рахунком кафе<a class="anchor-link headerlink" href="#_3">¶</a></h3>
+<p>На рахунку «Смачно» 2000 грн. Потік A зараховує денний виторг 5000 грн. Потік B списує 1000 грн постачальнику овочів. Обидва читають 2000. Потік B записує 1000. Потік A перезаписує на 7000. <strong>Платіж постачальнику зник з обліку назавжди.</strong></p>
+<p><strong>Порада з налагодження.</strong> Стан гонитви не відтворюється стабільно. Локально все може «працювати», а на сервері під навантаженням — ламатися. Завжди перевіряй спільні змінні.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-008">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="dis"><code>dis</code>: дивимося на байткод<a class="anchor-link headerlink" href="#dis">¶</a></h3>
+<p>Чотири інструкції вище можна побачити самому, для справжньої функції:</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a-009">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[3]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">dis</span>
+
+<span class="c1"># скільки інструкцій байткоду в «простому» payments += 1</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_payment</span><span class="p">():</span>
+    <span class="n">payments</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">payments</span> <span class="o">+=</span> <span class="mi">1</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Байткод для payments += 1:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">40</span><span class="p">)</span>
+<span class="n">dis</span><span class="o">.</span><span class="n">dis</span><span class="p">(</span><span class="n">add_payment</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"="</span> <span class="o">*</span> <span class="mi">40</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Кожен рядок вище — окрема інструкція,"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"між якими може статися перемикання потоків."</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Байткод для payments += 1:
+========================================
+  4           RESUME                   0
+
+  5           LOAD_CONST               1 (0)
+              STORE_FAST               0 (payments)
+
+  6           LOAD_FAST                0 (payments)
+              LOAD_CONST               2 (1)
+              BINARY_OP               13 (+=)
+              STORE_FAST               0 (payments)
+              RETURN_CONST             0 (None)
+
+========================================
+Кожен рядок вище — окрема інструкція,
+між якими може статися перемикання потоків.
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-010">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="3">3. Гонитва, яку видно щоразу: останній квиток<a class="anchor-link headerlink" href="#3">¶</a></h2>
+<p>«Смачно» продає квитки на концертний вечір. На екрані лишився один квиток, і дві касирки обидві його продають. Наприкінці Анна дивиться на лічильник: нуль, усе ніби гаразд. «А скільки квитків ви насправді продали?» — питає Максим.</p>
+<p>Кожна касирка читає лічильник, вирішує, чи продавати, і записує нове значення. <code>Barrier(2)</code> — місце зустрічі: потік чекає біля нього, поки прийде другий. Тут він змушує обох прочитати старе значення до того, як хтось запише нове, тож помилка з'являється в кожному запуску. 🔮 <strong>Спрогнозуй</strong>, скільки квитків продадуть і який буде залишок.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a-011">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[4]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">threading</span><span class="w"> </span><span class="kn">import</span> <span class="n">Barrier</span>
+
+<span class="n">stock</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"left"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
+<span class="n">gate</span> <span class="o">=</span> <span class="n">Barrier</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">unsafe_sale</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">available</span> <span class="o">=</span> <span class="n">stock</span><span class="p">[</span><span class="s2">"left"</span><span class="p">]</span>      <span class="c1"># ПРОЧИТАТИ</span>
+    <span class="n">gate</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>                    <span class="c1"># обидві касирки вже прочитали старе значення</span>
+    <span class="k">if</span> <span class="n">available</span><span class="p">:</span>                  <span class="c1"># ПЕРЕВІРИТИ</span>
+        <span class="n">stock</span><span class="p">[</span><span class="s2">"left"</span><span class="p">]</span> <span class="o">=</span> <span class="n">available</span> <span class="o">-</span> <span class="mi">1</span>   <span class="c1"># ЗАПИСАТИ</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+
+<span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+    <span class="n">approvals</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">unsafe_sale</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Анна"</span><span class="p">,</span> <span class="s2">"Ірина"</span><span class="p">]))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Продано квитків:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">approvals</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Залишилось:"</span><span class="p">,</span> <span class="n">stock</span><span class="p">[</span><span class="s2">"left"</span><span class="p">])</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Продано квитків: 2
+Залишилось: 0
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-012">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Продано два квитки, хоча був один, а лічильник чесно показує нуль. За самим лічильником помилку не помітити: треба порівняти його з кількістю продажів.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-013">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="4-lock">4. <code>Lock</code>: виправляємо стан гонитви<a class="anchor-link headerlink" href="#4-lock">¶</a></h2>
+<p>Максим питає: «Що спільного в усіх втрачених оновленнях?» Між «прочитати» і «записати» встиг вклинитися інший потік. Значить, ці кроки треба зробити неподільними: поки один потік у них, інший чекає біля входу. Саме це й робить замок.</p>
+<h3 id="lock_1">Що таке <code>Lock</code> (м'ютекс)<a class="anchor-link headerlink" href="#lock_1">¶</a></h3>
+<p><strong><code>Lock</code></strong> (замок, м'ютекс) — прапорець «зайнято/вільно», який підтримує операційна система. Коли потік викликає <code>acquire()</code> на вже зайнятому замку:</p>
+<ol>
+<li>ОС переводить потік у стан <strong>очікування</strong> (0 % процесора);</li>
+<li>прибирає його з черги виконання;</li>
+<li>будить лише тоді, коли власник замка викличе <code>release()</code>.</li>
+</ol>
+<p><strong>Критична секція</strong> — ділянка коду між <code>acquire()</code> і <code>release()</code>, де одночасно може бути лише <strong>один потік</strong>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a-014">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[5]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+
+<span class="n">payments</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">payments_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>   <span class="c1"># один замок на весь спільний лічильник</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">register_payments_safe</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">payments</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">payments_lock</span><span class="p">:</span>   <span class="c1"># автоматично acquire() і release()</span>
+            <span class="n">payments</span> <span class="o">+=</span> <span class="mi">1</span>     <span class="c1"># критична секція: тут лише одна каса</span>
+
+<span class="n">site</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">register_payments_safe</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"сайт"</span><span class="p">)</span>
+<span class="n">app</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">register_payments_safe</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"застосунок"</span><span class="p">)</span>
+
+<span class="n">site</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="n">app</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+<span class="n">site</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="n">app</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Очікували: 2,000,000"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Отримали:  </span><span class="si">{</span><span class="n">payments</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"✅ Стан гонитви виправлено!"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Очікували: 2,000,000
+Отримали:  2,000,000
+✅ Стан гонитви виправлено!
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-015">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="lock_2">Пояснення: як <code>Lock</code> виправляє проблему<a class="anchor-link headerlink" href="#lock_2">¶</a></h3>
+<div class="jp-Mermaid"><pre class="mermaid">
+sequenceDiagram
+    participant T1 as 🧵 каса «сайт»
+    participant LOCK as 🔐 Lock
+    participant MEM as 💾 payments
+    participant T2 as 🧵 каса «застосунок»
+
+    T1-&gt;&gt;LOCK: acquire() ✅
+    T2-&gt;&gt;LOCK: acquire() ❌ ЗАБЛОКОВАНО
+    Note over T2: каса «застосунок» спить (0% CPU)
+
+    T1-&gt;&gt;MEM: READ, ADD 1, WRITE
+    T1-&gt;&gt;LOCK: release() — будить T2
+
+    T2-&gt;&gt;LOCK: acquire() ✅
+    T2-&gt;&gt;MEM: READ (бачить оновлене!), ADD 1, WRITE ✅
+    T2-&gt;&gt;LOCK: release()
+</pre></div><p><strong>Ціна замка.</strong> <code>Lock</code> робить критичну секцію <strong>послідовною</strong>: потоки проходять її по одному. Це вузьке місце, тому критична секція має бути <strong>якомога коротшою</strong>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-016">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="lock_3">Як <code>Lock</code> працює всередині<a class="anchor-link headerlink" href="#lock_3">¶</a></h3>
+<p>Спрощена картина для Linux:</p>
+<pre><code>lock.acquire():
+    → атомарна інструкція процесора CAS (Compare-And-Swap)
+    → якщо прапорець = 0: встановити 1, повернути True
+    → якщо прапорець = 1:
+       - системний виклик futex(FUTEX_WAIT)
+       - ОС переводить потік в очікування
+       - процесор цьому потоку більше не дістається
+
+lock.release():
+    → встановити прапорець = 0
+    → якщо хтось чекає: системний виклик futex(FUTEX_WAKE)
+    → ОС будить один з потоків, що чекають
+</code></pre>
+<p><strong>Висновок:</strong> <code>Lock</code> — не конструкція самого Python. Він спирається на <strong>механізм ОС</strong> (futex у Linux). Тому він ефективний: заблокований потік не витрачає процесор.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-017">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="5">5. Скільки коштує замок<a class="anchor-link headerlink" href="#5">¶</a></h2>
+<p>Повернімося до лічильника кліків.</p>
+<p>Виправлення — <code>threading.Lock()</code> навколо критичної секції. Але замок має ціну: на критичній секції паралельна програма стає послідовною. Виміряємо:</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a-018">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="c1"># ── БЕЗ замка (стан гонитви) ──</span>
+<span class="n">clicks_unsafe</span> <span class="o">=</span> <span class="mi">0</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">add_unsafe</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">clicks_unsafe</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100_000</span><span class="p">):</span>
+        <span class="n">clicks_unsafe</span> <span class="o">+=</span> <span class="mi">1</span>
+
+<span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="n">threads</span> <span class="o">=</span> <span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">add_unsafe</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="n">time_unsafe</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+
+<span class="c1"># ── З замком (потокобезпечно) ──</span>
+<span class="n">clicks_safe</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">clicks_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">add_safe</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">clicks_safe</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100_000</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">clicks_lock</span><span class="p">:</span>        <span class="c1"># критична секція: тут лише один потік</span>
+            <span class="n">clicks_safe</span> <span class="o">+=</span> <span class="mi">1</span>
+
+<span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="n">threads</span> <span class="o">=</span> <span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">add_safe</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="n">time_safe</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Без Lock:  кліків=</span><span class="si">{</span><span class="n">clicks_unsafe</span><span class="si">:</span><span class="s2">&gt;12,</span><span class="si">}</span><span class="s2">  час=</span><span class="si">{</span><span class="n">time_unsafe</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">с"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"З Lock:    кліків=</span><span class="si">{</span><span class="n">clicks_safe</span><span class="si">:</span><span class="s2">&gt;12,</span><span class="si">}</span><span class="s2">  час=</span><span class="si">{</span><span class="n">time_safe</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">с"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Ціна замка: у </span><span class="si">{</span><span class="n">time_safe</span><span class="o">/</span><span class="n">time_unsafe</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> раза повільніше"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"(Це ціна правильності. У робочому коді тримай критичну секцію мінімальною)"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Без Lock:  кліків=  10,000,000  час=0.24с
+З Lock:    кліків=  10,000,000  час=0.79с
+
+Ціна замка: у 3.3 раза повільніше
+(Це ціна правильності. У робочому коді тримай критичну секцію мінімальною)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-019">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Чому замок так сильно сповільнює програму?</strong></p>
+<p>З <code>Lock</code> кожен <code>+=</code> потребує ще двох операцій: узяти замок і відпустити. Іноді потік ще й чекає своєї черги. Щоразу це частки мікросекунди, але на 10 000 000 операцій вони накопичуються.</p>
+<p><strong>У реальних системах</strong> замість глобального лічильника з замком використовують атомарні операції в іншому місці: <code>multiprocessing.Value</code> з його замком для процесів або <code>INCR</code> у Redis.</p>
+<p><strong>Приклад з життя:</strong> в інтернет-магазинах неатомарне оновлення залишку дозволяє двом покупцям одночасно купити останній товар — класична помилка «продали більше, ніж є» (overselling), та сама, що з нашим останнім квитком.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-020">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="_4">Замок навколо всієї роботи — вузьке місце<a class="anchor-link headerlink" href="#_4">¶</a></h3>
+<p>Є ще один спосіб зробити замок дорогим: сховати під нього роботу, яка спільних даних не чіпає. Порівняй двох касирів. Де під замком опинилося зайве?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a-021">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+
+<span class="n">receipts_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+<span class="n">receipts</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">make_receipt</span><span class="p">(</span><span class="n">bill_total</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Готує чек: рахує ПДВ і округлює — робота процесора."""</span>
+    <span class="n">vat</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">bill_total</span> <span class="o">/</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>   <span class="c1"># ПДВ 20 % уже всередині суми</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"Сума </span><span class="si">{</span><span class="n">bill_total</span><span class="si">}</span><span class="s2"> грн, у т. ч. ПДВ </span><span class="si">{</span><span class="n">vat</span><span class="si">}</span><span class="s2"> грн"</span>
+
+<span class="c1"># ❌ ПОГАНО: замок тримається під час підготовки чека</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">bad_cashier</span><span class="p">(</span><span class="n">bills</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">bill_total</span> <span class="ow">in</span> <span class="n">bills</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">receipts_lock</span><span class="p">:</span>  <span class="c1"># замок тримається ВЕСЬ час підготовки!</span>
+            <span class="n">receipt</span> <span class="o">=</span> <span class="n">make_receipt</span><span class="p">(</span><span class="n">bill_total</span><span class="p">)</span>
+            <span class="n">receipts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">receipt</span><span class="p">)</span>
+
+<span class="c1"># ✅ ДОБРЕ: замок лише на запис</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">good_cashier</span><span class="p">(</span><span class="n">bills</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">bill_total</span> <span class="ow">in</span> <span class="n">bills</span><span class="p">:</span>
+        <span class="n">receipt</span> <span class="o">=</span> <span class="n">make_receipt</span><span class="p">(</span><span class="n">bill_total</span><span class="p">)</span>   <span class="c1"># підготовка поза замком</span>
+        <span class="k">with</span> <span class="n">receipts_lock</span><span class="p">:</span>                  <span class="c1"># замок лише для append</span>
+            <span class="n">receipts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">receipt</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Правило: тримай критичну секцію якомога коротшою."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Замок — лише навколо МІНІМАЛЬНО необхідного коду."</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Правило: тримай критичну секцію якомога коротшою.
+Замок — лише навколо МІНІМАЛЬНО необхідного коду.
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-022">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="6">6. Замок навколо всього рішення: бонуси Олени<a class="anchor-link headerlink" href="#6">¶</a></h2>
+<p>Тепер про замок самої Анни. На бонусному рахунку Олени 100 грн. Вона одночасно оформлює два замовлення, у застосунку й на сайті, і на кожне хоче списати по 80 грн. Спершу без замка: обидва замовлення читають залишок 100 грн, обидва бачать «вистачає» і обидва списують. Потім — з замком навколо <strong>всього</strong> циклу «прочитати — перевірити — записати», а не лише навколо запису.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a-023">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="c1"># === ВЕРСІЯ 1: БЕЗ ЗАХИСТУ (стан гонитви) ===</span>
+<span class="n">bonus_unsafe</span> <span class="o">=</span> <span class="mi">100</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">redeem_unsafe</span><span class="p">(</span><span class="n">amount</span><span class="p">,</span> <span class="n">channel</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">bonus_unsafe</span>
+    <span class="n">current</span> <span class="o">=</span> <span class="n">bonus_unsafe</span>                <span class="c1"># READ</span>
+    <span class="k">if</span> <span class="n">current</span> <span class="o">&gt;=</span> <span class="n">amount</span><span class="p">:</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>                  <span class="c1"># імітація запиту до сервісу оплати</span>
+        <span class="n">bonus_unsafe</span> <span class="o">=</span> <span class="n">current</span> <span class="o">-</span> <span class="n">amount</span>   <span class="c1"># WRITE</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">channel</span><span class="si">}</span><span class="s2">] Списано </span><span class="si">{</span><span class="n">amount</span><span class="si">}</span><span class="s2"> грн. Залишок: </span><span class="si">{</span><span class="n">bonus_unsafe</span><span class="si">}</span><span class="s2"> грн"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">channel</span><span class="si">}</span><span class="s2">] Бонусів недостатньо!"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"=== БЕЗ LOCK (небезпечно) ==="</span><span class="p">)</span>
+<span class="n">app</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">redeem_unsafe</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="s2">"застосунок"</span><span class="p">))</span>
+<span class="n">site</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">redeem_unsafe</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="s2">"сайт"</span><span class="p">))</span>
+<span class="n">app</span><span class="o">.</span><span class="n">start</span><span class="p">();</span> <span class="n">site</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="n">app</span><span class="o">.</span><span class="n">join</span><span class="p">();</span> <span class="n">site</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Залишок бонусів: </span><span class="si">{</span><span class="n">bonus_unsafe</span><span class="si">}</span><span class="s2"> грн, хоча знижок видано на 160 грн"</span><span class="p">)</span>
+
+<span class="c1"># === ВЕРСІЯ 2: З LOCK (безпечно) ===</span>
+<span class="n">bonus_safe</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="n">bonus_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">redeem_safe</span><span class="p">(</span><span class="n">amount</span><span class="p">,</span> <span class="n">channel</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">bonus_safe</span>
+    <span class="k">with</span> <span class="n">bonus_lock</span><span class="p">:</span>                      <span class="c1"># замок захищає ВЕСЬ цикл</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="n">bonus_safe</span>
+        <span class="k">if</span> <span class="n">current</span> <span class="o">&gt;=</span> <span class="n">amount</span><span class="p">:</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+            <span class="n">bonus_safe</span> <span class="o">=</span> <span class="n">current</span> <span class="o">-</span> <span class="n">amount</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">channel</span><span class="si">}</span><span class="s2">] Списано </span><span class="si">{</span><span class="n">amount</span><span class="si">}</span><span class="s2"> грн. Залишок: </span><span class="si">{</span><span class="n">bonus_safe</span><span class="si">}</span><span class="s2"> грн"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">channel</span><span class="si">}</span><span class="s2">] Бонусів недостатньо!"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== З LOCK (безпечно) ==="</span><span class="p">)</span>
+<span class="n">app</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">redeem_safe</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="s2">"застосунок"</span><span class="p">))</span>
+<span class="n">site</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">redeem_safe</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="s2">"сайт"</span><span class="p">))</span>
+<span class="n">app</span><span class="o">.</span><span class="n">start</span><span class="p">();</span> <span class="n">site</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="n">app</span><span class="o">.</span><span class="n">join</span><span class="p">();</span> <span class="n">site</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Залишок бонусів: </span><span class="si">{</span><span class="n">bonus_safe</span><span class="si">}</span><span class="s2"> грн"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>=== БЕЗ LOCK (небезпечно) ===
+[застосунок] Списано 80 грн. Залишок: 20 грн
+[сайт] Списано 80 грн. Залишок: 20 грн
+Залишок бонусів: 20 грн, хоча знижок видано на 160 грн
+
+=== З LOCK (безпечно) ===
+[застосунок] Списано 80 грн. Залишок: 20 грн
+[сайт] Бонусів недостатньо!
+Залишок бонусів: 20 грн
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-024">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Без замка обидва замовлення списали по 80 грн зі ста: кафе дало знижок на 160 грн, а з бонусного рахунку пішло лише 80 — друге списання «загубилося», і Ірина втратила 80 грн. Із замком друге замовлення бачить уже оновлений залишок і отримує «Бонусів недостатньо».</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-025">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="lock_4">Пояснення: де саме потрібен <code>Lock</code><a class="anchor-link headerlink" href="#lock_4">¶</a></h3>
+<p>Шаблон <strong>«прочитати — перевірити — записати»</strong> — найнебезпечніший:</p>
+<div class="highlight"><pre><span></span><span class="c1"># ❌ Небезпечно — три кроки без захисту</span>
+<span class="n">current</span> <span class="o">=</span> <span class="n">bonus_balance</span>      <span class="c1"># 1. ПРОЧИТАТИ</span>
+<span class="k">if</span> <span class="n">current</span> <span class="o">&gt;=</span> <span class="n">amount</span><span class="p">:</span>        <span class="c1"># 2. ПЕРЕВІРИТИ</span>
+    <span class="n">bonus_balance</span> <span class="o">-=</span> <span class="n">amount</span>  <span class="c1"># 3. ЗАПИСАТИ</span>
+
+<span class="c1"># ✅ Безпечно — увесь цикл під одним замком</span>
+<span class="k">with</span> <span class="n">bonus_lock</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">bonus_balance</span> <span class="o">&gt;=</span> <span class="n">amount</span><span class="p">:</span>
+        <span class="n">bonus_balance</span> <span class="o">-=</span> <span class="n">amount</span>
+</pre></div>
+<p><strong>Саме це було в коді Анни:</strong> замок лише навколо запису, а читання й перевірка — без нього:</p>
+<div class="highlight"><pre><span></span><span class="c1"># ❌ НЕПРАВИЛЬНО — читаємо без захисту!</span>
+<span class="k">if</span> <span class="n">bonus_balance</span> <span class="o">&gt;=</span> <span class="n">amount</span><span class="p">:</span>  <span class="c1"># потік 2 теж читає тут</span>
+    <span class="k">with</span> <span class="n">bonus_lock</span><span class="p">:</span>
+        <span class="n">bonus_balance</span> <span class="o">-=</span> <span class="n">amount</span>
+</pre></div>
+<p><strong>Порада з налагодження.</strong> Думай про <strong>весь неподільний блок</strong> операцій, а не лише про запис. «Прочитати — перевірити — записати» має виконуватися як одне ціле.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-026">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="_5">Повертаємося до останнього квитка<a class="anchor-link headerlink" href="#_5">¶</a></h3>
+<p>Тепер захисти все рішення касирки, разом із читанням.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a-027">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">stock</span><span class="p">[</span><span class="s2">"left"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">stock_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sale</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">stock_lock</span><span class="p">:</span>                <span class="c1"># прочитати, перевірити й записати: одне ціле</span>
+        <span class="k">if</span> <span class="n">stock</span><span class="p">[</span><span class="s2">"left"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">stock</span><span class="p">[</span><span class="s2">"left"</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="k">return</span> <span class="kc">True</span>
+
+<span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+    <span class="n">outcomes</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">sale</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Анна"</span><span class="p">,</span> <span class="s2">"Ірина"</span><span class="p">]))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Продано квитків:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">outcomes</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Залишилось:"</span><span class="p">,</span> <span class="n">stock</span><span class="p">[</span><span class="s2">"left"</span><span class="p">])</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Продано квитків: 1
+Залишилось: 0
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-028">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Один квиток — один продаж. Котра з касирок встигне, не гарантовано, і код не має від цього залежати.</p>
+<p>🤔 <strong>Як думаєш:</strong> що буде, якщо поставити той самий <code>gate.wait()</code> всередину <code>with stock_lock:</code>?</p>
+<details>
+<summary>Відповідь</summary>
+<p>Перша касирка візьме замок і чекатиме біля бар'єра на другу. Друга до бар'єра не дійде, бо чекатиме замок. Через 5 секунд бар'єр здасться й кине <code>BrokenBarrierError</code>. Без <code>timeout</code> обидва потоки чекали б вічно. Це вже взаємне блокування, і про нього наступна глава.</p>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-029">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="7">7. Чий це номер: стек проти купи<a class="anchor-link headerlink" href="#7">¶</a></h2>
+<p>Замок потрібен, коли дані справді спільні. А якщо спільними вони стали випадково?</p>
+<p>Кожен потік диспетчерської обробляє одне замовлення: записує його номер у спільний словник (<code>current_order</code>), трохи працює, а потім читає звідти «своє» замовлення, щоб надіслати клієнту SMS. Максим питає: «А воно точно твоє?»</p>
+<p>🤔 <strong>Як думаєш:</strong> чи прочитає потік номер замовлення, що <strong>не</strong> збігається з його власним?</p>
+<ul>
+<li><strong>A)</strong> Ні — <code>order_id</code> переданий локально, він завжди свій</li>
+<li><strong>B)</strong> Так — потоки прочитають чуже замовлення</li>
+<li><strong>C)</strong> Ні — присвоєння у словник у Python атомарне</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a-030">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="c1"># купа (heap) — спільна пам'ять для ВСІХ потоків</span>
+<span class="n">shared_state</span> <span class="o">=</span> <span class="p">{}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">handle_order</span><span class="p">(</span><span class="n">order_id</span><span class="p">):</span>
+    <span class="c1"># записує своє замовлення у спільний словник</span>
+    <span class="n">shared_state</span><span class="p">[</span><span class="s1">'current_order'</span><span class="p">]</span> <span class="o">=</span> <span class="n">order_id</span>
+
+    <span class="c1"># симуляція роботи — за цей час інші потоки перезаписують словник</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
+
+    <span class="c1"># читає 'current_order', щоб надіслати SMS, — але це вже замовлення ІНШОГО потоку!</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Я обробляю №</span><span class="si">{</span><span class="n">order_id</span><span class="si">}</span><span class="s2">, "</span>
+        <span class="sa">f</span><span class="s2">"current_order = №</span><span class="si">{</span><span class="n">shared_state</span><span class="p">[</span><span class="s1">'current_order'</span><span class="p">]</span><span class="si">}</span><span class="s2">  "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'← ✅ збіг'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">shared_state</span><span class="p">[</span><span class="s1">'current_order'</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">order_id</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'← ❌ ЧУЖЕ!'</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span>
+
+<span class="n">threads</span> <span class="o">=</span> <span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">handle_order</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">order_id</span><span class="p">,))</span> <span class="k">for</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1041</span><span class="p">,</span> <span class="mi">1046</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span>
+    <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span>
+    <span class="n">t</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Я обробляю №1041, current_order = №1045  ← ❌ ЧУЖЕ!
+Я обробляю №1042, current_order = №1045  ← ❌ ЧУЖЕ!
+Я обробляю №1044, current_order = №1045  ← ❌ ЧУЖЕ!
+Я обробляю №1043, current_order = №1045  ← ❌ ЧУЖЕ!
+Я обробляю №1045, current_order = №1045  ← ✅ збіг
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-031">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="b">Відповідь: <strong>B — потоки прочитають чуже замовлення</strong><a class="anchor-link headerlink" href="#b">¶</a></h3>
+<h3 id="_6">Чому виникає ця плутанина<a class="anchor-link headerlink" href="#_6">¶</a></h3>
+<p>Новачки плутають <strong>локальний стек</strong> (приватний для кожного потоку) зі <strong>спільною купою</strong> (heap).</p>
+<pre><code>order_id = 1041  ← стек (приватна копія, безпечна!)
+shared_state     ← купа (одна копія для ВСІХ потоків!)
+</code></pre>
+<p><strong>Покрокова колізія:</strong></p>
+<pre><code>[T=1] Потік №1041: shared_state['current_order'] = 1041, йде спати
+[T=2] Потік №1042: shared_state['current_order'] = 1042, йде спати
+[T=3] Потік №1045: shared_state['current_order'] = 1045, йде спати
+[T=4] Потік №1041: прокидається, читає 'current_order' → бачить 1045!
+      SMS про замовлення 1041 піде з номером 1045
+</code></pre>
+<h3 id="threadinglocal">Рішення: <code>threading.local()</code><a class="anchor-link headerlink" href="#threadinglocal">¶</a></h3>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a-032">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[11]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="c1"># threading.local() — виглядає глобально, але ІЗОЛЬОВАНЕ для кожного потоку</span>
+<span class="n">local_data</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">local</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">handle_order_safe</span><span class="p">(</span><span class="n">order_id</span><span class="p">):</span>
+    <span class="c1"># записує у власну ізольовану копію local_data</span>
+    <span class="n">local_data</span><span class="o">.</span><span class="n">current_order</span> <span class="o">=</span> <span class="n">order_id</span>
+
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
+
+    <span class="c1"># читає СВОЮ копію — завжди правильне замовлення</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Я обробляю №</span><span class="si">{</span><span class="n">order_id</span><span class="si">}</span><span class="s2">, "</span>
+        <span class="sa">f</span><span class="s2">"local current_order = №</span><span class="si">{</span><span class="n">local_data</span><span class="o">.</span><span class="n">current_order</span><span class="si">}</span><span class="s2">  "</span>
+        <span class="sa">f</span><span class="s2">"← ✅ завжди збіг!"</span>
+    <span class="p">)</span>
+
+<span class="n">threads</span> <span class="o">=</span> <span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">handle_order_safe</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">order_id</span><span class="p">,))</span> <span class="k">for</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1041</span><span class="p">,</span> <span class="mi">1046</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span>
+    <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span>
+    <span class="n">t</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">✅ threading.local() гарантує ізоляцію!"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Я обробляю №1041, local current_order = №1041  ← ✅ завжди збіг!
+Я обробляю №1043, local current_order = №1043  ← ✅ завжди збіг!
+Я обробляю №1042, local current_order = №1042  ← ✅ завжди збіг!
+Я обробляю №1044, local current_order = №1044  ← ✅ завжди збіг!
+Я обробляю №1045, local current_order = №1045  ← ✅ завжди збіг!
+
+✅ threading.local() гарантує ізоляцію!
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-033">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>У реальних системах:</strong> Flask і Django так само тримають окремо дані кожного запиту (поточний користувач, з'єднання з базою, об'єкт запиту). Колись це був <code>threading.local()</code>; тепер — <code>contextvars</code> у Flask і <code>asgiref.local.Local</code> у Django, бо один потік може вести кілька <code>async</code>-запитів.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-034">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="-gunicorn">Так працює вебсервер: потоки-працівники Gunicorn<a class="anchor-link headerlink" href="#-gunicorn">¶</a></h3>
+<p>Так працює й бекенд застосунку доставки: пул потоків обробляє 12 запитів клієнтів; дані кожного запиту лежать у <code>threading.local()</code>, тож потоки не плутають, чий це запит — Олени чи Богдана.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02a-035">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[12]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tqdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
+
+<span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+
+<span class="n">GUESTS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Олена"</span><span class="p">,</span> <span class="s2">"Богдан"</span><span class="p">,</span> <span class="s2">"Марта"</span><span class="p">,</span> <span class="s2">"Ігор"</span><span class="p">,</span> <span class="s2">"Софія"</span><span class="p">]</span>
+<span class="n">request_context</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">local</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">handle_request</span><span class="p">(</span><span class="n">request_id</span><span class="p">):</span>
+    <span class="n">request_context</span><span class="o">.</span><span class="n">request_id</span> <span class="o">=</span> <span class="n">request_id</span>
+    <span class="n">request_context</span><span class="o">.</span><span class="n">client</span>     <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">GUESTS</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">))</span>   <span class="c1"># чекаємо базу даних</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s1">'request_id'</span><span class="p">:</span> <span class="n">request_context</span><span class="o">.</span><span class="n">request_id</span><span class="p">,</span>
+        <span class="s1">'client'</span><span class="p">:</span>     <span class="n">request_context</span><span class="o">.</span><span class="n">client</span><span class="p">,</span>
+        <span class="s1">'status'</span><span class="p">:</span>     <span class="mi">200</span><span class="p">,</span>
+    <span class="p">}</span>
+
+<span class="n">incoming_requests</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">13</span><span class="p">))</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+
+<span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">thread_name_prefix</span><span class="o">=</span><span class="s1">'backend-worker'</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+    <span class="n">responses</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span>
+        <span class="n">tqdm</span><span class="p">(</span>
+            <span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">handle_request</span><span class="p">,</span> <span class="n">incoming_requests</span><span class="p">),</span>
+            <span class="n">total</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">incoming_requests</span><span class="p">),</span>
+            <span class="n">desc</span><span class="o">=</span><span class="s1">'Потоки бекенда'</span><span class="p">,</span>
+            <span class="n">unit</span><span class="o">=</span><span class="s1">'req'</span><span class="p">,</span>
+            <span class="n">colour</span><span class="o">=</span><span class="s1">'blue'</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+
+<span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Оброблено </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">responses</span><span class="p">)</span><span class="si">}</span><span class="s1"> запитів за </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">с'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'(Послідовно: ~</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">responses</span><span class="p">)</span><span class="o">*</span><span class="mf">0.125</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1">с)'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">responses</span><span class="p">[:</span><span class="mi">3</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  Запит #</span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s2">"request_id"</span><span class="p">]</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s2">"client"</span><span class="p">]</span><span class="si">}</span><span class="s1"> → </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
+<pre>
+Потоки бекенда:   0%|<span class="ansi-blue-fg">          </span>| 0/12 [00:00&lt;?, ?req/s]
+Потоки бекенда:   8%|<span class="ansi-blue-fg">▊         </span>| 1/12 [00:00&lt;00:02,  5.27req/s]
+Потоки бекенда:  83%|<span class="ansi-blue-fg">████████▎ </span>| 10/12 [00:00&lt;00:00, 36.59req/s]
+Потоки бекенда: 100%|<span class="ansi-blue-fg">██████████</span>| 12/12 [00:00&lt;00:00, 25.20req/s]</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Оброблено 12 запитів за 0.48с
+(Послідовно: ~1.5с)
+  Запит #1: Марта → 200
+  Запит #2: Ігор → 200
+  Запит #3: Олена → 200
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
+<pre>
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-036">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_7">Що запам'ятати<a class="anchor-link headerlink" href="#_7">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>Поняття</th>
+<th>Суть</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Стан гонитви</strong></td>
+<td><code>+=</code> не атомарний: інший потік може вклинитися між «прочитати» й «записати»</td>
+</tr>
+<tr>
+<td><strong>Критична секція</strong></td>
+<td>увесь блок «прочитати — перевірити — записати», а не лише запис</td>
+</tr>
+<tr>
+<td><strong><code>Lock</code></strong></td>
+<td>усередині лише один потік; решта сплять і не займають процесор</td>
+</tr>
+<tr>
+<td><strong>Ціна замка</strong></td>
+<td>під замком програма послідовна, тому підготовка й очікування лишаються поза ним</td>
+</tr>
+<tr>
+<td><strong>Стек і купа</strong></td>
+<td>локальні змінні в кожного потоку свої, об'єкти в купі спільні</td>
+</tr>
+<tr>
+<td><strong><code>threading.local()</code></strong></td>
+<td>глобальне ім'я, але окреме значення для кожного потоку</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Зміни одну умову.</strong> Сума збіглася після одного запуску. «Як довести, що два потоки не втратять оновлення завтра?» Покажи окремо читання, обчислення й запис. Знайди порядок, за якого обидва читають старий баланс.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-037">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_8">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_8">¶</a></h2>
+<ol>
+<li>Якщо GIL не дозволяє двом потокам виконувати байткод Python одночасно, чому стан гонитви все одно виникає?</li>
+<li>Чому сто потоків на CPython найчастіше дають рівно 10 000 000 кліків — і чому це не доводить, що код правильний?</li>
+<li><code>time.sleep()</code> відпускає GIL. А якщо потік тримає <code>lock</code> і входить у <code>time.sleep()</code> — чи відпускає він <code>lock</code>?</li>
+<li>Замок стоїть лише навколо запису бонусів. Чому Олена все одно спише двічі?</li>
+<li>Коли замість замка краще взяти <code>threading.local()</code>?</li>
+</ol>
+<details>
+<summary>Відповіді</summary>
+<ol>
+<li>GIL захищає інтерпретатор, а не твою операцію. <code>payments += 1</code> — це кілька інструкцій (прочитати, додати, записати), і до запису інтерпретатор може віддати GIL іншому потоку. Тоді обидва потоки прочитають старе значення, і одне збільшення загубиться.</li>
+<li>Інтерпретатор перемикає потоки лише в певних точках байткоду, тож між «прочитати» і «записати» в <code>menu_clicks += 1</code> перемикання майже не трапляється. Мова цього не обіцяє: інша версія Python, збірка без GIL чи виклик функції між читанням і записом — і втрати повертаються, як із <code>time.sleep(0)</code>. Правильність гарантує замок, а не вдалий запуск.</li>
+<li>Ні. <code>Lock</code> лишається в потоку, поки той не вийде з <code>with lock:</code>. Усі, хто чекає цей замок, простоюватимуть увесь час сну. Тому повільні операції не кладуть під замок.</li>
+<li>Обидва потоки прочитали залишок і перевірили його до замка. Замок лише поставить два записи один за одним, але рішення «вистачає» обидва вже ухвалили за старим числом.</li>
+<li>Коли потокам не треба бачити значення одне одного: номер поточного замовлення, поточний користувач, з'єднання з базою. Тоді ділити нічого, і чекати теж.</li>
+</ol>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02a-038">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="_9">Практика<a class="anchor-link headerlink" href="#_9">¶</a></h2>
+<p>Вправи з автоматичною перевіркою: <a href="https://nikoriak.dev/python-fundamentals/practice/07_concurrency/02_threads/">потоки, <code>ThreadPoolExecutor</code>, <code>Lock</code></a>.</p>
+<p><strong>Спробуй сам.</strong> Почни з п'яти квитків і двадцяти покупців. Перевір, що кількість дозволених продажів плюс залишок дорівнює п'яти. Не перевіряй, котра касирка встигла.</p>
+<h2 id="python">Документація Python<a class="anchor-link headerlink" href="#python">¶</a></h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/threading.html"><code>threading</code></a> — <code>Lock</code>, <code>RLock</code>, <code>Barrier</code>, <code>local</code>; у розділі «Lock Objects» — що саме гарантує замок.</li>
+<li><a href="https://docs.python.org/3/library/dis.html"><code>dis</code></a> — як подивитися байткод функції і що означає кожна інструкція.</li>
+<li><a href="https://docs.python.org/3/library/contextvars.html"><code>contextvars</code></a> — наступник <code>threading.local()</code>, який працює і з потоками, і з <code>asyncio</code>.</li>
+</ul>
+<h2 id="_10">Далі<a class="anchor-link headerlink" href="#_10">¶</a></h2>
+<p><strong>Точка росту.</strong> Рішення цілком під замком, і каса сходиться. Анна ставить замки всюди, де є спільні дані: один на замовлення, другий на кур'єрів. Одного вечора диспетчерська просто завмирає: помилки немає, процесор вільний, і ніхто не відповідає. Хто на кого чекає: <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/02b_deadlock/">«Взаємне блокування»</a>.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div> <!-- jupyter-wrapper -->
+<script data-mathjax-url="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js" data-zensical-mathjax="">
+(() => {
+  const url = new URL(document.currentScript.dataset.mathjaxUrl, document.baseURI).href;
+  const start = () => {
+    if (window.__zensicalNotebookMathJax) {
+      window.__zensicalNotebookMathJax.refresh();
+      return;
+    }
+
+    let loading;
+    let timer;
+    let previous = [];
+
+    const ready = () => {
+      const mathjax = window.MathJax;
+      if (mathjax?.typesetPromise || mathjax?.startup?.promise)
+        return Promise.resolve(mathjax.startup?.promise).then(() => window.MathJax);
+      if (loading)
+        return loading;
+
+      // An existing legacy runtime must not be replaced by a modern one.
+      if (mathjax?.Hub)
+        return Promise.reject(new Error("A MathJax 2 runtime is already loaded"));
+
+      let script = Array.from(document.scripts).find(script =>
+        script.src && (
+          script.src === url ||
+          /\/(?:tex|tex-mml)-(?:chtml|svg)(?:-full)?\.js(?:[?#]|$)/i.test(script.src)
+        )
+      );
+      const existing = Boolean(script);
+
+      // Site configuration is preserved, including custom TeX packages,
+      // delimiters, and startup hooks. Defaults are provided only when absent.
+      if (!mathjax)
+        window.MathJax = {
+          tex: { tags: "ams" },
+          options: { ignoreHtmlClass: ".*", processHtmlClass: "arithmatex" },
+          startup: { typeset: false }
+        };
+
+      if (!script) {
+        script = document.createElement("script");
+        script.src = url;
+        script.async = true;
+      }
+      const component = script;
+      loading = new Promise((resolve, reject) => {
+        component.addEventListener("load", resolve, { once: true });
+        component.addEventListener("error", () => {
+          if (!existing)
+            component.remove();
+          reject(new Error(`MathJax could not be loaded from ${component.src}`));
+        }, { once: true });
+        if (!existing)
+          document.head.appendChild(component);
+      }).then(() => {
+        const runtime = window.MathJax;
+        if (!runtime?.startup?.promise || !runtime?.typesetPromise)
+          throw new Error("The MathJax component must provide a version 3 or 4 runtime");
+        return runtime.startup.promise.then(() => runtime);
+      }).catch(error => {
+        loading = undefined;
+        throw error;
+      });
+      return loading;
+    };
+
+    const render = () => {
+      const roots = Array.from(document.querySelectorAll(".jupyter-wrapper"));
+      if (!roots.length && !previous.length)
+        return;
+
+      ready().then(mathjax => {
+        const typeset = () => {
+          // MathItems for detached pages are removed before another notebook
+          // is processed. Already rendered regions are left to site callbacks.
+          const detached = previous.filter(root => !root.isConnected);
+          if (detached.length)
+            mathjax.typesetClear(detached);
+          previous = roots.filter(root => root.isConnected);
+          const regions = previous.flatMap(root =>
+            Array.from(root.querySelectorAll(".arithmatex"))
+          );
+          const pending = regions.filter(region => !region.querySelector("mjx-container"));
+          if (!pending.length)
+            return;
+          if (pending.length === regions.length)
+            mathjax.texReset();
+          return mathjax.typesetPromise(pending);
+        };
+
+        // Version 4 serializes its own operations. Chaining its startup promise
+        // would deadlock. Version 3 must be synchronized through that promise.
+        if (parseInt(mathjax.version, 10) >= 4)
+          return mathjax.whenReady(() => {}).then(typeset);
+        const result = Promise.resolve(mathjax.startup.promise).then(typeset);
+        mathjax.startup.promise = result.catch(() => {});
+        return result;
+      }).catch(error => console.error("Notebook math could not be rendered:", error));
+    };
+
+    // Script re-evaluation and document$ emissions are combined so that site
+    // callbacks can finish scheduling their own typesetting first.
+    const refresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(render, 0);
+    };
+    window.__zensicalNotebookMathJax = { refresh };
+    window.document$?.subscribe(refresh);
+    refresh();
+  };
+
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  else
+    start();
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+<aside class="nk-share" aria-label="Поділитися сторінкою" data-nk-share-url="https://nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/" data-nk-share-title="Загублені оновлення: що саме захищає Lock — Основи Python — Viktor Nikoriak">
+  <span class="nk-share__label">Поділитися</span>
+  <a class="nk-share__btn" href="https://t.me/share/url?url=https%3A//nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/&text=%D0%97%D0%B0%D0%B3%D1%83%D0%B1%D0%BB%D0%B5%D0%BD%D1%96%20%D0%BE%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BD%D1%8F%3A%20%D1%89%D0%BE%20%D1%81%D0%B0%D0%BC%D0%B5%20%D0%B7%D0%B0%D1%85%D0%B8%D1%89%D0%B0%D1%94%20Lock%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496m115 168.7c-3.7 39.2-19.9 134.4-28.1 178.3-3.5 18.6-10.3 24.8-16.9 25.4-14.4 1.3-25.3-9.5-39.3-18.7-21.8-14.3-34.2-23.2-55.3-37.2-24.5-16.1-8.6-25 5.3-39.5 3.7-3.8 67.1-61.5 68.3-66.7.2-.7.3-3.1-1.2-4.4s-3.6-.8-5.1-.5c-2.2.5-37.1 23.5-104.6 69.1-9.9 6.8-18.9 10.1-26.9 9.9-8.9-.2-25.9-5-38.6-9.1-15.5-5-27.9-7.7-26.8-16.3.6-4.5 6.7-9 18.4-13.7 72.3-31.5 120.5-52.3 144.6-62.3 68.9-28.6 83.2-33.6 92.5-33.8 2.1 0 6.6.5 9.6 2.9 2 1.7 3.2 4.1 3.5 6.7.5 3.2.6 6.5.4 9.8z"/></svg></a>
+  <a class="nk-share__btn" href="viber://forward?text=%D0%97%D0%B0%D0%B3%D1%83%D0%B1%D0%BB%D0%B5%D0%BD%D1%96%20%D0%BE%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BD%D1%8F%3A%20%D1%89%D0%BE%20%D1%81%D0%B0%D0%BC%D0%B5%20%D0%B7%D0%B0%D1%85%D0%B8%D1%89%D0%B0%D1%94%20Lock%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak%20https%3A//nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/" title="Viber" aria-label="Viber"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M444.3 49.9C431.6 38.2 380.2.9 265.6.4c0 0-135.1-8.1-200.9 52.3C28.1 89.3 15.2 143 13.8 209.5s-3.1 191.1 117 224.9h.1l-.1 51.6s-.8 20.9 13 25.1c16.6 5.2 26.4-10.7 42.3-27.8 8.7-9.4 20.7-23.2 29.8-33.7 82.2 6.9 145.3-8.9 152.5-11.2 16.6-5.4 110.5-17.4 125.7-142 15.8-128.6-7.6-209.8-49.8-246.5M458.2 287c-12.9 104-89 110.6-103 115.1-6 1.9-61.5 15.7-131.2 11.2 0 0-52 62.7-68.2 79-5.3 5.3-11.1 4.8-11-5.7 0-6.9.4-85.7.4-85.7-101.8-28.2-95.8-134.3-94.7-189.8s11.6-101 42.6-131.6c55.7-50.5 170.4-43 170.4-43 96.9.4 143.3 29.6 154.1 39.4 35.7 30.6 53.9 103.8 40.6 211.1m-139-80.8c.4 8.6-12.5 9.2-12.9.6-1.1-22-11.4-32.7-32.6-33.9-8.6-.5-7.8-13.4.7-12.9 27.9 1.5 43.4 17.5 44.8 46.2m20.3 11.3c1-42.4-25.5-75.6-75.8-79.3-8.5-.6-7.6-13.5.9-12.9 58 4.2 88.9 44.1 87.8 92.5-.1 8.6-13.1 8.2-12.9-.3m47 13.4c.1 8.6-12.9 8.7-12.9.1-.6-81.5-54.9-125.9-120.8-126.4-8.5-.1-8.5-12.9 0-12.9 73.7.5 133 51.4 133.7 139.2M375.2 329v.2c-10.8 19-31 40-51.8 33.3l-.2-.3c-21.1-5.9-70.8-31.5-102.2-56.5-16.2-12.8-31-27.9-42.4-42.4-10.3-12.9-20.7-28.2-30.8-46.6-21.3-38.5-26-55.7-26-55.7-6.7-20.8 14.2-41 33.3-51.8h.2c9.2-4.8 18-3.2 23.9 3.9 0 0 12.4 14.8 17.7 22.1 5 6.8 11.7 17.7 15.2 23.8 6.1 10.9 2.3 22-3.7 26.6l-12 9.6c-6.1 4.9-5.3 14-5.3 14s17.8 67.3 84.3 84.3c0 0 9.1.8 14-5.3l9.6-12c4.6-6 15.7-9.8 26.6-3.7 14.7 8.3 33.4 21.2 45.8 32.9 7 5.7 8.6 14.4 3.8 23.6"/></svg></a>
+  <a class="nk-share__btn" href="https://wa.me/?text=%D0%97%D0%B0%D0%B3%D1%83%D0%B1%D0%BB%D0%B5%D0%BD%D1%96%20%D0%BE%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BD%D1%8F%3A%20%D1%89%D0%BE%20%D1%81%D0%B0%D0%BC%D0%B5%20%D0%B7%D0%B0%D1%85%D0%B8%D1%89%D0%B0%D1%94%20Lock%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak%20https%3A//nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157m-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6m101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6"/></svg></a>
+  <a class="nk-share__btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M512 256C512 114.6 397.4 0 256 0S0 114.6 0 256c0 120 82.7 220.8 194.2 248.5V334.2h-52.8V256h52.8v-33.7c0-87.1 39.4-127.5 125-127.5 16.2 0 44.2 3.2 55.7 6.4V172c-6-.6-16.5-1-29.6-1-42 0-58.2 15.9-58.2 57.2V256h83.6l-14.4 78.2H287v175.9C413.8 494.8 512 386.9 512 256"/></svg></a>
+  <a class="nk-share__btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg></a>
+  <a class="nk-share__btn" href="https://x.com/intent/post?url=https%3A//nikoriak.dev/python-fundamentals/07_concurrency/02a_lost_updates/&text=%D0%97%D0%B0%D0%B3%D1%83%D0%B1%D0%BB%D0%B5%D0%BD%D1%96%20%D0%BE%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BD%D1%8F%3A%20%D1%89%D0%BE%20%D1%81%D0%B0%D0%BC%D0%B5%20%D0%B7%D0%B0%D1%85%D0%B8%D1%89%D0%B0%D1%94%20Lock%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak" target="_blank" rel="noopener" title="X" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M357.2 48h70.6L273.6 224.2 455 464H313L201.7 318.6 74.5 464H3.8l164.9-188.5L-5.2 48h145.6l100.5 132.9zm-24.8 373.8h39.1L119.1 88h-42z"/></svg></a>
+  <button class="nk-share__btn nk-share__copy" type="button" title="Копіювати посилання" aria-label="Копіювати посилання" data-nk-done="Посилання скопійовано"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42"/></svg></button>
+  <button class="nk-share__btn nk-share__native" type="button" hidden title="Поділитися…" aria-label="Поділитися…"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg></button>
+  <span class="nk-share__status" role="status" aria-live="polite"></span>
+</aside>
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Повернутись нагору
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Футер" >
+        
+          
+          <a href="../02_threading/" class="md-footer__link md-footer__link--prev" aria-label="Назад: Потоки і конкурентність: як Python керує потоками">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Назад
+              </span>
+              <div class="md-ellipsis">
+                Потоки і конкурентність: як Python керує потоками
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../02b_deadlock/" class="md-footer__link md-footer__link--next" aria-label="Вперед: Взаємне блокування: програма, що зависає назавжди">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Вперед
+              </span>
+              <div class="md-ellipsis">
+                Взаємне блокування: програма, що зависає назавжди
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Viktor Nikoriak · текст — <a href="https://creativecommons.org/licenses/by/4.0/deed.uk">CC BY 4.0</a>, код — MIT
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/NikoriakViktor" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.indexes","navigation.path","navigation.prune","navigation.footer","navigation.top","toc.follow","search.highlight","search.suggest","content.code.copy","content.action.edit"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Скопійовано в буфер","clipboard.copy":"Скопіювати в буфер","clipboard.error":"Could not copy to clipboard","search.result.more.one":"Ще 1 збіг на цій сторінці","search.result.more.other":"Ще # збігів на цій сторінці","search.result.none":"Збігів не знайдено","search.result.one":"Знайдено 1 збіг","search.result.other":"Знайдено # збігів","search.result.placeholder":"Розпочніть писати для пошуку","search.result.term.missing":"Не знайдено запиту","select.version":"Обрати версію"},"version":null}</script>
+    
+    
+
+      <script src="../../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+        <script src="../../javascripts/sidebars.js"></script>
+      
+        <script src="../../javascripts/share.js"></script>
+      
+    
+<script>
+(function () {
+  function addSiteLinks() {
+    var bar = document.querySelector(".nk-sitebar");
+    var title = document.querySelector(".md-nav--primary > .md-nav__title");
+    if (!bar || !title || document.querySelector(".nk-drawer-links")) return;
+    var box = bar.cloneNode(true);
+    box.className = "nk-drawer-links";
+    title.insertAdjacentElement("afterend", box);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addSiteLinks);
+  else addSiteLinks();
+})();
+</script>
+
+  </body>
+</html><!-- postbuild_links -->
