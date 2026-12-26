@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Parse trade records one at a time, report rejected rows and calculate a volume-weighted price.">
+        <meta name="description" content="Why a five-gigabyte file does not need five gigabytes of memory: write your own iterator, turn it into a generator with yield and control an endless stream.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -22,7 +22,7 @@
         <link rel="prev" href="../07a_generator_pipeline/">
       
       
-        <link rel="next" href="../09_iterators_advanced/">
+        <link rel="next" href="../08a_ndjson_csv_files/">
       
       
         
@@ -33,7 +33,7 @@
     
     
       
-        <title>Streaming a transaction file | Python Fundamentals</title>
+        <title>Streaming stock transactions: from an iterator to yield | Python Fundamentals</title>
       
     
     
@@ -79,8 +79,8 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Streaming a transaction file | Python Fundamentals">
-<meta property="og:description" content="Parse trade records one at a time, report rejected rows and calculate a volume-weighted price.">
+<meta property="og:title" content="Streaming stock transactions: from an iterator to yield | Python Fundamentals">
+<meta property="og:description" content="Why a five-gigabyte file does not need five gigabytes of memory: write your own iterator, turn it into a generator with yield and control an endless stream.">
 <meta property="article:author" content="https://nikoriak.dev/about/">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
@@ -88,12 +88,14 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Streaming a transaction file | Python Fundamentals">
-<meta name="twitter:description" content="Parse trade records one at a time, report rejected rows and calculate a volume-weighted price.">
+<meta name="twitter:title" content="Streaming stock transactions: from an iterator to yield | Python Fundamentals">
+<meta name="twitter:description" content="Why a five-gigabyte file does not need five gigabytes of memory: write your own iterator, turn it into a generator with yield and control an endless stream.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
-  <script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Streaming a transaction file | Python Fundamentals", "description": "Parse trade records one at a time, report rejected rows and calculate a volume-weighted price.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
-<meta name="robots" content="noindex, follow">
+  <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/03_functions/08_streaming_transactions/">
+<link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/">
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Streaming stock transactions: from an iterator to yield | Python Fundamentals", "description": "Why a five-gigabyte file does not need five gigabytes of memory: write your own iterator, turn it into a generator with yield and control an endless stream.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Python Fundamentals", "item": "https://nikoriak.dev/python-fundamentals/en/"}, {"@type": "ListItem", "position": 2, "name": "Streaming stock transactions: from an iterator to yield", "item": "https://nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/"}]}]}</script>
 </head>
   
   
@@ -160,7 +162,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Streaming a transaction file
+              Streaming stock transactions: from an iterator to yield
             
           </span>
         </div>
@@ -2348,6 +2350,14 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -2555,7 +2565,7 @@
   <span class="md-ellipsis">
     
   
-  Streaming a transaction file
+  Streaming stock transactions: from an iterator to yield
 
     
   </span>
@@ -2572,7 +2582,7 @@
   <span class="md-ellipsis">
     
   
-  Streaming a transaction file
+  Streaming stock transactions: from an iterator to yield
 
     
   </span>
@@ -2598,10 +2608,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#decide-what-a-row-means" class="md-nav__link">
+  <a href="#1-the-problem-of-a-five-gigabyte-file" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Decide what a row means
+        1. The problem of a five-gigabyte file
       </span>
     </span>
   </a>
@@ -2609,10 +2619,98 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#keep-two-totals" class="md-nav__link">
+  <a href="#2-preparation-the-settings-of-the-experiment" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Keep two totals
+        2. Preparation: the settings of the experiment
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-a-mental-model-a-list-an-iterator-a-generator" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. A mental model: a list, an iterator, a generator
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-how-python-runs-for-the-inner-mechanics" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. How Python runs <code>for</code>: the inner mechanics
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-our-own-iterator-the-class-transactioniterator" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Our own iterator: the class <code>TransactionIterator</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-a-generator-yield-the-same-logic-half-of-the-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. A generator: <code>yield</code> — the same logic, half of the code
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Practice
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -2623,6 +2721,114 @@
   
 </nav>
       
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08a_ndjson_csv_files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  An archive of trades: NDJSON and CSV without a list in memory
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08b_transaction_pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A pipeline of transformations: filter, enrich, aggregate
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08c_one_pass_memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  One pass over the file: every company and measured memory
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08d_lazy_tools_pause/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lazy tools of Python and a function on pause
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -6113,10 +6319,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#decide-what-a-row-means" class="md-nav__link">
+  <a href="#1-the-problem-of-a-five-gigabyte-file" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Decide what a row means
+        1. The problem of a five-gigabyte file
       </span>
     </span>
   </a>
@@ -6124,10 +6330,98 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#keep-two-totals" class="md-nav__link">
+  <a href="#2-preparation-the-settings-of-the-experiment" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Keep two totals
+        2. Preparation: the settings of the experiment
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-a-mental-model-a-list-an-iterator-a-generator" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. A mental model: a list, an iterator, a generator
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-how-python-runs-for-the-inner-mechanics" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. How Python runs <code>for</code>: the inner mechanics
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-our-own-iterator-the-class-transactioniterator" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Our own iterator: the class <code>TransactionIterator</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-a-generator-yield-the-same-logic-half-of-the-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. A generator: <code>yield</code> — the same logic, half of the code
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-your-understanding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🧭 Check your understanding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Practice
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -6282,6 +6576,14 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -6304,7 +6606,7 @@
   </nav>
 
               
-              <article class="md-content__inner md-typeset"><p id="edition-link"><a href="https://nikoriak.dev/python-fundamentals/03_functions/08_streaming_transactions/" lang="uk">Українська</a></p>
+              <article class="md-content__inner md-typeset">
                 <a id="__skip" tabindex="-1"></a>
                 
                   
@@ -6794,145 +7096,886 @@
 <!-- End of mermaid configuration -->
 <div class="jupyter-wrapper" data-jp-theme-light="true" data-jupyter-dark-scheme="slate" data-jupyter-theme="">
 <div class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=functions-7-0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-000">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><a href="https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/en/03_functions/08_streaming_transactions.ipynb" target="_parent"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"/></a></p>
-<h1 id="streaming-a-transaction-file">Streaming a transaction file<a class="anchor-link headerlink" href="#streaming-a-transaction-file">¶</a></h1>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-001">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="streaming-stock-transactions-from-an-iterator-to-yield">Streaming stock transactions: from an iterator to <code>yield</code><a class="anchor-link headerlink" href="#streaming-stock-transactions-from-an-iterator-to-yield">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
+<p>Anna has already learned to calculate the revenue of the café "Smachno" by reading the receipts <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/07a_generator_pipeline/">one at a time</a>. She even replaced a DataFrame with CSV and did not change the rules of the report.</p>
+<p>"Then why do we need generators at all if our receipts fit in memory?" she asks.</p>
+<p>Maksym remembers a typical task of a broker system: millions of records about trades arrive every day. We need statistics by company from a huge file, and it is impossible to keep all the trades in RAM.</p>
+<p>"Imagine that instead of a café receipt you get a transaction: a company, the price of one unit, the number of units, the time. What will be left of your previous architecture?"</p>
+<p><strong>Anna's task:</strong> create a small training archive and design a process that reads it line by line, filters, enriches and accumulates statistics without lists in between. The names of the companies are used as examples; the prices, volumes, trades and the scenario are synthetic, not real market quotes. This is an exercise in the architecture of Python, not a trading system.</p>
+<blockquote>
+<p><strong>The main question of this chapter:</strong> how do we give out millions of trades one at a time, and where does the state live meanwhile: the price, the time, the number?</p>
+</blockquote>
+<p>The task is large, so Anna goes to it in five steps. Each one starts with what the previous one was missing:</p>
+<table>
+<thead>
+<tr>
+<th>Chapter</th>
+<th>What is missing</th>
+<th>What appears</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>this one</td>
+<td>all the trades do not fit in memory</td>
+<td>our own iterator, <code>yield</code></td>
+</tr>
+<tr>
+<td><a href="https://nikoriak.dev/python-fundamentals/en/03_functions/08a_ndjson_csv_files/">An archive of trades</a></td>
+<td>the trades disappear after the run</td>
+<td>NDJSON, CSV and lazy readers</td>
+</tr>
+<tr>
+<td><a href="https://nikoriak.dev/python-fundamentals/en/03_functions/08b_transaction_pipeline/">A pipeline of transformations</a></td>
+<td>raw trades do not answer questions</td>
+<td>filters, enrichment, an aggregator</td>
+</tr>
+<tr>
+<td><a href="https://nikoriak.dev/python-fundamentals/en/03_functions/08c_one_pass_memory/">One pass</a></td>
+<td>five companies mean five passes over the file</td>
+<td>totals by key and a measurement of memory</td>
+</tr>
+<tr>
+<td><a href="https://nikoriak.dev/python-fundamentals/en/03_functions/08d_lazy_tools_pause/">Lazy tools and a pause</a></td>
+<td>all the stages are written by hand</td>
+<td><code>map</code>, <code>filter</code>, <code>zip</code>, <code>any</code> and a pause instead of waiting</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>🧭 <strong>Interactive diagram:</strong> <a href="https://nikoriak.dev/python-fundamentals/en/interactive/flow_03_generator_pipeline.html">How an event flows through a pipeline of generators</a> — generator stages on a log of couriers: ① one request through the stages, ② a damaged line, ④ memory.</p>
+</blockquote>
+<blockquote>
+<p>You already know what we need: <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/01b_imports_basics/">imports</a>, <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/01a_errors_basics/">try/except and raise</a>, <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/10a_files_basics/">open/with, Path and reading lines</a>, <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/10b_data_formats/">JSON, CSV, NDJSON</a> and <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/07_iterators_generators/">iterators and generators</a>. We do not study these operations from zero here: we join them into a pipeline of generators.</p>
+</blockquote>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=functions-7-1">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-002">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Iryna’s brother sends Anna a five-gigabyte export of trades. He wants one average price. “If one unit sold for 100 cents and nine sold for 200, what did a typical unit cost?” Maksym asks.</p>
-<p>Start with a file small enough to check by hand. The in-memory text below stands in for an open CSV file.</p>
+<h2 id="1-the-problem-of-a-five-gigabyte-file">1. The problem of a five-gigabyte file<a class="anchor-link headerlink" href="#1-the-problem-of-a-five-gigabyte-file">¶</a></h2>
+<p>Maksym writes the first attempt on the board:</p>
+<div class="highlight"><pre><span></span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s1">'transactions.ndjson'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
+</pre></div>
+<p>"Suppose the file takes five gigabytes, and we have less free RAM than that," he says. "What exactly will <code>readlines()</code> create? Do we need the whole list to calculate a sum?"</p>
+<p>Anna remembers the previous chapter: <code>readlines()</code> returns a list of lines. The memory of the Python objects comes on top of the size of the data. The attempt may end with a <code>MemoryError</code>, or the system may stop the process because there is not enough memory.</p>
+<p>"How would you write the calculation if you received the transactions one at a time?"</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>What we keep</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A warehouse: first <code>readlines()</code>, then the processing</td>
+<td>All the lines together</td>
+</tr>
+<tr>
+<td>A pipeline: <code>for line in file</code></td>
+<td>Input buffers, the current records and the state of the calculation</td>
+</tr>
+</tbody>
+</table>
+<p>There is no universal number of kilobytes for the second option: it depends on the length of the lines, the number of groups, the buffers and the algorithm. Later Anna will measure both ways on the same file.</p>
+<p><strong>Remember:</strong> if you need a sum, a running total is enough. If you need the whole sequence in sorted order, the demands on the memory and on the algorithm are different.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=functions-7-2">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-003">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="2-preparation-the-settings-of-the-experiment">2. Preparation: the settings of the experiment<a class="anchor-link headerlink" href="#2-preparation-the-settings-of-the-experiment">¶</a></h2>
+<p>First Anna defines the input conditions of the experiment. Everything works on the Python standard library: no external services are needed.</p>
+<p>Maksym advises her to keep the settings of the companies apart from the functions. The values <code>base_price</code> and <code>volatility</code> are parameters of a training generator, not estimates of a real market.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-004">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Maksym:</strong> "What will change if a sixth company appears? Where do we change the parameters, and what do we leave alone?"</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=08-005">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[1]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">io</span><span class="w"> </span><span class="kn">import</span> <span class="n">StringIO</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">closing</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">islice</span>
 
-<span class="n">sample</span> <span class="o">=</span> <span class="s2">"""price_cents,units</span>
-<span class="s2">100,1</span>
-<span class="s2">oops,2</span>
-<span class="s2">200,9</span>
-<span class="s2">300,0</span>
-<span class="s2">"""</span>
-<span class="nb">print</span><span class="p">((</span><span class="mi">100</span> <span class="o">+</span> <span class="mi">200</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="mi">100</span> <span class="o">+</span> <span class="mi">200</span> <span class="o">*</span> <span class="mi">9</span><span class="p">)</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=functions-7-3">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="decide-what-a-row-means">Decide what a row means<a class="anchor-link headerlink" href="#decide-what-a-row-means">¶</a></h2>
-<p>The first mean gives each trade equal weight. The second gives each unit equal weight. Anna accepts positive integers in both fields. A malformed row must leave a visible trace. What happens if a column is missing from the header?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=functions-7-4">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">trades</span><span class="p">(</span><span class="n">source</span><span class="p">):</span>
-    <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span> <span class="o">!=</span> <span class="p">[</span><span class="s2">"price_cents"</span><span class="p">,</span> <span class="s2">"units"</span><span class="p">]:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Unexpected CSV header"</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reader</span><span class="p">:</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">price</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"price_cents"</span><span class="p">])</span>
-            <span class="n">units</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"units"</span><span class="p">])</span>
-            <span class="k">if</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">row</span> <span class="ow">or</span> <span class="n">price</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">units</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span>
-        <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"Rejected line"</span><span class="p">,</span> <span class="n">reader</span><span class="o">.</span><span class="n">line_num</span><span class="p">)</span>
-            <span class="k">continue</span>
-        <span class="k">yield</span> <span class="n">price</span><span class="p">,</span> <span class="n">units</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=functions-7-5">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="keep-two-totals">Keep two totals<a class="anchor-link headerlink" href="#keep-two-totals">¶</a></h2>
-<p>For each accepted row, update the value traded and the units traded. Which two numbers should remain after line four?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=functions-7-6">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">weighted_price</span><span class="p">(</span><span class="n">records</span><span class="p">):</span>
-    <span class="n">value</span> <span class="o">=</span> <span class="n">volume</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">for</span> <span class="n">price</span><span class="p">,</span> <span class="n">units</span> <span class="ow">in</span> <span class="n">records</span><span class="p">:</span>
-        <span class="n">value</span> <span class="o">+=</span> <span class="n">price</span> <span class="o">*</span> <span class="n">units</span>
-        <span class="n">volume</span> <span class="o">+=</span> <span class="n">units</span>
-    <span class="k">return</span> <span class="n">value</span> <span class="o">/</span> <span class="n">volume</span> <span class="k">if</span> <span class="n">volume</span> <span class="k">else</span> <span class="kc">None</span>
+<span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 
-<span class="k">with</span> <span class="n">StringIO</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span> <span class="k">as</span> <span class="n">source</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="n">weighted_price</span><span class="p">(</span><span class="n">trades</span><span class="p">(</span><span class="n">source</span><span class="p">))</span> <span class="o">==</span> <span class="mi">190</span>
-<span class="k">assert</span> <span class="n">weighted_price</span><span class="p">(</span><span class="nb">iter</span><span class="p">(()))</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="n">COMPANIES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Naftogaz"</span><span class="p">:</span>  <span class="p">{</span><span class="s2">"base_price"</span><span class="p">:</span> <span class="mf">145.0</span><span class="p">,</span> <span class="s2">"volatility"</span><span class="p">:</span> <span class="mf">0.015</span><span class="p">},</span>
+    <span class="s2">"PrivatBank"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"base_price"</span><span class="p">:</span>  <span class="mf">89.0</span><span class="p">,</span> <span class="s2">"volatility"</span><span class="p">:</span> <span class="mf">0.010</span><span class="p">},</span>
+    <span class="s2">"Rozetka"</span><span class="p">:</span>   <span class="p">{</span><span class="s2">"base_price"</span><span class="p">:</span> <span class="mf">234.0</span><span class="p">,</span> <span class="s2">"volatility"</span><span class="p">:</span> <span class="mf">0.020</span><span class="p">},</span>
+    <span class="s2">"Ukrnafta"</span><span class="p">:</span>  <span class="p">{</span><span class="s2">"base_price"</span><span class="p">:</span>  <span class="mf">67.0</span><span class="p">,</span> <span class="s2">"volatility"</span><span class="p">:</span> <span class="mf">0.012</span><span class="p">},</span>
+    <span class="s2">"Kyivstar"</span><span class="p">:</span>  <span class="p">{</span><span class="s2">"base_price"</span><span class="p">:</span> <span class="mf">312.0</span><span class="p">,</span> <span class="s2">"volatility"</span><span class="p">:</span> <span class="mf">0.008</span><span class="p">},</span>
+<span class="p">}</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"The settings are loaded."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Companies: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">COMPANIES</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=functions-7-7">
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>The settings are loaded.
+Companies: Naftogaz, PrivatBank, Rozetka, Ukrnafta, Kyivstar
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-006">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Move to disk.</strong> Replace <code>StringIO(sample)</code> with <code>open("trades.csv", encoding="utf-8", newline="")</code>. Consume the iterator inside the with block. Memory now depends on record size and the running totals. What would wrapping trades in list do? Try a file containing only the header. Why is None useful here?</p>
+<p><strong>Anna's conclusion.</strong> The settings are separate from the algorithm: a new company is one more line in <code>COMPANIES</code>. <code>random.seed(42)</code> makes the sequence repeatable within this experiment.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=functions-7-8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-007">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Growth point.</strong> The stream of trades is clean. The stream of courier events is not: some lines are damaged. How do you check every stage of a pipeline on its own?</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/03_functions/09_iterators_advanced/">Next — Advanced iteration and delivery times</a> · <a href="https://nikoriak.dev/python-fundamentals/en/practice/03_functions/">Practice — Functions</a></p>
+<h2 id="3-a-mental-model-a-list-an-iterator-a-generator">3. A mental model: a list, an iterator, a generator<a class="anchor-link headerlink" href="#3-a-mental-model-a-list-an-iterator-a-generator">¶</a></h2>
+<p>"I already know how to get an element from a generator," says Anna. "But why does it save memory?"</p>
+<p>Maksym asks her to tell apart <strong>the source</strong>, <strong>the state of the iteration</strong> and <strong>the way the next value is created</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A list</td>
+<td>A collection that already exists</td>
+</tr>
+<tr>
+<td>An iterator</td>
+<td>An object that gives the next value and remembers its state</td>
+</tr>
+<tr>
+<td>A generator</td>
+<td>An iterator created by a generator function or a generator expression</td>
+</tr>
+</tbody>
+</table>
+<p>A generator can read a source that already exists or calculate values on request. It does not guarantee low RAM if it collects data itself or holds a large collection.</p>
+<p>Let's compare the direct sizes of the objects: a list of a million numbers and a generator expression that calculates the same numbers.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-008">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Maksym:</strong> "Before you run it, tell me: does <code>getsizeof</code> include all the number objects that the list refers to? And the data that the generator refers to?"</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=08-009">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[2]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">N</span> <span class="o">=</span> <span class="mi">1_000_000</span>   <span class="c1"># a million trade numbers</span>
+
+<span class="n">trade_ids_list</span> <span class="o">=</span> <span class="p">[</span><span class="n">trade_id</span> <span class="k">for</span> <span class="n">trade_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">)]</span>
+<span class="n">trade_ids_gen</span>  <span class="o">=</span> <span class="p">(</span><span class="n">trade_id</span> <span class="k">for</span> <span class="n">trade_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"List:      </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">trade_ids_list</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;12,</span><span class="si">}</span><span class="s2"> bytes  (</span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">trade_ids_list</span><span class="p">)</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> MiB)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Generator: </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">trade_ids_gen</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;12,</span><span class="si">}</span><span class="s2"> bytes"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>List:         8,448,728 bytes  (8.1 MiB)
+Generator:          192 bytes
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-010">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Anna's conclusion.</strong> No. We see the direct sizes: the list of references is large, this generator expression is small. It is not a full measurement of RAM; we will come back to that with <code>tracemalloc</code> in the chapter <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/08c_one_pass_memory/">on one pass</a>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-011">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Maksym asks her to check not only the memory but also the state: "If the consumer takes the first two numbers, do we have to calculate the whole million again?"</p>
+<p>Let's take two numbers with <code>islice</code> and then one more with <code>next</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=08-012">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[3]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">first_two</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">islice</span><span class="p">(</span><span class="n">trade_ids_gen</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">third</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">trade_ids_gen</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">first_two</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="ow">and</span> <span class="n">third</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">first_two</span><span class="p">,</span> <span class="n">third</span><span class="p">)</span>
+
+<span class="c1"># The experiment is over: we no longer hold its large list.</span>
+<span class="k">del</span> <span class="n">trade_ids_list</span><span class="p">,</span> <span class="n">trade_ids_gen</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[0, 1] 2
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-013">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The generator gave only the numbers that we asked for. The third call continued the iteration and did not repeat the beginning. A million here is the number of possible values, not of values already created. After the experiment we released the large test list.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-014">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="4-how-python-runs-for-the-inner-mechanics">4. How Python runs <code>for</code>: the inner mechanics<a class="anchor-link headerlink" href="#4-how-python-runs-for-the-inner-mechanics">¶</a></h2>
+<p>In the previous chapter Anna reproduced the work of <code>for</code> with <code>iter</code> and <code>next</code>. Here is a short reminder: this is a common contract, and thanks to it a pipeline can accept a list, a file, a generator or our own iterator.</p>
+<p>"If we made an object ourselves that can answer <code>next()</code>, could we give it to the same loop?"</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-015">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Maksym:</strong> "What responsibility did <code>for</code> take here? Where is it defined which company comes next?"</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=08-016">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[4]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">companies</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Naftogaz"</span><span class="p">,</span> <span class="s2">"PrivatBank"</span><span class="p">,</span> <span class="s2">"Rozetka"</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"=== What you write ==="</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">company</span> <span class="ow">in</span> <span class="n">companies</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  → </span><span class="si">{</span><span class="n">company</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>=== What you write ===
+  → Naftogaz
+  → PrivatBank
+  → Rozetka
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-017">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Anna's conclusion.</strong> The loop does not know how the list is built: the iteration follows the contract.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-018">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Maksym:</strong> "How many times do we need <code>iter</code>, where is <code>next</code>, and how do we find out that the elements are over?"</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=08-019">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[5]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== What Python runs ==="</span><span class="p">)</span>
+<span class="n">it</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">companies</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"iter() returned: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">it</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">company</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">StopIteration</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"  ⏹ StopIteration: the stream is exhausted"</span><span class="p">)</span>
+        <span class="k">break</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  → </span><span class="si">{</span><span class="n">company</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>
+=== What Python runs ===
+iter() returned: &lt;class 'list_iterator'&gt;
+  → Naftogaz
+  → PrivatBank
+  → Rozetka
+  ⏹ StopIteration: the stream is exhausted
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-020">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Anna's conclusion.</strong> One <code>iter</code> creates an iterator. <code>next</code> moves it forward; <code>StopIteration</code> from <code>next</code> ends the loop. This gives the minimal contract for any source.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-021">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="5-our-own-iterator-the-class-transactioniterator">5. Our own iterator: the class <code>TransactionIterator</code><a class="anchor-link headerlink" href="#5-our-own-iterator-the-class-transactioniterator">¶</a></h2>
+<p>"In the previous chapter the iterator of a list remembered its position. And if it created the next trade itself?" asks Maksym.</p>
+<p>First Anna writes down the state that has to survive between the calls: the current price, the time, the number of the trade, how many trades were given out and the parameters of the company. Then Maksym shows <strong>a look into the future, at object-oriented programming</strong>. You do not have to be able to write classes yet: it is enough to go through three parts together.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it does in this example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__init__(self, …)</code></td>
+<td>Saves the starting values in the object: <code>self.price</code>, <code>self._ts</code> and so on</td>
+</tr>
+<tr>
+<td><code>__iter__(self)</code></td>
+<td>Returns the iterator itself, without resetting the position</td>
+</tr>
+<tr>
+<td><code>__next__(self)</code></td>
+<td>Checks for the end, changes the state and returns one trade</td>
+</tr>
+</tbody>
+</table>
+<p><code>self</code> is a reference to a particular object; its fields stay when the call of a method has ended. Below, <code>it = TransactionIterator(...)</code> creates one particular iterator. <code>for</code> uses its protocol.</p>
+<blockquote>
+<p>This is a demonstration, not a demand to learn OOP in advance. We come back to classes, instances and methods in detail in the chapter <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/01_classes/">on classes</a>. In the next step Anna will see how to express the same behavior without a class of her own.</p>
+</blockquote>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-022">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Maksym:</strong> "Walk through the first call of <code>next</code> in your head. Which fields of <code>self</code> will change, which trade will we return, and what will happen after the third one?"</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=08-023">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TransactionIterator</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">company</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">base_price</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">volatility</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">company</span> <span class="o">=</span> <span class="n">company</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">price</span> <span class="o">=</span> <span class="n">base_price</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">volatility</span> <span class="o">=</span> <span class="n">volatility</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="n">count</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_generated</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_ts</span> <span class="o">=</span> <span class="n">datetime</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_trade_id</span> <span class="o">=</span> <span class="mi">1</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__next__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_generated</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">StopIteration</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">price</span> <span class="o">*=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">random</span><span class="o">.</span><span class="n">gauss</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">volatility</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">price</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">price</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_ts</span> <span class="o">+=</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
+        <span class="n">tx</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"id"</span><span class="p">:</span>        <span class="bp">self</span><span class="o">.</span><span class="n">_trade_id</span><span class="p">,</span>
+            <span class="s2">"company"</span><span class="p">:</span>   <span class="bp">self</span><span class="o">.</span><span class="n">company</span><span class="p">,</span>
+            <span class="s2">"price"</span><span class="p">:</span>     <span class="nb">round</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">price</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+            <span class="s2">"volume"</span><span class="p">:</span>    <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">),</span>
+            <span class="s2">"timestamp"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ts</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+        <span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_generated</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_trade_id</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">return</span> <span class="n">tx</span>
+
+
+<span class="n">it</span> <span class="o">=</span> <span class="n">TransactionIterator</span><span class="p">(</span><span class="s2">"Naftogaz"</span><span class="p">,</span> <span class="n">base_price</span><span class="o">=</span><span class="mf">145.0</span><span class="p">,</span> <span class="n">volatility</span><span class="o">=</span><span class="mf">0.015</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">tx</span> <span class="ow">in</span> <span class="n">it</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">tx</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{'id': 1, 'company': 'Naftogaz', 'price': 144.69, 'volume': 4112, 'timestamp': '2024-01-01T09:00:09'}
+{'id': 2, 'company': 'Naftogaz', 'price': 144.31, 'volume': 2386, 'timestamp': '2024-01-01T09:00:17'}
+{'id': 3, 'company': 'Naftogaz', 'price': 144.04, 'volume': 9035, 'timestamp': '2024-01-01T09:00:46'}
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-024">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Anna's conclusion.</strong> The object keeps the price, the timestamp, the id and the counter. <code>__next__</code> returns one dictionary and updates the state. After the limit comes <code>StopIteration</code>. The randomness itself comes from the shared <code>random</code>, not from a separate state in every object.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-025">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>"Does the state belong to the object or to the class?" asks Maksym. "Create two iterators with the same limit. Read one record from the first one only."</p>
+<p>Try to predict the counters and the ids; the random prices do not matter here.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=08-026">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">first</span> <span class="o">=</span> <span class="n">TransactionIterator</span><span class="p">(</span><span class="s2">"Naftogaz"</span><span class="p">,</span> <span class="mf">145.0</span><span class="p">,</span> <span class="mf">0.015</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">second</span> <span class="o">=</span> <span class="n">TransactionIterator</span><span class="p">(</span><span class="s2">"Naftogaz"</span><span class="p">,</span> <span class="mf">145.0</span><span class="p">,</span> <span class="mf">0.015</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"First iterator:"</span><span class="p">,</span> <span class="nb">next</span><span class="p">(</span><span class="n">first</span><span class="p">)[</span><span class="s2">"id"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Counters:"</span><span class="p">,</span> <span class="n">first</span><span class="o">.</span><span class="n">_generated</span><span class="p">,</span> <span class="n">second</span><span class="o">.</span><span class="n">_generated</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">_generated</span><span class="p">,</span> <span class="n">second</span><span class="o">.</span><span class="n">_generated</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">iter</span><span class="p">(</span><span class="n">first</span><span class="p">)</span> <span class="ow">is</span> <span class="n">first</span>
+<span class="k">assert</span> <span class="nb">next</span><span class="p">(</span><span class="n">second</span><span class="p">)[</span><span class="s2">"id"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="nb">next</span><span class="p">(</span><span class="n">first</span><span class="p">)[</span><span class="s2">"id"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="nb">next</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>First iterator: 1
+Counters: 1 0
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-027">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The first object reached the second trade, and the second object started from its first. <code>iter(first) is first</code> proves that this is the iterator itself, not a factory of new iterators. The random prices may differ, because both use the global generator <code>random</code>. We compare only the local state.</p>
+<p>Anna has discovered an idea that we will develop later in OOP: <strong>one description of behavior, many objects with their own state</strong>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-028">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="6-a-generator-yield-the-same-logic-half-of-the-code">6. A generator: <code>yield</code> — the same logic, half of the code<a class="anchor-link headerlink" href="#6-a-generator-yield-the-same-logic-half-of-the-code">¶</a></h2>
+<p>"In the class we wrote everything ourselves: the place for the state, the way to get the next record and the condition for the end," notices Anna. "But in a generator Python already knows how to keep the state of the execution!"</p>
+<p>"Then which fields of <code>self</code> can we replace with local variables? What do we do with <code>return tx</code>?" asks Maksym.</p>
+<p>Try to match <code>self.price</code> with <code>price</code>, <code>self._ts</code> with <code>ts</code> and <code>self._generated</code> with <code>generated</code>. In a generator the next request continues the execution after <code>yield</code>. Python provides the iterator protocol and the end.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-029">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Maksym:</strong> "Which part of the class has disappeared? Where do the price, the time and the counter live between two calls of <code>next</code>?"</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=08-030">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">transaction_generator</span><span class="p">(</span><span class="n">company</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">base_price</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">volatility</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+    <span class="n">price</span> <span class="o">=</span> <span class="n">base_price</span>
+    <span class="n">ts</span> <span class="o">=</span> <span class="n">datetime</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">trade_id</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">generated</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">while</span> <span class="n">count</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">generated</span> <span class="o">&lt;</span> <span class="n">count</span><span class="p">:</span>
+        <span class="n">price</span> <span class="o">*=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">random</span><span class="o">.</span><span class="n">gauss</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">volatility</span><span class="p">))</span>
+        <span class="n">price</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">ts</span> <span class="o">+=</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
+        <span class="k">yield</span> <span class="p">{</span>
+            <span class="s2">"id"</span><span class="p">:</span>        <span class="n">trade_id</span><span class="p">,</span>
+            <span class="s2">"company"</span><span class="p">:</span>   <span class="n">company</span><span class="p">,</span>
+            <span class="s2">"price"</span><span class="p">:</span>     <span class="nb">round</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+            <span class="s2">"volume"</span><span class="p">:</span>    <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">),</span>
+            <span class="s2">"timestamp"</span><span class="p">:</span> <span class="n">ts</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+        <span class="p">}</span>
+        <span class="n">generated</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">trade_id</span> <span class="o">+=</span> <span class="mi">1</span>
+
+
+<span class="n">gen</span> <span class="o">=</span> <span class="n">transaction_generator</span><span class="p">(</span><span class="s2">"PrivatBank"</span><span class="p">,</span> <span class="n">base_price</span><span class="o">=</span><span class="mf">89.0</span><span class="p">,</span> <span class="n">volatility</span><span class="o">=</span><span class="mf">0.010</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">tx</span> <span class="ow">in</span> <span class="n">gen</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">tx</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{'id': 1, 'company': 'PrivatBank', 'price': 89.58, 'volume': 9028, 'timestamp': '2024-01-01T09:00:21'}
+{'id': 2, 'company': 'PrivatBank', 'price': 89.68, 'volume': 3711, 'timestamp': '2024-01-01T09:00:35'}
+{'id': 3, 'company': 'PrivatBank', 'price': 89.0, 'volume': 206, 'timestamp': '2024-01-01T09:01:03'}
+{'id': 4, 'company': 'PrivatBank', 'price': 89.22, 'volume': 2715, 'timestamp': '2024-01-01T09:01:28'}
+{'id': 5, 'company': 'PrivatBank', 'price': 88.96, 'volume': 3627, 'timestamp': '2024-01-01T09:01:33'}
+{'id': 6, 'company': 'PrivatBank', 'price': 88.19, 'volume': 5614, 'timestamp': '2024-01-01T09:01:58'}
+{'id': 7, 'company': 'PrivatBank', 'price': 88.88, 'volume': 5735, 'timestamp': '2024-01-01T09:02:10'}
+{'id': 8, 'company': 'PrivatBank', 'price': 89.4, 'volume': 4433, 'timestamp': '2024-01-01T09:02:30'}
+{'id': 9, 'company': 'PrivatBank', 'price': 89.91, 'volume': 2145, 'timestamp': '2024-01-01T09:02:48'}
+{'id': 10, 'company': 'PrivatBank', 'price': 88.55, 'volume': 6301, 'timestamp': '2024-01-01T09:03:18'}
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-031">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Anna's conclusion.</strong> The same parameters and state are now local variables of a paused frame of the generator. The code after <code>yield</code> runs when the generator continues; the call of the function only creates an iterator.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-032">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Maksym refuses to take the words "the same behavior" on trust. "How do we make the same starting conditions and compare three records?"</p>
+<p>Anna sets the same seed before each independent run, the same parameters and the same number of trades.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=08-033">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="n">by_class</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">TransactionIterator</span><span class="p">(</span><span class="s2">"Training"</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="n">by_yield</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">transaction_generator</span><span class="p">(</span><span class="s2">"Training"</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+
+<span class="k">assert</span> <span class="n">by_class</span> <span class="o">==</span> <span class="n">by_yield</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Equal records:"</span><span class="p">,</span> <span class="n">by_class</span> <span class="o">==</span> <span class="n">by_yield</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Equal records: True
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-034">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The dictionaries are equal for the same sequence of random numbers. This is a test of behavior, not a proof that all implementations are equal in every case. A class is useful when you need extra methods or an explicit state of an object; a generator is convenient for giving out values one after another.</p>
+<p>"And if we do not know the number of trades in advance? What will happen with <code>count=None</code>?" continues Maksym.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=08-035">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">with</span> <span class="n">closing</span><span class="p">(</span><span class="n">transaction_generator</span><span class="p">(</span><span class="s2">"Training"</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">))</span> <span class="k">as</span> <span class="n">endless</span><span class="p">:</span>
+    <span class="n">first_three</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">islice</span><span class="p">(</span><span class="n">endless</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="p">[</span><span class="n">tx</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="k">for</span> <span class="n">tx</span> <span class="ow">in</span> <span class="n">first_three</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="nb">next</span><span class="p">(</span><span class="n">endless</span><span class="p">)[</span><span class="s2">"id"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">4</span>
+<span class="k">assert</span> <span class="nb">next</span><span class="p">(</span><span class="n">endless</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Stopped the synthetic endless stream after 4 trades."</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Stopped the synthetic endless stream after 4 trades.
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-036">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Without a limit the generator does not end by itself. <code>islice</code> limits the requests, and <code>closing</code> ends the generator. You must not pass an endless stream without a limit to <code>list</code> or to an aggregator that returns its result only after the end. Live streams need windows, regular intermediate totals or another signal of the end.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-037">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="check-your-understanding">🧭 Check your understanding<a class="anchor-link headerlink" href="#check-your-understanding">¶</a></h2>
+<p><strong>1.</strong> Why can <code>f.readlines()</code> on a file of 5 GB bring a server down, while <code>for line in f</code> usually needs much less RAM?</p>
+<details><summary>Answer</summary>
+<p><code>readlines()</code> builds a list of all the lines at once: the whole file (and even more) ends up in memory. A file object is an iterator itself: <code>for line in f</code> gives out the lines one after another and uses buffers. The previous line can be released if the consumer does not collect the data.</p>
+</details>
+<p><strong>2.</strong> Why is the generator <code>transaction_generator</code> half as long as the class <code>TransactionIterator</code> with the same behavior?</p>
+<details><summary>Answer</summary>
+<p>A generator gets the iterator protocol (<code>__iter__</code>, <code>__next__</code>, <code>StopIteration</code>) and the saving of the state between calls automatically: the local variables live in a paused frame, and <code>yield</code> gives out a value and pauses the function.</p>
+</details>
+<p><strong>3.</strong> Two iterators were created from one class. Why does reading the first one not move the second?</p>
+<details><summary>Answer</summary>
+<p>The counter, the price and the time are fields of a particular object (<code>self</code>), not of the class. Only the global <code>random</code> was shared.</p>
+</details>
+<p><strong>4.</strong> A generator without <code>count</code> has no end. What will happen to <code>list(...)</code> of it, and how do we take exactly three trades?</p>
+<details><summary>Answer</summary>
+<p><code>list</code> will not finish until the memory runs out. <code>islice(stream, 3)</code> takes three values, and <code>closing</code> closes the generator after that.</p>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08-038">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="practice">Practice<a class="anchor-link headerlink" href="#practice">¶</a></h2>
+<p>Exercises with automatic checks are in the workbook: <a href="https://nikoriak.dev/python-fundamentals/en/practice/03_functions/06_streaming/">streaming, pipelines of generators</a>.</p>
+<h2 id="python-documentation">Python documentation<a class="anchor-link headerlink" href="#python-documentation">¶</a></h2>
+<ul>
+<li><a href="https://docs.python.org/3/tutorial/inputoutput.html#methods-of-file-objects">Tutorial: methods of file objects</a> — why <code>for line in f</code> reads a file line by line and why this is better than <code>readlines()</code>.</li>
+<li><a href="https://docs.python.org/3/tutorial/classes.html#generators">Tutorial: generators</a> — <code>yield</code> and the automatic saving of the state; generator expressions come next on the page.</li>
+<li><a href="https://docs.python.org/3/library/itertools.html"><code>itertools</code></a> — <code>islice</code>, <code>chain</code>, <code>takewhile</code> and other building blocks for streaming pipelines.</li>
+<li><a href="https://docs.python.org/3/library/contextlib.html#contextlib.closing"><code>contextlib.closing</code></a> — how to be sure that a generator that holds a file is closed.</li>
+</ul>
+<h2 id="next">Next<a class="anchor-link headerlink" href="#next">¶</a></h2>
+<p><strong>Growth point.</strong> The trades appear one at a time, and the memory does not depend on their number. But they live only during the run: when the loop ends, they are gone. Maksym needs an archive that we can read tomorrow, and in two formats. How do we write and read ten thousand trades without ever collecting them in a list: <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/08a_ndjson_csv_files/">an archive of trades</a>.</p>
+<p><a href="https://nikoriak.dev/python-fundamentals/en/03_functions/08a_ndjson_csv_files/">Next — An archive of trades</a> · <a href="https://nikoriak.dev/python-fundamentals/en/practice/03_functions/">Practice — Functions</a> · <a href="https://nikoriak.dev/python-fundamentals/03_functions/08_streaming_transactions/">Українська</a></p>
 </div>
 </div>
 </div>
@@ -7074,14 +8117,14 @@
 
 
                 
-<p id="lesson-actions"><a href="https://nikoriak.dev/python-fundamentals/en/practice/03_functions/06_streaming/">Try the exercises</a></p><aside class="nk-share" aria-label="Share this page" data-nk-share-url="https://nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/" data-nk-share-title="Streaming a transaction file — Python Fundamentals">
+<aside class="nk-share" aria-label="Share this page" data-nk-share-url="https://nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/" data-nk-share-title="Streaming stock transactions: from an iterator to yield — Python Fundamentals">
   <span class="nk-share__label">Share</span>
-  <a class="nk-share__btn" href="https://t.me/share/url?url=https%3A//nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/&text=Streaming%20a%20transaction%20file%20%E2%80%94%20Python%20Fundamentals" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496m115 168.7c-3.7 39.2-19.9 134.4-28.1 178.3-3.5 18.6-10.3 24.8-16.9 25.4-14.4 1.3-25.3-9.5-39.3-18.7-21.8-14.3-34.2-23.2-55.3-37.2-24.5-16.1-8.6-25 5.3-39.5 3.7-3.8 67.1-61.5 68.3-66.7.2-.7.3-3.1-1.2-4.4s-3.6-.8-5.1-.5c-2.2.5-37.1 23.5-104.6 69.1-9.9 6.8-18.9 10.1-26.9 9.9-8.9-.2-25.9-5-38.6-9.1-15.5-5-27.9-7.7-26.8-16.3.6-4.5 6.7-9 18.4-13.7 72.3-31.5 120.5-52.3 144.6-62.3 68.9-28.6 83.2-33.6 92.5-33.8 2.1 0 6.6.5 9.6 2.9 2 1.7 3.2 4.1 3.5 6.7.5 3.2.6 6.5.4 9.8z"/></svg></a>
-  <a class="nk-share__btn" href="viber://forward?text=Streaming%20a%20transaction%20file%20%E2%80%94%20Python%20Fundamentals%20https%3A//nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/" title="Viber" aria-label="Viber"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M444.3 49.9C431.6 38.2 380.2.9 265.6.4c0 0-135.1-8.1-200.9 52.3C28.1 89.3 15.2 143 13.8 209.5s-3.1 191.1 117 224.9h.1l-.1 51.6s-.8 20.9 13 25.1c16.6 5.2 26.4-10.7 42.3-27.8 8.7-9.4 20.7-23.2 29.8-33.7 82.2 6.9 145.3-8.9 152.5-11.2 16.6-5.4 110.5-17.4 125.7-142 15.8-128.6-7.6-209.8-49.8-246.5M458.2 287c-12.9 104-89 110.6-103 115.1-6 1.9-61.5 15.7-131.2 11.2 0 0-52 62.7-68.2 79-5.3 5.3-11.1 4.8-11-5.7 0-6.9.4-85.7.4-85.7-101.8-28.2-95.8-134.3-94.7-189.8s11.6-101 42.6-131.6c55.7-50.5 170.4-43 170.4-43 96.9.4 143.3 29.6 154.1 39.4 35.7 30.6 53.9 103.8 40.6 211.1m-139-80.8c.4 8.6-12.5 9.2-12.9.6-1.1-22-11.4-32.7-32.6-33.9-8.6-.5-7.8-13.4.7-12.9 27.9 1.5 43.4 17.5 44.8 46.2m20.3 11.3c1-42.4-25.5-75.6-75.8-79.3-8.5-.6-7.6-13.5.9-12.9 58 4.2 88.9 44.1 87.8 92.5-.1 8.6-13.1 8.2-12.9-.3m47 13.4c.1 8.6-12.9 8.7-12.9.1-.6-81.5-54.9-125.9-120.8-126.4-8.5-.1-8.5-12.9 0-12.9 73.7.5 133 51.4 133.7 139.2M375.2 329v.2c-10.8 19-31 40-51.8 33.3l-.2-.3c-21.1-5.9-70.8-31.5-102.2-56.5-16.2-12.8-31-27.9-42.4-42.4-10.3-12.9-20.7-28.2-30.8-46.6-21.3-38.5-26-55.7-26-55.7-6.7-20.8 14.2-41 33.3-51.8h.2c9.2-4.8 18-3.2 23.9 3.9 0 0 12.4 14.8 17.7 22.1 5 6.8 11.7 17.7 15.2 23.8 6.1 10.9 2.3 22-3.7 26.6l-12 9.6c-6.1 4.9-5.3 14-5.3 14s17.8 67.3 84.3 84.3c0 0 9.1.8 14-5.3l9.6-12c4.6-6 15.7-9.8 26.6-3.7 14.7 8.3 33.4 21.2 45.8 32.9 7 5.7 8.6 14.4 3.8 23.6"/></svg></a>
-  <a class="nk-share__btn" href="https://wa.me/?text=Streaming%20a%20transaction%20file%20%E2%80%94%20Python%20Fundamentals%20https%3A//nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157m-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6m101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6"/></svg></a>
+  <a class="nk-share__btn" href="https://t.me/share/url?url=https%3A//nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/&text=Streaming%20stock%20transactions%3A%20from%20an%20iterator%20to%20yield%20%E2%80%94%20Python%20Fundamentals" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496m115 168.7c-3.7 39.2-19.9 134.4-28.1 178.3-3.5 18.6-10.3 24.8-16.9 25.4-14.4 1.3-25.3-9.5-39.3-18.7-21.8-14.3-34.2-23.2-55.3-37.2-24.5-16.1-8.6-25 5.3-39.5 3.7-3.8 67.1-61.5 68.3-66.7.2-.7.3-3.1-1.2-4.4s-3.6-.8-5.1-.5c-2.2.5-37.1 23.5-104.6 69.1-9.9 6.8-18.9 10.1-26.9 9.9-8.9-.2-25.9-5-38.6-9.1-15.5-5-27.9-7.7-26.8-16.3.6-4.5 6.7-9 18.4-13.7 72.3-31.5 120.5-52.3 144.6-62.3 68.9-28.6 83.2-33.6 92.5-33.8 2.1 0 6.6.5 9.6 2.9 2 1.7 3.2 4.1 3.5 6.7.5 3.2.6 6.5.4 9.8z"/></svg></a>
+  <a class="nk-share__btn" href="viber://forward?text=Streaming%20stock%20transactions%3A%20from%20an%20iterator%20to%20yield%20%E2%80%94%20Python%20Fundamentals%20https%3A//nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/" title="Viber" aria-label="Viber"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M444.3 49.9C431.6 38.2 380.2.9 265.6.4c0 0-135.1-8.1-200.9 52.3C28.1 89.3 15.2 143 13.8 209.5s-3.1 191.1 117 224.9h.1l-.1 51.6s-.8 20.9 13 25.1c16.6 5.2 26.4-10.7 42.3-27.8 8.7-9.4 20.7-23.2 29.8-33.7 82.2 6.9 145.3-8.9 152.5-11.2 16.6-5.4 110.5-17.4 125.7-142 15.8-128.6-7.6-209.8-49.8-246.5M458.2 287c-12.9 104-89 110.6-103 115.1-6 1.9-61.5 15.7-131.2 11.2 0 0-52 62.7-68.2 79-5.3 5.3-11.1 4.8-11-5.7 0-6.9.4-85.7.4-85.7-101.8-28.2-95.8-134.3-94.7-189.8s11.6-101 42.6-131.6c55.7-50.5 170.4-43 170.4-43 96.9.4 143.3 29.6 154.1 39.4 35.7 30.6 53.9 103.8 40.6 211.1m-139-80.8c.4 8.6-12.5 9.2-12.9.6-1.1-22-11.4-32.7-32.6-33.9-8.6-.5-7.8-13.4.7-12.9 27.9 1.5 43.4 17.5 44.8 46.2m20.3 11.3c1-42.4-25.5-75.6-75.8-79.3-8.5-.6-7.6-13.5.9-12.9 58 4.2 88.9 44.1 87.8 92.5-.1 8.6-13.1 8.2-12.9-.3m47 13.4c.1 8.6-12.9 8.7-12.9.1-.6-81.5-54.9-125.9-120.8-126.4-8.5-.1-8.5-12.9 0-12.9 73.7.5 133 51.4 133.7 139.2M375.2 329v.2c-10.8 19-31 40-51.8 33.3l-.2-.3c-21.1-5.9-70.8-31.5-102.2-56.5-16.2-12.8-31-27.9-42.4-42.4-10.3-12.9-20.7-28.2-30.8-46.6-21.3-38.5-26-55.7-26-55.7-6.7-20.8 14.2-41 33.3-51.8h.2c9.2-4.8 18-3.2 23.9 3.9 0 0 12.4 14.8 17.7 22.1 5 6.8 11.7 17.7 15.2 23.8 6.1 10.9 2.3 22-3.7 26.6l-12 9.6c-6.1 4.9-5.3 14-5.3 14s17.8 67.3 84.3 84.3c0 0 9.1.8 14-5.3l9.6-12c4.6-6 15.7-9.8 26.6-3.7 14.7 8.3 33.4 21.2 45.8 32.9 7 5.7 8.6 14.4 3.8 23.6"/></svg></a>
+  <a class="nk-share__btn" href="https://wa.me/?text=Streaming%20stock%20transactions%3A%20from%20an%20iterator%20to%20yield%20%E2%80%94%20Python%20Fundamentals%20https%3A//nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157m-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6m101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6"/></svg></a>
   <a class="nk-share__btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M512 256C512 114.6 397.4 0 256 0S0 114.6 0 256c0 120 82.7 220.8 194.2 248.5V334.2h-52.8V256h52.8v-33.7c0-87.1 39.4-127.5 125-127.5 16.2 0 44.2 3.2 55.7 6.4V172c-6-.6-16.5-1-29.6-1-42 0-58.2 15.9-58.2 57.2V256h83.6l-14.4 78.2H287v175.9C413.8 494.8 512 386.9 512 256"/></svg></a>
   <a class="nk-share__btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg></a>
-  <a class="nk-share__btn" href="https://x.com/intent/post?url=https%3A//nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/&text=Streaming%20a%20transaction%20file%20%E2%80%94%20Python%20Fundamentals" target="_blank" rel="noopener" title="X" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M357.2 48h70.6L273.6 224.2 455 464H313L201.7 318.6 74.5 464H3.8l164.9-188.5L-5.2 48h145.6l100.5 132.9zm-24.8 373.8h39.1L119.1 88h-42z"/></svg></a>
+  <a class="nk-share__btn" href="https://x.com/intent/post?url=https%3A//nikoriak.dev/python-fundamentals/en/03_functions/08_streaming_transactions/&text=Streaming%20stock%20transactions%3A%20from%20an%20iterator%20to%20yield%20%E2%80%94%20Python%20Fundamentals" target="_blank" rel="noopener" title="X" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M357.2 48h70.6L273.6 224.2 455 464H313L201.7 318.6 74.5 464H3.8l164.9-188.5L-5.2 48h145.6l100.5 132.9zm-24.8 373.8h39.1L119.1 88h-42z"/></svg></a>
   <button class="nk-share__btn nk-share__copy" type="button" title="Copy link" aria-label="Copy link" data-nk-done="Link copied"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42"/></svg></button>
   <button class="nk-share__btn nk-share__native" type="button" hidden title="Share…" aria-label="Share…"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg></button>
   <span class="nk-share__status" role="status" aria-live="polite"></span>
@@ -7126,13 +8169,13 @@
         
         
           
-          <a href="../09_iterators_advanced/" class="md-footer__link md-footer__link--next" aria-label="Next: Advanced iteration and delivery times">
+          <a href="../08a_ndjson_csv_files/" class="md-footer__link md-footer__link--next" aria-label="Next: An archive of trades: NDJSON and CSV without a list in memory">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Advanced iteration and delivery times
+                An archive of trades: NDJSON and CSV without a list in memory
               </div>
             </div>
             <div class="md-footer__button md-icon">
