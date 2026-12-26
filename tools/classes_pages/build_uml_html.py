@@ -6,7 +6,7 @@
 mermaid.min.js (версія 11): https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js
 
 Джерела — .md у docs/ (переважно docs/05_oop/patterns/), результат — .html у docs/interactive/
-з назвою зі списку FILES. Посилання між цими файлами переписуються з .md на .html;
+з назвою зі списку FILES. Сім глав ментальної моделі класів — одна сторінка. Посилання між цими файлами переписуються з .md на .html;
 решта відносних посилань перераховується від docs/interactive/.
 """
 import argparse
@@ -23,7 +23,7 @@ DOCS = ROOT / "docs"
 OUT = DOCS / "interactive"                                    # куди пишуться .html
 MAP = OUT / "classes_object_map.html"
 INDEX = OUT / "class_diagrams_patterns.html"
-# (джерело .md відносно docs/, назва .html у docs/interactive/)
+# (джерело .md відносно docs/, назва .html у docs/interactive/); кортеж джерел складається в одну сторінку
 FILES = [
     ("05_oop/patterns/index.md", "class_diagrams_patterns.html"),
     ("05_oop/patterns/solid_principles.md", "solid_principles.html"),
@@ -32,7 +32,9 @@ FILES = [
     ("05_oop/patterns/pattern_03_decorator.md", "pattern_03_decorator.html"),
     ("05_oop/patterns/pattern_04_pipeline.md", "pattern_04_pipeline.html"),
     ("05_oop/patterns/pattern_05_pure_functions.md", "pattern_05_pure_functions.html"),
-    ("05_oop/patterns/classes_mental_model.md", "classes_mental_model.html"),
+    (tuple(f"05_oop/patterns/{name}.md" for name in (
+        "classes_mental_model", "classes_model_functions", "classes_model_type", "classes_model_lifecycle",
+        "classes_map_data", "classes_map_behavior", "classes_map_errors")), "classes_mental_model.html"),
     ("05_oop/patterns/pattern_01_factory_method.md", "pattern_01_factory_method.html"),
     ("05_oop/patterns/pattern_02_service_aggregate.md", "pattern_02_service_aggregate.html"),
     ("05_oop/patterns/titanic_uml_classes.md", "titanic_uml_classes.html"),
@@ -54,7 +56,7 @@ FILES = [
     ("04_program/context_manager_pattern.md", "pattern_context_manager.html"),
     ("05_oop/patterns/pattern_template_method_analytics.md", "pattern_template_method_analytics.html"),
 ]
-DONE = {(DOCS / src).resolve(): name for src, name in FILES}
+DONE = {(DOCS / (src if isinstance(src, str) else src[0])).resolve(): name for src, name in FILES}
 
 CSS = """
 :root{--ink:#1f2328;--muted:#6a737d;--line:#d0d7de}
@@ -82,6 +84,13 @@ def slugify(text, sep):
     return text.replace(" ", sep)
 
 
+# наступні глави спільної сторінки — посилання на їхній заголовок
+for src, name in FILES:
+    for part in ([] if isinstance(src, str) else src[1:]):
+        heading = (DOCS / part).read_text(encoding="utf-8").split("\n", 1)[0].lstrip("# ")
+        DONE[(DOCS / part).resolve()] = f"{name}#{slugify(heading, '-')}"
+
+
 def rel(target, start):
     return pathlib.Path(os.path.relpath(target, start)).as_posix()
 
@@ -102,8 +111,9 @@ def fix_links(body, src):
     return re.sub(r'href="([^"]+)"', repl, body)
 
 
-def render(md_path, page):
-    text = md_path.read_text(encoding="utf-8")
+def render(md_paths, page):
+    md_path = md_paths[0]
+    text = "\n\n---\n\n".join(p.read_text(encoding="utf-8") for p in md_paths)
     blocks = []
 
     def keep(m):
@@ -148,8 +158,7 @@ def main():
         page.evaluate("mermaid.initialize({startOnLoad:false, theme:'default', securityLevel:'strict'})")
         total = 0
         for src, name in FILES:
-            md_path = DOCS / src
-            out, n = render(md_path, page)
+            out, n = render([DOCS / part for part in ([src] if isinstance(src, str) else src)], page)
             (OUT / name).write_text(out, encoding="utf-8")
             total += n
         browser.close()

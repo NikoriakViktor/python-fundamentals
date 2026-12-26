@@ -31,6 +31,12 @@ PATTERN_GROUPS = {
     ],
     "Класи й протоколи Python": [
         "classes_mental_model.md",
+        "classes_model_functions.md",
+        "classes_model_type.md",
+        "classes_model_lifecycle.md",
+        "classes_map_data.md",
+        "classes_map_behavior.md",
+        "classes_map_errors.md",
         "titanic_uml_classes.md",
         "titanic_uml_inheritance.md",
         "cars_uml_encapsulation.md",

@@ -1,29 +1,32 @@
 # 🧠 Ментальна модель класів Python
 
-> Довідник-схема класів для всієї книги — від функцій першого класу до конкурентності. Основний розділ — [Класи і простір імен](../01_classes.ipynb).
+Коли Анна вперше написала `Order(...)`, у неї було багато питань: що Python робить у цей момент, де лежить метод `total`, звідки береться `self`, чому атрибут класу бачать усі. Максим не відповідав одразу — він дав їй цю схему й попросив знаходити в ній кожну відповідь самій.
+
+> **Головне питання глави:** де лежать дані об'єкта, де його методи і як Python знаходить і ті, і ті?
+
+> Довідник-схема класів для всієї книги — від функцій першого класу до конкурентності. Основний розділ — [Класи і простір імен](../01_classes.ipynb); читай паралельно з ним.
 > Власні класи книги як архітектурні патерни — окремий файл на кожен патерн (зміст: [`index.md`](index.md)), SOLID — [`solid_principles.md`](solid_principles.md).
-> Читай паралельно з [`01_classes.ipynb`](../01_classes.ipynb).
-> Інтерактивна карта класів і методів: [`classes_object_map.html`](../../interactive/classes_object_map.html); інтерактивна версія цього довідника — [`classes_mental_model.html`](../../interactive/classes_mental_model.html).
+> Інтерактивна карта класів і методів: [`classes_object_map.html`](../../interactive/classes_object_map.html); усі сім глав на одній сторінці — [`classes_mental_model.html`](../../interactive/classes_mental_model.html).
 
-Коли Анна вперше написала `Order(...)`, у неї було багато питань: що Python робить у цей момент, де лежить метод `total`, звідки береться `self`, чому атрибут класу бачать усі. Максим не відповідав одразу — він дав їй цю схему й попросив знаходити в ній кожну відповідь самій. Довідник великий: на початку читай лише розділи з позначкою 🟢 Beginner, решта знадобиться в наступних частинах книги.
+## Як читати: сім глав
 
----
+Кожна глава закінчується питанням, на яке відповідає наступна. На початку вистачить перших двох (🟢 Beginner), решта (🔴 Advanced) знадобиться в наступних частинах книги.
 
-## Як читати: два рівні
-
-Цей довідник — ментальна модель класів **для всієї книги**, а не лише для розділу про класи. Кожен розділ позначено рівнем:
-
-| Рівень | Що в ньому | Розділи | Де в книзі |
+| Глава | Рівень | Що в ній | Де в книзі |
 |---|---|---|---|
-| 🟢 **Beginner** | об'єкт → клас → метод; проєктування класу; `self`; простір імен; створення через `__new__` / `__init__`; змінні й незмінні типи; функції як об'єкти | 0, 1, 3–8, 10, 12, 15 | функції першого класу, класи, наслідування |
-| 🔴 **Advanced** | клас теж об'єкт: метаклас `type` і правило виклику `X(...)`; два зв'язки (`__class__` / `__bases__`); bound methods; MRO (C3); дескриптори; межі спрощень | 2, 9, 11, 13, 16, 17 | наслідування, інкапсуляція, `@property` і dunder |
-| 🔴 **Advanced: карта** | усі вбудовані класи, що трапляються в книзі, з методами і прикладами: числа, колекції, функції й методи, ітератори й генератори, контекстні менеджери, винятки, `dataclass` / `NamedTuple` / `TypedDict`, тести, потоки й корутини | 18 | від функцій до конкурентності |
+| ця | 🟢 | об'єкт → клас → метод; проєктування класу; `self`; простір імен; змінні й незмінні типи | класи |
+| [Функції й методи як об'єкти](classes_model_functions.md) | 🟢 | `def`, `lambda`, замикання, метод і bound method | функції першого класу, класи |
+| [Клас теж об'єкт](classes_model_type.md) | 🔴 | метаклас `type`, два зв'язки (`__class__` / `__bases__`), правило виклику `X(...)` | наслідування, метакласи |
+| [Життєвий шлях об'єкта](classes_model_lifecycle.md) | 🔴 | UML, `__new__` / `__init__`, MRO (C3), дескриптори, межі спрощень | наслідування, інкапсуляція, `@property` і dunder |
+| [Карта класів: дані](classes_map_data.md) | 🔴 | числа, колекції, `dataclass` / `NamedTuple` / `TypedDict` | від функцій до структур даних |
+| [Карта класів: поведінка](classes_map_behavior.md) | 🔴 | функції й дескриптори, ітератори й генератори, контекстні менеджери | функціональний Python |
+| [Карта класів: помилки й паралельність](classes_map_errors.md) | 🔴 | винятки, тести, потоки й корутини | винятки, pytest, конкурентність |
 
-**Порядок:** спершу пройдіть усі 🟢. До 🔴 повертайтеся, коли 🟢 уже не викликає питань. У [інтерактивній карті](../../interactive/classes_object_map.html) той самий перемикач: 🟢 Beginner / 🔴 Advanced.
+У [інтерактивній карті](../../interactive/classes_object_map.html) той самий перемикач: 🟢 Beginner / 🔴 Advanced.
 
 ---
 
-## 0. 🟢 Спершу проєктуємо: від ідеї до екземпляра
+## 1. Спершу проєктуємо: від ідеї до екземпляра
 
 Клас починається **не з коду**. Спершу створюємо картку класу з п'яти запитань: що це за річ, які дані має, що вміє, які правила виконує та за що не відповідає.
 
@@ -63,7 +66,7 @@ flowchart TD
 
 ---
 
-## 1. 🟢 Все є об'єктом — ієрархія типів
+## 2. Все є об'єктом — ієрархія типів
 
 ```mermaid
 flowchart BT
@@ -78,32 +81,11 @@ flowchart BT
     V4["{}"] -->|"тип"| D
 ```
 
-**Висновок:** Ваш власний клас `class Dog(Animal):` теж автоматично потрапляє в це дерево.
+**Висновок:** твій власний клас `class Dog(Animal):` теж автоматично потрапляє в це дерево.
 
 ---
 
-## 2. 🔴 Мета-рівень: type створює класи
-
-```mermaid
-flowchart BT
-    T["type (метаклас)"] -->|"є екземпляром"| T
-    I["int"] -->|"тип"| T
-    S["str"] -->|"тип"| T
-    D["Dog"] -->|"тип"| T
-    V["5"] -->|"тип"| I
-    H["'hi'"] -->|"тип"| S
-    R["dog1"] -->|"тип"| D
-```
-
-```python
-type(5)     # → int    (5 є екземпляром int)
-type(int)   # → type   (int є екземпляром type)
-type(type)  # → type   (type є екземпляром самого себе)
-```
-
----
-
-## 3. 🟢 Клас як фабрика об'єктів
+## 3. Клас як фабрика об'єктів
 
 ```mermaid
 flowchart TD
@@ -113,9 +95,31 @@ flowchart TD
     C -->|"Dog('Шарик')"| D3["dog3<br/>name = 'Шарик'"]
 ```
 
+```python
+class Dog:
+    species = 'Canis'
+
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return f'{self.name}: Гав!'
+
+dog1, dog2, dog3 = Dog('Рекс'), Dog('Лайка'), Dog('Шарик')
+print(dog1.name, dog2.name, dog3.name, dog1.species is dog3.species)
+```
+
+```text
+Рекс Лайка Шарик True
+```
+
+Один клас — три окремі об'єкти. У кожного своє `name`, а `species` і `speak` спільні.
+
 ---
 
-## 4. 🟢 Ярлики vs Коробки — модель пам'яті
+## 4. Ярлики vs Коробки — модель пам'яті
+
+🤔 **Як думаєш:** після `b = a` і `b.append(4)` що буде в `a`: `[1, 2, 3]` чи `[1, 2, 3, 4]`?
 
 ### Стара (неправильна) модель:
 
@@ -149,7 +153,7 @@ print(id(a) == id(b))  # True — один об'єкт
 
 ---
 
-## 5. 🟢 Простір імен: клас vs екземпляр
+## 5. Простір імен: клас vs екземпляр
 
 ```mermaid
 flowchart TD
@@ -157,7 +161,7 @@ flowchart TD
     D2["dog2<br/>name = 'Лайка'"] -->|"клас"| C
 ```
 
-У звичайному класі на кшталт Dog кожен екземпляр має свій словник атрибутів. Атрибути класу і методи доступні через клас; не всі об'єкти Python мають `__dict__`.
+У звичайному класі на кшталт `Dog` кожен екземпляр має свій словник атрибутів. Атрибути класу і методи доступні через клас; не всі об'єкти Python мають `__dict__`.
 
 **Порядок пошуку атрибута `dog1.x`:**
 
@@ -172,11 +176,11 @@ flowchart TD
     B -->|ні| E["AttributeError"]
 ```
 
-> 🔴 Це спрощений порядок. Як `@property` змінює його — розділ 17.
+> 🔴 Це спрощений порядок. Як `@property` змінює його — у главі [«Життєвий шлях об'єкта»](classes_model_lifecycle.md).
 
 ---
 
-## 6. 🟢 self — посилання на екземпляр
+## 6. `self` — посилання на екземпляр
 
 ```python
 dog1.speak()
@@ -193,7 +197,139 @@ flowchart TD
 
 ---
 
-## 7. 🟢 LEGB та класи
+## 7. Дві каси: один метод на всіх
+
+У кафе дві каси, `front` і `kitchen`, і обидві — об'єкти одного класу. Анна пише `front.close()`. «Де лежить `close`, — питає Максим, — і звідки він знає, яку касу закривати?»
+
+### Перша здогадка: у кожного об'єкта своя копія
+
+```python
+class Shift:
+    def __init__(self, name):
+        self.name = name
+
+    def close(self):
+        self.closed = True
+
+front, kitchen = Shift("front"), Shift("kitchen")
+print(vars(front))
+print("close" in vars(front), "close" in vars(Shift))
+```
+
+```text
+{'name': 'front'}
+False True
+```
+
+В об'єкті немає `close`. Тисяча змін користується однією функцією.
+
+### Простеж за рішенням
+
+```mermaid
+flowchart TD
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+
+        Ask["front.close"] --> Own{"є у vars(front)?"}
+        Own -->|ні| Class{"є у vars(Shift)?"}
+        Class -->|так| Bind["прив'язати: self = front"]
+        Bind --> Call["close(front)"]
+        Class -->|"ні, і в батьків немає"| Error["AttributeError"]
+        class Ask step
+        class Own,Class decision
+        class Bind warning
+        class Call success
+        class Error error
+```
+
+```python
+print(front.close.__func__ is kitchen.close.__func__)
+print(front.close.__self__ is front)
+front.close()
+print(vars(front))
+print(vars(kitchen))
+```
+
+```text
+True
+True
+{'name': 'front', 'closed': True}
+{'name': 'kitchen'}
+```
+
+Функція одна, а отримувачі різні. Виклик записав `closed` у `front`, а `kitchen` не змінилася. Пара «функція + об'єкт» називається **bound method** (прив'язаний метод).
+
+🤔 **Як думаєш:** що зробить `Shift.close(kitchen)` і чи відрізняється це від `kitchen.close()`?
+
+```python
+Shift.close(kitchen)
+print(vars(kitchen))
+```
+
+```text
+{'name': 'kitchen', 'closed': True}
+```
+
+<details markdown="1">
+<summary>Перевір себе</summary>
+
+Те саме. Через клас ти отримуєш звичайну функцію, тому `self` передаєш сам. Крапка після екземпляра робить це за тебе.
+
+</details>
+
+### Пастка: дані в класі
+
+Той самий пошук пояснює відому несподіванку. Список, записаний у класі, — один на всіх:
+
+```python
+class Till:
+    receipts = []
+
+    def add(self, amount):
+        self.receipts.append(amount)
+
+a, b = Till(), Till()
+a.add(100)
+print(b.receipts, vars(a))
+```
+
+```text
+[100] {}
+```
+
+`self.receipts` не знайшлося в об'єкті, тому Python узяв його з класу. Створюй список в `__init__`, і кожна каса матиме свій.
+
+🤔 **Як думаєш:** а якщо метод пише `self.count = self.count + 1`, де `count = 0` лежить у класі?
+
+```python
+class Counter:
+    count = 0
+
+    def add(self):
+        self.count = self.count + 1
+
+x, y = Counter(), Counter()
+x.add()
+print(x.count, y.count, Counter.count)
+```
+
+```text
+1 0 0
+```
+
+<details markdown="1">
+<summary>Перевір себе</summary>
+
+Змінюється лише `x`. Читання знаходить нуль у класі, а присвоєння завжди пише в об'єкт. З `append` було інакше: він змінив спільний список і нічого не присвоював.
+
+</details>
+
+---
+
+## 8. LEGB та класи
 
 ```python
 X = "глобальна"
@@ -234,11 +370,11 @@ flowchart TD
 **Правило:**
 
 - `print(X)` без `self` → шукає L → E → G → B. Простір імен класу не є E для звичайного методу.
-- `print(self.X)` → пошук атрибута: у простому випадку в екземплярі, потім у класі й базових класах. Дескриптори можуть змінити пріоритет (розділ 17).
+- `print(self.X)` → пошук атрибута: у простому випадку в екземплярі, потім у класі й базових класах. Дескриптори можуть змінити пріоритет ([точніша картина](classes_model_lifecycle.md)).
 
 ---
 
-## 8. 🟢 isinstance vs type vs issubclass
+## 9. `isinstance` vs `type` vs `issubclass`
 
 ```python
 class Animal:
@@ -264,24 +400,7 @@ duck = Bird()
 
 ---
 
-## 9. 🔴 Повна картина: від `type` до екземпляра
-
-```mermaid
-flowchart TD
-    T["type — метаклас"]
-    T -->|"створення класу"| I["int"]
-    T -->|"створення класу"| S["str"]
-    T -->|"створення класу"| D["Dog"]
-    I -->|"int(...)"| V["5"]
-    S -->|"str(...)"| H["'hello'"]
-    D -->|"Dog(...)"| R["dog1"]
-```
-
-`type(type) is type` — сам `type` є екземпляром `type`. Успадкування від `object` — інший зв'язок; докладніше у розділі 11.
-
----
-
-## 10. 🟢 Шпаргалка: дандер-методи початківця
+## 10. Шпаргалка: дандер-методи початківця
 
 | Метод | Коли викликається | Приклад |
 |-------|-------------------|---------|
@@ -294,1465 +413,46 @@ flowchart TD
 
 ---
 
-## 11. 🔴 Два різні зв'язки: «є екземпляром» і «успадковується від»
-
-У Python між об'єктами є **два різні види стрілок**, і їх не можна плутати:
-
-| Зв'язок | Як перевірити | Приклад |
-|---|---|---|
-| **є екземпляром** (instance of) | `x.__class__`, `type(x)`, `isinstance(x, X)` | `(540).__class__ is int` |
-| **успадковується від** (inherits from) | `X.__bases__`, `X.__mro__`, `issubclass(A, B)` | `int.__bases__ == (object,)` |
-
-На схемі: **суцільна стрілка** = `__class__`, **пунктирна стрілка** = `__bases__`.
-
-**Приклад: екземпляр, клас, базовий клас і метаклас.**
-
-```mermaid
-flowchart TD
-    R["rex = Dog('Рекс')"] -->|"#95;#95;class#95;#95;"| D["Dog"]
-    D -. "#95;#95;bases#95;#95;" .-> A["Animal"]
-    A -. "#95;#95;bases#95;#95;" .-> O["object"]
-    D -->|"#95;#95;class#95;#95;"| T["type"]
-    T -. "#95;#95;bases#95;#95;" .-> O
-    O -->|"#95;#95;class#95;#95;"| T
-    T -->|"#95;#95;class#95;#95;"| T
-```
-
-**Ті самі два зв'язки для вбудованих типів.**
-
-```mermaid
-flowchart TD
-    V["540"] -->|"#95;#95;class#95;#95;"| I["int"]
-    B["True"] -->|"#95;#95;class#95;#95;"| BC["bool"]
-    BC -. "#95;#95;bases#95;#95;" .-> I
-    I -. "#95;#95;bases#95;#95;" .-> O["object"]
-    I -->|"#95;#95;class#95;#95;"| T["type"]
-```
-
-| Екземпляр | Точний клас | Базовий клас |
-|---|---|---|
-| `'Поділ'` | `str` | `object` |
-| `[540, 320]` | `list` | `object` |
-| `(1, 2)` | `tuple` | `object` |
-
-> Щоб схема не була перевантажена, стрілки `__class__ → type` показано не для всіх класів.
-> Класи з типовим метакласом (`bool`, `tuple`, `Animal` теж) мають `type(C) is type`. За власного метакласу точний тип класу може бути іншим.
-
-**Парадокс, який треба просто запам'ятати:**
-
-```python
-type(type) is type          # True — type є екземпляром самого себе
-type(object) is type        # True — object є екземпляром type
-type.__bases__ == (object,) # True — а type успадковується від object
-object.__bases__ == ()      # True — у object батьків немає
-```
-
----
-
-## 12. 🟢 UML: класи та їхні методи
-
-Як читати:
-
-- `object <|-- int` — `int` **успадковується** від `object`;
-- `+append(x) None` — метод `append` повертає `None`, бо **змінює сам список**;
-- `+upper() str` — метод повертає **новий** рядок, старий не змінюється.
-
-**Базовий клас, метаклас і власні класи**
-
-```mermaid
-classDiagram
-    direction BT
-    class object {
-        +#95;#95;new#95;#95;(cls) новий екземпляр
-        +#95;#95;init#95;#95;(self) None
-        +#95;#95;str#95;#95;(self) str
-        +#95;#95;repr#95;#95;(self) str
-        +#95;#95;eq#95;#95;(self, other) bool
-        +#95;#95;hash#95;#95;(self) int
-        +#95;#95;class#95;#95; клас об'єкта
-    }
-    class type {
-        +#95;#95;call#95;#95;(cls, args) екземпляр
-        +#95;#95;new#95;#95;(mcs, name, bases, ns) клас
-        +#95;#95;mro#95;#95; порядок пошуку
-        +#95;#95;bases#95;#95; батьки
-        +mro() list
-    }
-    class Animal {
-        +name: str
-        +#95;#95;init#95;#95;(self, name) None
-        +speak(self) str
-        +describe(self) str
-    }
-    class Dog {
-        +speak(self) str  перевизначено
-        +fetch(self) str  новий метод
-    }
-    object <|-- type
-    object <|-- Animal
-    Animal <|-- Dog
-```
-
-**Числа і рядки**
-
-```mermaid
-classDiagram
-    direction BT
-    class object
-    class int {
-        +#95;#95;add#95;#95;(other) int
-        +#95;#95;mul#95;#95;(other) int
-        +#95;#95;repr#95;#95;() str
-        +bit_length() int
-        +to_bytes(n, order) bytes
-    }
-    class bool {
-        +#95;#95;repr#95;#95;() str True або False
-    }
-    class str {
-        +#95;#95;len#95;#95;() int
-        +#95;#95;getitem#95;#95;(i) str
-        +#95;#95;str#95;#95;() str
-        +upper() новий str
-        +replace(old, new) новий str
-        +split(sep) list
-        +join(items) новий str
-    }
-    object <|-- int
-    int <|-- bool
-    object <|-- str
-```
-
-**Колекції**
-
-```mermaid
-classDiagram
-    direction BT
-    class object
-    class list {
-        +#95;#95;init#95;#95;(iterable) None
-        +#95;#95;len#95;#95;() int
-        +#95;#95;getitem#95;#95;(i) елемент
-        +#95;#95;repr#95;#95;() str
-        +append(x) None ЗМІНЮЄ список
-        +extend(items) None ЗМІНЮЄ список
-        +pop(i) елемент ЗМІНЮЄ список
-        +sort() None ЗМІНЮЄ список
-        +#95;#95;hash#95;#95; None, тому не хешується
-    }
-    class tuple {
-        +#95;#95;len#95;#95;() int
-        +#95;#95;getitem#95;#95;(i) елемент
-        +#95;#95;repr#95;#95;() str
-        +count(x) int
-        +index(x) int
-    }
-    object <|-- list
-    object <|-- tuple
-```
-
-**Що видно з цієї схеми:**
-
-| Факт | Перевірка | Наслідок |
-|---|---|---|
-| У `list`, `tuple`, `int` немає власного `__str__` | `'__str__' in list.__dict__` → `False` | `print([1, 2])` бере `object.__str__`, а той викликає `list.__repr__` |
-| У `tuple` немає власного `__init__` | `'__init__' in tuple.__dict__` → `False` | кортеж повністю створюється в `__new__`, бо він незмінний |
-| У `list` `__hash__ = None` | `list.__hash__ is None` → `True` | список не можна зробити ключем `dict` |
-| У `Dog` є лише `speak` і `fetch` | `Dog.__dict__` | `__init__` і `describe` `Dog` **успадковує** від `Animal` |
-| `bool` — підклас `int` | `bool.__mro__` → `(bool, int, object)` | `True + True == 2` |
-
-**Методи за тим, що вони роблять з об'єктом:**
-
-| Тип | Змінює сам об'єкт | Повертає новий об'єкт або значення |
-|---|---|---|
-| `list` | `append`, `extend`, `insert`, `pop`*, `remove`, `sort`, `reverse`, `clear` | `copy`, `count`, `index`, `+`, зріз `[a:b]` |
-| `tuple` | — (незмінний) | `count`, `index`, `+`, зріз |
-| `str` | — (незмінний) | `upper`, `lower`, `replace`, `strip`, `split`, `join` |
-| `int` | — (незмінний) | `+`, `*`, `bit_length`, `to_bytes` |
-
-\* `pop` змінює список **і** повертає вилучений елемент.
-
----
-
-## 13. 🔴 Життєвий шлях об'єкта: від `Dog('Рекс')` до виклику методу
-
-Що відбувається, коли ви пишете `rex = Dog('Рекс')`, а потім `rex.speak()` і `rex.describe()`:
-
-**Створення екземпляра**
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Код
-    participant T as type
-    participant O as object
-    participant A as Animal
-    C->>T: Dog('Рекс')
-    T->>O: #95;#95;new#95;#95;(Dog) за MRO
-    O-->>T: новий екземпляр rex
-    T->>A: #95;#95;init#95;#95;(rex, 'Рекс') за MRO
-    Note over A: rex.name = 'Рекс'
-    A-->>T: None
-    T-->>C: готовий rex
-```
-
-**Пошук та виклик методів**
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Код
-    participant R as rex
-    participant D as Dog
-    participant A as Animal
-    C->>R: rex.speak()
-    R->>R: у просторі імен rex немає speak
-    R->>D: знайдено speak у Dog
-    D-->>C: Dog.speak(rex) → 'Гав!'
-    C->>R: rex.describe()
-    R->>D: у Dog немає describe
-    D->>A: знайдено describe
-    A-->>C: Animal.describe(rex)
-```
-
-У першій схемі показано типовий виклик `type.__call__(Dog, 'Рекс')` зі стандартним метакласом. У другій застосовано спрощений пошук атрибутів; точний порядок із дескрипторами — у розділі 17.
-
-Код, яким можна перевірити кожен крок:
-
-```python
-class Animal:
-    def __init__(self, name):
-        print(f'  Animal.__init__: self.name = {name!r}')
-        self.name = name
-
-    def speak(self):
-        return '...'
-
-    def describe(self):
-        return f'{self.name} каже {self.speak()}'
-
-
-class Dog(Animal):
-    def speak(self):            # перевизначаємо метод батька
-        return 'Гав!'
-
-    def fetch(self):            # новий метод, якого немає в Animal
-        return f'{self.name} приносить палицю'
-
-
-print('Створюємо rex:')
-rex = Dog('Рекс')
-
-print('rex.__dict__   =', rex.__dict__)                 # {'name': 'Рекс'}
-print('Dog.__dict__   =', [k for k in Dog.__dict__ if not k.startswith('__')])  # ['speak', 'fetch']
-print('Dog.__mro__    =', [c.__name__ for c in Dog.__mro__])  # ['Dog', 'Animal', 'object']
-print('rex.speak()    =', rex.speak())                  # Гав!  — з Dog
-print('rex.describe() =', rex.describe())               # Рекс каже Гав!  — з Animal, але speak з Dog
-print('str(rex)       =', str(rex)[:25], '...')         # <__main__.Dog object ... — з object
-```
-
-**Той самий механізм працює і для вбудованих типів:**
-
-| Виклик | Де знайдено реалізацію | Результат |
-|---|---|---|
-| `nums.append(4)` | `list.append` | Змінює список, повертає `None` |
-| `str(nums)` | `object.__str__` → `list.__repr__` | Рядок із вмістом списку |
-| `t.append(4)` для `tuple` | Немає ні в `tuple`, ні в його базових класах | `AttributeError` |
-
----
-
-## 14. Інтерактивна карта
-
-Файл `classes_object_map.html` (відкривається в будь-якому браузері, інтернет не потрібен):
-
-- **Перемикач рівня** 🟢 Beginner / 🔴 Advanced — на Beginner приховано метаклас, bound methods і деталі пошуку; на Advanced видно все плюс блок «Межі моделі»;
-
-- **Дерево класів** — клікніть клас, щоб побачити його **власні** та **успадковані** методи і що кожен робить з об'єктом;
-- **Як створюються** — покроково: об'єкт класу (`Dog('Рекс')` → `__new__` → `__init__`), функції (`def`, `lambda`, замикання) і методи (метод у класі, bound method, `@classmethod` / `@staticmethod`);
-- **Пошук методу** — оберіть об'єкт і метод, і карта покаже шлях пошуку за MRO та де саме метод знайдено.
-- **Функції та bound methods** — об'єкти `apply_discount`, `next_id` (замикання) і `bark = rex.speak`;
-- **Клас теж об'єкт** — для кожного класу два ланцюжки пошуку: для екземплярів і для самого класу (через `type`).
-
----
-
-## 15. 🟢 Функції — теж об'єкти
-
-Функція ([«Функції як об'єкти першого класу»](../../03_functions/04_function_objects.ipynb)) — такий самий об'єкт, як `540` чи `[1, 2]`. Її створює оператор `def`, а її клас — `function`:
-
-```python
-def apply_discount(bill, percent=10):
-    """Знижка на чек."""
-    return round(bill * (1 - percent / 100), 2)
-
-print(type(apply_discount))          # <class 'function'>
-print(type(apply_discount).__bases__) # (<class 'object'>,)
-print(apply_discount.__name__)       # apply_discount
-print(apply_discount.__defaults__)   # (10,)   — значення за замовчуванням живуть в об'єкті
-print(apply_discount(540.0))         # 486.0   — виклик = function.__call__
-apply_discount.calls = 0             # у функції є свій __dict__!
-print(apply_discount.__dict__)       # {'calls': 0}
-```
-
-**Методи — це функції, що лежать у класі.** Коли пишете `rex.speak` **без дужок**, Python бере функцію з `Dog.__dict__` і загортає її разом з `rex` в об'єкт `method` (bound method):
-
-```python
-print(type(Dog.__dict__['speak']))   # <class 'function'>  — у класі лежить звичайна функція
-bark = rex.speak                     # дужок немає: метод ще НЕ викликано
-print(type(bark))                    # <class 'method'>
-print(bark.__self__ is rex)          # True  — до кого прив'язано (майбутній self)
-print(bark.__func__ is Dog.speak)    # True  — яка функція всередині
-print(bark())                        # Гав!  — те саме, що Dog.speak(rex)
-print(rex.speak is rex.speak)        # False — кожне звернення створює НОВИЙ method
-```
-
-```mermaid
-flowchart TD
-    def["def speak(self): ...<br>у тілі class Dog"] -- "створює" --> fn["функція speak<br>лежить у Dog.#95;#95;dict#95;#95;<br>type: function"]
-    rex["rex"] -- "rex.speak" --> get{"function.#95;#95;get#95;#95;(rex)"}
-    fn --> get
-    get --> bm["bark: bound method<br>#95;#95;func#95;#95; = Dog.speak<br>#95;#95;self#95;#95; = rex"]
-    bm -- "bark()" --> call["Dog.speak(rex)<br>→ 'Гав!'"]
-```
-
-Ось звідки береться `self`: bound method пам'ятає об'єкт (`__self__`) і підставляє його першим аргументом.
-
-| Об'єкт | `type(...)` | Звідки береться | Чи можна викликати `(...)` |
-|---|---|---|---|
-| `apply_discount` | `function` | `def` | ✅ у `function` є `__call__` |
-| `lambda x: x` | `function` | `lambda` | ✅ |
-| `len` | `builtin_function_or_method` | вбудована, написана на C | ✅ |
-| `Dog.speak` | `function` | `def` у тілі класу | ✅ але `self` треба передати самому: `Dog.speak(rex)` |
-| `rex.speak` | `method` | `function.__get__` при зверненні через об'єкт | ✅ `self` підставляється сам |
-
-### 🟢 Як створюються функції і методи: шість прикладів
-
-**1. `def` — створення функції.** Рядок `def` тіло **не виконує**, а лише створює об'єкт-функцію і вішає на нього ярлик:
-
-```python
-def apply_discount(bill, percent=10):   # тут тіло НЕ виконується
-    """Знижка на чек."""
-    return round(bill * (1 - percent / 100), 2)
-
-print(type(apply_discount))   # <class 'function'>  — об'єкт уже є
-print(apply_discount(540.0))  # 486.0  — тіло виконується лише при виклику
-d = apply_discount            # ще один ярлик на той самий об'єкт
-print(d is apply_discount)    # True
-```
-
-**2. `lambda` — функція одним виразом.** Створює такий самий `function`, тільки без імені:
-
-```python
-half = lambda bill: bill * 0.9
-print(type(half), half.__name__)  # <class 'function'> <lambda>
-print(half(540))                  # 486.0
-```
-
-**3. Замикання — функція, яку створює інша функція.** Кожен виклик фабрики створює **нову** функцію зі **своєю** пам'яттю:
-
-```python
-def make_counter():
-    count = 0
-    def next_id():          # створюється ЩОРАЗУ, коли викликають make_counter()
-        nonlocal count
-        count += 1
-        return count
-    return next_id
-
-a = make_counter()
-b = make_counter()
-print(a(), a(), b())        # 1 2 1
-print(a is b)               # False — дві різні функції
-```
-
-**4. Метод — функція, що лежить у класі.** Тіло класу виконується один раз, і `def` кладе функцію в `Dog.__dict__`:
-
-```python
-class Dog(Animal):
-    def speak(self):            # звичайна функція…
-        return 'Гав!'
-
-print(type(Dog.__dict__['speak']))  # <class 'function'>  …що лежить у класі
-rex = Dog('Рекс')
-print(Dog.speak(rex))   # Гав! — через клас self передаємо самі
-print(rex.speak())      # Гав! — через об'єкт self підставляється сам
-```
-
-**5. Bound method — метод, прив'язаний до об'єкта.** `rex.speak` без дужок — це метод, який уже пам'ятає `rex`:
-
-```python
-bark = rex.speak        # дужок немає — ще НЕ викликано
-print(bark())           # Гав!  — self = rex
-```
-
-**6. `@classmethod` і `@staticmethod`** — інший перший аргумент:
-
-| Вид | Перший аргумент | Приклад |
-|---|---|---|
-| звичайний метод | `self` — об'єкт | `order.total()` |
-| `@classmethod` | `cls` — клас | `Order.from_line('7')` — альтернативний конструктор |
-| `@staticmethod` | — нічого | `Order.meal_type(12)` — правило без даних об'єкта |
-
-### 🔴 Що відбувається всередині
-
-| Що пишемо | Що створюється | Деталі |
-|---|---|---|
-| `def f(x, k=10): ...` | `function` з `__code__` (рецепт), `__globals__`, `__defaults__`, `__name__`, `__dict__` | `__defaults__ = (10,)` обчислюється **один раз** при `def` — звідси пастка `def f(items=[])` |
-| `lambda x: ...` | той самий `function`, `__name__ == '<lambda>'` | тіло читає змінні **в момент виклику** (пастка нижче) |
-| `make_counter()` | новий `function` з тим самим `__code__`, але своїм `__closure__` | `a.__code__ is b.__code__` → `True`; `count` живе в комірці (cell) |
-| `class Dog: def speak` | тіло класу → словник `ns` → `type('Dog', (Animal,), ns)` | `Dog.speak is Dog.__dict__['speak']` → `True` |
-| `rex.speak` | `Dog.__dict__['speak'].__get__(rex, Dog)` → новий `method` | `__func__ is Dog.speak`, `__self__ is rex`; `rex.speak is rex.speak` → `False` |
-| `@classmethod` / `@staticmethod` | обгортки-дескриптори в `__dict__` класу | `__get__` дає `method` з `__self__ = cls` / саму функцію |
-
-```python
-# Пастка пізнього зв'язування в lambda
-fs = [lambda: i for i in range(3)]
-print([f() for f in fs])          # [2, 2, 2] — i читається при виклику
-fs = [lambda i=i: i for i in range(3)]
-print([f() for f in fs])          # [0, 1, 2] — i=i фіксує значення при створенні
-
-# Без nonlocal замикання ламається
-def make_counter():
-    count = 0
-    def next_id():
-        count += 1                # UnboundLocalError: count стала локальною
-        return count
-    return next_id
-
-# Bound method вручну — саме це робить rex.speak
-f = Dog.__dict__['speak']
-bark = f.__get__(rex, Dog)
-print(bark.__self__ is rex, bark.__func__ is f)   # True True
-
-# classmethod прив'язується до класу навіть через об'єкт
-print(type(Order.__dict__['from_line']))   # <class 'classmethod'>
-print(Order.from_line.__self__)            # <class 'Order'>
-print(type(Order.meal_type))               # <class 'function'>
-```
-
-У карті ці шість прикладів покроково є на вкладці **«2. Як створюються»**: група «Функції» та група «Методи», для кожного рівня окремі кроки.
-
----
-
-## 16. 🔴 Методи `type` — це методи КЛАСУ, а не екземплярів
-
-Чому `list((540, 320))` працює, а `nums()` дає помилку? Чому `list.mro()` працює, а `nums.mro()` — ні?
-
-```python
-nums = [540, 320]
-
-print(list((540, 320)))     # [540, 320]
-print(list.mro())           # [<class 'list'>, <class 'object'>]
-print(list.__name__)        # list
-
-nums()          # TypeError: 'list' object is not callable
-nums.mro()      # AttributeError: 'list' object has no attribute 'mro'
-nums.__name__   # AttributeError: 'list' object has no attribute '__name__'
-```
-
-### Головне: `list` НЕ успадковує від `type`
-
-```python
-print(list.__mro__)            # (<class 'list'>, <class 'object'>)   ← type тут НЕМАЄ
-print(issubclass(list, type))  # False
-print(type(list))              # <class 'type'>                       ← list — ЕКЗЕМПЛЯР type
-print(isinstance(list, type))  # True
-```
-
-`list` отримує `__call__`, `mro` і `__name__` не через успадкування (пунктир `__bases__`), а тому, що **сам `list` — об'єкт класу `type`** (суцільна стрілка `__class__`). Для об'єкта Python шукає методи в **його класі**. А клас об'єкта `list` — це `type`.
-
-Те саме правило, що й для `nums`, просто на поверх вище:
-
-| Об'єкт | Його клас `type(об'єкт)` | Де шукаються методи об'єкта |
-|---|---|---|
-| `nums` | `list` | `list.__mro__` = `list → object` → є `append`, `sort`... |
-| `list` | `type` | `type.__mro__` = `type → object` → є `__call__`, `mro`, `__name__`... |
-
-### Два ланцюжки пошуку
-
-**1. Екземпляр списку:**
-
-```mermaid
-flowchart TD
-    N["nums"] -->|"type(nums)"| L["list<br/>append, sort, pop є"]
-    L -. "базовий клас" .-> O["object"]
-    L --> A["nums.append(4) — працює"]
-    O --> E["nums(...) — TypeError<br/>методу #95;#95;call#95;#95; немає"]
-```
-
-**2. Сам клас list:**
-
-```mermaid
-flowchart TD
-    L["list"] -->|"type(list)"| T["type<br/>#95;#95;call#95;#95;, mro"]
-    T -. "базовий клас" .-> O["object"]
-    T --> R["type.#95;#95;call#95;#95;(list, (540, 320))"]
-    R --> N["#95;#95;new#95;#95; → #95;#95;init#95;#95;"]
-    N --> V["[540, 320]"]
-```
-
-### Що саме відбувається при `list((540, 320))`
-
-```python
-# що ви пишете:
-nums2 = list((540, 320))
-
-# що робить Python — шукає __call__ у type(list), а не в list:
-nums2 = type(list).__call__(list, (540, 320))   # type(list) is type
-#   всередині type.__call__:
-#     obj = list.__new__(list, (540, 320))      # порожній []
-#     list.__init__(obj, (540, 320))            # заповнює → [540, 320]
-#     return obj
-```
-
-### 📌 Правило виклику: Python питає не `X`, а клас `X`
-
-Коли ви пишете `X(...)`, Python звертається не до самого `X`, а до **його класу**: «Ти вмієш викликати такі об'єкти?» Тобто він шукає `__call__` у `type(X)`.
-
-**Три кроки, які Python робить для `X(...)`:**
-
-1. Взяти клас об'єкта: `type(X)`.
-2. Шукати `__call__` по ланцюжку `type(X).__mro__`. У `X.__dict__` він **не** дивиться.
-3. Знайшов → виконати `type(X).__call__(X, ...)`. Не знайшов → `TypeError: '<клас>' object is not callable`.
-
-Порівняймо клас `str` і рядок `city`:
-
-```python
-city = "Поділ"
-
-str("Київ")   # ✅ 'Київ'
-city()        # ❌ TypeError: 'str' object is not callable
-```
-
-| | `str` | `city` |
-|---|---|---|
-| Що це? | клас | рядок — екземпляр `str` |
-| `type(...)` | `type` | `str` |
-| Де Python шукає `__call__`? | `type → object` | `str → object` |
-| Чи є там `__call__`? | ✅ так, `type.__call__` | ❌ ні |
-| Можна викликати `(...)`? | ✅ `str("Київ")` | ❌ `city()` → `TypeError` |
-| `callable(...)` | `True` | `False` |
-
-Не важливо, що таке `X`: клас, функція чи звичайний об'єкт. Важливо, чи вміє викликати **його клас**:
-
-| `X` | `type(X)` | `__call__` у `type(X)`? | `X(...)` |
-|---|---|---|---|
-| `str`, `list`, `Dog` | `type` | ✅ `type.__call__` | ✅ створює екземпляр |
-| `apply_discount` | `function` | ✅ `function.__call__` | ✅ виконує тіло функції |
-| `rex.speak` | `method` | ✅ `method.__call__` | ✅ викликає `Dog.speak(rex)` |
-| `city`, `nums`, `540` | `str`, `list`, `int` | ❌ | ❌ `TypeError` |
-| `rex` | `Dog` | ❌ поки в `Dog` немає `def __call__` | ❌ `TypeError` |
-
-**Перевірити без виклику** можна функцією `callable()`:
-
-```python
-print(callable(str))       # True  — у type є __call__
-print(callable("Поділ"))   # False — у str немає __call__
-print(callable(len))       # True
-print(callable(rex))       # False — поки в Dog немає __call__
-```
-
-`callable(X)` відповідає лише на питання «чи має клас `X` метод `__call__`». Сам виклик усе одно може впасти, наприклад через неправильні аргументи.
-
-**Перевір себе.**
-
-```python
-class River:
-    pass
-
-river = River()
-river()        # спрацює?
-```
-
-1. Так, адже `River` — клас.
-2. Ні, бо в `River` (і в `object`) немає `__call__`.
-3. Так, адже `type(River)` — це `type`.
+## 🧭 Перевір розуміння
 
 <details markdown="1">
-<summary>Відповідь</summary>
+<summary>Метод додали в клас уже після створення <code>front</code>. Чи матиме його <code>front</code>?</summary>
 
-**2.** Викликаємо `river`, тож Python дивиться в `type(river)` = `River` → `object`. `__call__` там немає, тому буде `TypeError: 'River' object is not callable`.
-
-Варіанти 1 і 3 описують виклик **класу** `River()`: його клас — `type`, і в нього `__call__` є. Тому `River()` працює, а `river()` — ні. `callable(River)` → `True`, `callable(river)` → `False`.
+Так. Пошук відбувається при кожному зверненні, а в класі новий метод на той час уже є.
 
 </details>
 
-### Перевірка: додамо `__call__` у свій клас
+<details markdown="1">
+<summary>Чому <code>@staticmethod</code> незручний для <code>close</code>?</summary>
 
-```python
-class Dog(Animal):
-    def __call__(self):              # тепер ЕКЗЕМПЛЯРИ Dog можна викликати
-        return f'{self.name}: Гав!'
+Він не отримує `self`, тож не знатиме, яку зміну закривати. Статичний метод пасує коду, якому не потрібні ні об'єкт, ні клас.
 
-rex = Dog('Рекс')
-print(rex())                # Рекс: Гав!   — працює Dog.__call__, бо type(rex) is Dog
-print(Dog('Бобік').name)    # Бобік        — Dog(...) і далі йде через type.__call__
-```
+</details>
 
-`Dog.__call__` впливає на `rex()`, але **не** на `Dog(...)`. Створення об'єкта керується класом класу, тобто `type`.
+<details markdown="1">
+<summary>У методі написано <code>print(X)</code>, а <code>X</code> оголошено лише в тілі класу. Що станеться?</summary>
 
-Ще одна деталь: для `(...)` Python бере `__call__` **з класу**, а в `__dict__` самого об'єкта не дивиться:
+`NameError`. Простір імен класу не входить у пошук LEGB для методу. До атрибута класу звертаються через `self.X` або `MyClass.X`.
 
-```python
-cat = Animal('Мурка')
-cat.__call__ = lambda: 'мяу'   # кладемо в cat.__dict__
-cat.__call__()                 # 'мяу' — звичайний пошук атрибута знаходить
-cat()                          # TypeError: 'Animal' object is not callable
-```
+</details>
 
-### Підсумок у трьох рядках
+<details markdown="1">
+<summary>Чому для перевірки «це доставка?» беруть <code>isinstance</code>, а не <code>type(x) is Delivery</code>?</summary>
 
-```text
-nums.append(4)   →  шукаємо в type(nums) = list  → list → object
-list(...)        →  шукаємо в type(list) = type  → type → object     (не успадкування, а «є екземпляром»)
-rex()            →  шукаємо в type(rex)  = Dog   → Dog → Animal → object
-```
+`type(x) is Delivery` дає `False` для кожного нащадка. `isinstance` враховує базові класи, тож `TaxiDelivery` теж вважається доставкою.
 
-В інтерактивній карті клікніть будь-який клас: блок «Клас теж об'єкт» показує обидва ланцюжки для нього.
+</details>
 
----
+## Практика
 
-## 17. 🔴 Точніша картина: де спрощують схеми вище
+- [Класи та екземпляри](../../practice/05_oop/01_classes_instances.ipynb) — картка класу, `self`, `__repr__` з автоматичною перевіркою.
+- [Атрибути класу](../../practice/05_oop/02_class_attributes.ipynb) — спільні й власні дані, пастка зі списком.
 
-Схеми 🟢 навмисно спрощені. Ось що відбувається насправді:
+## Документація Python
 
-| Спрощення | Як насправді | Перевірка |
-|---|---|---|
-| «Атрибут шукається: `obj.__dict__` → клас → MRO» | спершу **дескриптори даних** у класі (`@property`), потім `obj.__dict__`, потім решта атрибутів класу | `property` перемагає запис у `obj.__dict__` (див. нижче) |
-| «`Клас(...)` = `__new__`, потім `__init__`» | `__init__` викликається, **лише** якщо `__new__` повернув екземпляр цього класу | `__new__` повертає `42` → `__init__` пропущено |
-| «`copy()` створює новий список» | копія **поверхнева**: новий лише зовнішній список, вкладені об'єкти спільні | `c[0] is nums[0]` → `True` |
-| «Кортеж незмінний — отже хешується» | хешується, лише якщо **всі елементи** хешовані | `hash(([1, 2], 540))` → `TypeError` |
-| «`object.__eq__` порівнює `is`» | для різних об'єктів повертає `NotImplemented`; тоді `==` пробує `other.__eq__` і в підсумку дає `False` | `object.__eq__(x, y)` → `NotImplemented` |
-| «MRO — це ланцюжок батьків» | для множинного успадкування Python будує MRO **алгоритмом C3** | `class S(Q, R)`, де `Q` і `R` успадковують `P` → `S, Q, R, P, object` |
+- [Класи](https://docs.python.org/uk/3/tutorial/classes.html) — простори імен, екземпляри, спільні змінні класу.
+- [`isinstance` та `issubclass`](https://docs.python.org/3/builtins/functions.html#isinstance) — що саме перевіряє кожна.
 
-```python
-# 1. Дескриптор даних (property) сильніший за __dict__ екземпляра
-class B:
-    @property
-    def name(self):
-        return 'з property'
+## Далі
 
-b = B()
-b.__dict__['name'] = 'з __dict__'
-print(b.name)          # з property
-
-# 2. __init__ не викликається, якщо __new__ повернув «чужий» об'єкт
-class C:
-    def __new__(cls):
-        return 42
-    def __init__(self):
-        print('INIT')  # не надрукується
-
-print(C())             # 42
-
-# 3. Поверхнева копія
-nums = [[1, 2], 540]
-c = nums.copy()
-c[0].append(3)
-print(nums)                       # [[1, 2, 3], 540] — вкладений список спільний
-print(c is nums, c[0] is nums[0]) # False True
-
-# 4. Хеш кортежу
-print(hash((540, 320)) is not None)  # True
-# hash(([1, 2], 540))                # TypeError: unhashable type: 'list'
-
-# 5. object.__eq__ і NotImplemented
-class A:
-    pass
-
-x, y = A(), A()
-print(object.__eq__(x, y), x == y)   # NotImplemented False
-
-# 6. C3: множинне успадкування
-class P: pass
-class Q(P): pass
-class R(P): pass
-class S(Q, R): pass
-
-print([k.__name__ for k in S.__mro__])  # ['S', 'Q', 'R', 'P', 'object']
-```
-
-**Чому тоді схеми 🟢 не «неправильні»?** Для класів без `property`, без множинного успадкування й без незвичного `__new__` вони дають той самий результат, що й Python. Точна картина потрібна, коли з'являються ці інструменти: розділи [Наслідування і поліморфізм](../03_inheritance_polymorphism.ipynb) (множинне успадкування, `super`) і [dunder-методи](../07_property_dunder.ipynb).
-
----
-
-## 18. 🔴 Розширена карта: усі класи Python, які ми використовуємо в книзі
-
-Розділи 1–17 показали **механізм**: об'єкт, клас, `type`, методи, MRO. Тут — **карта конкретних класів**, з якими ти працюєш у книзі: числа, колекції, функції, ітератори й генератори, контекстні менеджери, винятки, класи для опису даних, тести і паралельність. Для кожного класу — головні методи і простий приклад зі справжнім виводом (Python 3.12).
-
-Власні класи книги (`Order`, `Delivery`, `Passenger`, `Car`, `Dispatcher`…) як архітектурні патерни — у файлах `pattern_*.md` у цій папці, зміст і пояснення UML — [`index.md`](index.md), SOLID — [`solid_principles.md`](solid_principles.md).
-
-Як читати діаграми цього розділу:
-
-- `<<protocol>>` / `<<abc>>` — не конкретний клас, а **обіцянка**: «вміє ці методи». У Python вона живе в `collections.abc`;
-- `<|..` — клас **виконує** обіцянку (перевірка: `issubclass(list, Sequence)` → `True`);
-- `<|--` — справжнє успадкування (є в `__mro__`).
-
-### 18.0 Огляд: дев'ять родин класів
-
-Це тематичні групи, а не класи в Python. Таблиця показує, які типи й інструменти належать до кожної родини.
-
-| Родина | Де в книзі | Головне питання | Приклади |
-|---|---|---|---|
-| Числа | функції першого класу, класи | чому `0.1 + 0.2 != 0.3` і що з цим робити | `int`, `bool`, `float`, `Decimal` |
-| Колекції | функції першого класу, класи, ітератори, структури даних | що змінюється на місці, а що повертає нове | `str`, `list`, `tuple`, `range`, `dict`, `set`, `frozenset`, `Counter`, `defaultdict`, `deque` |
-| Усе, що викликається | функції першого класу, класи, `@property` і dunder | чим функція відрізняється від методу і від `partial` | `function`, `method`, `partial`, `property`, `classmethod`, `staticmethod` |
-| Ітерація | ітератори | чому `map` можна пройти лише раз, а `list` — скільки завгодно | `Iterable`, `Iterator`, `Generator`, `map`, `zip`, `enumerate`, `itertools` |
-| Контекстні менеджери | контекстні менеджери, конкурентність | хто гарантує закриття ресурсу | `файл`, `contextmanager`, `Lock` |
-| Винятки | винятки, класи, pytest | який виняток ловити і чому не `Exception` | `BaseException`, `Exception` |
-| Опис даних | функції першого класу, `@property` і dunder, жадібні алгоритми | коли `dataclass`, коли `NamedTuple`, коли `TypedDict` | `dataclass`, `NamedTuple`, `TypedDict` |
-| Тести | pytest | як перевірити код, що ходить у мережу | `TestCase`, `Mock` |
-| Паралельність | конкурентність | потік, пул, корутина — хто що робить | `Thread`, `Lock`, `Future`, `coroutine`, `Task` |
-
----
-
-### 18.1 Числа: `int`, `bool`, `float`, `Decimal`
-
-```mermaid
-classDiagram
-    direction BT
-    class object
-    class int {
-        +bit_length() int
-        +to_bytes(n, order) bytes
-        +#95;#95;add#95;#95;(other) int
-        +#95;#95;floordiv#95;#95;(other) int
-        +#95;#95;mod#95;#95;(other) int
-    }
-    class bool {
-        True == 1, False == 0
-    }
-    class float {
-        +is_integer() bool
-        +as_integer_ratio() tuple
-        +#95;#95;round#95;#95;(n) float
-    }
-    class Decimal {
-        <<decimal>>
-        точна десяткова арифметика
-        +quantize(exp) Decimal
-    }
-    object <|-- int
-    int <|-- bool
-    object <|-- float
-    object <|-- Decimal
-```
-
-| Що | Приклад | Результат | Пояснення |
-|---|---|---|---|
-| `bool` — підклас `int` | `type(True).__mro__` | `(bool, int, object)` | тому `True + True == 2` |
-| похибка `float` | `0.1 + 0.2` | `0.30000000000000004` | двійковий дріб не вміє точно записати `0.1` |
-| точні гроші | `Decimal("0.1") + Decimal("0.2")` | `0.3` | `Decimal` рахує в десятковій системі; створюй **з рядка** |
-| кількість бітів | `(7).bit_length()` | `3` | `7 = 0b111` |
-| ціле чи ні | `3.7.is_integer()` | `False` | |
-| дріб | `(2.5).as_integer_ratio()` | `(5, 2)` | |
-| банківське округлення | `round(2.5), round(3.5)` | `2 4` | `.5` округлюється до **парного** |
-
-**Усі числа незмінні.** `x += 1` не змінює число, а прив'язує ім'я `x` до об'єкта з новим значенням (розділ 4).
-
----
-
-### 18.2 Послідовності: `str`, `list`, `tuple`, `range`
-
-```mermaid
-classDiagram
-    direction BT
-    class Sequence {
-        <<abc>>
-        +#95;#95;getitem#95;#95;(i)
-        +#95;#95;len#95;#95;()
-        +#95;#95;contains#95;#95;(x)
-        +#95;#95;iter#95;#95;()
-        +index(x) int
-        +count(x) int
-    }
-    class MutableSequence {
-        <<abc>>
-        +#95;#95;setitem#95;#95;(i, x)
-        +append(x)
-        +insert(i, x)
-        +pop(i)
-    }
-    class str {
-        незмінний
-        +split(sep) list
-        +join(items) str
-        +strip() str
-        +startswith(p) bool
-        +find(s) int
-        +format(...) str
-    }
-    class tuple {
-        незмінний
-        +count(x) int
-        +index(x) int
-    }
-    class range {
-        незмінний, лінивий
-        +start, stop, step
-    }
-    class list {
-        змінний
-        +append(x) None
-        +extend(items) None
-        +sort(key) None
-        +copy() list
-    }
-    Sequence <|-- MutableSequence
-    Sequence <|.. str
-    Sequence <|.. tuple
-    Sequence <|.. range
-    MutableSequence <|.. list
-```
-
-| Клас | Приклад | Результат | Пояснення |
-|---|---|---|---|
-| `str` | `"a,b".split(",")`, `"-".join(["a", "b"])` | `['a', 'b'] a-b` | `split` і `join` — взаємно обернені |
-| `str` | `"Поділ".startswith("По")`, `"борщ".find("щ")` | `True 3` | `find` повертає `-1`, якщо нема (на відміну від `index`) |
-| `list` | `[3, 1, 2].sort()` | `None` | **змінює** список на місці і нічого не повертає |
-| `list` | `sorted([3, 1, 2])` | `[1, 2, 3]` | повертає **новий** список |
-| `tuple` | `(1, 2, 2).count(2)` | `2` | у кортежу лише два методи: `count`, `index` |
-| `range` | `r = range(0, 10, 3)`; `list(r), len(r), 6 in r, r[1]` | `[0, 3, 6, 9] 4 True 3` | числа не зберігаються — обчислюються; `in` працює миттєво |
-
-**`range` — послідовність, а не ітератор.** `isinstance(range(3), Sequence)` → `True`, `isinstance(range(3), Iterator)` → `False`. Тому `range` можна обійти скільки завгодно разів (див. 18.5).
-
----
-
-### 18.3 Відображення і множини: `dict`, `set`, `frozenset`, `collections`
-
-**Словники та їхні спеціалізації**
-
-```mermaid
-classDiagram
-    direction BT
-    class Mapping {
-        <<abc>>
-        +#95;#95;getitem#95;#95;(k)
-        +keys() KeysView
-        +items() ItemsView
-        +get(k, default)
-    }
-    class dict {
-        +setdefault(k, v)
-        +pop(k)
-        +update(other)
-        +#95;#95;or#95;#95;(other) dict
-    }
-    class Counter {
-        <<collections>>
-        +most_common(n) list
-        +#95;#95;add#95;#95;(other) Counter
-    }
-    class defaultdict {
-        <<collections>>
-        +default_factory
-        +#95;#95;missing#95;#95;(k)
-    }
-    class OrderedDict {
-        <<collections>>
-        +move_to_end(k)
-        +popitem(last)
-    }
-    Mapping <|.. dict
-    dict <|-- Counter
-    dict <|-- defaultdict
-    dict <|-- OrderedDict
-```
-
-**Множини**
-
-```mermaid
-classDiagram
-    direction BT
-    class Set {
-        <<abc>>
-        +#95;#95;or#95;#95; об'єднання
-        +#95;#95;and#95;#95; перетин
-        +#95;#95;sub#95;#95; різниця
-    }
-    class set {
-        змінна, не хешується
-        +add(x)
-        +discard(x)
-    }
-    class frozenset {
-        незмінна, хешується
-    }
-    Set <|.. set
-    Set <|.. frozenset
-```
-
-**Двобічна черга**
-
-```mermaid
-classDiagram
-    direction BT
-    class deque {
-        <<collections>>
-        +append(x) / appendleft(x)
-        +pop() / popleft()
-        +rotate(n)
-        +maxlen
-    }
-```
-
-| Клас | Приклад | Результат | Пояснення |
-|---|---|---|---|
-| `dict` | `d.get("Ірпінь", 0)` | `0` | без `KeyError`, якщо ключа немає |
-| `dict` | `d.setdefault("Ірпінь", 120)` | `120` | повертає значення і **додає**, якщо ключа не було |
-| `dict` | `d \| {"Лісовий": 70}` | новий словник | `\|` (Python 3.9+) — злиття без зміни `d` |
-| `dict_keys` | `ks = d.keys(); d["Оболонь"] = 80; ks` | `dict_keys(['Поділ', 'Оболонь'])` | це **живе вікно** в словник, а не копія |
-| `set` | `{1, 2} \| {2, 3}`, `{1, 2} & {2, 3}`, `{1, 2} - {2, 3}` | `{1, 2, 3} {2} {1}` | об'єднання, перетин, різниця |
-| `set` / `frozenset` | `set.__hash__`, `hash(frozenset({1}))` | `None`, число | `set` змінний — не ключ словника; `frozenset` — можна |
-| `Counter` | `Counter("борщ борщ чай".split()).most_common(1)` | `[('борщ', 2)]` | частоти за один рядок (структури даних) |
-| `defaultdict` | `dd = defaultdict(list); dd["Оля"].append("#1")` | `{'Оля': ['#1']}` | `__missing__` створює `[]` для нового ключа |
-| `defaultdict` | `dd["нема"]` | `[]` — і ключ **з'явився** | пастка: навіть читання створює ключ |
-| `OrderedDict` | `od.move_to_end("a")` | порядок `['b', 'a']` | основа LRU-кешу (структури даних) |
-| `deque` | `deque([1, 2, 3], maxlen=3).append(4)` | `deque([2, 3, 4])` | з обмеженням `maxlen` старі елементи випадають з іншого кінця |
-| `deque` | потім `.appendleft(0)`, `.popleft()`, `.rotate(1)` | `[0, 2, 3]` → `0` → `[3, 2]` | обидва кінці за O(1) — черга (структури даних) |
-
-**`heapq` і `bisect` — не класи, а функції над звичайним `list`.** `heapq.heappush(h, x)` тримає список як купу (мінімум на `h[0]`), `bisect.bisect(sorted_list, x)` шукає місце двійковим пошуком. У `Dispatcher` ([структури даних](../../06_algorithms/17d_dispatch_package.ipynb)) з них зроблено класи `MinHeap` і т. д. — див. [фасад](pattern_01_facade.md).
-
----
-
-### 18.4 Усе, що можна викликати: функції, методи, `partial`, дескриптори
-
-**Функції, методи й інші викличні об'єкти**
-
-```mermaid
-classDiagram
-    direction BT
-    class Callable {
-        <<abc>>
-        +#95;#95;call#95;#95;(*args)
-    }
-    class function {
-        +#95;#95;name#95;#95;
-        +#95;#95;defaults#95;#95;
-        +#95;#95;closure#95;#95;
-        +#95;#95;get#95;#95;(obj) method
-    }
-    class method {
-        bound method
-        +#95;#95;self#95;#95; об'єкт
-        +#95;#95;func#95;#95; функція
-    }
-    class builtin_function_or_method {
-        len, print, sorted
-    }
-    class partial {
-        <<functools>>
-        +func
-        +args
-        +keywords
-    }
-    class _lru_cache_wrapper {
-        <<functools>>
-        +cache_info()
-        +cache_clear()
-    }
-    Callable <|.. function
-    Callable <|.. method
-    Callable <|.. builtin_function_or_method
-    Callable <|.. partial
-    Callable <|.. _lru_cache_wrapper
-    function ..> method : obj.f створює
-```
-
-**Дескриптори**
-
-```mermaid
-classDiagram
-    direction BT
-    class property {
-        <<descriptor>>
-        +fget / fset
-        +setter(f)
-    }
-    class classmethod {
-        <<descriptor>>
-        прив'язує cls
-    }
-    class staticmethod {
-        <<descriptor>>
-        нічого не прив'язує
-    }
-    class cached_property {
-        <<functools descriptor>>
-        рахує один раз
-    }
-```
-
-| Що | Приклад | Результат | Пояснення |
-|---|---|---|---|
-| функція і вбудована функція | `type(fare).__name__`, `type(len).__name__` | `function`, `builtin_function_or_method` | `len` написано на C |
-| метод — прив'язана функція | `type(c.m)`, `type(C.m)` | `method`, `function` | через **клас** — функція, через **об'єкт** — метод |
-| що всередині методу | `c.m.__self__ is c`, `c.m.__func__ is C.m` | `True True` | метод = функція + об'єкт |
-| що лежить у класі | `type(C.__dict__["cm"])`, `["sm"]`, `["p"]` | `classmethod`, `staticmethod`, `property` | декоратори кладуть у клас **дескриптори** |
-| `classmethod` | `C.cm()`, `c.cm()` | `'C' 'C'` | першим отримує клас — і через клас, і через об'єкт |
-| `cached_property` | `c.heavy` двічі | «рахую heavy» друкується **раз** | результат кладеться в `c.__dict__` |
-| `partial` | `night = partial(fare, per_km=18)`; `night(5)` | `130` | «заготовка» функції з частиною аргументів |
-| `lru_cache` | `slow(2); slow(2); slow(3)`; `slow.cache_info()` | `hits=1, misses=2` | другий виклик з тим самим аргументом — з кешу |
-| `functools.wraps` | `price.__name__`, `price.__wrapped__` | `price`, оригінал | декоратор зберігає ім'я і документацію |
-
-> **Головне:** `@property`, `@classmethod`, `@staticmethod`, `@cached_property` — **дескриптори** (розділ 17, `Positive` у довіднику патернів). Тому вони поводяться по-різному через клас і через об'єкт.
-
----
-
-### 18.5 Ітерація: `Iterable`, `Iterator`, генератори, `itertools`
-
-Це головна тема розділу [Ітератори: поглиблено](../../03_functions/09_iterators_advanced.ipynb). Два протоколи:
-
-- **ітерабельний** (`Iterable`) — по ньому можна пройти: є `__iter__`, що повертає ітератор (для колекцій зазвичай новий);
-- **ітератор** (`Iterator`) — «закладка»: є `__next__` і `__iter__`, що повертає **себе**. Пройти можна **один раз**.
-
-**Протоколи, колекції й генератор**
-
-```mermaid
-classDiagram
-    direction BT
-    class Iterable {
-        <<abc>>
-        +#95;#95;iter#95;#95;() Iterator
-    }
-    class Iterator {
-        <<abc>>
-        +#95;#95;next#95;#95;() item
-        +#95;#95;iter#95;#95;() self
-    }
-    class Generator {
-        <<abc>>
-        +send(value) item
-        +throw(exc) item
-        +close() None
-    }
-    class Collection {
-        <<abc>>
-        +#95;#95;len#95;#95;()
-        +#95;#95;contains#95;#95;(x)
-    }
-    class list
-    class range
-    class dict
-    class generator {
-        def ... yield
-        або генераторний вираз
-    }
-    Iterable <|-- Iterator
-    Iterator <|-- Generator
-    Iterable <|-- Collection
-    Collection <|.. list
-    Collection <|.. range
-    Collection <|.. dict
-    Generator <|.. generator
-```
-
-**Конкретні ітератори**
-
-```mermaid
-classDiagram
-    direction BT
-    class Iterator
-    class list_iterator
-    class enumerate
-    class zip
-    class map
-    class filter
-    Iterator <|.. list_iterator
-    Iterator <|.. enumerate
-    Iterator <|.. zip
-    Iterator <|.. map
-    Iterator <|.. filter
-```
-
-**Ітерація по списку, у зворотному порядку і по файлу**
-
-```mermaid
-classDiagram
-    direction BT
-    class Iterator
-    class list
-    class list_iterator
-    class list_reverseiterator
-    class TextIOWrapper {
-        файл: рядок за рядком
-    }
-    Iterator <|.. list_iterator
-    Iterator <|.. list_reverseiterator
-    Iterator <|.. TextIOWrapper
-    list ..> list_iterator : iter(list)
-```
-
-**Хто ітератор, а хто ні** (за `isinstance(obj, Iterator)`):
-
-| Об'єкт | Ітератор? | Що це значить |
-|---|---|---|
-| `[]`, `range(3)`, `{}.items()` | ні | можна обходити багато разів |
-| `iter([])`, `enumerate(...)`, `zip(...)`, `map(...)`, `filter(...)`, `reversed(...)` | так | **одноразові** |
-| `(x for x in ...)`, результат виклику функції з `yield` | так | одноразові, і ще вміють `send`/`throw`/`close` |
-| відкритий файл | так | після вичерпання потрібне повернення позиції (`seek(0)`), якщо файл підтримує позиціювання |
-
-```python
-it = iter([1, 2])
-print(next(it), next(it), next(it, "кінець"))   # 1 2 кінець
-
-m = map(str, [1, 2])
-print(list(m), list(m))                          # ['1', '2'] []  ← вичерпано
-```
-
-**Генератор — ітератор зі станом.** Функція з `yield` не виконується одразу: виклик повертає об'єкт `generator`, який проходить чотири стани.
-
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> GEN_CREATED : g = counter()
-    GEN_CREATED --> GEN_SUSPENDED : next(g)
-    GEN_SUSPENDED --> GEN_RUNNING : next(g) / g.send(x)
-    GEN_RUNNING --> GEN_SUSPENDED : yield
-    GEN_RUNNING --> GEN_CLOSED : return → StopIteration
-    GEN_SUSPENDED --> GEN_CLOSED : g.close()
-    GEN_SUSPENDED --> GEN_RUNNING : g.throw(exc)
-    GEN_RUNNING --> GEN_CLOSED : необроблений виняток
-```
-
-```python
-def counter():
-    total = 0
-    while True:
-        got = yield total            # yield віддає total і чекає send(...)
-        if got is None:
-            break
-        total += got
-    return f"підсумок {total}"
-
-g = counter()
-print(getgeneratorstate(g), next(g), g.send(10), g.send(5), getgeneratorstate(g))
-g.send(None)                         # break → return → StopIteration
-```
-
-```text
-GEN_CREATED 0 10 15 GEN_SUSPENDED
-StopIteration.value = підсумок 15 GEN_CLOSED
-```
-
-| Метод генератора | Що робить | Приклад |
-|---|---|---|
-| `next(g)` | виконує до наступного `yield` | перший `next` — завжди «завести» генератор |
-| `g.send(x)` | передає `x` у генератор: `got = yield ...` отримує `x` | `g.send(10)` → `10` |
-| `g.throw(exc)` | кидає виняток **усередині** генератора на місці `yield` | `g.throw(ValueError("стоп"))` → `ValueError` назовні, `finally` спрацював |
-| `g.close()` | закриває: усередині виникає `GeneratorExit`, спрацьовує `finally` | після `close()` стан `GEN_CLOSED` |
-| `yield from it` | віддає всі елементи `it` по черзі | `list(chain2([1], (2, 3)))` → `[1, 2, 3]` |
-| `return value` | завершує; значення — у `StopIteration.value` | `"підсумок 15"` |
-
-**`itertools` — набір готових ітераторів:**
-
-| Функція | Приклад | Результат |
-|---|---|---|
-| `count(start, step)` + `islice` | `list(islice(count(10, 5), 3))` | `[10, 15, 20]` — нескінченний, тому обрізаємо |
-| `chain(a, b)` | `list(chain([1], [2]))` | `[1, 2]` |
-| `accumulate` | `list(accumulate([100, 50, 20]))` | `[100, 150, 170]` — накопичена сума |
-| `pairwise` | `list(pairwise("абв"))` | `[('а', 'б'), ('б', 'в')]` |
-| `groupby` | `groupby(["Поділ", "Поділ", "Оболонь", "Поділ"])` | `Поділ×2, Оболонь×1, Поділ×1` — групує лише **сусідні**; спершу сортуй |
-| `takewhile` / `dropwhile` | `[1, 2, 5, 1]`, умова `x < 3` | `[1, 2]` / `[5, 1]` |
-| `combinations` | `list(combinations("абв", 2))` | `[('а', 'б'), ('а', 'в'), ('б', 'в')]` |
-| `zip_longest` | `zip_longest([1, 2], "а", fillvalue="-")` | `[(1, 'а'), (2, '-')]` — `zip` обрізав би до коротшого |
-
----
-
-### 18.6 Контекстні менеджери: файл, `contextmanager`, `suppress`, `Lock`
-
-```mermaid
-classDiagram
-    direction BT
-    class AbstractContextManager {
-        <<abc>>
-        +#95;#95;enter#95;#95;() resource
-        +#95;#95;exit#95;#95;(exc_type, exc, tb) bool
-    }
-    class TextIOWrapper {
-        файл з open()
-        +read() / readline()
-        +write(s)
-        +closed: bool
-    }
-    class StringIO {
-        «файл» у пам'яті
-        +getvalue() str
-    }
-    class _GeneratorContextManager {
-        з @contextmanager
-        код до yield = enter
-        код після = exit
-    }
-    class suppress {
-        ковтає вказані винятки
-    }
-    class redirect_stdout {
-        print → в інший файл
-    }
-    class Lock {
-        <<threading>>
-        +acquire() / release()
-    }
-    AbstractContextManager <|.. TextIOWrapper
-    AbstractContextManager <|.. StringIO
-    AbstractContextManager <|.. _GeneratorContextManager
-    AbstractContextManager <|.. suppress
-    AbstractContextManager <|.. redirect_stdout
-    AbstractContextManager <|.. Lock
-```
-
-```python
-@contextmanager
-def timer(name):
-    print(f"старт {name}")
-    try:
-        yield name.upper()          # значення для `as`
-    finally:
-        print(f"стоп {name}")       # виконається завжди
-
-with timer("звіт") as v:
-    print("всередині", v)
-
-with suppress(KeyError):
-    {}["нема"]
-print("після suppress")
-```
-
-```text
-старт звіт
-всередині ЗВІТ
-стоп звіт
-після suppress
-```
-
-| Клас | Що робить `__exit__` | Де в книзі |
-|---|---|---|
-| файл (`open`) | закриває файл; після `with` — `f.closed` → `True` | файли і JSON, класи |
-| `@contextmanager` | виконує код після `yield` (у `finally`) | [Контекстні менеджери](../../04_program/07_context_managers.ipynb) |
-| `suppress(KeyError)` | повертає `True` для `KeyError` — виняток проковтнуто | контекстні менеджери |
-| `redirect_stdout(buf)` | повертає `print` назад у консоль | контекстні менеджери: `buf.getvalue()` → `'в буфер\n'` |
-| `Lock` | відпускає замок навіть після винятку | конкурентність |
-
----
-
-### 18.7 Винятки: ієрархія
-
-**Основні гілки винятків**
-
-```mermaid
-classDiagram
-    direction BT
-    class BaseException {
-        +args
-        +#95;#95;cause#95;#95;
-        +add_note(s)
-    }
-    class Exception
-    class KeyboardInterrupt
-    class GeneratorExit
-    class SystemExit
-    BaseException <|-- Exception
-    BaseException <|-- KeyboardInterrupt
-    BaseException <|-- GeneratorExit
-    BaseException <|-- SystemExit
-```
-
-**Помилки даних і доступу**
-
-```mermaid
-classDiagram
-    direction BT
-    class Exception
-    class ValueError
-    class TypeError
-    class LookupError
-    class KeyError
-    class IndexError
-    class AttributeError
-    class EmptyError {
-        структури даних
-    }
-    Exception <|-- ValueError
-    Exception <|-- TypeError
-    Exception <|-- LookupError
-    LookupError <|-- KeyError
-    LookupError <|-- IndexError
-    LookupError <|-- EmptyError
-    Exception <|-- AttributeError
-```
-
-**Обчислення, виконання і введення-виведення**
-
-```mermaid
-classDiagram
-    direction BT
-    class Exception
-    class ArithmeticError
-    class ZeroDivisionError
-    class StopIteration {
-        +value
-    }
-    class NotImplementedError
-    class RuntimeError
-    class OSError
-    class ConnectionError
-    class FileNotFoundError
-    Exception <|-- ArithmeticError
-    ArithmeticError <|-- ZeroDivisionError
-    Exception <|-- StopIteration
-    Exception <|-- RuntimeError
-    RuntimeError <|-- NotImplementedError
-    Exception <|-- OSError
-    OSError <|-- ConnectionError
-    OSError <|-- FileNotFoundError
-```
-
-| Факт | Перевірка | Наслідок |
-|---|---|---|
-| `KeyError` — це `LookupError` | `KeyError.__mro__` → `KeyError, LookupError, Exception, BaseException, object` | `except LookupError` ловить і `KeyError`, і `IndexError`, і наш `EmptyError` |
-| `KeyboardInterrupt`, `GeneratorExit` — **не** `Exception` | `KeyboardInterrupt.__mro__` → `KeyboardInterrupt, BaseException, object` | `except Exception` не заважає зупинити програму Ctrl+C і закрити генератор |
-| ланцюжок причин | `raise ValueError("немає району") from e` | `e.__cause__` → `KeyError('x')`; у трасі видно **обидві** помилки |
-
-**Правило:** лови найвужчий виняток, який умієш обробити. `except Exception:` — лише на межі програми (лог + відповідь користувачу).
-
----
-
-### 18.8 Класи для опису даних: `NamedTuple`, `TypedDict`, `dataclass`
-
-```mermaid
-classDiagram
-    direction BT
-    class tuple
-    class dict
-    class Delivery_nt["Delivery(NamedTuple)"] {
-        +district: str
-        +fare: int = 60
-        +_replace(**kw) Delivery
-        +_asdict() dict
-    }
-    class Ride_td["Ride(TypedDict)"] {
-        district: str
-        km: float
-        під час роботи — звичайний dict
-    }
-    class Item_dc["@dataclass Item"] {
-        +price: int
-        +dish: str
-        +tags: list = field(default_factory=list)
-        +#95;#95;init#95;#95; / #95;#95;repr#95;#95; / #95;#95;eq#95;#95; генеруються
-        +#95;#95;post_init#95;#95;() перевірки
-    }
-    tuple <|-- Delivery_nt
-    dict <.. Ride_td : лише підказка типів
-```
-
-| | `NamedTuple` | `TypedDict` | `@dataclass` |
-|---|---|---|---|
-| що це під час роботи | **кортеж** (`__mro__[1]` → `tuple`) | **звичайний `dict`** (`type(ride)` → `dict`) | звичайний клас |
-| змінюється? | ні | так | так; `frozen=True` — ні |
-| перевіряє типи? | ні | ні — лише для mypy | ні; перевірки пиши в `__post_init__` |
-| доступ | `d.fare`, `d[0]` | `ride["km"]` | `item.price` |
-| коли брати | маленький незмінний запис | JSON-подібні словники (функції першого класу) | модель предметної області з поведінкою (`@property` і dunder) |
-
-```text
-Delivery(district='Поділ', fare=60) 60 Поділ Delivery(district='Поділ', fare=80) {'district': 'Поділ', 'fare': 60}
-Item(price=95, dish='вареники', tags=[]) True чай
-```
-
-**Деталі, що ламають код, якщо їх не знати:**
-
-- `field(default_factory=list)` — **кожному** об'єкту свій список. `tags: list = []` у dataclass Python заборонить: спільний список для всіх — класична помилка.
-- `@dataclass(order=True)` + `field(compare=False)`: `Item(95, "a") == Item(95, "b")` → `True`, порівнюється лише ціна.
-- `@functools.total_ordering`: досить `__eq__` і `__lt__`, решту (`<=`, `>`, `>=`) Python допише.
-- `__slots__ = ("x",)`: об'єкт без `__dict__` — менше пам'яті, але `s.y = 2` → `AttributeError: 'Slot' object has no attribute 'y'`.
-
----
-
-### 18.9 Тести і паралельність: `TestCase`, `Mock`, `Thread`, `Future`, корутини
-
-**Тестування**
-
-```mermaid
-classDiagram
-    direction BT
-    class TestCase {
-        <<unittest>>
-        +setUp() / tearDown()
-        +setUpClass()$
-        +assertEqual(a, b)
-        +assertRaises(exc)
-    }
-    class Mock {
-        <<unittest.mock>>
-        +return_value
-        +side_effect
-        +call_count
-        +assert_called_once_with(...)
-    }
-```
-
-**Потоки і пул виконавців**
-
-```mermaid
-classDiagram
-    direction BT
-    class Thread {
-        <<threading>>
-        +start()
-        +join()
-    }
-    class Lock {
-        <<threading>>
-        +acquire() / release()
-        with lock
-    }
-    class ThreadPoolExecutor {
-        <<concurrent.futures>>
-        +submit(fn, *args) Future
-        +map(fn, items)
-    }
-    class Future {
-        +result() value
-        +done() bool
-    }
-    ThreadPoolExecutor ..> Future : submit повертає
-    Thread ..> Lock : спільні дані
-```
-
-**Асинхронне виконання**
-
-```mermaid
-classDiagram
-    direction BT
-    class coroutine {
-        async def ...
-        +send() / close()
-    }
-    class Task {
-        <<asyncio>>
-        обгортка корутини в циклі подій
-    }
-    Task o-- coroutine : виконує
-```
-
-| Клас | Приклад | Результат | Пояснення |
-|---|---|---|---|
-| `Mock` | `mk.send("+380", "текст")`; `mk.send.assert_called_once_with("+380", "текст")` | без помилки; `call_count == 1` | будь-який атрибут `Mock` — теж `Mock`; він записує виклики |
-| `Thread` + `Lock` | 4 потоки × 10 000 разів `with lock: total += 1` | `40000` | без `Lock` частина додавань може загубитися |
-| `ThreadPoolExecutor` | `ex.submit(pow, 2, 10).result()`; `list(ex.map(abs, [-1, -2]))` | `1024 [1, 2]` | `submit` одразу повертає `Future` — «квитанцію» на майбутній результат |
-| корутина | `type(cook("чай", 0))` | `coroutine` | виклик `async def` **не** запускає код — лише створює об'єкт |
-| `Task` | `asyncio.create_task(cook("борщ", 0.01))`; `gather(...)` | `['борщ', 'чай']` | `Task` ставить корутину в цикл подій, і та виконується конкурентно |
-
-**Корутина схожа на генератор:** обидві призупиняються (`yield` / `await`) і мають `send`/`close`. Різниця — хто їх «крутить»: генератор — твій `for`, корутину — цикл подій `asyncio`.
-
----
-
-### 18.10 Підсумок: одне питання до кожного класу
-
-| Питання | Як перевірити | Що це дає |
-|---|---|---|
-| Хто мій клас? | `type(x)` | яку схему з цього розділу читати |
-| Від кого успадковує? | `type(x).__mro__` | де шукатимуться методи |
-| Яку обіцянку виконує? | `isinstance(x, collections.abc.Iterator)` тощо | чи можна пройти двічі, чи є `len`, чи можна змінювати |
-| Змінний чи ні? | чи є методи, що повертають `None` (`append`, `sort`, `add`) | чи можна класти в `set` / ключем у `dict` |
-| Що лежить у класі, а що в об'єкті? | `vars(type(x))`, `vars(x)` | де дескриптори, а де дані |
+**Точка росту.** `front.close` без дужок уже є чимось: у нього є `__func__` і `__self__`. Отже, метод — теж об'єкт, і його можна покласти у змінну. Що це за об'єкт, коли він створюється і чим відрізняється від функції, лямбди чи замикання: [«Функції й методи як об'єкти»](classes_model_functions.md).

@@ -12,7 +12,13 @@ Start with a question from your own program. Predict the result, follow the arro
 
 ## Classes and Python protocols
 
-- [How an instance finds a method](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/)
+- [How an instance finds a method: a mental model of classes](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/)
+- [Functions and methods as objects: where self comes from](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_model_functions/)
+- [A class is an object too: type and the rule of the call](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_model_type/)
+- [The life of an object: UML, creation and method lookup](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_model_lifecycle/)
+- [A map of classes: numbers, collections, data records](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_map_data/)
+- [A map of classes: call, iterate, close](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_map_behavior/)
+- [A map of classes: errors, tests, concurrency](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_map_errors/)
 - [Passenger objects and a manifest](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/titanic_uml_classes/)
 - [Passenger inheritance and lookup order](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/titanic_uml_inheritance/)
 - [Car measurements and encapsulation](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/cars_uml_encapsulation/)
