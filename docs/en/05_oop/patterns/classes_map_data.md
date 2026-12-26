@@ -1,15 +1,17 @@
 ---
-title: "Python built-in classes for data: numbers, collections, dataclass"
-description: "A map of Python data classes: int, float and Decimal, list vs tuple, dict, set, Counter, defaultdict, deque, and dataclass vs NamedTuple vs TypedDict."
+title: "Python data types: mutable vs immutable, dataclass"
+description: "Python built-in data types in tables: mutable vs immutable, float vs Decimal, list, tuple, dict, set, defaultdict and deque, dataclass vs NamedTuple."
 ---
 
-# A map of Python classes: numbers, collections, data records
+# Python data types: mutable vs immutable, collections, `dataclass`
+
+**In short.** The immutable data types of Python are `int`, `float`, `bool`, `str`, `tuple`, `range` and `frozenset`. The mutable ones are `list`, `dict`, `set` and `deque`. Methods of mutable types change the object itself and often return `None`, while methods of immutable types return a new value.
 
 Anna adds up two bills and gets `0.30000000000000004`. Then she sorts a list and gets `None`. There is no error in either case: the classes did exactly what they had promised.
 
 > **The main question of this chapter:** how can we predict what will happen to the data from the class of a value?
 
-> A mental model of classes, chapter 5 of 7 · 🔴 Advanced · previous: [the life of an object](classes_model_lifecycle.md) · [all patterns](index.md)
+> Python classes from the inside, chapter 5 of 7 · 🔴 Advanced · previous: [`__new__` vs `__init__` and MRO](classes_model_lifecycle.md) · [all patterns](index.md)
 
 The previous four chapters showed **the mechanism**: the object, the class, `type`, methods, the MRO. This chapter and the next two are **a map of the concrete classes** that you work with in the book: numbers, collections, functions, iterators and generators, context managers, exceptions, classes for describing data, tests and concurrency. For every class there are its main methods and a simple example with real output (Python 3.12).
 
@@ -21,7 +23,7 @@ How to read the diagrams of these chapters:
 - `<|..` means that a class **keeps** the promise (a check: `issubclass(list, Sequence)` → `True`);
 - `<|--` is real inheritance (it is in `__mro__`).
 
-## 1. An overview: nine families of classes
+## 1. Python built-in classes: nine families
 
 These are groups by topic, not classes in Python. The table shows which types and tools belong to each family.
 
@@ -39,7 +41,7 @@ These are groups by topic, not classes in Python. The table shows which types an
 
 ---
 
-## 2. Numbers: `int`, `bool`, `float`, `Decimal`
+## 2. Numeric data types: `int`, `bool`, `float`, `Decimal`
 
 ```mermaid
 classDiagram
@@ -85,7 +87,7 @@ classDiagram
 
 ---
 
-## 3. Sequences: `str`, `list`, `tuple`, `range`
+## 3. String, list, tuple and `range`: mutable vs immutable
 
 🤔 **Predict first:** what will `prices = [3, 1, 2].sort()` save?
 
@@ -153,7 +155,7 @@ classDiagram
 
 ---
 
-## 4. Mappings and sets: `dict`, `set`, `frozenset`, `collections`
+## 4. Dictionaries and sets: `dict`, `set`, `Counter`, `defaultdict`, `deque`
 
 **Dictionaries and their special kinds**
 
@@ -250,7 +252,7 @@ classDiagram
 
 ---
 
-## 5. Classes for describing data: `NamedTuple`, `TypedDict`, `dataclass`
+## 5. `dataclass` vs `NamedTuple` vs `TypedDict`: which one to choose
 
 ```mermaid
 classDiagram
@@ -363,6 +365,6 @@ A `tuple` or a `NamedTuple`: they are immutable and hashable if their elements a
 
 ## Next
 
-**Growth point.** The data is in its place, and we know for every class whether it changes. But a `map` is empty after the first pass, a file has to be closed, and `partial` is called as if it were a function. This is no longer about what an object stores but about what it can do: [a map of classes: behavior](classes_map_behavior.md).
+**Growth point.** The data is in its place, and we know for every class whether it changes. But a `map` is empty after the first pass, a file has to be closed, and `partial` is called as if it were a function. This is no longer about what an object stores but about what it can do: [iterators, generators and context managers](classes_map_behavior.md).
 
-[A map of classes: behavior](classes_map_behavior.md) · [The life of an object](classes_model_lifecycle.md) · [All patterns](index.md)
+[Iterators, generators and context managers](classes_map_behavior.md) · [`__new__` vs `__init__` and MRO](classes_model_lifecycle.md) · [All patterns](index.md)

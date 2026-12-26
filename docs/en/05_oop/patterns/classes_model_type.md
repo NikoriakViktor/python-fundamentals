@@ -1,15 +1,17 @@
 ---
-title: "Python type and metaclass explained: a class is an object too"
-description: "What type does in Python: instance of vs inherits from, why list() works and [1, 2]() fails, how __call__ is looked up, and what callable() checks."
+title: "Python type and metaclass: why \"object is not callable\""
+description: "Where TypeError: object is not callable comes from, what type and a metaclass are in Python, instance of vs inherits from, and how __call__ is looked up."
 ---
 
-# A class is an object too: type, two relations and the rule of the call
+# Python `type` and metaclass: why "object is not callable"
+
+**In short.** The error `TypeError: 'X' object is not callable` means that you put parentheses after an object whose class has no method `__call__`. A class can be called because it is itself an object of the class `type`, and `type` does have `__call__`. `type` is a metaclass: a class that creates classes.
 
 Anna calls `Dog('Rex')` and gets a dog. She calls `rex()` and gets a `TypeError`. The parentheses are the same. "And whom do you ask for permission to call?" says Maksym.
 
 > **The main question of this chapter:** if everything in Python is an object, whose object is the class itself?
 
-> A mental model of classes, chapter 3 of 7 · 🔴 Advanced · previous: [functions and methods as objects](classes_model_functions.md) · [all patterns](index.md)
+> Python classes from the inside, chapter 3 of 7 · 🔴 Advanced · previous: [bound methods, `classmethod` and `staticmethod`](classes_model_functions.md) · [all patterns](index.md)
 
 **From the previous chapters.**
 
@@ -32,7 +34,7 @@ rex = Dog('Rex')
 
 ---
 
-## 1. The meta level: `type` creates classes
+## 1. What are `type` and a metaclass
 
 ```mermaid
 flowchart BT
@@ -53,7 +55,7 @@ type(type)  # → type   (type is an instance of itself)
 
 ---
 
-## 2. The full picture: from `type` to an instance
+## 2. From `type` to an instance: the full picture
 
 ```mermaid
 flowchart TD
@@ -70,7 +72,7 @@ flowchart TD
 
 ---
 
-## 3. Two different relations: "is an instance of" and "inherits from"
+## 3. `__class__` and `__bases__`: "is an instance of" or "inherits from"
 
 In Python there are **two different kinds of arrows** between objects, and we must not mix them up:
 
@@ -125,7 +127,7 @@ object.__bases__ == ()      # True — object has no parents
 
 ---
 
-## 4. The methods of `type` are methods of the class, not of its instances
+## 4. Why `list()` works and `nums()` is "object is not callable"
 
 Why does `list((540, 320))` work while `nums()` gives an error? Why does `list.mro()` work while `nums.mro()` does not?
 
@@ -198,7 +200,7 @@ nums2 = type(list).__call__(list, (540, 320))   # type(list) is type
 
 ---
 
-## 5. The rule of the call: Python asks not `X` but the class of `X`
+## 5. The method `__call__`: how Python runs `X(...)`
 
 When you write `X(...)`, Python turns not to `X` itself but to **its class**: "Can you call objects like this one?" In other words, it looks for `__call__` in `type(X)`.
 
@@ -347,6 +349,6 @@ No. It only says that the class of `x` has `__call__`. The call can fail because
 
 ## Next
 
-**Growth point.** The call of a class is received by `type.__call__`, and then `__new__` and `__init__` do their work. But `Dog` has no `__init__` of its own, it belongs to `Animal`, and `__new__` lies in `object`. In what order does Python walk through these classes, and when does the simple picture of the search lie: [the life of an object](classes_model_lifecycle.md).
+**Growth point.** The call of a class is received by `type.__call__`, and then `__new__` and `__init__` do their work. But `Dog` has no `__init__` of its own, it belongs to `Animal`, and `__new__` lies in `object`. In what order does Python walk through these classes, and when does the simple picture of the search lie: [`__new__` vs `__init__` and MRO](classes_model_lifecycle.md).
 
-[The life of an object](classes_model_lifecycle.md) · [Functions and methods as objects](classes_model_functions.md) · [All patterns](index.md)
+[`__new__` vs `__init__` and MRO](classes_model_lifecycle.md) · [Bound methods, `classmethod` and `staticmethod`](classes_model_functions.md) · [All patterns](index.md)

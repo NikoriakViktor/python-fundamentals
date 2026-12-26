@@ -84,15 +84,22 @@ def slugify(text, sep):
     return text.replace(" ", sep)
 
 
-# наступні глави спільної сторінки — посилання на їхній заголовок
-for src, name in FILES:
-    for part in ([] if isinstance(src, str) else src[1:]):
-        heading = (DOCS / part).read_text(encoding="utf-8").split("\n", 1)[0].lstrip("# ")
-        DONE[(DOCS / part).resolve()] = f"{name}#{slugify(heading, '-')}"
+FRONT = re.compile(r"\A---\n.*?\n---\n+", re.S)                      # title і description для пошуку
+
+
+def source(path):
+    return FRONT.sub("", path.read_text(encoding="utf-8"))
 
 
 def rel(target, start):
     return pathlib.Path(os.path.relpath(target, start)).as_posix()
+
+
+# наступні глави спільної сторінки — посилання на їхній заголовок
+for src, name in FILES:
+    for part in ([] if isinstance(src, str) else src[1:]):
+        heading = source(DOCS / part).split("\n", 1)[0].lstrip("# ")
+        DONE[(DOCS / part).resolve()] = f"{name}#{slugify(heading, '-')}"
 
 
 def fix_links(body, src):
@@ -113,7 +120,7 @@ def fix_links(body, src):
 
 def render(md_paths, page):
     md_path = md_paths[0]
-    text = "\n\n---\n\n".join(p.read_text(encoding="utf-8") for p in md_paths)
+    text = "\n\n---\n\n".join(source(p) for p in md_paths)
     blocks = []
 
     def keep(m):

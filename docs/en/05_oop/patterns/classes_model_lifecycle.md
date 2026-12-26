@@ -1,19 +1,21 @@
 ---
-title: "Python object life cycle: __new__, __init__, MRO and UML diagrams"
-description: "Follow one Python object from Dog('Rex') to a method call: __new__ and __init__, MRO with C3, UML class diagrams, and where simple lookup rules break."
+title: "Python __new__ vs __init__, MRO and UML class diagrams"
+description: "The difference between __new__ and __init__ in Python, what MRO and C3 are, the exact order of attribute lookup, and how to read a UML class diagram."
 ---
 
-# The life of an object: UML, creation and method lookup
+# Python `__new__` vs `__init__`, MRO and UML class diagrams
+
+**In short.** `__new__` creates an empty object, and `__init__` fills it with data; both are called by `type.__call__`. The MRO (method resolution order) is the order of classes in which Python looks for a method: first the class of the object, then its parents. You can see it in `Dog.__mro__`.
 
 The line `rex = Dog('Rex')` passes through three classes: `type` receives the call, `object` creates an empty object, `Animal` fills it. Anna wants to see the whole path, not to guess it. For this she needs a map that shows what each class can do.
 
 > **The main question of this chapter:** which classes does one line of code pass through, and where does the simple picture of the search stop being true?
 
-> A mental model of classes, chapter 4 of 7 · 🔴 Advanced · previous: [a class is an object too](classes_model_type.md) · [all patterns](index.md)
+> Python classes from the inside, chapter 4 of 7 · 🔴 Advanced · previous: [`type`, metaclass and "object is not callable"](classes_model_type.md) · [all patterns](index.md)
 
 ---
 
-## 1. UML: classes and their methods
+## 1. UML class diagram: how to read it
 
 How to read it:
 
@@ -138,7 +140,7 @@ classDiagram
 
 ---
 
-## 2. From `Dog('Rex')` to a method call
+## 2. `__new__` and `__init__`: how an object is created
 
 What happens when you write `rex = Dog('Rex')`, and then `rex.speak()` and `rex.describe()`:
 
@@ -225,7 +227,7 @@ print('str(rex)       =', str(rex)[:25], '...')         # <__main__.Dog object .
 
 ---
 
-## 3. A more precise picture: where the previous diagrams simplify
+## 3. MRO and the order of attribute lookup: the precise picture
 
 🤔 **Predict first:** the class has a `@property name`, and somebody put their own `'name'` in `b.__dict__`. What will `b.name` print?
 
@@ -291,7 +293,7 @@ print([k.__name__ for k in S.__mro__])  # ['S', 'Q', 'R', 'P', 'object']
 
 ---
 
-## 4. The interactive map
+## 4. The interactive map of classes
 
 The [English walkthrough](https://nikoriak.dev/python-fundamentals/en/interactive/classes_object_map.html) shows step by step how an instance method, a class method and a static method get their first argument. The [full class browser](https://nikoriak.dev/python-fundamentals/interactive/classes_object_map.html) is in Ukrainian. It opens in any browser, works without the internet and has:
 
@@ -348,6 +350,6 @@ The C3 algorithm puts every class before its parents. `P` is a parent of `R`, so
 
 ## Next
 
-**Growth point.** The mechanism is now fully known. But every day Anna takes not `Dog` but ready classes: `list`, `dict`, `Counter`, `Decimal`. Which of them change in place, which return something new, and which one do we choose for money or for the record of an order: [a map of classes: data](classes_map_data.md).
+**Growth point.** The mechanism is now fully known. But every day Anna takes not `Dog` but ready classes: `list`, `dict`, `Counter`, `Decimal`. Which of them change in place, which return something new, and which one do we choose for money or for the record of an order: [Python data types](classes_map_data.md).
 
-[A map of classes: data](classes_map_data.md) · [A class is an object too](classes_model_type.md) · [All patterns](index.md)
+[Python data types](classes_map_data.md) · [`type`, metaclass and "object is not callable"](classes_model_type.md) · [All patterns](index.md)

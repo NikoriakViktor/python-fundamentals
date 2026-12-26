@@ -1,21 +1,23 @@
 ---
-title: "Python iterators, callables and context managers: a class map"
-description: "Iterable vs iterator, generator states, itertools, partial and lru_cache, descriptors and context managers: what a Python object promises to do."
+title: "Python iterators, generators and context managers"
+description: "Iterator vs iterable vs generator in Python, how yield, itertools and partial work, and what a context manager guarantees in a with statement."
 ---
 
-# A map of Python classes: call, iterate, close
+# Python iterators, generators and context managers
+
+**In short.** An iterable (`list`, `range`) can be walked through many times, an iterator (`map`, `zip`, a file) only once. A generator is an iterator created by a function with `yield`. A context manager is an object with `__enter__` and `__exit__`: `with` guarantees that the resource is closed even after an error.
 
 Anna adds up the values of a `map(...)`, then walks through it once more to print the lines, and sees none. This never happened with a list. "Look at what this object has promised," Maksym advises.
 
 > **The main question of this chapter:** which three promises does an object make, "you can call me", "you can walk through me" and "you have to close me", and where can we see them?
 
-> A mental model of classes, chapter 6 of 7 · 🔴 Advanced · previous: [a map of classes: data](classes_map_data.md) · [all patterns](index.md)
+> Python classes from the inside, chapter 6 of 7 · 🔴 Advanced · previous: [Python data types](classes_map_data.md) · [all patterns](index.md)
 
 The notation of the diagrams (`<<abc>>`, `<|..`, `<|--`) is the same as in [the previous chapter](classes_map_data.md).
 
 ---
 
-## 1. Everything we can call: functions, methods, `partial`, descriptors
+## 1. Callable objects: function, method, `partial`, descriptors
 
 **Functions, methods and other callable objects**
 
@@ -99,7 +101,7 @@ classDiagram
 
 ---
 
-## 2. Iteration: `Iterable`, `Iterator`, generators, `itertools`
+## 2. Iterator vs iterable vs generator: what is the difference
 
 This is the main topic of the chapter [on iterators in depth](../../03_functions/09_iterators_advanced.ipynb). There are two protocols:
 
@@ -264,7 +266,7 @@ StopIteration.value = the total is 15 GEN_CLOSED
 
 ---
 
-## 3. Context managers: a file, `contextmanager`, `suppress`, `Lock`
+## 3. Context manager and `with`: a file, `contextmanager`, `suppress`, `Lock`
 
 ```mermaid
 classDiagram
@@ -386,6 +388,6 @@ No, it groups only neighboring elements. Sort by the same key first.
 
 ## Next
 
-**Growth point.** `with` will close a file even after an error, but the error itself will go further. Which exception should we catch, how do we check code without a real network, and what changes when four threads touch the same object: [a map of classes: errors, tests, concurrency](classes_map_errors.md).
+**Growth point.** `with` will close a file even after an error, but the error itself will go further. Which exception should we catch, how do we check code without a real network, and what changes when four threads touch the same object: [the exception hierarchy, `Mock` and threads](classes_map_errors.md).
 
-[A map of classes: errors, tests, concurrency](classes_map_errors.md) · [A map of classes: data](classes_map_data.md) · [All patterns](index.md)
+[The exception hierarchy, `Mock` and threads](classes_map_errors.md) · [Python data types](classes_map_data.md) · [All patterns](index.md)

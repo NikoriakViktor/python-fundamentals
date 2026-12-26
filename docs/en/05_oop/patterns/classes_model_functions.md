@@ -1,15 +1,17 @@
 ---
-title: "Python functions and bound methods as objects: where self comes from"
-description: "Functions are objects in Python: what def, lambda and closures create, how a bound method remembers self, and how classmethod and staticmethod differ."
+title: "Python bound method, lambda, classmethod and staticmethod"
+description: "Function vs method in Python: what def, lambda and closures create, how a bound method remembers self, and classmethod vs staticmethod in six examples."
 ---
 
-# Functions and methods as objects: where self comes from
+# Python bound methods, `lambda`, `classmethod` and `staticmethod`
+
+**In short.** A function in Python is an ordinary object of the class `function`. A method is a function that lies in a class, and a bound method is a pair "function + object" that fills in `self` for you. `@classmethod` receives the class (`cls`) first, and `@staticmethod` receives nothing.
 
 In the previous chapter `front.close` without parentheses turned out to be a separate object. Anna saves it in a variable: `bark = rex.speak`. There are no parentheses, and there is no error either. Ten lines later she writes `bark()`, and the method knows whose it is.
 
 > **The main question of this chapter:** what exactly does `def` create, and where does a method remember its object?
 
-> A mental model of classes, chapter 2 of 7 · 🟢 Beginner · previous: [how an instance finds a method](classes_mental_model.md) · [all patterns](index.md)
+> Python classes from the inside, chapter 2 of 7 · 🟢 Beginner · previous: [Python classes, objects and `self`](classes_mental_model.md) · [all patterns](index.md)
 
 **From the previous chapters.** The classes that all the examples stand on:
 
@@ -45,7 +47,7 @@ rex = Dog('Rex')
 
 ---
 
-## 1. Functions are objects too
+## 1. Python functions are objects
 
 🤔 **Predict first:** can we add an attribute to a function as to an ordinary object: `apply_discount.calls = 0`?
 
@@ -98,7 +100,7 @@ This is where `self` comes from: a bound method remembers the object (`__self__`
 
 ---
 
-## 2. How functions and methods are created: six examples
+## 2. `def`, `lambda`, closures, `classmethod` and `staticmethod`: six examples
 
 **1. `def` creates a function.** The line `def` does **not** run the body. It only creates a function object and puts a label on it:
 
@@ -168,7 +170,7 @@ print(bark())           # Woof!  — self = rex
 
 ---
 
-## 3. What happens inside
+## 3. Bound method: what happens inside
 
 | What we write | What is created | Details |
 |---|---|---|
@@ -251,6 +253,6 @@ In both cases it is the class `Order`: `@classmethod` binds to the class even wh
 
 ## Next
 
-**Growth point.** We call a function with parentheses, and a method too. But `Dog('Rex')` has the same parentheses, although `Dog` is a class, not a function. Who receives this call, and why does `rex()` fail instead: [a class is an object too](classes_model_type.md).
+**Growth point.** We call a function with parentheses, and a method too. But `Dog('Rex')` has the same parentheses, although `Dog` is a class, not a function. Who receives this call, and why does `rex()` fail instead: [`type`, metaclass and "object is not callable"](classes_model_type.md).
 
-[A class is an object too](classes_model_type.md) · [How an instance finds a method](classes_mental_model.md) · [All patterns](index.md)
+[`type`, metaclass and "object is not callable"](classes_model_type.md) · [Python classes, objects and `self`](classes_mental_model.md) · [All patterns](index.md)

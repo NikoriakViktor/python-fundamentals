@@ -1,21 +1,23 @@
 ---
-title: "Python exception hierarchy, Mock, threads and coroutines: a class map"
-description: "The Python exception hierarchy and what except Exception misses, Mock and TestCase, Thread, Lock and Future, coroutines and tasks, shown as class diagrams."
+title: "Python exception hierarchy, Mock, threads and coroutines"
+description: "The Python exception hierarchy in diagrams: what except Exception misses, KeyError and LookupError, raise from; plus Mock, Thread, Lock, Future, coroutines."
 ---
 
-# A map of Python classes: errors, tests, concurrency
+# Python exception hierarchy, `Mock`, threads and coroutines
+
+**In short.** All Python exceptions inherit from `BaseException`, and ordinary errors inherit from its child `Exception`. This is why `except Exception` catches `ValueError` and `KeyError` but not Ctrl+C (`KeyboardInterrupt`). Catch the narrowest class that you can handle.
 
 The night report of the dispatch office did not fail. It just silently skipped half of the orders, because somebody had written `except Exception: pass`. Maksym asks Anna to draw what exactly was hiding behind this word.
 
 > **The main question of this chapter:** how does the class of an error, of a test double or of a thread tell us what to do with it?
 
-> A mental model of classes, chapter 7 of 7 · 🔴 Advanced · previous: [a map of classes: behavior](classes_map_behavior.md) · [all patterns](index.md)
+> Python classes from the inside, chapter 7 of 7 · 🔴 Advanced · previous: [iterators, generators and context managers](classes_map_behavior.md) · [all patterns](index.md)
 
 The notation of the diagrams is the same as in [the chapter on data](classes_map_data.md).
 
 ---
 
-## 1. Exceptions: the hierarchy
+## 1. The exception hierarchy: what `except Exception` catches
 
 🤔 **Predict first:** will `except Exception` catch Ctrl+C?
 
@@ -99,7 +101,7 @@ classDiagram
 
 ---
 
-## 2. Tests and concurrency: `TestCase`, `Mock`, `Thread`, `Future`, coroutines
+## 2. `Mock` in tests, threads, `Future` and coroutines
 
 **Testing**
 
@@ -178,7 +180,7 @@ classDiagram
 
 ---
 
-## 3. A summary of all the chapters: one question for every class
+## 3. A summary: one question for every class
 
 | Question | How to check it | What it gives |
 |---|---|---|
@@ -235,4 +237,4 @@ The call of an `async def` only creates a coroutine. It is run by `await`, `asyn
 
 **Growth point.** The ready classes of Python are now on the map, but Anna's own classes are not: how many of them are there, who holds whom, and why exactly so? The first diagram is made from other people's data, not from the cafe: [passenger objects and a manifest](titanic_uml_classes.md). All the roles of classes together are in [the list of patterns](index.md).
 
-[Passenger objects and a manifest](titanic_uml_classes.md) · [A map of classes: behavior](classes_map_behavior.md) · [All patterns](index.md)
+[Passenger objects and a manifest](titanic_uml_classes.md) · [Iterators, generators and context managers](classes_map_behavior.md) · [All patterns](index.md)

@@ -1,9 +1,11 @@
 ---
-title: "How Python classes work: instances, self and method lookup"
-description: "A mental model of Python classes: from a class card to an instance, namespaces, self, labels and boxes, LEGB, isinstance and how Python finds a method."
+title: "Python classes and objects: self, attributes and methods"
+description: "What a class, an instance and self are in Python: class vs instance attributes, how a method is found, LEGB and isinstance, with diagrams and examples."
 ---
 
-# How an instance finds a method: a mental model of Python classes
+# Python classes and objects: what `self` is and how methods are found
+
+**In short.** A class in Python is a description used to create objects (instances). Data lives in the object, and methods live in the class, one copy for all. `self` is the object the method was called on: Python runs `dog1.speak()` as `Dog.speak(dog1)`.
 
 When Anna wrote `Order(...)` for the first time, she had many questions: what does Python do at this moment, where does the method `total` live, where does `self` come from, why does everybody see a class attribute? Maksym did not answer at once. He gave her this map and asked her to find every answer in it herself.
 
@@ -20,12 +22,12 @@ Every chapter ends with a question that the next one answers. At the start the f
 | Chapter | Level | What is in it | Where in the book |
 |---|---|---|---|
 | this one | 🟢 | object → class → method; designing a class; `self`; namespaces; mutable and immutable types | classes |
-| [Functions and methods as objects](classes_model_functions.md) | 🟢 | `def`, `lambda`, closures, a method and a bound method | first-class functions, classes |
-| [A class is an object too](classes_model_type.md) | 🔴 | the metaclass `type`, two relations (`__class__` / `__bases__`), the rule of the call `X(...)` | inheritance, metaclasses |
-| [The life of an object](classes_model_lifecycle.md) | 🔴 | UML, `__new__` / `__init__`, MRO (C3), descriptors, the limits of simple diagrams | inheritance, encapsulation, `@property` and dunder methods |
-| [A map of classes: data](classes_map_data.md) | 🔴 | numbers, collections, `dataclass` / `NamedTuple` / `TypedDict` | from functions to data structures |
-| [A map of classes: behavior](classes_map_behavior.md) | 🔴 | functions and descriptors, iterators and generators, context managers | functional Python |
-| [A map of classes: errors and concurrency](classes_map_errors.md) | 🔴 | exceptions, tests, threads and coroutines | exceptions, pytest, concurrency |
+| [Bound methods, `classmethod` and `staticmethod`](classes_model_functions.md) | 🟢 | `def`, `lambda`, closures, a method and a bound method | first-class functions, classes |
+| [`type`, metaclass and "object is not callable"](classes_model_type.md) | 🔴 | the metaclass `type`, two relations (`__class__` / `__bases__`), the rule of the call `X(...)` | inheritance, metaclasses |
+| [`__new__` vs `__init__` and MRO](classes_model_lifecycle.md) | 🔴 | UML, `__new__` / `__init__`, MRO (C3), descriptors, the limits of simple diagrams | inheritance, encapsulation, `@property` and dunder methods |
+| [Python data types](classes_map_data.md) | 🔴 | numbers, collections, `dataclass` / `NamedTuple` / `TypedDict` | from functions to data structures |
+| [Iterators, generators and context managers](classes_map_behavior.md) | 🔴 | functions and descriptors, iterators and generators, context managers | functional Python |
+| [The exception hierarchy, `Mock` and threads](classes_map_errors.md) | 🔴 | exceptions, tests, threads and coroutines | exceptions, pytest, concurrency |
 
 The [full class browser](https://nikoriak.dev/python-fundamentals/interactive/classes_object_map.html) (in Ukrainian) has the same switch: 🟢 Beginner / 🔴 Advanced.
 
@@ -71,7 +73,7 @@ flowchart TD
 
 ---
 
-## 2. Everything is an object: the hierarchy of types
+## 2. Everything in Python is an object: the hierarchy of types
 
 ```mermaid
 flowchart BT
@@ -90,7 +92,7 @@ flowchart BT
 
 ---
 
-## 3. A class as a factory of objects
+## 3. Class vs instance: what is the difference
 
 ```mermaid
 flowchart TD
@@ -122,7 +124,7 @@ One class, three separate objects. Each has its own `name`, while `species` and 
 
 ---
 
-## 4. Labels vs boxes: a model of memory
+## 4. A variable is a label: why `b = a` does not copy a list
 
 🤔 **Predict first:** after `b = a` and `b.append(4)`, what will be in `a`: `[1, 2, 3]` or `[1, 2, 3, 4]`?
 
@@ -158,7 +160,7 @@ print(id(a) == id(b))  # True — one object
 
 ---
 
-## 5. Namespaces: the class vs the instance
+## 5. Class attributes vs instance attributes
 
 ```mermaid
 flowchart TD
@@ -185,7 +187,7 @@ flowchart TD
 
 ---
 
-## 6. `self` is a reference to the instance
+## 6. What is `self` in Python
 
 ```python
 dog1.speak()
@@ -202,7 +204,7 @@ flowchart TD
 
 ---
 
-## 7. Two tills: one method for all
+## 7. How Python finds a method: an example with two tills
 
 The cafe has two tills, `front` and `kitchen`, and both are objects of one class. Anna writes `front.close()`. "Where is `close` stored," asks Maksym, "and how does it know which till to close?"
 
@@ -334,7 +336,7 @@ Only `x` changes. Reading finds the zero in the class, and assignment always wri
 
 ---
 
-## 8. LEGB and classes
+## 8. Scopes (LEGB) and classes
 
 ```python
 X = "global"
@@ -405,7 +407,7 @@ duck = Bird()
 
 ---
 
-## 10. A cheat sheet: dunder methods for a beginner
+## 10. Magic (dunder) methods: a cheat sheet
 
 | Method | When it is called | Example |
 |-------|-------------------|---------|
@@ -460,6 +462,6 @@ A `NameError`. The namespace of the class is not part of the LEGB search for a m
 
 ## Next
 
-**Growth point.** `front.close` without parentheses is already something: it has `__func__` and `__self__`. So a method is an object too, and we can put it in a variable. What kind of object is it, when is it created, and how does it differ from a function, a lambda or a closure: [functions and methods as objects](classes_model_functions.md).
+**Growth point.** `front.close` without parentheses is already something: it has `__func__` and `__self__`. So a method is an object too, and we can put it in a variable. What kind of object is it, when is it created, and how does it differ from a function, a lambda or a closure: [bound methods, `classmethod` and `staticmethod`](classes_model_functions.md).
 
-[Functions and methods as objects](classes_model_functions.md) · [How Python looks up an attribute](../getattribute.md) · [All patterns](index.md)
+[Bound methods, `classmethod` and `staticmethod`](classes_model_functions.md) · [How Python looks up an attribute](../getattribute.md) · [All patterns](index.md)
