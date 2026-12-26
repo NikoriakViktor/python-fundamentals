@@ -12,4 +12,4 @@ Try 28 exercises in seven workbooks. Each cell starts from a clean example. Repl
 
 [Return to the analytics project](https://nikoriak.dev/python-fundamentals/en/05_oop/09_analytics_engine_project/)
 
-Next up — [Big O and the missing order](../../06_algorithms/01_big_o.ipynb)
+Next up — [Python Big O notation explained with examples](../../06_algorithms/01_big_o.ipynb)

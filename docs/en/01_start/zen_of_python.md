@@ -3,7 +3,9 @@ title: "The Zen of Python: import this explained with examples"
 description: "Read the Zen of Python (import this, PEP 20) with short code examples: explicit names, flat code, visible errors and one obvious way to do it."
 ---
 
-# The Zen of Python, explained with a café receipt
+# The Zen of Python: `import this` explained with examples
+
+**In short.** The Zen of Python is 19 short principles by Tim Peters about what code should be like: explicit is better than implicit, simple is better than complex, errors should never pass silently. The command `import this` shows the original.
 
 [Українська](../../01_start/zen_of_python.md) · **English** · [Getting started](index.md)
 

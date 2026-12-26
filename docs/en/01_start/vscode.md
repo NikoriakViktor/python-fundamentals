@@ -3,7 +3,9 @@ title: "Run Python in VS Code: terminal, Interactive Window, debugger"
 description: "Run Python in VS Code from the play button, the terminal or the Interactive Window with # %% cells. Select the .venv interpreter and debug with F5."
 ---
 
-# Run Python in VS Code
+# Run Python in VS Code: terminal, Interactive Window, debugger
+
+**In short.** Install the Python extension, open the project folder and choose the interpreter: command palette → `Python: Select Interpreter` → the path with `.venv`. The ▶ button runs the file, and the F5 key starts the debugger.
 
 [Українська](../../01_start/vscode.md) · **English** · [Getting started](index.md)
 

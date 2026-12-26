@@ -1,4 +1,11 @@
-# From Python adjacency lists to Neo4j
+---
+title: "Neo4j and Python: from adjacency lists to Cypher"
+description: "In Neo4j every zone is a node, and every road is a relationship with its own properties. A query in the language Cypher describes the shape of a path…"
+---
+
+# Neo4j and Python: from adjacency lists to Cypher
+
+**In short.** In Neo4j every zone is a node, and every road is a relationship with its own properties. A query in the language Cypher describes the shape of a path: `MATCH (a)-[r]->(b) RETURN b` finds the neighbours of a node.
 
 Anna wants to reuse the taxi network across several reports. Which parts of her Python graph should become nodes, relationships and properties?
 

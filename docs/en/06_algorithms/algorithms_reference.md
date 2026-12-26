@@ -1,4 +1,11 @@
-# Algorithms and data structures at a glance
+---
+title: "Algorithms and data structures in Python: a short overview"
+description: "An algorithm is a finite sequence of clear steps that turns input data into a result. How fast it works depends on the data structure: reading a list…"
+---
+
+# Algorithms and data structures in Python: a short overview
+
+**In short.** An algorithm is a finite sequence of clear steps that turns input data into a result. How fast it works depends on the data structure: reading a list item by its index costs `O(1)`, and an insertion at the front of a `deque` is `O(1)` too.
 
 Choose an operation before choosing a container. A dispatcher looking up one order has different needs from a manager ranking every trip.
 

@@ -3,7 +3,9 @@ title: "Create a Python virtual environment: python -m venv .venv"
 description: "Create a venv in Python on Windows, macOS and Linux: python -m venv .venv, activate it, install packages with pip, check the path and fix common errors."
 ---
 
-# Create a Python virtual environment with venv
+# Create a Python virtual environment: `python -m venv .venv`
+
+**In short.** In the project folder run `python -m venv .venv`, then activate the environment: `.venv\Scripts\activate` on Windows or `source .venv/bin/activate` on macOS and Linux. After that `pip install` puts libraries only into this project.
 
 [Українська](../../01_start/environment_setup.md) · **English** · [Getting started](index.md)
 

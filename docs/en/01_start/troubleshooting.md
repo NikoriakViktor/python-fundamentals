@@ -3,7 +3,9 @@ title: "Common Python errors: NoneType, NameError, ModuleNotFoundError"
 description: "Fix common Python errors: python not found, SyntaxError in the editor, NameError, 'NoneType' object errors, ModuleNotFoundError, notebook and Git issues."
 ---
 
-# Common Python errors and how to find the cause
+# Common Python errors: NoneType, NameError, ModuleNotFoundError
+
+**In short.** First find out which Python is running: `python --version` and `python -c "import sys; print(sys.executable)"`. If the path does not lead into `.venv` of your project, activate the environment. This removes most `ModuleNotFoundError` errors.
 
 [Українська](../../01_start/troubleshooting.md) · **English** · [Getting started](index.md)
 

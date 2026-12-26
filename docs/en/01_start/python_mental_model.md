@@ -3,7 +3,9 @@ title: "How Python runs your code: interpreter, PATH, sys.path, pip"
 description: "What happens when you run python hello.py: PATH finds the interpreter, code becomes bytecode, import searches sys.path. Fix ModuleNotFoundError for good."
 ---
 
-# How Python runs your code and finds imports
+# How Python runs your code: interpreter, PATH, `sys.path`, `pip`
+
+**In short.** The command `python hello.py` starts the interpreter: it turns the text into bytecode, and the Python virtual machine runs it. `import` looks for libraries in the folders of the list `sys.path`, so it does not see a package installed for another Python.
 
 [Українська](../../01_start/python_mental_model.md) · **English** · [Getting started](index.md)
 

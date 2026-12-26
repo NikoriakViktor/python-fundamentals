@@ -3,7 +3,9 @@ title: "Jupyter notebook in a venv: install JupyterLab, add a kernel"
 description: "Install JupyterLab in a Python virtual environment, add the venv as a kernel, run cells in order and fix ModuleNotFoundError or NameError in a notebook."
 ---
 
-# Use JupyterLab with a Python virtual environment
+# Jupyter notebook in a `venv`: install JupyterLab, add a kernel
+
+**In short.** Activate `.venv`, run `pip install jupyterlab` and start `jupyter lab`: the notebook opens in the browser. The code is run by a kernel, that is a separate Python process, so all variables disappear after the kernel restarts.
 
 [Українська](../../01_start/jupyter.md) · **English** · [Getting started](index.md)
 

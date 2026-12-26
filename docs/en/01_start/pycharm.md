@@ -3,7 +3,9 @@ title: "How to run Python code in PyCharm: Run, terminal, debugger"
 description: "Run Python code in PyCharm with the Run button, Shift+F10 or the terminal. Choose the interpreter, fix ModuleNotFoundError and stop at a breakpoint."
 ---
 
-# How to run Python code in PyCharm
+# How to run Python code in PyCharm: Run, terminal, debugger
+
+**In short.** Open the project folder in PyCharm, choose the interpreter from `.venv` and run the file with the ▶ button. The free features are enough for this book. If a package is not found, the wrong interpreter is usually selected.
 
 [Українська](../../01_start/pycharm.md) · **English** · [Getting started](index.md)
 

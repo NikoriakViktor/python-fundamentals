@@ -20,7 +20,7 @@ Iryna sees yesterday’s price. Anna has edited the file, but which copy did she
 
 **What comes next?** The tablet sends the price as the text `"55"`. How can Anna add one hryvnia?
 
-[Your first Python program](01_start/01_first_program.ipynb) · [Jupyter kernels](01_start/jupyter.md)
+[Your first Python program: `print()`, REPL and running a script](01_start/01_first_program.ipynb) · [Jupyter kernels](01_start/jupyter.md)
 
 ## 2. Turn receipts into a report
 

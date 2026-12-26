@@ -16,7 +16,7 @@ Maksym, a developer and friend, asks her to predict what will break before she c
 
 ## Where would you like to start?
 
-- **I want to run Python now.** Open [Your first Python program](01_start/01_first_program.ipynb) in Google Colab. Change a price and watch the receipt update.
+- **I want to run Python now.** Open [Your first Python program: `print()`, REPL and running a script](01_start/01_first_program.ipynb) in Google Colab. Change a price and watch the receipt update.
 - **I want to work on my computer.** [Install Python](01_start/install_python.md), [create a virtual environment](01_start/environment_setup.md) and choose [PyCharm](01_start/pycharm.md) or [VS Code](01_start/vscode.md).
 - **I already have Python, but something is wrong.** Compare [how Python finds packages](01_start/python_mental_model.md) with what happens in your terminal. Then try the [troubleshooting guide](01_start/troubleshooting.md).
 

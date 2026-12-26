@@ -1,4 +1,11 @@
-# Анна встановлює Python
+---
+title: "Як встановити Python на Windows, macOS і Linux"
+description: "Завантаж Python лише з офіційного сайту python.org: для Windows це Python install manager, для macOS — інсталятор, а в Linux Python зазвичай уже є."
+---
+
+# Як встановити Python на Windows, macOS і Linux
+
+**Коротко.** Завантаж Python лише з офіційного сайту python.org: для Windows це Python install manager, для macOS — інсталятор, а в Linux Python зазвичай уже є. Перевір результат у терміналі командою `python --version` (на macOS і Linux — `python3 --version`).
 
 [English](../en/01_start/install_python.md) · **Українська**
 
@@ -422,4 +429,4 @@ Pre-release ще змінюється, і частина бібліотек на
 
 ## Далі
 
-Python стоїть, термінал його знаходить, `hello.py` працює. Але Ubuntu щойно показала, що ставити бібліотеки «на весь комп'ютер» не варто. Максим питає: «Через тиждень тобі знадобиться бібліотека для проєкту кафе. Куди ти її поставиш?» — [Налаштування середовища Python (venv)](environment_setup.md).
+Python стоїть, термінал його знаходить, `hello.py` працює. Але Ubuntu щойно показала, що ставити бібліотеки «на весь комп'ютер» не варто. Максим питає: «Через тиждень тобі знадобиться бібліотека для проєкту кафе. Куди ти її поставиш?» — [Як створити віртуальне середовище Python: `venv` і `pip`](environment_setup.md).

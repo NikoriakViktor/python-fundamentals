@@ -1,4 +1,11 @@
-# VS Code для Python
+---
+title: "Python у Visual Studio Code: налаштування, venv, запуск"
+description: "Встанови розширення Python, відкрий папку проєкту й вибери інтерпретатор: палітра команд → Python: Select Interpreter → шлях із .venv."
+---
+
+# Python у Visual Studio Code: налаштування, `venv`, запуск
+
+**Коротко.** Встанови розширення Python, відкрий папку проєкту й вибери інтерпретатор: палітра команд → `Python: Select Interpreter` → шлях із `.venv`. Файл запускає кнопка ▶, а дебагер — клавіша F5.
 
 [English](../en/01_start/vscode.md) · **Українська**
 
@@ -11,7 +18,7 @@
 ## Встановлення
 
 1. Завантаж VS Code з [code.visualstudio.com](https://code.visualstudio.com/) і встанови.
-2. Переконайся, що встановлено Python 3.10+ ([Анна встановлює Python](install_python.md)).
+2. Переконайся, що встановлено Python 3.10+ ([Як встановити Python на Windows, macOS і Linux](install_python.md)).
 3. Відкрий папку проєкту: **File → Open Folder…** (наприклад, клон репозиторію книги `python-fundamentals`).
 
 ## Розширення для Python
