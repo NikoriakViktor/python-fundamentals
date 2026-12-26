@@ -120,7 +120,7 @@ def enrich(body, book, route, lang):
             actions.append(f'<a href="{url}">Open diagram</a>')
     if actions and 'id="lesson-actions"' not in article:
         box = '<p id="lesson-actions">' + ' · '.join(actions) + '</p>'
-        pos = body.find('<aside class="nk-share"')
+        pos = body.find('<aside class="nk-help"')
         if pos < 0:
             pos = body.index("</article>")
         body = body[:pos] + box + body[pos:]
