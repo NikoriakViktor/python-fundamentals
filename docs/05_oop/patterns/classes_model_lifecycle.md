@@ -340,7 +340,7 @@ print([k.__name__ for k in S.__mro__])  # ['S', 'Q', 'R', 'P', 'object']
 ## Практика
 
 - [Наслідування і поліморфізм](../../practice/05_oop/03_inheritance_polymorphism.ipynb) — MRO і `super()` з автоматичною перевіркою.
-- [`@property` і дескриптори](../../practice/05_oop/06_property_descriptors.ipynb) — той випадок, коли клас сильніший за `__dict__`.
+- [`@property` і дескриптори Python: задачі з розв'язками](../../practice/05_oop/06_property_descriptors.ipynb) — той випадок, коли клас сильніший за `__dict__`.
 
 ## Документація Python
 
