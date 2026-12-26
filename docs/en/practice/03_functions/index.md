@@ -1,6 +1,6 @@
 # Practice — Functions
 
-Work through 28 exercises in seven notebooks. Predict the result first. Replace each placeholder, run the check and add an edge case before opening the suggested solution. Each exercise runs independently.
+Work through 28 exercises in seven notebooks. The first two belong to the part Functions, the other five to Functional Python. Predict the result first. Replace each placeholder, run the check and add an edge case before opening the suggested solution. Each exercise runs independently.
 
 - [Function arguments](https://nikoriak.dev/python-fundamentals/en/practice/03_functions/01_functions_args/) — Return a total without changing the caller’s basket.
 - [Scope and closures](https://nikoriak.dev/python-fundamentals/en/practice/03_functions/02_namespaces_legb/) — Keep the two tills independent even when they share a starting number.
@@ -14,4 +14,4 @@ Work through 28 exercises in seven notebooks. Predict the result first. Replace 
 
 [Project — Who gets the delivery discount?](https://nikoriak.dev/python-fundamentals/en/03_functions/04_first_class_functions/)
 
-Next up — [Building Python Programs](https://nikoriak.dev/python-fundamentals/en/04_program/01_modules_stdlib/)
+After the first two notebooks — [Modules and the Python standard library](https://nikoriak.dev/python-fundamentals/en/04_program/01_modules_stdlib/). After all seven — [Context managers and cleanup](https://nikoriak.dev/python-fundamentals/en/04_program/07_context_managers/)
