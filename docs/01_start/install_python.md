@@ -417,7 +417,7 @@ Pre-release ще змінюється, і частина бібліотек на
 
 ## Практика
 
-Зошити із завданнями й автоматичною перевіркою починаються з частини «Основи мови»: [Практика: змінні та типи даних](https://nikoriak.dev/python-fundamentals/practice/02_basics/01_variables_types/). Тут практика — встановити Python, отримати у своєму терміналі вивід `--version` і `which` / `where.exe` і запустити свій `hello.py`.
+Зошити із завданнями й автоматичною перевіркою починаються з частини «Основи мови»: [Змінні й типи даних Python: задачі з розв'язками](https://nikoriak.dev/python-fundamentals/practice/02_basics/01_variables_types/). Тут практика — встановити Python, отримати у своєму терміналі вивід `--version` і `which` / `where.exe` і запустити свій `hello.py`.
 
 ## Документація Python
 

@@ -1,8 +1,11 @@
 ---
-description: "Work through ten Python practice notebooks with 40 checked exercises and three projects on café receipts, parcel labels and restaurant tips."
+title: "Python exercises for beginners with solutions"
+description: "Ten notebooks with 40 exercises cover the basics of Python: variables, strings, conditions, lists, dictionaries, loops, exceptions and files."
 ---
 
-# Language Fundamentals — practice and projects
+# Python exercises for beginners with solutions
+
+**In short.** Ten notebooks with 40 exercises cover the basics of Python: variables, strings, conditions, lists, dictionaries, loops, exceptions and files. Every exercise checks itself and has a hidden solution. There are three small projects too.
 
 Anna has a working till. Can she trust its totals? Try each problem before opening the solution. Each exercise has its own setup, so you can restart a notebook and try just one question.
 
@@ -26,8 +29,8 @@ Anna has a working till. Can she trust its totals? Try each problem before openi
 
 ## Projects
 
-- [Project — Will Taras take home a tip?](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/cafe_shift_quest/)
-- [Project — The mystery parcel at Nova Poshta](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/parcel_puzzle/)
-- [Project — A restaurant tip report](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/restaurant_tips/)
+- [Python beginner project: close a café shift](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/cafe_shift_quest/)
+- [Python beginner project: find the mystery parcel](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/parcel_puzzle/)
+- [Python tips project: compare tip rates by shift](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/restaurant_tips/)
 
 Next up — [Functions](https://nikoriak.dev/python-fundamentals/en/03_functions/01_functions/)

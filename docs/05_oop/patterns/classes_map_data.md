@@ -355,7 +355,7 @@ Item(price=95, dish='вареники', tags=[]) True чай
 ## Практика
 
 - [Основи мови](../../practice/02_basics/index.md) — списки, словники й множини з автоматичною перевіркою.
-- [Дандер-методи](../../practice/05_oop/05_dunder_methods.ipynb) — `__eq__`, `__hash__` і класи-дані.
+- [Магічні методи Python: задачі на `__add__`, `__eq__`, `__len__`](../../practice/05_oop/05_dunder_methods.ipynb) — `__eq__`, `__hash__` і класи-дані.
 
 ## Документація Python
 
