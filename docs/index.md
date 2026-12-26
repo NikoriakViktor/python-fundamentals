@@ -1,3 +1,8 @@
+---
+title: "Основи Python українською: безкоштовна книга з практикою"
+description: "Безкоштовна книга Python українською: від першої програми до класів, алгоритмів і потоків. Задачі з перевіркою, інтерактивні схеми, Google Colab."
+---
+
 # Основи Python
 
 ![Логотип Python і рядок із Дзену Python: Now is better than never (зараз краще, ніж ніколи)](assets/img/now-is-better-than-never.webp){ width="1400" height="764" style="height:auto;border-radius:12px" }
