@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="@dataclass сам пише __init__, __repr__ та __eq__ за списком полів із типами. @dataclass(frozen=True) забороняє змінювати поля.">
+        <meta name="description" content="Декоратор класу приймає клас і повертає його. Приклади: реєстр способів оплати, власний repr, total_ordering і як працює @dataclass без @.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -19,7 +19,7 @@
       
       
       
-        <link rel="prev" href="../07_property_dunder/">
+        <link rel="prev" href="../07a_dataclass_value_entity/">
       
       
         <link rel="next" href="../07c_property/">
@@ -33,7 +33,7 @@
     
     
       
-        <title>@dataclass у Python і декоратори класів: приклади</title>
+        <title>Декоратори класів у Python: реєстр і total_ordering</title>
       
     
     
@@ -79,8 +79,8 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Основи Python — Viktor Nikoriak">
 <meta property="og:locale" content="uk_UA">
-<meta property="og:title" content="@dataclass у Python і декоратори класів: приклади">
-<meta property="og:description" content="@dataclass сам пише __init__, __repr__ та __eq__ за списком полів із типами. @dataclass(frozen=True) забороняє змінювати поля.">
+<meta property="og:title" content="Декоратори класів у Python: реєстр і total_ordering">
+<meta property="og:description" content="Декоратор класу приймає клас і повертає його. Приклади: реєстр способів оплати, власний repr, total_ordering і як працює @dataclass без @.">
 <meta property="article:author" content="https://nikoriak.dev/about/">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card.png">
@@ -88,13 +88,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Основи Python — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="@dataclass у Python і декоратори класів: приклади">
-<meta name="twitter:description" content="@dataclass сам пише __init__, __repr__ та __eq__ за списком полів із типами. @dataclass(frozen=True) забороняє змінювати поля.">
+<meta name="twitter:title" content="Декоратори класів у Python: реєстр і total_ordering">
+<meta name="twitter:description" content="Декоратор класу приймає клас і повертає його. Приклади: реєстр способів оплати, власний repr, total_ordering і як працює @dataclass без @.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card.png">
 
   <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/">
 <link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/05_oop/07b_class_decorators/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["TechArticle", "Chapter"], "@id": "https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/#chapter", "headline": "@dataclass у Python і декоратори класів: приклади", "name": "@dataclass у Python і декоратори класів: приклади", "description": "@dataclass сам пише __init__, __repr__ та __eq__ за списком полів із типами. @dataclass(frozen=True) забороняє змінювати поля.", "url": "https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/", "mainEntityOfPage": "https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card.png", "inLanguage": "uk", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@id": "https://nikoriak.dev/python-fundamentals/#book"}, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "url": "https://nikoriak.dev/about/", "name": "Віктор Нікоряк"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Основи Python", "item": "https://nikoriak.dev/python-fundamentals/"}, {"@type": "ListItem", "position": 2, "name": "@dataclass у Python і декоратори класів: приклади", "item": "https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["TechArticle", "Chapter"], "@id": "https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/#chapter", "headline": "Декоратори класів у Python: реєстр і total_ordering", "name": "Декоратори класів у Python: реєстр і total_ordering", "description": "Декоратор класу приймає клас і повертає його. Приклади: реєстр способів оплати, власний repr, total_ordering і як працює @dataclass без @.", "url": "https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/", "mainEntityOfPage": "https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card.png", "inLanguage": "uk", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@id": "https://nikoriak.dev/python-fundamentals/#book"}, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "url": "https://nikoriak.dev/about/", "name": "Віктор Нікоряк"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Основи Python", "item": "https://nikoriak.dev/python-fundamentals/"}, {"@type": "ListItem", "position": 2, "name": "Декоратори класів у Python: реєстр і total_ordering", "item": "https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/"}]}]}</script>
 </head>
   
   
@@ -161,7 +161,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              dataclass у Python і декоратори класів: приклади
+              Декоратори класів у Python: реєстр і total_ordering
             
           </span>
         </div>
@@ -514,6 +514,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -539,6 +545,12 @@
   
     
       
+      
+        
+      
+        
+      
+        
       
         
       
@@ -1381,6 +1393,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1437,6 +1455,12 @@
   
     
     
+      
+        
+      
+        
+      
+        
       
         
       
@@ -1832,6 +1856,87 @@
                   
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../07a_dataclass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  dataclass у Python: приклади, default_factory, frozen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07a_dataclass_namedtuple/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  dataclass чи NamedTuple у Python: у чому різниця
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07a_dataclass_value_entity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Приклад @dataclass у Python: кошик, гроші, замовлення
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
     
   
   
@@ -1851,7 +1956,7 @@
   <span class="md-ellipsis">
     
   
-  dataclass у Python і декоратори класів: приклади
+  Декоратори класів у Python: реєстр і total_ordering
 
     
   </span>
@@ -1868,7 +1973,7 @@
   <span class="md-ellipsis">
     
   
-  dataclass у Python і декоратори класів: приклади
+  Декоратори класів у Python: реєстр і total_ordering
 
     
   </span>
@@ -1897,12 +2002,12 @@
   <a href="#1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        1. Декоратори класів
+        1. Реєстр: клас записується сам
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="1. Декоратори класів">
+    <nav class="md-nav" aria-label="1. Реєстр: клас записується сам">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1950,65 +2055,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#15-dataclass-" class="md-nav__link">
+  <a href="#15-dataclass" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Приклад 1.5. <code>@dataclass</code>: клас-дані без шаблонного коду
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#16-frozentrue-ordertrue" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 1.6. <code>frozen=True, order=True</code>
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#17" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 1.7. Знайди помилку: список за замовчуванням
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#18-__post_init__" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 1.8. <code>__post_init__</code>: перевірка полів
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#19-ordertrue" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 1.9. <code>order=True</code> порівнює кортежі полів
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#110-dict-namedtuple-dataclass" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 1.10. <code>dict</code>, <code>NamedTuple</code> чи <code>@dataclass</code>
+        Приклад 1.5. <code>@dataclass</code> — теж функція
       </span>
     </span>
   </a>
@@ -2021,68 +2071,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        2. Значення й сутність; розібраний приклад
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="2. Значення й сутність; розібраний приклад">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#21" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 2.1. Значення проти сутності
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#22" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 2.2. Кошик із грошима
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#23" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 2.3. Об'єднати кошики
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Шпаргалка
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧭 Перевір розуміння
@@ -2093,7 +2082,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Практика
@@ -2115,7 +2104,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
+  <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Далі
@@ -2389,7 +2378,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_21" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_24" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -2410,15 +2399,15 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_8_21" id="__nav_8_21_label" tabindex="">
+              <label class="md-nav__link " for="__nav_8_24" id="__nav_8_24_label" tabindex="">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_21_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_8_21">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_24_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_8_24">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -2755,6 +2744,8 @@
       
         
       
+        
+      
     
     
     
@@ -2773,7 +2764,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_22" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_25" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -2794,15 +2785,15 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_8_22" id="__nav_8_22_label" tabindex="">
+              <label class="md-nav__link " for="__nav_8_25" id="__nav_8_25_label" tabindex="">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_22_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_8_22">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_25_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_8_25">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -2936,6 +2927,33 @@
     
   
   Магічні методи Python: задачі на __add__, __eq__, __len__
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practice/05_oop/05a_dataclass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  dataclass і NamedTuple у Python: задачі з розв'язками
 
     
   </span>
@@ -3512,12 +3530,12 @@
   <a href="#1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        1. Декоратори класів
+        1. Реєстр: клас записується сам
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="1. Декоратори класів">
+    <nav class="md-nav" aria-label="1. Реєстр: клас записується сам">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3565,65 +3583,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#15-dataclass-" class="md-nav__link">
+  <a href="#15-dataclass" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Приклад 1.5. <code>@dataclass</code>: клас-дані без шаблонного коду
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#16-frozentrue-ordertrue" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 1.6. <code>frozen=True, order=True</code>
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#17" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 1.7. Знайди помилку: список за замовчуванням
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#18-__post_init__" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 1.8. <code>__post_init__</code>: перевірка полів
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#19-ordertrue" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 1.9. <code>order=True</code> порівнює кортежі полів
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#110-dict-namedtuple-dataclass" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 1.10. <code>dict</code>, <code>NamedTuple</code> чи <code>@dataclass</code>
+        Приклад 1.5. <code>@dataclass</code> — теж функція
       </span>
     </span>
   </a>
@@ -3636,68 +3599,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        2. Значення й сутність; розібраний приклад
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="2. Значення й сутність; розібраний приклад">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#21" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 2.1. Значення проти сутності
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#22" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 2.2. Кошик із грошима
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#23" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Приклад 2.3. Об'єднати кошики
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Шпаргалка
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         🧭 Перевір розуміння
@@ -3708,7 +3610,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Практика
@@ -3730,7 +3632,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
+  <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Далі
@@ -3783,6 +3685,12 @@
   
     
     
+      
+        
+      
+        
+      
+        
       
         
       
@@ -4340,7 +4248,7 @@
 <!-- End of mermaid configuration -->
 <div class="jupyter-wrapper" data-jp-theme-light="true" data-jupyter-dark-scheme="slate" data-jupyter-theme="">
 <div class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=split-badge">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=89ef55f6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4350,47 +4258,25 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=split-intro">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9c42afbd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="dataclass-python"><code>@dataclass</code> у Python і декоратори класів: приклади<a class="anchor-link headerlink" href="#dataclass-python">¶</a></h1>
+<h1 id="python-total_ordering">Декоратори класів у Python: реєстр і <code>total_ordering</code><a class="anchor-link headerlink" href="#python-total_ordering">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
-<p><strong>Коротко.</strong> <code>@dataclass</code> сам пише <code>__init__</code>, <code>__repr__</code> та <code>__eq__</code> за списком полів із типами. <code>@dataclass(frozen=True)</code> забороняє змінювати поля. Декоратор класу — це функція, яка приймає готовий клас і повертає його або іншу версію.</p>
-<p>У <a href="https://nikoriak.dev/python-fundamentals/05_oop/07_property_dunder/">попередній главі</a> Анна навчила гроші додаватися, порівнюватися й лежати в множині. Розробник застосунку просить те саме для відстані, адреси й позиції в кошику.</p>
-<p>— Це ж ті самі п'ять методів, — зітхає Анна. — Міняється лише назва поля.</p>
-<p>— Якщо код можна написати, не думаючи, — каже Максим, — то навіщо його писати тобі?</p>
+<p><strong>Коротко.</strong> Декоратор класу — це функція, яка приймає готовий клас і повертає його або іншу версію. Ним записують клас у довідник (<code>@payment("card")</code>), дописують методи (<code>@total_ordering</code>, <code>@dataclass</code>) або перевіряють, що клас написано правильно.</p>
+<p>Рядок <code>@dataclass</code> над класом <a href="https://nikoriak.dev/python-fundamentals/05_oop/07a_dataclass/">дописав йому п'ять методів</a>. Анна вже вміє писати декоратори для функцій.</p>
+<p>— А клас чим гірший? — питає Максим. — Це теж об'єкт. Його можна передати у функцію.</p>
 <blockquote>
-<p><strong>Головне питання глави:</strong> що саме в класі пише людина, а що може дописати Python, і як вирішити, чи рівні два об'єкти з однаковими полями?</p>
+<p><strong>Головне питання глави:</strong> що може зробити з класом один рядок над ним?</p>
 </blockquote>
-<table>
-<thead>
-<tr>
-<th>Розділ</th>
-<th>Що всередині</th>
-<th>Приклади</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td><strong>декоратори класів</strong>: реєстр, <code>@total_ordering</code>, <code>@dataclass</code>, <code>__post_init__</code>, <code>default_factory</code></td>
-<td>1.1–1.10</td>
-</tr>
-<tr>
-<td>2</td>
-<td>значення й сутність; розібраний приклад «кошик із грошима»</td>
-<td>2.1–2.3</td>
-</tr>
-</tbody>
-</table>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=split-setup-text">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=614003cf">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4400,12 +4286,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=split-setup">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=3740e47e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[1]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Money</span><span class="p">:</span>
@@ -4455,12 +4341,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e4d4d2c8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9ad185b0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="1">1. Декоратори класів<a class="anchor-link headerlink" href="#1">¶</a></h2>
+<h2 id="1">1. Реєстр: клас записується сам<a class="anchor-link headerlink" href="#1">¶</a></h2>
 <p>Декоратор функції (<a href="https://nikoriak.dev/python-fundamentals/03_functions/05_decorators/">Що таке декоратор у Python: приклади, <code>wraps</code>, <code>lru_cache</code></a>) приймає функцію й повертає функцію. <strong>Декоратор класу</strong> приймає клас і повертає клас — той самий, доповнений, або новий. <code>@payment("card")</code> над класом означає <code>CardPayment = payment("card")(CardPayment)</code>.</p>
 <h3 id="11">Приклад 1.1. Реєстр способів оплати<a class="anchor-link headerlink" href="#11">¶</a></h3>
 <p>Кожен клас сам записується в довідник, щойно його оголосили.</p>
@@ -4468,7 +4354,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-62-question">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e8c3a176">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4478,12 +4364,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=00b3f129">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=af7d191f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[62]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[2]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">PAYMENTS</span> <span class="o">=</span> <span class="p">{}</span>
@@ -4512,7 +4398,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-62-insight">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2bcdff8f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4522,7 +4408,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-63-question">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6131423f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4532,12 +4418,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cc7fc56b">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f8dd505b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[63]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[3]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">PAYMENTS</span><span class="p">)</span>
@@ -4565,7 +4451,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-63-insight">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7e21196e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4575,7 +4461,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c247cf63">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cf5cac05">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4587,7 +4473,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-64-question">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=24c87ef5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4597,12 +4483,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=7297096e">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=0fc6a350">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[64]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[4]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">DISCOUNTS</span> <span class="o">=</span> <span class="p">{}</span>
@@ -4631,7 +4517,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-64-insight">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=aac91083">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4641,7 +4527,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-65-question">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e601fa34">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4651,12 +4537,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ddd4d726">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6868e225">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[65]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[5]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">DISCOUNTS</span><span class="p">)</span>
@@ -4686,7 +4572,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-65-insight">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5a52cb59">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4696,7 +4582,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c5f63c03">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e53054f2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4708,7 +4594,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-66-question">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=74de0244">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4718,12 +4604,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=a8ddc14b">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=8d48c436">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[66]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">auto_repr</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
@@ -4746,7 +4632,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-66-insight">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d45e0d0b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4756,7 +4642,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-67-question">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=73b59530">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4766,12 +4652,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=48ac3bad">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4ba03ad6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[67]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">courier</span> <span class="o">=</span> <span class="n">Driver</span><span class="p">(</span><span class="s2">"Олег"</span><span class="p">,</span> <span class="s2">"Skoda"</span><span class="p">,</span> <span class="s2">"AA1234BB"</span><span class="p">)</span>
@@ -4797,7 +4683,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-67-insight">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0340e23b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4807,19 +4693,19 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e0d24e12">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=eb6f56bc">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Клас <code>Driver</code> не має власного <code>__repr__</code>, але декоратор поставив його в клас, і <code>print</code> показує всі поля. Саме так, тільки набагато повніше, працює <code>@dataclass</code> нижче.</p>
+<p>Клас <code>Driver</code> не має власного <code>__repr__</code>, але декоратор поставив його в клас, і <code>print</code> показує всі поля. Саме так, тільки набагато повніше, працює <code>@dataclass</code>.</p>
 <h3 id="14-total_ordering-python">Приклад 1.4. <code>@total_ordering</code>: решту порівнянь допише Python<a class="anchor-link headerlink" href="#14-total_ordering-python">¶</a></h3>
 <p>Даєш <code>__eq__</code> і один із <code>__lt__</code>, <code>__le__</code>, <code>__gt__</code>, <code>__ge__</code> — декоратор дописує решту. Для грошей порядок природний, тож порівняння мають жити в класі.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-68-question">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=832961c9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4829,12 +4715,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=864e2917">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=8568c49d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[68]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">total_ordering</span>
@@ -4852,7 +4738,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-68-insight">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3e2ff5ce">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4862,7 +4748,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-69-question">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=acba227d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4872,12 +4758,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=38af6efe">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d3334576">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[69]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">Money</span><span class="p">(</span><span class="mi">60</span><span class="p">),</span> <span class="n">Money</span><span class="p">(</span><span class="mi">60</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">60</span><span class="p">),</span> <span class="n">Money</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">))</span>
@@ -4904,7 +4790,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-69-insight">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8e9440cc">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4914,282 +4800,38 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b59475c8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5cb716b9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Ми написали лише <code>__lt__</code>, а у словнику класу з'явилися <code>__le__</code>, <code>__gt__</code>, <code>__ge__</code> — їх дописав декоратор, виразивши через <code>__lt__</code> і <code>__eq__</code>.</p>
-<h3 id="15-dataclass-">Приклад 1.5. <code>@dataclass</code>: клас-дані без шаблонного коду<a class="anchor-link headerlink" href="#15-dataclass-">¶</a></h3>
-<p><code>dataclasses.dataclass</code> читає <strong>анотації полів</strong> і генерує <code>__init__</code>, <code>__repr__</code>, <code>__eq__</code>. Почнемо зі звичайного (змінюваного) датакласу.</p>
+<p>Ми написали лише <code>__lt__</code>, а у словнику класу з'явилися <code>__le__</code>, <code>__gt__</code>, <code>__ge__</code>: їх дописав декоратор, виразивши через <code>__lt__</code> і <code>__eq__</code>.</p>
+<h3 id="15-dataclass">Приклад 1.5. <code>@dataclass</code> — теж функція<a class="anchor-link headerlink" href="#15-dataclass">¶</a></h3>
+<p>Декоратор — це виклик функції. Отже, <code>dataclass</code> можна викликати й без <code>@</code>. Чи буде це той самий клас?</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-70-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Як зменшити шаблонний код картки замовлення, яка переважно зберігає поля?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=194e2bbd">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8b41ca87">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[70]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 
 
-<span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">OrderLine</span><span class="p">:</span>
     <span class="n">dish</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">qty</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-70-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> @dataclass читає оголошені поля та створює <code>__init__</code>, <code>__repr__</code>, <code>__eq__</code>; qty має типове значення 1. Аннотація типу сама не валідує.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-71-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Чи рівні два OrderLine з однаковими полями? Чи можна змінювати qty і хешувати?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=df58d8f3">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[71]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">line</span> <span class="o">=</span> <span class="n">OrderLine</span><span class="p">(</span><span class="s2">"Борщ"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">line</span> <span class="o">==</span> <span class="n">OrderLine</span><span class="p">(</span><span class="s2">"Борщ"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">OrderLine</span><span class="p">(</span><span class="s2">"Узвар"</span><span class="p">))</span>
-<span class="n">line</span><span class="o">.</span><span class="n">qty</span> <span class="o">=</span> <span class="mi">3</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">OrderLine</span><span class="o">.</span><span class="fm">__hash__</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>OrderLine(dish='Борщ', qty=2) True OrderLine(dish='Узвар', qty=1)
-OrderLine(dish='Борщ', qty=3)
-None
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-71-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> Рівність за значенням True, qty можна змінити. Mutable dataclass за замовчуванням не хешований.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=00ce1ef8">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>__init__</code> прийняв поля в порядку оголошення, <code>qty</code> має значення за замовчуванням. <code>repr</code> показує поля, <code>==</code> порівнює їх. Поле можна змінити. А <code>__hash__</code> — <code>None</code>: датаклас визначив <code>__eq__</code>, а змінюваний об'єкт хешувати небезпечно (<a href="https://nikoriak.dev/python-fundamentals/05_oop/07_property_dunder/">приклад 3.3</a>).</p>
-<h3 id="16-frozentrue-ordertrue">Приклад 1.6. <code>frozen=True, order=True</code><a class="anchor-link headerlink" href="#16-frozentrue-ordertrue">¶</a></h3>
-<p>🔮 <strong>Прогноз:</strong> які з методів <code>__init__</code>, <code>__repr__</code>, <code>__eq__</code>, <code>__lt__</code>, <code>__hash__</code> згенерує <code>@dataclass(frozen=True, order=True)</code>?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-72-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Як не допустити зміну ключового amount після додавання в set?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=038ada25">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[72]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Money</span><span class="p">:</span>
-    <span class="n">amount</span><span class="p">:</span> <span class="nb">int</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Money</span><span class="p">):</span>
-            <span class="k">return</span> <span class="bp">NotImplemented</span>
-        <span class="k">return</span> <span class="n">Money</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">amount</span> <span class="o">+</span> <span class="n">other</span><span class="o">.</span><span class="n">amount</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">amount</span><span class="si">}</span><span class="s2"> грн"</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-72-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> frozen=True обмежує звичайне присвоєння, order=True генерує порядок, dataclass може створити хеш зі стабільного поля.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-73-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Чи працюватимуть рівність, порядок, set і редагування amount після frozen=True?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ad40b511">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[73]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">borshch_price</span> <span class="o">=</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">borshch_price</span><span class="p">),</span> <span class="n">borshch_price</span> <span class="o">==</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">),</span> <span class="n">borshch_price</span> <span class="o">&lt;</span> <span class="n">Money</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="nb">len</span><span class="p">({</span><span class="n">borshch_price</span><span class="p">,</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)}))</span>
-<span class="nb">print</span><span class="p">([</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"__init__"</span><span class="p">,</span> <span class="s2">"__repr__"</span><span class="p">,</span> <span class="s2">"__eq__"</span><span class="p">,</span> <span class="s2">"__lt__"</span><span class="p">,</span> <span class="s2">"__hash__"</span><span class="p">)</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">Money</span><span class="p">)])</span>
-<span class="k">try</span><span class="p">:</span>
-    <span class="n">borshch_price</span><span class="o">.</span><span class="n">amount</span> <span class="o">=</span> <span class="mi">100</span>
-<span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Money(amount=95) True True 1
-['__init__', '__repr__', '__eq__', '__lt__', '__hash__']
-FrozenInstanceError
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-73-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> Значення рівні, порядок працює, множина об'єднує дублікати; присвоєння піднімає FrozenInstanceError.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c9add8f1">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<details>
-<summary>Відповідь</summary>
-<p>Усі п'ять. <code>order=True</code> дає порівняння <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>frozen=True</code> — незмінність (<code>FrozenInstanceError</code>, нащадок <code>AttributeError</code>) і, раз об'єкт незмінний, <code>__hash__</code>. Пастка з монетою, що «загубилась» у множині, тепер неможлива. Власні <code>__add__</code> і <code>__str__</code> датаклас не чіпає.</p>
-</details>
-<h3 id="17">Приклад 1.7. Знайди помилку: список за замовчуванням<a class="anchor-link headerlink" href="#17">¶</a></h3>
-<p>Замовлення має список страв. Напишемо поле зі значенням <code>[]</code> — як звичайний аргумент за замовчуванням.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0cd217f7">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Порахуй, що ми написали й що отримали. У класі — одне поле <code>amount</code> і два власні методи. Рядок <code>@dataclass(frozen=True, order=True)</code> дописав ще п'ять: <code>__init__</code>, <code>__repr__</code>, <code>__eq__</code>, <code>__lt__</code> (разом з <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>) і <code>__hash__</code> — саме їх показав <code>vars(Money)</code>. У <a href="https://nikoriak.dev/python-fundamentals/05_oop/07_property_dunder/">попередній главі</a> ми писали <code>__init__</code>, <code>__repr__</code>, <code>__eq__</code> і <code>__hash__</code> для <code>Money</code> вручну, а <code>__lt__</code> — для доставок, і кожному методу знадобився окремий приклад.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-74-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Чому поле dishes: list = [] небезпечне для кількох екземплярів? Що запропонує dataclass?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fdb27469">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[74]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
-    <span class="nd">@dataclass</span>
-    <span class="k">class</span><span class="w"> </span><span class="nc">Order</span><span class="p">:</span>
-        <span class="n">order_id</span><span class="p">:</span> <span class="nb">int</span>
-        <span class="n">dishes</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
 
 
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Order</span><span class="p">:</span>
-    <span class="n">order_id</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="n">dishes</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"__init__"</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">OrderLine</span><span class="p">),</span> <span class="n">OrderLine</span><span class="o">.</span><span class="vm">__annotations__</span><span class="p">)</span>
+<span class="n">decorated</span> <span class="o">=</span> <span class="n">dataclass</span><span class="p">(</span><span class="n">OrderLine</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"__init__"</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="n">OrderLine</span><span class="p">),</span> <span class="n">decorated</span> <span class="ow">is</span> <span class="n">OrderLine</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">OrderLine</span><span class="p">(</span><span class="s2">"Борщ"</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -5202,1008 +4844,105 @@ FrozenInstanceError
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>mutable default &lt;class 'list'&gt; for field dishes is not allowed: use default_factory
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-74-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> Dataclass відхиляє mutable default; <code>default_factory</code>=list створює новий список при кожному створенні.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-75-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Як перевірити, що додавання борщу до першого замовлення не змінить друге?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4957ad37">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[75]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">Order</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">first</span><span class="o">.</span><span class="n">dishes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Борщ"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Order(order_id=1, dishes=['Борщ']) Order(order_id=2, dishes=[])
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-75-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> У першого одна страва, у другого порожньо. Обидва списки незалежно створені фабрикою.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=100803eb">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Датаклас із <code>dishes: list = []</code> навіть не створився: один спільний список на всі замовлення — та сама пастка, що й змінюваний аргумент за замовчуванням у розділі <a href="https://nikoriak.dev/python-fundamentals/03_functions/01_functions/">Функції в Python: <code>def</code>, параметри, <code>return</code></a>, і <code>dataclass</code> її забороняє. <code>field(default_factory=list)</code> викликає <code>list()</code> для <strong>кожного</strong> замовлення: страва потрапила лише в перше.</p>
-<h3 id="18-__post_init__">Приклад 1.8. <code>__post_init__</code>: перевірка полів<a class="anchor-link headerlink" href="#18-__post_init__">¶</a></h3>
-<p>Згенерований <code>__init__</code> нічого не перевіряє. Перевірку пишуть у <code>__post_init__</code> — його викликає <code>__init__</code> одразу після заповнення полів. Координати адреси доставки:</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-76-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Як перевірити діапазон географічних координат, якщо <code>__init__</code> згенерований dataclass?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=98ce2b0e">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[76]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Point</span><span class="p">:</span>
-    <span class="n">lat</span><span class="p">:</span> <span class="nb">float</span>
-    <span class="n">lon</span><span class="p">:</span> <span class="nb">float</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="o">-</span><span class="mi">90</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lat</span> <span class="o">&lt;=</span> <span class="mi">90</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"широта від -90 до 90, а маємо </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">lat</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="o">-</span><span class="mi">180</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lon</span> <span class="o">&lt;=</span> <span class="mi">180</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"довгота від -180 до 180, а маємо </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">lon</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-76-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> <code>__post_init__</code> викликається після ініціалізації полів і піднімає ValueError для недійсного діапазону.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-77-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Чи успішно створиться Point(50.45,30.52)? Що з широтою 150?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c627df93">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[77]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_address</span> <span class="o">=</span> <span class="n">Point</span><span class="p">(</span><span class="mf">50.45</span><span class="p">,</span> <span class="mf">30.52</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">delivery_address</span><span class="p">)</span>
-<span class="k">try</span><span class="p">:</span>
-    <span class="n">Point</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
-<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Point(lat=50.45, lon=30.52)
-широта від -90 до 90, а маємо 150
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-77-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> Перша координата в діапазоні, друга відхилена. Типові анотації доповнили явно заданим правилом.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3e4f0557">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Точку з широтою 150 неможливо навіть створити — помилковий об'єкт не потрапить у систему.</p>
-<h3 id="19-ordertrue">Приклад 1.9. <code>order=True</code> порівнює кортежі полів<a class="anchor-link headerlink" href="#19-ordertrue">¶</a></h3>
-<p>Слоти доставки: година й хвилина. Порядок — як у кортежів: спершу перше поле, при рівності — друге. Поле, яке не має впливати на порівняння, позначають <code>field(compare=False)</code>.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-78-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Чи має примітка до слота впливати на рівність або порядок часу?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=3b4f7829">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[78]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Slot</span><span class="p">:</span>
-    <span class="n">hour</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="n">minute</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="n">note</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-78-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> field(compare=False) виключає note з порівнянь; hour і minute задають лексикографічний порядок.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-79-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> У якому порядку розташуються три слоти? Чи рівні два однакові часи з різними примітками?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=864c7071">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[79]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_slots</span> <span class="o">=</span> <span class="p">[</span><span class="n">Slot</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="n">Slot</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="s2">"біля під'їзду"</span><span class="p">),</span> <span class="n">Slot</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">delivery_slots</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">Slot</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">45</span><span class="p">)</span> <span class="o">==</span> <span class="n">Slot</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="s2">"інша примітка"</span><span class="p">),</span> <span class="n">Slot</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">45</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">Slot</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[Slot(hour=18, minute=45, note="біля під'їзду"), Slot(hour=19, minute=0, note=''), Slot(hour=19, minute=30, note='')]
+<pre>False {'dish': &lt;class 'str'&gt;, 'qty': &lt;class 'int'&gt;}
 True True
+OrderLine(dish='Борщ', qty=2)
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-79-insight">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=156669c8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> Порядок спершу за годиною, потім хвилиною; рівність ігнорує note, як і задано.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=317efb85">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>sorted</code> упорядкував слоти як кортежі <code>(18, 45)</code>, <code>(19, 0)</code>, <code>(19, 30)</code>. Примітка не впливає ні на порядок, ні на рівність. Порядок полів у класі — це й порядок порівняння, тож переставляти поля в <code>order=True</code> датакласі небезпечно.</p>
-<h3 id="110-dict-namedtuple-dataclass">Приклад 1.10. <code>dict</code>, <code>NamedTuple</code> чи <code>@dataclass</code><a class="anchor-link headerlink" href="#110-dict-namedtuple-dataclass">¶</a></h3>
-<p>Той самий запис трьома способами — і опечатка в імені поля.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-80-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Що обрати для незмінної пари km/minutes: dict, NamedTuple чи frozen dataclass?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=dadd4327">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[80]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NamedTuple</span>
-
-
-<span class="k">class</span><span class="w"> </span><span class="nc">TripTuple</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
-    <span class="n">km</span><span class="p">:</span> <span class="nb">float</span>
-    <span class="n">minutes</span><span class="p">:</span> <span class="nb">int</span>
-
-
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Trip</span><span class="p">:</span>
-    <span class="n">km</span><span class="p">:</span> <span class="nb">float</span>
-    <span class="n">minutes</span><span class="p">:</span> <span class="nb">int</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-80-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> NamedTuple дає позиційний кортеж з іменами, dataclass — іменований об'єкт із поведінкою. Обидва явно описують поля.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-81-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Чи однаково всі три структури реагують на одруківку та розпаковування?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d97514c4">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[81]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">as_dict</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"km"</span><span class="p">:</span> <span class="mf">4.5</span><span class="p">,</span> <span class="s2">"minutes"</span><span class="p">:</span> <span class="mi">18</span><span class="p">}</span>
-<span class="n">as_tuple</span> <span class="o">=</span> <span class="n">TripTuple</span><span class="p">(</span><span class="mf">4.5</span><span class="p">,</span> <span class="mi">18</span><span class="p">)</span>
-<span class="n">as_class</span> <span class="o">=</span> <span class="n">Trip</span><span class="p">(</span><span class="mf">4.5</span><span class="p">,</span> <span class="mi">18</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="n">as_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"minuts"</span><span class="p">))</span>                 <span class="c1"># опечатка — тихо None</span>
-<span class="n">km</span><span class="p">,</span> <span class="n">minutes</span> <span class="o">=</span> <span class="n">as_tuple</span>                       <span class="c1"># розпаковується як кортеж</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">km</span><span class="p">,</span> <span class="n">minutes</span><span class="p">,</span> <span class="n">as_tuple</span> <span class="o">==</span> <span class="p">(</span><span class="mf">4.5</span><span class="p">,</span> <span class="mi">18</span><span class="p">))</span>
-<span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="p">[</span><span class="n">as_tuple</span><span class="p">,</span> <span class="n">as_class</span><span class="p">]:</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">record</span><span class="o">.</span><span class="n">minuts</span>
-    <span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">record</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="s2">"→"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>None
-4.5 18 True
-TripTuple → AttributeError
-Trip → AttributeError
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-81-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> <code>dict.get</code> може тихо повернути None; NamedTuple розпаковується, обидва типізовані об'єкти дають AttributeError за неправильним іменем.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1f995449">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>До виклику в класі були тільки анотації. <code>dataclass</code> прочитав їх, дописав методи <strong>в той самий клас</strong> і повернув його. Жодної магії: те саме робив наш <code>auto_repr</code>, тільки <code>dataclass</code> пише більше методів.</p>
 <table>
 <thead>
 <tr>
-<th>Варіант</th>
-<th>Плюси</th>
-<th>Мінуси</th>
-<th>Коли</th>
+<th>Декоратор</th>
+<th>Що робить із класом</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>dict</code></td>
-<td>нуль коду</td>
-<td>опечатка в ключі — тихий баг (<code>None</code>); немає методів</td>
-<td>тимчасові дані, JSON на вході</td>
+<td><code>payment("card")</code>, <code>discount("night")</code></td>
+<td>записує в довідник і повертає без змін</td>
 </tr>
 <tr>
-<td><code>NamedTuple</code></td>
-<td>незмінний, розпаковується</td>
-<td>дорівнює звичайному кортежу <code>(4.5, 18)</code> — легко сплутати з іншим записом</td>
-<td>прості записи, рядки з файлу</td>
+<td><code>auto_repr</code></td>
+<td>дописує один метод</td>
 </tr>
 <tr>
-<td><code>@dataclass</code></td>
-<td>методи з анотацій, <code>frozen</code>, <code>order</code>, <code>__post_init__</code></td>
-<td>перевірки — вручну в <code>__post_init__</code></td>
-<td>більшість класів-даних сервісу</td>
+<td><code>total_ordering</code></td>
+<td>дописує решту порівнянь</td>
 </tr>
 <tr>
-<td>ручний клас</td>
-<td>повний контроль</td>
-<td>шаблонний код, легко забути <code>__hash__</code></td>
-<td>сутності з поведінкою й правилами</td>
+<td><code>dataclass</code></td>
+<td>пише методи за переліком полів</td>
 </tr>
 </tbody>
 </table>
+<p>Якщо декоратор забуде <code>return cls</code>, ім'я класу вказуватиме на <code>None</code>.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cbe7c469">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c6c8649b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="2">2. Значення й сутність; розібраний приклад<a class="anchor-link headerlink" href="#2">¶</a></h2>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Об'єкт-значення</th>
-<th>Сутність</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Приклади</td>
-<td><code>Money</code>, <code>Distance</code>, <code>Point</code></td>
-<td><code>Order</code>, <code>Courier</code>, <code>Delivery</code></td>
-</tr>
-<tr>
-<td>Що таке «рівні»</td>
-<td>однакові поля: <code>Money(95) == Money(95)</code></td>
-<td>той самий об'єкт або той самий <code>id</code></td>
-</tr>
-<tr>
-<td>Змінюваність</td>
-<td>незмінний: «змінити» — створити новий</td>
-<td>змінюється з часом: статус, рейтинг</td>
-</tr>
-<tr>
-<td>Хеш</td>
-<td>з полів; можна в <code>set</code> і ключем <code>dict</code></td>
-<td>за ідентичністю або за незмінним <code>id</code></td>
-</tr>
-<tr>
-<td>Інструмент</td>
-<td><code>@dataclass(frozen=True)</code></td>
-<td>звичайний клас, <code>@property</code>, методи-двері (<a href="https://nikoriak.dev/python-fundamentals/05_oop/05_encapsulation/">Інкапсуляція</a>)</td>
-</tr>
-</tbody>
-</table>
-<p>Який інструмент обрати:</p>
-<div class="highlight"><pre><span></span>що потрібно класу?
- ├─ працювати з синтаксисом Python (len, in, +, sorted)? → dunder-методи
- ├─ поле з правилом?
- │    ├─ одне поле                         → @property + сеттер
- │    └─ те саме правило на багатьох полях → дескриптор
- ├─ клас переважно зберігає дані?          → @dataclass (frozen — для значень)
- ├─ зареєструвати чи доповнити клас?       → декоратор класу
- └─ інакше                                 → звичайний клас
-</pre></div>
-<h3 id="21">Приклад 2.1. Значення проти сутності<a class="anchor-link headerlink" href="#21">¶</a></h3>
-<p>Дві однакові суми — це одне значення. Два замовлення з однаковими стравами — два <strong>різні</strong> замовлення. <code>eq=False</code> лишає датакласу рівність за ідентичністю й стандартний хеш.</p>
+<h2 id="_1">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_1">¶</a></h2>
+<p><strong>1.</strong> Чим декоратор класу відрізняється від наслідування?</p>
+<details><summary>Відповідь</summary>Наслідування створює новий клас, зв'язаний із батьком. Декоратор отримує готовий клас, доповнює або записує його в довідник і зазвичай повертає той самий.</details>
+<p><strong>2.</strong> Коли <code>CardPayment</code> потрапляє в <code>PAYMENTS</code>: під час оголошення класу чи першої оплати?</p>
+<details><summary>Відповідь</summary>Під час оголошення. Декоратор спрацьовує один раз, щойно Python прочитав клас.</details>
+<p><strong>3.</strong> Чому <code>total_ordering</code> потребує <code>__eq__</code> і ще одного порівняння?</p>
+<details><summary>Відповідь</summary>З них виводяться решта: <code>a &lt;= b</code> — це <code>a &lt; b</code> або <code>a == b</code>. Самого порядку декоратор вигадати не може.</details>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-82-question">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ffa59777">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Чи повинні два різні замовлення з однаковою стравою вважатися тим самим об'єктом?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=b4e6229d">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[82]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">TaxiOrder</span><span class="p">:</span>
-    <span class="n">order_id</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="n">dish</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"нове"</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-82-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> TaxiOrder з eq=False не генерує рівність полів. Для цього прикладу сутності розрізняються за ідентичністю, не за вмістом.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-83-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Порівняй рівні Money та дві сутності TaxiOrder. Чи змінює статус ідентичність?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b8d3f400">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[83]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)</span> <span class="o">==</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">),</span> <span class="nb">len</span><span class="p">({</span><span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">),</span> <span class="n">Money</span><span class="p">(</span><span class="mi">95</span><span class="p">)}))</span>
-
-<span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">TaxiOrder</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"Борщ"</span><span class="p">),</span> <span class="n">TaxiOrder</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Борщ"</span><span class="p">)</span>
-<span class="n">again</span> <span class="o">=</span> <span class="n">first</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">first</span> <span class="o">==</span> <span class="n">second</span><span class="p">,</span> <span class="n">first</span> <span class="o">==</span> <span class="n">again</span><span class="p">,</span> <span class="nb">len</span><span class="p">({</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">}))</span>
-<span class="n">first</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="s2">"доставлене"</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">first</span> <span class="ow">in</span> <span class="p">{</span><span class="n">again</span><span class="p">},</span> <span class="n">again</span><span class="o">.</span><span class="n">status</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>True 1
-False True 2
-True доставлене
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-83-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> Money об'єднуються за сумою, різні замовлення лишаються різними. Зміна статусу не створює інший екземпляр.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=abcdbd8f">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Гроші рівні за полями, і множина тримає одну суму. Замовлення рівне лише собі: два борщі — два різні замовлення. Статус змінюється, а замовлення лишається тим самим об'єктом (<code>again</code> бачить «доставлене») і знаходиться в множині, бо хеш рахується з ідентичності, а не зі змінюваних полів.</p>
-<h3 id="22">Приклад 2.2. Кошик із грошима<a class="anchor-link headerlink" href="#22">¶</a></h3>
-<p>Усе разом: <code>@dataclass</code> дає поля, <code>@property</code> — обчислювану суму, dunder-методи — <code>len</code> і <code>in</code>.</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th><code>Cart</code> (остаточний)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Що це?</strong></td>
-<td>кошик: список позицій <code>CartItem</code></td>
-</tr>
-<tr>
-<td><strong>Знає</strong></td>
-<td><code>items</code> — <strong>свій</strong> список для кожного кошика</td>
-</tr>
-<tr>
-<td><strong>Вміє</strong></td>
-<td><code>add(dish, price, qty)</code>, <code>len</code> — порції, <code>in</code> — чи є страва, <code>for</code>, <code>total</code> — сума в <code>Money</code></td>
-</tr>
-<tr>
-<td><strong>Правила</strong></td>
-<td>позицію з кількістю &lt; 1 неможливо створити (<code>CartItem.__post_init__</code>)</td>
-</tr>
-<tr>
-<td><strong>Не робить</strong></td>
-<td>не приймає оплату (це <code>PAYMENTS</code>) і не рахує знижок (<code>DISCOUNTS</code>)</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-84-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Як застосувати Money, CartItem і Cart разом: які поля є значеннями, де обчислюємо total, де перевіряємо qty?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ce12a010">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[84]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Money</span><span class="p">:</span>
-    <span class="n">amount</span><span class="p">:</span> <span class="nb">int</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Money</span><span class="p">):</span>
-            <span class="k">return</span> <span class="bp">NotImplemented</span>
-        <span class="k">return</span> <span class="n">Money</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">amount</span> <span class="o">+</span> <span class="n">other</span><span class="o">.</span><span class="n">amount</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__mul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">times</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">Money</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">amount</span> <span class="o">*</span> <span class="n">times</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">amount</span><span class="si">}</span><span class="s2"> грн"</span>
-
-
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">CartItem</span><span class="p">:</span>
-    <span class="n">dish</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">price</span><span class="p">:</span> <span class="n">Money</span>
-    <span class="n">qty</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">qty</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"кількість має бути від 1, а маємо </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">qty</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">price</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">qty</span>
-
-
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Cart</span><span class="p">:</span>
-    <span class="n">items</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dish</span><span class="p">,</span> <span class="n">price</span><span class="p">,</span> <span class="n">qty</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CartItem</span><span class="p">(</span><span class="n">dish</span><span class="p">,</span> <span class="n">Money</span><span class="p">(</span><span class="n">price</span><span class="p">),</span> <span class="n">qty</span><span class="p">))</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">qty</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">items</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">items</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dish</span><span class="p">):</span>
-        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">dish</span> <span class="o">==</span> <span class="n">dish</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">items</span><span class="p">)</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="nb">sum</span><span class="p">((</span><span class="n">item</span><span class="o">.</span><span class="n">total</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">items</span><span class="p">),</span> <span class="n">Money</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-84-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> Money задає грошову арифметику, CartItem зберігає позицію з кількістю, Cart координує колекцію, контейнерні операції й загальну суму.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-85-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Скільки буде порцій, яка загальна сума і найдорожча позиція? Що станеться з нульовою кількістю?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a0beac41">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[85]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">cart</span> <span class="o">=</span> <span class="n">Cart</span><span class="p">()</span>
-<span class="n">cart</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Борщ"</span><span class="p">,</span> <span class="mi">95</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">cart</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Узвар"</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">cart</span><span class="p">),</span> <span class="s2">"Узвар"</span> <span class="ow">in</span> <span class="n">cart</span><span class="p">,</span> <span class="n">cart</span><span class="o">.</span><span class="n">total</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">cart</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">item</span><span class="p">:</span> <span class="n">item</span><span class="o">.</span><span class="n">total</span><span class="p">))</span>
-<span class="k">try</span><span class="p">:</span>
-    <span class="n">cart</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Вареники"</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">cart</span><span class="p">))</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>3</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre> True 230 грн
-CartItem(dish='Борщ', price=Money(amount=95), qty=2)
-кількість має бути від 1, а маємо 0
-3
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-85-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> 3 порції, 230 грн, найбільша позиція — борщ; нульова кількість відхиляється. Кошик використовує спільні протоколи.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fbf4a0fa">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Що тут працює:</p>
-<ul>
-<li><code>Money</code> і <code>CartItem</code> — об'єкти-значення: <code>frozen=True</code>, рівність за полями, хеш.</li>
-<li><code>__post_init__</code> не дав створити позицію з <code>qty=0</code>, тож вона не потрапила в кошик, і <code>len(cart)</code> лишився 3.</li>
-<li><code>__mul__</code> дає <code>price * qty</code> → <code>Money</code>; <code>sum(…, Money(0))</code> стартує з грошей, тому <code>__radd__</code> тут не потрібен.</li>
-<li><code>max(cart, key=…)</code> працює завдяки <code>__iter__</code>; друк показує <code>repr</code>, згенерований датакласом.</li>
-</ul>
-<p>Поля датакласу публічні: <code>cart.items.append(…)</code> обійде перевірки <code>add</code>. Для кошика це прийнятно; де потрібен сильний інваріант — ховаємо стан за <code>_</code> і методами, як у розділі <a href="https://nikoriak.dev/python-fundamentals/05_oop/05_encapsulation/">Інкапсуляція</a>.</p>
-<h3 id="23">Приклад 2.3. Об'єднати кошики<a class="anchor-link headerlink" href="#23">¶</a></h3>
-<p>Сім'я замовляє з двох телефонів: <code>family = mom + son</code> — <strong>новий</strong> кошик з усіма позиціями; вихідні кошики не змінюються. З не-кошиком — <code>NotImplemented</code>.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-86-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Як визначити додавання кошиків так, щоб не мутувати жоден вихідний?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ccf7de41">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[86]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Cart</span><span class="p">(</span><span class="n">Cart</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Cart</span><span class="p">):</span>
-            <span class="k">return</span> <span class="bp">NotImplemented</span>
-        <span class="k">return</span> <span class="n">Cart</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">items</span> <span class="o">+</span> <span class="n">other</span><span class="o">.</span><span class="n">items</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-86-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> <code>__add__</code> перевіряє сумісність, формує новий Cart з об'єднаної колекції. Для несумісного типу повертає NotImplemented.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-87-question">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Чи зміниться мамин або синів кошик після створення сімейного? Що вийде при +5?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e16294c8">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[87]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">mom</span> <span class="o">=</span> <span class="n">Cart</span><span class="p">()</span>
-<span class="n">mom</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Борщ"</span><span class="p">,</span> <span class="mi">95</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">son</span> <span class="o">=</span> <span class="n">Cart</span><span class="p">()</span>
-<span class="n">son</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Деруни"</span><span class="p">,</span> <span class="mi">85</span><span class="p">)</span>
-<span class="n">family</span> <span class="o">=</span> <span class="n">mom</span> <span class="o">+</span> <span class="n">son</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">family</span><span class="p">),</span> <span class="n">family</span><span class="o">.</span><span class="n">total</span><span class="p">,</span> <span class="s2">"Деруни"</span> <span class="ow">in</span> <span class="n">family</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mom</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">son</span><span class="p">),</span> <span class="n">family</span> <span class="ow">is</span> <span class="n">mom</span><span class="p">)</span>
-<span class="k">try</span><span class="p">:</span>
-    <span class="n">mom</span> <span class="o">+</span> <span class="mi">5</span>
-<span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>3 275 грн True
-2 1 False
-unsupported operand type(s) for +: 'Cart' and 'int'
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=maieutic-07-87-insight">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Спостереження Анни.</strong> Сімейний має три порції та 275 грн, вихідні зберегли 2 і 1. Непідтримуване додавання дає TypeError. Анна обрала протоколи саме за потребою моделі.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=168bf066">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>self.items + other.items</code> створює <strong>новий</strong> список, тож <code>mom</code> і <code>son</code> лишилися з 2 і 1 порцією. Ділити самі позиції між кошиками безпечно — <code>CartItem</code> незмінні. <code>mom + 5</code> — <code>TypeError</code>, бо <code>__add__</code> повернув <code>NotImplemented</code>.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1c1c6f05">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="_1">Шпаргалка<a class="anchor-link headerlink" href="#_1">¶</a></h3>
-<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>            <span class="c1"># len(x), bool(x)</span>
-<span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">item</span><span class="p">):</span> <span class="o">...</span> <span class="c1"># item in x</span>
-<span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>           <span class="c1"># for, list(x), max(x)</span>
-<span class="k">def</span><span class="w"> </span><span class="fm">__add__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>         <span class="c1"># a + b</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Money</span><span class="p">):</span>
-        <span class="k">return</span> <span class="bp">NotImplemented</span>
-<span class="k">def</span><span class="w"> </span><span class="fm">__radd__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span> <span class="o">...</span>    <span class="c1"># 0 + a  (sum)</span>
-
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>   <span class="c1"># значення: __init__, __repr__, __eq__, &lt;, __hash__</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Money</span><span class="p">:</span>
-    <span class="n">amount</span><span class="p">:</span> <span class="nb">int</span>
-
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Order</span><span class="p">:</span>                          <span class="c1"># сутність зі списком</span>
-    <span class="n">items</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>   <span class="c1"># не []!</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=split-understand">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="_2">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_2">¶</a></h2>
-<p>Максим перевіряє, чи Анна розуміє, що Python робить за лаштунками. Спершу відповідай сам, потім розгортай відповіді.</p>
-<ol>
-<li>Чому <code>@dataclass</code> забороняє <code>dishes: list = []</code>?</li>
-<li>Чому <code>Money</code> роблять <code>frozen=True</code>, а замовлення ні?</li>
-<li>Чим декоратор класу відрізняється від наслідування?</li>
-</ol>
-<details>
-<summary>Відповіді</summary>
-<ol>
-<li><code>[]</code> — один список на всі об'єкти, та сама пастка, що зі змінюваним аргументом за замовчуванням; <code>default_factory</code> створює новий список для кожного (приклад 1.7).</li>
-<li>Гроші — значення: 95 гривень завжди 95, а нова сума — новий об'єкт. Замовлення — сутність: воно те саме, хоча статус змінюється.</li>
-<li>Наслідування створює новий клас, зв'язаний із батьком. Декоратор отримує готовий клас, доповнює або записує його в довідник і зазвичай повертає той самий.</li>
-</ol>
-</details>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=split-practice">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="_3">Практика<a class="anchor-link headerlink" href="#_3">¶</a></h2>
-<p>Задачі до цього розділу з автоматичною перевіркою — у практиці:</p>
+<h2 id="_2">Практика<a class="anchor-link headerlink" href="#_2">¶</a></h2>
+<p>Задачі з автоматичною перевіркою:</p>
 <ul>
 <li><a href="https://nikoriak.dev/python-fundamentals/practice/05_oop/05_dunder_methods/">Магічні методи Python: задачі на <code>__add__</code>, <code>__eq__</code>, <code>__len__</code></a></li>
+<li><a href="https://nikoriak.dev/python-fundamentals/practice/05_oop/05a_dataclass/"><code>@dataclass</code> і <code>NamedTuple</code> у Python: задачі з розв'язками</a></li>
 </ul>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=split-docs">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e98324e5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="python">Документація Python<a class="anchor-link headerlink" href="#python">¶</a></h2>
 <ul>
-<li><a href="https://docs.python.org/3/library/dataclasses.html"><code>dataclasses</code></a> — параметри <code>frozen</code>, <code>order</code>, <code>eq</code>, <code>field(default_factory=…)</code>, <code>__post_init__</code>.</li>
+<li><a href="https://docs.python.org/3/reference/compound_stmts.html">Class definitions</a> — як Python застосовує декоратор до класу.</li>
 <li><a href="https://docs.python.org/3/library/functools.html"><code>functools</code></a> — <code>total_ordering</code> і <code>cached_property</code>.</li>
+<li><a href="https://docs.python.org/3/library/dataclasses.html"><code>dataclasses</code></a> — що саме дописує <code>@dataclass</code>.</li>
 </ul>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=split-next">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f941cec1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="_4">Далі<a class="anchor-link headerlink" href="#_4">¶</a></h2>
-<p><strong>Точка росту.</strong> <code>@dataclass</code> зберігає поля, але не стежить за ними: <code>CartItem("Борщ", 95, -3)</code> перевірить хіба що <code>__post_init__</code>, і лише один раз, при створенні. Сума, яку треба рахувати, і поле, яке треба перевіряти при кожному записі, потребують іншого інструмента: <a href="https://nikoriak.dev/python-fundamentals/05_oop/07c_property/">«<code>property</code> у Python: обчислювані атрибути й <code>cached_property</code>»</a>.</p>
+<h2 id="_3">Далі<a class="anchor-link headerlink" href="#_3">¶</a></h2>
+<p><strong>Точка росту.</strong> Декоратор працює з класом один раз, коли його оголошують. Після <code>line.qty = -3</code> він уже нічого не помітить, і навіть <code>__post_init__</code> перевіряє поле лише при створенні. Сума, яку треба рахувати, і поле, яке треба перевіряти при кожному записі, потребують іншого інструмента: <a href="https://nikoriak.dev/python-fundamentals/05_oop/07c_property/">«<code>property</code> у Python: обчислювані атрибути й <code>cached_property</code>»</a>.</p>
 </div>
 </div>
 </div>
@@ -6347,17 +5086,17 @@ unsupported operand type(s) for +: 'Cart' and 'int'
                 
 <aside class="nk-help" aria-label="Відгук про сторінку">
   <span class="nk-help__label">Чи допомогла ця сторінка?</span>
-  <a class="nk-help__btn" href="https://github.com/NikoriakViktor/python-fundamentals/issues/new?template=pomylka.yml&amp;title=%D0%9F%D0%BE%D0%BC%D0%B8%D0%BB%D0%BA%D0%B0%3A%20dataclass%20%D1%83%20Python%20%D1%96%20%D0%B4%D0%B5%D0%BA%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B8%20%D0%BA%D0%BB%D0%B0%D1%81%D1%96%D0%B2%3A%20%D0%BF%D1%80%D0%B8%D0%BA%D0%BB%D0%B0%D0%B4%D0%B8&amp;page=https%3A//nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/" target="_blank" rel="noopener nofollow">🐞 Повідомити про помилку</a>
+  <a class="nk-help__btn" href="https://github.com/NikoriakViktor/python-fundamentals/issues/new?template=pomylka.yml&amp;title=%D0%9F%D0%BE%D0%BC%D0%B8%D0%BB%D0%BA%D0%B0%3A%20%D0%94%D0%B5%D0%BA%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B8%20%D0%BA%D0%BB%D0%B0%D1%81%D1%96%D0%B2%20%D1%83%20Python%3A%20%D1%80%D0%B5%D1%94%D1%81%D1%82%D1%80%20%D1%96%20total_ordering&amp;page=https%3A//nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/" target="_blank" rel="noopener nofollow">🐞 Повідомити про помилку</a>
   <a class="nk-help__btn" href="https://nikoriak.dev/contact/">✉️ Написати автору</a>
 </aside>
-<aside class="nk-share" aria-label="Поділитися сторінкою" data-nk-share-url="https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/" data-nk-share-title="dataclass у Python і декоратори класів: приклади — Основи Python — Viktor Nikoriak">
+<aside class="nk-share" aria-label="Поділитися сторінкою" data-nk-share-url="https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/" data-nk-share-title="Декоратори класів у Python: реєстр і total_ordering — Основи Python — Viktor Nikoriak">
   <span class="nk-share__label">Поділитися</span>
-  <a class="nk-share__btn" href="https://t.me/share/url?url=https%3A//nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/&text=dataclass%20%D1%83%20Python%20%D1%96%20%D0%B4%D0%B5%D0%BA%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B8%20%D0%BA%D0%BB%D0%B0%D1%81%D1%96%D0%B2%3A%20%D0%BF%D1%80%D0%B8%D0%BA%D0%BB%D0%B0%D0%B4%D0%B8%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496m115 168.7c-3.7 39.2-19.9 134.4-28.1 178.3-3.5 18.6-10.3 24.8-16.9 25.4-14.4 1.3-25.3-9.5-39.3-18.7-21.8-14.3-34.2-23.2-55.3-37.2-24.5-16.1-8.6-25 5.3-39.5 3.7-3.8 67.1-61.5 68.3-66.7.2-.7.3-3.1-1.2-4.4s-3.6-.8-5.1-.5c-2.2.5-37.1 23.5-104.6 69.1-9.9 6.8-18.9 10.1-26.9 9.9-8.9-.2-25.9-5-38.6-9.1-15.5-5-27.9-7.7-26.8-16.3.6-4.5 6.7-9 18.4-13.7 72.3-31.5 120.5-52.3 144.6-62.3 68.9-28.6 83.2-33.6 92.5-33.8 2.1 0 6.6.5 9.6 2.9 2 1.7 3.2 4.1 3.5 6.7.5 3.2.6 6.5.4 9.8z"/></svg></a>
-  <a class="nk-share__btn" href="viber://forward?text=dataclass%20%D1%83%20Python%20%D1%96%20%D0%B4%D0%B5%D0%BA%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B8%20%D0%BA%D0%BB%D0%B0%D1%81%D1%96%D0%B2%3A%20%D0%BF%D1%80%D0%B8%D0%BA%D0%BB%D0%B0%D0%B4%D0%B8%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak%20https%3A//nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/" title="Viber" aria-label="Viber"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M444.3 49.9C431.6 38.2 380.2.9 265.6.4c0 0-135.1-8.1-200.9 52.3C28.1 89.3 15.2 143 13.8 209.5s-3.1 191.1 117 224.9h.1l-.1 51.6s-.8 20.9 13 25.1c16.6 5.2 26.4-10.7 42.3-27.8 8.7-9.4 20.7-23.2 29.8-33.7 82.2 6.9 145.3-8.9 152.5-11.2 16.6-5.4 110.5-17.4 125.7-142 15.8-128.6-7.6-209.8-49.8-246.5M458.2 287c-12.9 104-89 110.6-103 115.1-6 1.9-61.5 15.7-131.2 11.2 0 0-52 62.7-68.2 79-5.3 5.3-11.1 4.8-11-5.7 0-6.9.4-85.7.4-85.7-101.8-28.2-95.8-134.3-94.7-189.8s11.6-101 42.6-131.6c55.7-50.5 170.4-43 170.4-43 96.9.4 143.3 29.6 154.1 39.4 35.7 30.6 53.9 103.8 40.6 211.1m-139-80.8c.4 8.6-12.5 9.2-12.9.6-1.1-22-11.4-32.7-32.6-33.9-8.6-.5-7.8-13.4.7-12.9 27.9 1.5 43.4 17.5 44.8 46.2m20.3 11.3c1-42.4-25.5-75.6-75.8-79.3-8.5-.6-7.6-13.5.9-12.9 58 4.2 88.9 44.1 87.8 92.5-.1 8.6-13.1 8.2-12.9-.3m47 13.4c.1 8.6-12.9 8.7-12.9.1-.6-81.5-54.9-125.9-120.8-126.4-8.5-.1-8.5-12.9 0-12.9 73.7.5 133 51.4 133.7 139.2M375.2 329v.2c-10.8 19-31 40-51.8 33.3l-.2-.3c-21.1-5.9-70.8-31.5-102.2-56.5-16.2-12.8-31-27.9-42.4-42.4-10.3-12.9-20.7-28.2-30.8-46.6-21.3-38.5-26-55.7-26-55.7-6.7-20.8 14.2-41 33.3-51.8h.2c9.2-4.8 18-3.2 23.9 3.9 0 0 12.4 14.8 17.7 22.1 5 6.8 11.7 17.7 15.2 23.8 6.1 10.9 2.3 22-3.7 26.6l-12 9.6c-6.1 4.9-5.3 14-5.3 14s17.8 67.3 84.3 84.3c0 0 9.1.8 14-5.3l9.6-12c4.6-6 15.7-9.8 26.6-3.7 14.7 8.3 33.4 21.2 45.8 32.9 7 5.7 8.6 14.4 3.8 23.6"/></svg></a>
-  <a class="nk-share__btn" href="https://wa.me/?text=dataclass%20%D1%83%20Python%20%D1%96%20%D0%B4%D0%B5%D0%BA%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B8%20%D0%BA%D0%BB%D0%B0%D1%81%D1%96%D0%B2%3A%20%D0%BF%D1%80%D0%B8%D0%BA%D0%BB%D0%B0%D0%B4%D0%B8%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak%20https%3A//nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157m-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6m101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6"/></svg></a>
+  <a class="nk-share__btn" href="https://t.me/share/url?url=https%3A//nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/&text=%D0%94%D0%B5%D0%BA%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B8%20%D0%BA%D0%BB%D0%B0%D1%81%D1%96%D0%B2%20%D1%83%20Python%3A%20%D1%80%D0%B5%D1%94%D1%81%D1%82%D1%80%20%D1%96%20total_ordering%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496m115 168.7c-3.7 39.2-19.9 134.4-28.1 178.3-3.5 18.6-10.3 24.8-16.9 25.4-14.4 1.3-25.3-9.5-39.3-18.7-21.8-14.3-34.2-23.2-55.3-37.2-24.5-16.1-8.6-25 5.3-39.5 3.7-3.8 67.1-61.5 68.3-66.7.2-.7.3-3.1-1.2-4.4s-3.6-.8-5.1-.5c-2.2.5-37.1 23.5-104.6 69.1-9.9 6.8-18.9 10.1-26.9 9.9-8.9-.2-25.9-5-38.6-9.1-15.5-5-27.9-7.7-26.8-16.3.6-4.5 6.7-9 18.4-13.7 72.3-31.5 120.5-52.3 144.6-62.3 68.9-28.6 83.2-33.6 92.5-33.8 2.1 0 6.6.5 9.6 2.9 2 1.7 3.2 4.1 3.5 6.7.5 3.2.6 6.5.4 9.8z"/></svg></a>
+  <a class="nk-share__btn" href="viber://forward?text=%D0%94%D0%B5%D0%BA%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B8%20%D0%BA%D0%BB%D0%B0%D1%81%D1%96%D0%B2%20%D1%83%20Python%3A%20%D1%80%D0%B5%D1%94%D1%81%D1%82%D1%80%20%D1%96%20total_ordering%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak%20https%3A//nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/" title="Viber" aria-label="Viber"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M444.3 49.9C431.6 38.2 380.2.9 265.6.4c0 0-135.1-8.1-200.9 52.3C28.1 89.3 15.2 143 13.8 209.5s-3.1 191.1 117 224.9h.1l-.1 51.6s-.8 20.9 13 25.1c16.6 5.2 26.4-10.7 42.3-27.8 8.7-9.4 20.7-23.2 29.8-33.7 82.2 6.9 145.3-8.9 152.5-11.2 16.6-5.4 110.5-17.4 125.7-142 15.8-128.6-7.6-209.8-49.8-246.5M458.2 287c-12.9 104-89 110.6-103 115.1-6 1.9-61.5 15.7-131.2 11.2 0 0-52 62.7-68.2 79-5.3 5.3-11.1 4.8-11-5.7 0-6.9.4-85.7.4-85.7-101.8-28.2-95.8-134.3-94.7-189.8s11.6-101 42.6-131.6c55.7-50.5 170.4-43 170.4-43 96.9.4 143.3 29.6 154.1 39.4 35.7 30.6 53.9 103.8 40.6 211.1m-139-80.8c.4 8.6-12.5 9.2-12.9.6-1.1-22-11.4-32.7-32.6-33.9-8.6-.5-7.8-13.4.7-12.9 27.9 1.5 43.4 17.5 44.8 46.2m20.3 11.3c1-42.4-25.5-75.6-75.8-79.3-8.5-.6-7.6-13.5.9-12.9 58 4.2 88.9 44.1 87.8 92.5-.1 8.6-13.1 8.2-12.9-.3m47 13.4c.1 8.6-12.9 8.7-12.9.1-.6-81.5-54.9-125.9-120.8-126.4-8.5-.1-8.5-12.9 0-12.9 73.7.5 133 51.4 133.7 139.2M375.2 329v.2c-10.8 19-31 40-51.8 33.3l-.2-.3c-21.1-5.9-70.8-31.5-102.2-56.5-16.2-12.8-31-27.9-42.4-42.4-10.3-12.9-20.7-28.2-30.8-46.6-21.3-38.5-26-55.7-26-55.7-6.7-20.8 14.2-41 33.3-51.8h.2c9.2-4.8 18-3.2 23.9 3.9 0 0 12.4 14.8 17.7 22.1 5 6.8 11.7 17.7 15.2 23.8 6.1 10.9 2.3 22-3.7 26.6l-12 9.6c-6.1 4.9-5.3 14-5.3 14s17.8 67.3 84.3 84.3c0 0 9.1.8 14-5.3l9.6-12c4.6-6 15.7-9.8 26.6-3.7 14.7 8.3 33.4 21.2 45.8 32.9 7 5.7 8.6 14.4 3.8 23.6"/></svg></a>
+  <a class="nk-share__btn" href="https://wa.me/?text=%D0%94%D0%B5%D0%BA%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B8%20%D0%BA%D0%BB%D0%B0%D1%81%D1%96%D0%B2%20%D1%83%20Python%3A%20%D1%80%D0%B5%D1%94%D1%81%D1%82%D1%80%20%D1%96%20total_ordering%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak%20https%3A//nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157m-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6m101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6"/></svg></a>
   <a class="nk-share__btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M512 256C512 114.6 397.4 0 256 0S0 114.6 0 256c0 120 82.7 220.8 194.2 248.5V334.2h-52.8V256h52.8v-33.7c0-87.1 39.4-127.5 125-127.5 16.2 0 44.2 3.2 55.7 6.4V172c-6-.6-16.5-1-29.6-1-42 0-58.2 15.9-58.2 57.2V256h83.6l-14.4 78.2H287v175.9C413.8 494.8 512 386.9 512 256"/></svg></a>
   <a class="nk-share__btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg></a>
-  <a class="nk-share__btn" href="https://x.com/intent/post?url=https%3A//nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/&text=dataclass%20%D1%83%20Python%20%D1%96%20%D0%B4%D0%B5%D0%BA%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B8%20%D0%BA%D0%BB%D0%B0%D1%81%D1%96%D0%B2%3A%20%D0%BF%D1%80%D0%B8%D0%BA%D0%BB%D0%B0%D0%B4%D0%B8%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak" target="_blank" rel="noopener" title="X" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M357.2 48h70.6L273.6 224.2 455 464H313L201.7 318.6 74.5 464H3.8l164.9-188.5L-5.2 48h145.6l100.5 132.9zm-24.8 373.8h39.1L119.1 88h-42z"/></svg></a>
+  <a class="nk-share__btn" href="https://x.com/intent/post?url=https%3A//nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/&text=%D0%94%D0%B5%D0%BA%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B8%20%D0%BA%D0%BB%D0%B0%D1%81%D1%96%D0%B2%20%D1%83%20Python%3A%20%D1%80%D0%B5%D1%94%D1%81%D1%82%D1%80%20%D1%96%20total_ordering%20%E2%80%94%20%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20Python%20%E2%80%94%20Viktor%20Nikoriak" target="_blank" rel="noopener" title="X" aria-label="X"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M357.2 48h70.6L273.6 224.2 455 464H313L201.7 318.6 74.5 464H3.8l164.9-188.5L-5.2 48h145.6l100.5 132.9zm-24.8 373.8h39.1L119.1 88h-42z"/></svg></a>
   <button class="nk-share__btn nk-share__copy" type="button" title="Копіювати посилання" aria-label="Копіювати посилання" data-nk-done="Посилання скопійовано"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42"/></svg></button>
   <button class="nk-share__btn nk-share__native" type="button" hidden title="Поділитися…" aria-label="Поділитися…"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg></button>
   <span class="nk-share__status" role="status" aria-live="polite"></span>
@@ -6385,7 +5124,7 @@ unsupported operand type(s) for +: 'Cart' and 'int'
       <nav class="md-footer__inner md-grid" aria-label="Футер" >
         
           
-          <a href="../07_property_dunder/" class="md-footer__link md-footer__link--prev" aria-label="Назад: Магічні методи Python: __len__, __eq__, __hash__, __call__">
+          <a href="../07a_dataclass_value_entity/" class="md-footer__link md-footer__link--prev" aria-label="Назад: Приклад @dataclass у Python: кошик, гроші, замовлення">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -6395,7 +5134,7 @@ unsupported operand type(s) for +: 'Cart' and 'int'
                 Назад
               </span>
               <div class="md-ellipsis">
-                Магічні методи Python: __len__, __eq__, __hash__, __call__
+                Приклад @dataclass у Python: кошик, гроші, замовлення
               </div>
             </div>
           </a>
