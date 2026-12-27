@@ -181,7 +181,7 @@ def link_translations(site: Path) -> None:
                 }.get(route)
                 if notebook.is_file():
                     metadata = json.loads(notebook.read_text(encoding="utf-8"))["metadata"]
-                    title = html_module.escape(metadata["title"]) + " | Python Fundamentals"
+                    title = html_module.escape(metadata["title"])
                     description = html_module.escape(metadata["description"])
                 if not title:
                     article = Path("docs/en") / (route.rstrip("/") + ".md")
@@ -193,14 +193,14 @@ def link_translations(site: Path) -> None:
                     if article.is_file():
                         heading = re.search(r"^# (.+)$", article.read_text(encoding="utf-8"), re.M)
                         if heading:
-                            title = html_module.escape(heading[1].strip()) + " | Python Fundamentals"
+                            title = html_module.escape(heading[1].strip())
                 # A page's own front matter wins over its heading and its first paragraph.
                 for source in (route.rstrip("/") + ".md", route + "index.md"):
                     source = Path("docs/en") / source
                     if route and source.is_file():
                         own = front_matter(source.read_text(encoding="utf-8"))
                         if "title" in own:
-                            title = html_module.escape(own["title"]) + " | Python Fundamentals"
+                            title = html_module.escape(own["title"])
                         if "description" in own:
                             description = html_module.escape(own["description"])
                         break
