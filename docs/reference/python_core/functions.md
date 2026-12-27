@@ -132,7 +132,7 @@ def f(**kw, *args): ...   SyntaxError: arguments cannot follow var-keyword argum
 - **Call-by-sharing:** параметр — ще одне ім'я для того самого об'єкта. Присвоєння `x = ...` всередині ззовні не видно, а мутацію `x.append(...)` видно.
 - **`**kwargs` ковтає описки:** `debyg=True` мовчки потрапляє в словник. Якщо імена відомі, оголошуй їх явно як keyword-only: `def f(data, *, debug=False)`.
 
-Детальні приклади з логуванням: [Функції в Python: `def`, параметри, `return`](../../03_functions/01_functions.ipynb) та глава [`*args` і `**kwargs`](../../03_functions/02a_args_kwargs.ipynb).
+Детальні приклади з логуванням: [Функції в Python: `def`, параметри, `return`](../../03_functions/01_functions.ipynb) та глави [`*args` і `**kwargs`](../../03_functions/02a_args_kwargs.ipynb), [розпаковка](../../03_functions/02a_unpacking.ipynb), [види параметрів](../../03_functions/02a_parameter_kinds.ipynb), [помилки у виклику](../../03_functions/02a_call_errors.ipynb), [список за замовчуванням](../../03_functions/02a_mutable_default.ipynb).
 
 ## 3. Область видимості (Scopes)
 
