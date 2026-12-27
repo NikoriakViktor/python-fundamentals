@@ -107,8 +107,8 @@ classDiagram
 | 5 | Композиція замість успадкування | [Наслідування](../03_inheritance_polymorphism.ipynb) | `ComposedDelivery` | комбінацій стає забагато для підкласів | [`pattern_03_composition.md`](pattern_03_composition.md) |
 | 6 | Скінченний автомат + інкапсуляція | [Інкапсуляція](../05_encapsulation.ipynb) | `SafeOrder`, `ReturnableOrder` | статус не можна міняти як заманеться | [`pattern_01_state_machine.md`](pattern_01_state_machine.md) |
 | 7 | Дескриптор | [Дескриптори](../07a_descriptors.ipynb) | `Positive`, `Tariff` | однакова перевірка для багатьох полів | [`pattern_01_descriptor.md`](pattern_01_descriptor.md) |
-| 8 | Об'єкт-значення | [Декоратори класів і `@dataclass`](../07b_class_decorators.ipynb) | `Money` | гроші не можна плутати з числами | [`pattern_02_value_object.md`](pattern_02_value_object.md) |
-| 9 | Стратегія | [Декоратори класів і `@dataclass`](../07b_class_decorators.ipynb) | `CardPayment`, `CashPayment`, `StudentDiscount` | спосіб дії міняється, а код, що його викликає, — ні | [`pattern_03_strategy.md`](pattern_03_strategy.md) |
+| 8 | Об'єкт-значення | [Приклад `@dataclass` у Python: кошик, гроші, замовлення](../07a_dataclass_value_entity.ipynb) | `Money` | гроші не можна плутати з числами | [`pattern_02_value_object.md`](pattern_02_value_object.md) |
+| 9 | Стратегія | [Декоратори класів у Python: реєстр і `total_ordering`](../07b_class_decorators.ipynb) | `CardPayment`, `CashPayment`, `StudentDiscount` | спосіб дії міняється, а код, що його викликає, — ні | [`pattern_03_strategy.md`](pattern_03_strategy.md) |
 | 10 | Об'єкт-функція | [Dunder-методи](../07_property_dunder.ipynb) | `Surge` | функції потрібна пам'ять (налаштування) | [`pattern_04_callable_object.md`](pattern_04_callable_object.md) |
 | 11 | Контейнер | [Dunder-методи](../07_property_dunder.ipynb) | `Menu`, `Cart` | свій клас має поводитися як `dict` чи `list` | [`pattern_05_container.md`](pattern_05_container.md) |
 | 12 | Ітератор | [Ітератори](../../03_functions/09_iterators_advanced.ipynb) | `ShiftLog`, `ShiftLogIterator`, `Peekable` | обійти дані, не знаючи, як вони зберігаються | [`pattern_01_iterator.md`](pattern_01_iterator.md) |

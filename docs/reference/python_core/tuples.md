@@ -238,4 +238,4 @@ NamedTuple Config: localhost
 
 ---
 
-Дивись також: [Списки](lists.md) · [Множини](sets.md) · [Словники](dicts.md)
+Дивись також: [Списки](lists.md) · [Множини](sets.md) · [Словники](dicts.md) · [`dataclass` чи `NamedTuple` у Python: у чому різниця](../../05_oop/07a_dataclass_namedtuple.ipynb)
