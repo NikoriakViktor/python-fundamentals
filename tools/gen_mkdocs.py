@@ -86,8 +86,8 @@ STORY = {
                    ["03_first_class.ipynb", "04_decorators.ipynb", "05_iterators_generators.ipynb",
                     "06_streaming.ipynb", "07_recursion.ipynb"]),
     "reliable": ("04_program", ["07_context_managers.ipynb", "context_manager_scheme.md", "context_manager_pattern.md",
-                                "08_regex.ipynb", "09_pytest.ipynb"],
-                 ["04_context_managers.ipynb", "05_regex.ipynb", "06_pytest.ipynb"]),
+                                "08_regex.ipynb", "09_pytest.ipynb", "10_type_hints.ipynb", "10a_mypy.ipynb", "10b_typed_dict.ipynb"],
+                 ["04_context_managers.ipynb", "05_regex.ipynb", "06_pytest.ipynb", "07_type_hints.ipynb"]),
 }
 
 def title(p: Path) -> str:

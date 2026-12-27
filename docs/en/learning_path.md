@@ -73,7 +73,7 @@ On Friday Anna simplifies the taxi tariff and checks one long ride. On Monday sh
 
 **What comes next?** Two tills share the program. How can one close without shutting down the other?
 
-[Context managers](04_program/07_context_managers.ipynb) · [Testing with pytest](04_program/09_pytest.ipynb) · [Practice](practice/04_program/index.md)
+[Context managers](04_program/07_context_managers.ipynb) · [Testing with pytest](04_program/09_pytest.ipynb) · [Type hints](04_program/10_type_hints.ipynb) · [mypy](04_program/10a_mypy.ipynb) · [Practice](practice/04_program/index.md)
 
 ## 7. Model state with objects
 

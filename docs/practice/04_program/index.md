@@ -1,13 +1,13 @@
 ---
 title: "Python: задачі на модулі, винятки, файли й тести"
-description: "Шість зошитів і 33 задачі: стандартна бібліотека, винятки, JSON і CSV, контекстні менеджери, регулярні вирази та pytest."
+description: "Сім зошитів і 41 задача: стандартна бібліотека, винятки, JSON і CSV, контекстні менеджери, регулярні вирази, pytest і типи."
 ---
 
 # Python: задачі на модулі, винятки, файли й тести
 
-**Коротко.** Шість зошитів і 33 задачі: стандартна бібліотека, винятки, JSON і CSV, контекстні менеджери, регулярні вирази та `pytest`. Кожну задачу перевіряє сам зошит, а розв'язок схований під кнопкою.
+**Коротко.** Сім зошитів і 41 задача: стандартна бібліотека, винятки, JSON і CSV, контекстні менеджери, регулярні вирази, `pytest` і типи з `mypy`. Кожну задачу перевіряє сам зошит, а розв'язок схований під кнопкою.
 
-Короткі зошити до частин [«Програма: модулі, винятки, файли»](../../04_program/01_modules_stdlib.ipynb) (перші три) і [«Надійна програма»](../../04_program/07_context_managers.ipynb) (решта три): у кожному — нагадування, приклад з кафе чи диспетчерської таксі і 5–6 завдань з автоматичною перевіркою та прихованим розв'язком. Відкривай у Colab або локально.
+Короткі зошити до частин [«Програма: модулі, винятки, файли»](../../04_program/01_modules_stdlib.ipynb) (перші три) і [«Надійна програма»](../../04_program/07_context_managers.ipynb) (решта чотири): у кожному — нагадування, приклад з кафе чи диспетчерської таксі і 5–8 завдань з автоматичною перевіркою та прихованим розв'язком. Відкривай у Colab або локально.
 
 **Перший прохід до ООП.** У винятках виконай завдання 1–5. У контекстних менеджерах почни з 2, 4 і 5. Готові класи в початкових клітинках запусти як є. До власного винятку й методів входу та виходу повернешся після класів.
 
@@ -17,6 +17,7 @@ description: "Шість зошитів і 33 задачі: стандартна
 - [Контекстні менеджери Python: задачі на `with`](04_context_managers.ipynb) — `__enter__` / `__exit__`, транзакція з відкатом, `@contextmanager` з `try` / `finally`, придушення винятків, `redirect_stdout`. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/04_program/04_context_managers.ipynb)
 - [Регулярні вирази Python: задачі з розв'язками](05_regex.ipynb) — `findall` з групами, `(?:...)`, `\b`, жадібний і нежадібний пошук, `re.M`, перевірка дат через `strptime`. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/04_program/05_regex.ipynb)
 - [`pytest`: задачі на тести, `parametrize` і `Mock`](06_pytest.ipynb) — тести `test_…`, межі, `pytest.raises`, `pytest.approx`, `parametrize`, `Mock` і `side_effect`, тести властивостей. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/04_program/06_pytest.ipynb)
+- [Анотації типів і mypy у Python: задачі з розв'язками](07_type_hints.ipynb) — анотації функцій, `int | None`, `Iterable`, помилки `mypy`, `TypedDict`, `Literal`, параметр типу. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/04_program/07_type_hints.ipynb)
 
 ## Після практики
 
