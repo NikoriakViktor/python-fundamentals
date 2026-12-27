@@ -20,7 +20,7 @@ EARLY_PART = {
 # One entry per numbered lesson. The values are workbook numbers, not nav positions.
 WORKBOOKS = {
     "03_functions": [1, 1, 2, 3, 4, 4, 5, 6, 5, 7, 3, 3, 3, 3],
-    "04_program": [1, 1, 2, 2, 3, 3, 4, 5, 6],
+    "04_program": [1, 1, 2, 2, 3, 3, 4, 5, 6, 7],
     "05_oop": [1, 2, 3, 3, 4, 4, 5, 6, 7],
     "06_algorithms": [1, 1, 2, 3, 4, 4, 5, 2, 3, 6, 6, 7, 7, 8, 8, 9, 5],
     "07_concurrency": [1, 2, 3, 4, 4, 5],

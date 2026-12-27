@@ -115,7 +115,7 @@ EN_TITLES = {
     "01_start/": "Getting Started with Python — Setup and First Steps",
     "practice/02_basics/": "Python Language Fundamentals — Exercises and Projects",
     "practice/03_functions/": "Python Functions — 36 Exercises and a Pricing Project",
-    "practice/04_program/": "Building Python Programs — 24 Exercises",
+    "practice/04_program/": "Building Python Programs — 32 Exercises",
 }
 
 
@@ -175,7 +175,7 @@ def link_translations(site: Path) -> None:
                 description = {
                     "interactive/": "Trace Python calls, object lifetimes, design patterns and concurrent tasks step by step. Explore examples for 57 Python types and tools.",
                     "practice/03_functions/": "Practise Python functions with 36 exercises on arguments, scope, decorators, generators, streaming and recursion.",
-                    "practice/04_program/": "Practise Python imports, exceptions, JSON, context managers, regex and pytest in six notebooks with 24 exercises.",
+                    "practice/04_program/": "Practise Python imports, exceptions, JSON, context managers, regex, pytest and type hints in seven notebooks with 32 exercises.",
                     "04_program/context_manager_pattern/": "Compare list rollback with file cleanup and test a DataLoader that closes a stream after a failed import.",
                     "04_program/context_manager_scheme/": "Trace Python with statements through successful entry, cleanup, exception suppression and nested failures.",
                 }.get(route)
