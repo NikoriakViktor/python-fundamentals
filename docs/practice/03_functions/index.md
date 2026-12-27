@@ -1,17 +1,18 @@
 ---
-title: "Функції Python: 40 задач з розв'язками"
-description: "Сім зошитів і 40 задач: аргументи, область видимості, lambda, декоратори, генератори, потокова обробка й рекурсія."
+title: "Функції Python: 48 задач з розв'язками"
+description: "Вісім зошитів і 48 задач: аргументи, *args і **kwargs, область видимості, lambda, декоратори, генератори, потокова обробка й рекурсія."
 ---
 
-# Функції Python: 40 задач з розв'язками
+# Функції Python: 48 задач з розв'язками
 
-**Коротко.** Сім зошитів і 40 задач: аргументи, область видимості, `lambda`, декоратори, генератори, потокова обробка й рекурсія. Кожну задачу перевіряє сам зошит, а розв'язок схований під кнопкою.
+**Коротко.** Вісім зошитів і 48 задач: аргументи, `*args` і `**kwargs`, область видимості, `lambda`, декоратори, генератори, потокова обробка й рекурсія. Кожну задачу перевіряє сам зошит, а розв'язок схований під кнопкою.
 
-Короткі зошити до частин [«Функції в Python: `def`, параметри, `return`»](../../03_functions/01_functions.ipynb) (перші два) і [«Функціональний Python»](../../03_functions/04_function_objects.ipynb) (решта п'ять): у кожному — нагадування, приклад і 5–6 завдань з автоматичною перевіркою та прихованим розв'язком. Відкривай у Colab або локально.
+Короткі зошити до частин [«Функції в Python: `def`, параметри, `return`»](../../03_functions/01_functions.ipynb) (перші три) і [«Функціональний Python»](../../03_functions/04_function_objects.ipynb) (решта п'ять): у кожному — нагадування, приклад і 5–8 завдань з автоматичною перевіркою та прихованим розв'язком. Відкривай у Colab або локально.
 
 Сервіс доставки Анни вже вміє рахувати звіти функціями, розширюватися без `elif`, перевіряти права декораторами, читати потоки генераторами й обходити вкладене меню рекурсією. Перш ніж робити його надійною програмою, перевір кожен із цих інструментів руками — у тому самому порядку, що й розділи частини.
 
 - [Функції Python: задачі на аргументи, `*args` і `return`](01_functions_args.ipynb) — декомпозиція звіту кафе, `return`, параметри за замовчуванням, `*args` і keyword-only. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/01_functions_args.ipynb)
+- [`*args` і `**kwargs` у Python: задачі з розв'язками](01a_args_kwargs.ipynb) — збирання й розпаковка аргументів, правила `/` і `*`, перевірка виклику, список за замовчуванням. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/01a_args_kwargs.ipynb)
 - [Область видимості в Python: задачі на `global` і `nonlocal`](02_namespaces_legb.ipynb) — LEGB, `global`, `nonlocal`, затінення вбудованих імен, `eval` з власним простором імен. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/02_namespaces_legb.ipynb)
 - [`lambda`, `map` і `filter` у Python: задачі з розв'язками](03_first_class.ipynb) — `key=`, `lambda`, `map`/`filter`/`zip`/`any`/`all`, словник команд, фабрики й замикання, конвеєр функцій. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/03_first_class.ipynb)
 - [Декоратори Python: задачі з розв'язками](04_decorators.ipynb) — декоратори, `functools.wraps`, декоратори-фабрики, порядок у стеку, `lru_cache`, `retry`. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/04_decorators.ipynb)
@@ -37,4 +38,4 @@ description: "Сім зошитів і 40 задач: аргументи, обл
 
 ## Далі
 
-Після перших двох зошитів — глава [Модулі в Python: `import`, `if __name__ == "__main__"`, пакети](../../04_program/01_modules_stdlib.ipynb). Після всіх семи — [Контекстні менеджери](../../04_program/07_context_managers.ipynb).
+Після перших трьох зошитів — глава [Модулі в Python: `import`, `if __name__ == "__main__"`, пакети](../../04_program/01_modules_stdlib.ipynb). Після всіх восьми — [Контекстні менеджери](../../04_program/07_context_managers.ipynb).
