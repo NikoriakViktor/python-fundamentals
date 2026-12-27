@@ -6284,6 +6284,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#the-map-is-ready-who-will-take-the-people-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The map is ready. Who will take the people out?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -6667,6 +6678,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Report the denominator
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-map-is-ready-who-will-take-the-people-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The map is ready. Who will take the people out?
       </span>
     </span>
   </a>
@@ -7578,6 +7600,126 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>The observed qualifying area is 400 m². Another 400 m² is unknown. Under these assumptions the total qualifying area could range from 400 to 800 m². Missingness alone does not tell us whether the unseen part is dry.</p>
 <p><strong>Extend the lab.</strong> Handle a wholly missing batch without dividing by zero. For four missing tiles, expect 0% coverage, 1,600 m² unknown and <code>None</code> for the observed wet fraction. Compare that with four observed dry tiles. Which output changes? Add per-cell missing values and revise the denominator. For a real raster, verify coordinate units, cell area, overlap and NoData conventions. Benchmark sequential, threaded and process versions on the same inputs before choosing a deployment design.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d4e3fafd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="the-map-is-ready-who-will-take-the-people-out">The map is ready. Who will take the people out?<a class="anchor-link headerlink" href="#the-map-is-ready-who-will-take-the-people-out">¶</a></h2>
+<p>Four in the morning. The map shows where the water will come and when. Taras, a driver and volunteer, is calling: he is there with two boats, eight seats in each.</p>
+<p>"I can see four places where people are waiting. Where do I start?"</p>
+<p>Anna is silent for a second. She has already written this, on a napkin, <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/04a_titanic_rescue/">after the film night</a>: there are people, there are boats, and somebody has to say who goes first. There is one difference: now a boat can <strong>come back</strong>. There will be enough seats for everyone, but there may not be enough time.</p>
+<p>A trip there and back takes 10 minutes. The numbers are invented, like the rest of the lab.</p>
+<p>🤔 <strong>What do you think:</strong> will the boats be in time if they follow the list, in the order in which the calls came?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=98bd109b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NamedTuple</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Group</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+    <span class="n">place</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">people</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">water_in</span><span class="p">:</span> <span class="nb">int</span>          <span class="c1"># in how many minutes the water comes: a number from the map</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Evacuation</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The coordinator: it has boats and a rule for the queue, like Rescue on the Titanic."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">boats</span><span class="p">,</span> <span class="n">seats</span><span class="p">,</span> <span class="n">trip</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">boats</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">seats</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trip</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span> <span class="o">=</span> <span class="n">boats</span><span class="p">,</span> <span class="n">seats</span><span class="p">,</span> <span class="n">trip</span><span class="p">,</span> <span class="n">order</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">groups</span><span class="p">):</span>
+        <span class="n">free_at</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">boats</span>                       <span class="c1"># when each boat is free again</span>
+        <span class="n">saved</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">order</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">order</span> <span class="k">else</span> <span class="n">groups</span><span class="p">:</span>
+            <span class="n">left</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">people</span>
+            <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">group</span><span class="o">.</span><span class="n">people</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">seats</span><span class="p">)):</span>
+                <span class="n">back</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">free_at</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">trip</span>    <span class="c1"># the boat that is free first goes</span>
+                <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">free_at</span><span class="p">,</span> <span class="n">back</span><span class="p">)</span>
+                <span class="n">on_board</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">seats</span><span class="p">)</span>
+                <span class="n">left</span> <span class="o">-=</span> <span class="n">on_board</span>
+                <span class="n">in_time</span> <span class="o">=</span> <span class="n">back</span> <span class="o">&lt;=</span> <span class="n">group</span><span class="o">.</span><span class="n">water_in</span>
+                <span class="n">saved</span> <span class="o">+=</span> <span class="n">on_board</span> <span class="k">if</span> <span class="n">in_time</span> <span class="k">else</span> <span class="mi">0</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">place</span><span class="si">:</span><span class="s2">&lt;7</span><span class="si">}{</span><span class="n">on_board</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2"> people, back at </span><span class="si">{</span><span class="n">back</span><span class="si">}</span><span class="s2"> min, water at </span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">water_in</span><span class="si">}</span><span class="s2"> min: </span><span class="si">{</span><span class="s1">'in time'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">in_time</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'TOO LATE'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">saved</span>
+
+
+<span class="n">calls</span> <span class="o">=</span> <span class="p">[</span><span class="n">Group</span><span class="p">(</span><span class="s2">"school"</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="n">Group</span><span class="p">(</span><span class="s2">"farm"</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="n">Group</span><span class="p">(</span><span class="s2">"mill"</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="n">Group</span><span class="p">(</span><span class="s2">"bridge"</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">10</span><span class="p">)]</span>
+<span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">group</span><span class="o">.</span><span class="n">people</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">calls</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"In the order of the calls:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"saved"</span><span class="p">,</span> <span class="n">Evacuation</span><span class="p">(</span><span class="n">boats</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">seats</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">trip</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">calls</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="n">total</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"First those whom the water will reach first:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"saved"</span><span class="p">,</span> <span class="n">Evacuation</span><span class="p">(</span><span class="n">boats</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">seats</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">trip</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="k">lambda</span> <span class="n">group</span><span class="p">:</span> <span class="n">group</span><span class="o">.</span><span class="n">water_in</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">calls</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="n">total</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>In the order of the calls:
+  school  8 people, back at 10 min, water at 60 min: in time
+  school  6 people, back at 10 min, water at 60 min: in time
+  farm    8 people, back at 20 min, water at 40 min: in time
+  farm    8 people, back at 20 min, water at 40 min: in time
+  mill    8 people, back at 30 min, water at 20 min: TOO LATE
+  bridge  6 people, back at 30 min, water at 10 min: TOO LATE
+saved 30 of 44
+First those whom the water will reach first:
+  bridge  6 people, back at 10 min, water at 10 min: in time
+  mill    8 people, back at 10 min, water at 20 min: in time
+  farm    8 people, back at 20 min, water at 40 min: in time
+  farm    8 people, back at 20 min, water at 40 min: in time
+  school  8 people, back at 30 min, water at 60 min: in time
+  school  6 people, back at 30 min, water at 60 min: in time
+saved 44 of 44
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=efe7f199">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The boats, the people and the time are the same. Only the rule of the queue changed, one argument <code>order</code>, and everyone was in time. Without the map nobody would know <code>water_in</code>.</p>
+<p>At five a message comes from Taras: "Forty-four. Everyone. And a cat."</p>
+<p>Anna reads it twice. Maksym puts a cup of tea in front of her and sits down next to her, closer than usual.</p>
+<p>"After 'Titanic' you said that the ship needed more boats, and somebody to count them in advance," he says. "I still carry that napkin with me."</p>
+<p>She knows. She saw it in his wallet back in winter. It is getting light outside, and neither of them is in a hurry to get up.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=21ab67ff">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/06_asyncio/">Next lesson</a> · <a href="https://nikoriak.dev/python-fundamentals/en/practice/07_concurrency/">Python concurrency exercises: threads, processes, asyncio</a></p>
 </div>
 </div>
