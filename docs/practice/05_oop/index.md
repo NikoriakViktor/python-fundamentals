@@ -1,19 +1,20 @@
 ---
 title: "ООП у Python: задачі з розв'язками"
-description: "Сім зошитів і 37 задач: класи, атрибути, наслідування, інкапсуляція, дандер-методи, @property, дескриптори й патерни."
+description: "Вісім зошитів і 45 задач: класи, атрибути, наслідування, інкапсуляція, дандер-методи, датакласи, @property, дескриптори й патерни."
 ---
 
 # ООП у Python: задачі з розв'язками
 
-**Коротко.** Сім зошитів і 37 задач: класи, атрибути, наслідування, інкапсуляція, дандер-методи, `@property`, дескриптори й патерни. Кожну задачу перевіряє сам зошит, а розв'язок схований під кнопкою.
+**Коротко.** Вісім зошитів і 45 задач: класи, атрибути, наслідування, інкапсуляція, дандер-методи, датакласи, `@property`, дескриптори й патерни. Кожну задачу перевіряє сам зошит, а розв'язок схований під кнопкою.
 
-Короткі зошити до частини [«ООП і патерни»](../../05_oop/01_classes.ipynb): у кожному — нагадування, приклад і 5–6 завдань з автоматичною перевіркою та прихованим розв'язком. Відкривай у Colab або локально.
+Короткі зошити до частини [«ООП і патерни»](../../05_oop/01_classes.ipynb): у кожному — нагадування, приклад і 5–8 завдань з автоматичною перевіркою та прихованим розв'язком. Відкривай у Colab або локально.
 
 - [Класи в Python: задачі на `__init__`, `self` і методи](01_classes_instances.ipynb) — `__init__` і `self`, методи, `__repr__`; столик, кур'єр і пасажири «Титаніка». [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/05_oop/01_classes_instances.ipynb)
 - [Атрибути класу, `@classmethod`, `@staticmethod`: задачі](02_class_attributes.ipynb) — атрибути класу й екземпляра, спільний лічильник, пастка спільного списку, фабрика `from_dict`, `TitanicAnalyzer`. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/05_oop/02_class_attributes.ipynb)
 - [Наслідування й поліморфізм у Python: задачі з розв'язками](03_inheritance_polymorphism.ipynb) — нащадки й `super()`, міксин, звіт без `isinstance`, прогноз MRO, пріоритет посадки на «Титаніку». [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/05_oop/03_inheritance_polymorphism.ipynb)
 - [Інкапсуляція в Python: задачі з розв'язками](04_encapsulation_scope.ipynb) — `_` і `__`, властивості лише для читання, скінченний автомат посилки, `nonlocal` замість `global`. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/05_oop/04_encapsulation_scope.ipynb)
 - [Магічні методи Python: задачі на `__add__`, `__eq__`, `__len__`](05_dunder_methods.ipynb) — `__add__`/`__radd__`, `__eq__`/`__lt__`/`__hash__`, колекція з `__len__`/`__iter__`/`__contains__`, `__call__`. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/05_oop/05_dunder_methods.ipynb)
+- [`@dataclass` і `NamedTuple` у Python: задачі з розв'язками](05a_dataclass.ipynb) — `default_factory`, `__post_init__`, `frozen`, сортування, `replace`, заміна `NamedTuple` датакласом. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/05_oop/05a_dataclass.ipynb)
 - [`@property` і дескриптори Python: задачі з розв'язками](06_property_descriptors.ipynb) — сеттери з перевіркою, обчислювана властивість, дескриптори `RangedNumber` і `ValidatedChoice`, система валідації. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/05_oop/06_property_descriptors.ipynb)
 - [Патерни проєктування в Python: задачі з розв'язками](07_patterns.ipynb) — стратегія, об'єкт-функція, фабричний метод, об'єкт-значення, впровадження залежності. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/05_oop/07_patterns.ipynb)
 
