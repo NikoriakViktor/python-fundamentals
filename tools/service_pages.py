@@ -33,7 +33,6 @@ SHORT_ENGLISH = {
     "en/04_program/04_exceptions_summary/",
     "en/04_program/06_files_json_summary/",
     "en/04_program/context_manager_scheme/",
-    "en/05_oop/02_classes_titanic_lab/",
     "en/05_oop/04_inheritance_titanic_lab/",
     "en/05_oop/04a_titanic_rescue/",
     "en/05_oop/06_cars_lab/",
