@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The lowest common ancestor (LCA) of two nodes is the deepest node that has both of them below it.">
+        <meta name="description" content="Find the lowest common ancestor, validate a binary search tree and restore its shape with a checked preorder decoder.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Binary tree problems in Python: LCA and serialization</title>
+        <title>Binary trees in Python, from common ancestors to a reliable backup</title>
       
     
     
@@ -79,8 +79,8 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Binary tree problems in Python: LCA and serialization">
-<meta property="og:description" content="The lowest common ancestor (LCA) of two nodes is the deepest node that has both of them below it.">
+<meta property="og:title" content="Binary trees in Python, from common ancestors to a reliable backup">
+<meta property="og:description" content="Find the lowest common ancestor, validate a binary search tree and restore its shape with a checked preorder decoder.">
 <meta property="article:author" content="https://nikoriak.dev/about/">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/06_algorithms/13_trees_lab/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
@@ -88,12 +88,14 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Binary tree problems in Python: LCA and serialization">
-<meta name="twitter:description" content="The lowest common ancestor (LCA) of two nodes is the deepest node that has both of them below it.">
+<meta name="twitter:title" content="Binary trees in Python, from common ancestors to a reliable backup">
+<meta name="twitter:description" content="Find the lowest common ancestor, validate a binary search tree and restore its shape with a checked preorder decoder.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
-  <script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Binary tree problems in Python: LCA and serialization", "description": "The lowest common ancestor (LCA) of two nodes is the deepest node that has both of them below it.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/06_algorithms/13_trees_lab/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
-<meta name="robots" content="noindex, follow">
+  <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/06_algorithms/13_trees_lab/">
+<link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/13_trees_lab/">
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Binary trees in Python, from common ancestors to a reliable backup", "description": "Find the lowest common ancestor, validate a binary search tree and restore its shape with a checked preorder decoder.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/06_algorithms/13_trees_lab/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Python Fundamentals", "item": "https://nikoriak.dev/python-fundamentals/en/"}, {"@type": "ListItem", "position": 2, "name": "Binary trees in Python, from common ancestors to a reliable backup", "item": "https://nikoriak.dev/python-fundamentals/en/06_algorithms/13_trees_lab/"}]}]}</script>
 </head>
   
   
@@ -5265,10 +5267,199 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#build-a-small-search-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build a small search tree
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Build a small search tree">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-a-parent-check-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Why a parent check fails
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#find-the-lowest-common-ancestor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Find the lowest common ancestor
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Find the lowest common ancestor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-happens-when-one-order-is-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What happens when one order is missing?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-shapes-one-plain-preorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Two shapes, one plain preorder
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#write-the-missing-positions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Write the missing positions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Write the missing positions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reject-a-broken-backup" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reject a broken backup
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Practice
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-through-the-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Step through the implementation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step through the implementation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pass-an-inherited-bound" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pass an inherited bound
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#meet-at-the-root" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Meet at the root
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#write-the-missing-left-child" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Write the missing left child
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#read-a-right-only-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Read a right-only tree
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#independent-exercise" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Independent exercise
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#save-the-shape" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Save the shape
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -6827,10 +7018,199 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#build-a-small-search-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build a small search tree
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Build a small search tree">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-a-parent-check-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Why a parent check fails
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#find-the-lowest-common-ancestor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Find the lowest common ancestor
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Find the lowest common ancestor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-happens-when-one-order-is-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What happens when one order is missing?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-shapes-one-plain-preorder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Two shapes, one plain preorder
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#write-the-missing-positions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Write the missing positions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Write the missing positions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reject-a-broken-backup" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reject a broken backup
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Practice
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-through-the-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Step through the implementation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step through the implementation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pass-an-inherited-bound" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pass an inherited bound
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#meet-at-the-root" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Meet at the root
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#write-the-missing-left-child" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Write the missing left child
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#read-a-right-only-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Read a right-only tree
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#independent-exercise" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Independent exercise
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#save-the-shape" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Save the shape
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -7535,21 +7915,1249 @@
 <!-- End of mermaid configuration -->
 <div class="jupyter-wrapper" data-jp-theme-light="true" data-jupyter-dark-scheme="slate" data-jupyter-theme="">
 <div class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=algo-12-0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-000">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><a href="https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/en/06_algorithms/13_trees_lab.ipynb" target="_parent"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"/></a></p>
-<h1 id="binary-tree-problems-in-python-lca-and-serialization">Binary tree problems in Python: LCA and serialization<a class="anchor-link headerlink" href="#binary-tree-problems-in-python-lca-and-serialization">¶</a></h1>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-001">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="binary-trees-in-python-from-common-ancestors-to-a-reliable-backup">Binary trees in Python, from common ancestors to a reliable backup<a class="anchor-link headerlink" href="#binary-trees-in-python-from-common-ancestors-to-a-reliable-backup">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> The lowest common ancestor (LCA) of two nodes is the deepest node that has both of them below it. To save a tree and restore it, you write down the missing branches too, otherwise the shape of the tree is lost.</p>
+<p><strong>In short.</strong> Find the lowest common ancestor, validate a binary search tree and restore its shape with a checked preorder decoder.</p>
+<p>After closing, Iryna exports every order number. The morning shift restores the same numbers in the same sorted order. The root has changed and a lookup now walks the entire tree. “What did our backup actually preserve?” Anna asks.</p>
+<p>There are two separate questions here. Which node connects two branches of the current tree? What must cross the boundary between two processes to reconstruct those exact branches tomorrow?</p>
+<h2 id="build-a-small-search-tree">Build a small search tree<a class="anchor-link headerlink" href="#build-a-small-search-tree">¶</a></h2>
+<p>A binary node has at most two children. A strict binary search tree adds a rule about whole subtrees. Every value on the left is smaller than the root and every value on the right is larger. Our insertion function ignores duplicates. If one order can have many events, store a collection of events under its ID or introduce a unique event key.</p>
+<p>Insert 104 before 102 and 106. The next four orders fill the leaves. Height counts edges on a longest path. A leaf has height zero and an empty tree has height −1. Inorder traversal visits the left subtree, then the node, then the right subtree.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=algo-12-1">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-7-002">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[1]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Node</span><span class="p">:</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="p">:</span>  <span class="n">Optional</span><span class="p">[</span><span class="n">Node</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">right</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Node</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Node(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">)"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">inorder</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">result</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+
+    <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span> <span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">node</span><span class="p">:</span>
+        <span class="n">inorder</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">,</span>  <span class="n">result</span><span class="p">)</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">inorder</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">height</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+
+    <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span> <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">+</span> <span class="nb">max</span><span class="p">(</span><span class="n">height</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">),</span> <span class="n">height</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">is_valid_bst</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">min_val</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="s1">'-inf'</span><span class="p">),</span> <span class="n">max_val</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">))</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+
+    <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span> <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">min_val</span> <span class="o">&lt;</span> <span class="n">node</span><span class="o">.</span><span class="n">value</span> <span class="o">&lt;</span> <span class="n">max_val</span><span class="p">):</span> <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">is_valid_bst</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">,</span>  <span class="n">min_val</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span>
+            <span class="n">is_valid_bst</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">max_val</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">bst_insert</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Node</span><span class="p">:</span>
+
+    <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span> <span class="k">return</span> <span class="n">Node</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="n">node</span><span class="o">.</span><span class="n">value</span><span class="p">:</span> <span class="n">node</span><span class="o">.</span><span class="n">left</span>  <span class="o">=</span> <span class="n">bst_insert</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">,</span>  <span class="n">value</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="n">node</span><span class="o">.</span><span class="n">value</span><span class="p">:</span> <span class="n">node</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">bst_insert</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">node</span>
+
+<span class="n">orders</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">for</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">104</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">106</span><span class="p">,</span> <span class="mi">101</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">105</span><span class="p">,</span> <span class="mi">107</span><span class="p">]:</span>
+    <span class="n">orders</span> <span class="o">=</span> <span class="n">bst_insert</span><span class="p">(</span><span class="n">orders</span><span class="p">,</span> <span class="n">order_id</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Order tree:"</span><span class="p">,</span> <span class="n">inorder</span><span class="p">(</span><span class="n">orders</span><span class="p">),</span> <span class="s2">"| height:"</span><span class="p">,</span> <span class="n">height</span><span class="p">(</span><span class="n">orders</span><span class="p">),</span> <span class="s2">"| BST:"</span><span class="p">,</span> <span class="n">is_valid_bst</span><span class="p">(</span><span class="n">orders</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Order tree: [101, 102, 103, 104, 105, 106, 107] | height: 2 | BST: True
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-003">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="why-a-parent-check-fails">Why a parent check fails<a class="anchor-link headerlink" href="#why-a-parent-check-fails">¶</a></h3>
+<p>Put 110 to the right of 102 in the left branch of 104. The comparison with 102 succeeds. The inherited upper bound from 104 fails. Pass both bounds down each recursive call so an older constraint cannot silently disappear.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-7-004">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[2]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">bad</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">104</span><span class="p">)</span>
+<span class="n">bad</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">102</span><span class="p">)</span>
+<span class="n">bad</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">110</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">bad</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">value</span> <span class="o">&lt;</span> <span class="n">bad</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">value</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">is_valid_bst</span><span class="p">(</span><span class="n">bad</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Violation visible in order"</span><span class="p">,</span> <span class="n">inorder</span><span class="p">(</span><span class="n">bad</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">bst_insert</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">root</span>
+
+<span class="n">chain</span> <span class="o">=</span> <span class="n">build</span><span class="p">(</span><span class="n">inorder</span><span class="p">(</span><span class="n">orders</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">inorder</span><span class="p">(</span><span class="n">chain</span><span class="p">)</span> <span class="o">==</span> <span class="n">inorder</span><span class="p">(</span><span class="n">orders</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Same keys, different heights"</span><span class="p">,</span> <span class="n">height</span><span class="p">(</span><span class="n">orders</span><span class="p">),</span> <span class="n">height</span><span class="p">(</span><span class="n">chain</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Violation visible in order [102, 110, 104]
+Same keys, different heights 2 6
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-005">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>A search visits at most h + 1 nodes on a root-to-leaf path. A balanced tree gives logarithmic height. Inserting increasing numbers into this plain BST makes every new number a right child. Building that chain costs quadratic time. A sorted export may therefore be a particularly poor insertion plan.</p>
+<h2 id="find-the-lowest-common-ancestor">Find the lowest common ancestor<a class="anchor-link headerlink" href="#find-the-lowest-common-ancestor">¶</a></h2>
+<p>For this task forget the search ordering. We are looking for two actual node objects in a binary tree. An ancestor includes the node itself. The lowest common ancestor is the deepest node whose subtree contains both targets.</p>
+<p>Each recursive call reports a candidate to its parent. An empty subtree contributes nothing. A target reports itself. If both children send a candidate, this is their first meeting point. If only one side reports, forward its result. The early return at a target handles the case where the other target is below it.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-7-006">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[3]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_lca</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Node</span><span class="p">],</span> <span class="n">node_a</span><span class="p">:</span> <span class="n">Node</span><span class="p">,</span> <span class="n">node_b</span><span class="p">:</span> <span class="n">Node</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Node</span><span class="p">]:</span>
+
+    <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="n">node_a</span> <span class="ow">or</span> <span class="n">root</span> <span class="ow">is</span> <span class="n">node_b</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">root</span>
+
+    <span class="n">left</span> <span class="o">=</span> <span class="n">find_lca</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">left</span><span class="p">,</span> <span class="n">node_a</span><span class="p">,</span> <span class="n">node_b</span><span class="p">)</span>
+    <span class="n">right</span> <span class="o">=</span> <span class="n">find_lca</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">right</span><span class="p">,</span> <span class="n">node_a</span><span class="p">,</span> <span class="n">node_b</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">left</span> <span class="ow">and</span> <span class="n">right</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">root</span>
+    <span class="k">return</span> <span class="n">left</span> <span class="k">if</span> <span class="n">left</span> <span class="k">else</span> <span class="n">right</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run_task2_tests</span><span class="p">():</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">104</span><span class="p">)</span>
+    <span class="n">root</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">102</span><span class="p">);</span>  <span class="n">root</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">106</span><span class="p">)</span>
+    <span class="n">root</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">left</span>  <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">101</span><span class="p">);</span>  <span class="n">root</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">right</span>  <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">103</span><span class="p">)</span>
+    <span class="n">root</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">105</span><span class="p">);</span>  <span class="n">root</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">107</span><span class="p">)</span>
+
+    <span class="n">o101</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">left</span>
+    <span class="n">o102</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">left</span>
+    <span class="n">o103</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">right</span>
+    <span class="n">o105</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">left</span>
+    <span class="n">o106</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">right</span>
+    <span class="n">o107</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">right</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Example 1: lowest common ancestor (LCA) ==="</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">()</span>
+
+    <span class="n">cases</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="n">o101</span><span class="p">,</span> <span class="n">o103</span><span class="p">,</span> <span class="n">o102</span><span class="p">,</span> <span class="s2">"LCA(101,103)=102"</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">o101</span><span class="p">,</span> <span class="n">o107</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="s2">"LCA(101,107)=104"</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">o105</span><span class="p">,</span> <span class="n">o107</span><span class="p">,</span> <span class="n">o106</span><span class="p">,</span> <span class="s2">"LCA(105,107)=106"</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">o102</span><span class="p">,</span> <span class="n">o106</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="s2">"LCA(102,106)=104"</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">o101</span><span class="p">,</span> <span class="n">o102</span><span class="p">,</span> <span class="n">o102</span><span class="p">,</span> <span class="s2">"LCA(101,102)=102 (one order is an ancestor of the other)"</span><span class="p">),</span>
+    <span class="p">]</span>
+
+    <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">expected</span><span class="p">,</span> <span class="n">desc</span> <span class="ow">in</span> <span class="n">cases</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">find_lca</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+        <span class="n">ok</span> <span class="o">=</span> <span class="n">result</span> <span class="ow">is</span> <span class="n">expected</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [</span><span class="si">{</span><span class="s1">'✓'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'✗'</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">desc</span><span class="si">}</span><span class="s2">: result=</span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">run_task2_tests</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>=== Example 1: lowest common ancestor (LCA) ===
+
+  [✓] LCA(101,103)=102: result=Node(102)
+  [✓] LCA(101,107)=104: result=Node(104)
+  [✓] LCA(105,107)=106: result=Node(106)
+  [✓] LCA(102,106)=104: result=Node(104)
+  [✓] LCA(101,102)=102 (one order is an ancestor of the other): result=Node(102)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-007">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Trace orders 101 and 103. The leaves report themselves to 102, which receives two answers and returns 102. The right branch of 104 contributes nothing. At 104 the single candidate travels upward unchanged.</p>
+<h3 id="what-happens-when-one-order-is-missing">What happens when one order is missing?<a class="anchor-link headerlink" href="#what-happens-when-one-order-is-missing">¶</a></h3>
+<p>The compact algorithm assumes both references belong to this tree. If one is absent, the surviving target can travel all the way to the caller. A freshly allocated node with the same numeric value has a different identity. Check existence when a caller can supply stale references.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-7-008">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[4]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">nodes</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="k">yield</span> <span class="n">root</span>
+    <span class="k">yield from</span> <span class="n">nodes</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">left</span><span class="p">)</span>
+    <span class="k">yield from</span> <span class="n">nodes</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">right</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">checked_lca</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="p">{</span><span class="nb">id</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="nb">id</span><span class="p">(</span><span class="n">b</span><span class="p">)}</span>
+    <span class="k">for</span> <span class="n">current</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+        <span class="n">missing</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">current</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">missing</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">find_lca</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">left</span><span class="p">,</span> <span class="n">orders</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">right</span>
+<span class="k">assert</span> <span class="n">checked_lca</span><span class="p">(</span><span class="n">orders</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="ow">is</span> <span class="n">orders</span><span class="o">.</span><span class="n">left</span>
+<span class="k">assert</span> <span class="n">checked_lca</span><span class="p">(</span><span class="n">orders</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span> <span class="ow">is</span> <span class="n">a</span>
+<span class="k">assert</span> <span class="n">checked_lca</span><span class="p">(</span><span class="n">orders</span><span class="p">,</span> <span class="n">orders</span><span class="o">.</span><span class="n">left</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span> <span class="ow">is</span> <span class="n">orders</span><span class="o">.</span><span class="n">left</span>
+<span class="k">assert</span> <span class="n">checked_lca</span><span class="p">(</span><span class="n">orders</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">Node</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">value</span><span class="p">))</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="k">assert</span> <span class="n">checked_lca</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">checked_lca</span><span class="p">(</span><span class="n">orders</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Node(102)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-009">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Both passes take O(n) time in the worst case and O(h + 1) active frames. If the two unique keys are known to exist in a strict BST, the ordering lets us follow just one branch until the values split.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-7-010">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[5]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bst_lca</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">):</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">((</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">))</span>
+    <span class="k">while</span> <span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">high</span> <span class="o">&lt;</span> <span class="n">root</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
+            <span class="n">root</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">left</span>
+        <span class="k">elif</span> <span class="n">low</span> <span class="o">&gt;</span> <span class="n">root</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
+            <span class="n">root</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">right</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">root</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+<span class="k">for</span> <span class="n">first</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">(</span><span class="n">orders</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">second</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">(</span><span class="n">orders</span><span class="p">):</span>
+        <span class="k">assert</span> <span class="n">bst_lca</span><span class="p">(</span><span class="n">orders</span><span class="p">,</span> <span class="n">first</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">second</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="ow">is</span> <span class="n">find_lca</span><span class="p">(</span><span class="n">orders</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"All ordered pairs agree"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>All ordered pairs agree
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-011">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="two-shapes-one-plain-preorder">Two shapes, one plain preorder<a class="anchor-link headerlink" href="#two-shapes-one-plain-preorder">¶</a></h2>
+<p>Visit a parent before the left and right subtrees. With only one child, a second value can belong to either side. The following counterexample uses general binary trees. One shape intentionally violates BST ordering. A known strict BST with unique keys supplies additional information that narrows the possibilities.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-7-012">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">preorder_plain</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+
+    <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">value</span><span class="p">]</span> <span class="o">+</span> <span class="n">preorder_plain</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">)</span> <span class="o">+</span> <span class="n">preorder_plain</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">)</span>
+
+<span class="n">left_child</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">101</span><span class="p">)</span>
+<span class="n">left_child</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">102</span><span class="p">)</span>
+<span class="n">right_child</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">101</span><span class="p">)</span>
+<span class="n">right_child</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">102</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"in-order:          "</span><span class="p">,</span> <span class="n">inorder</span><span class="p">(</span><span class="n">left_child</span><span class="p">),</span> <span class="n">inorder</span><span class="p">(</span><span class="n">right_child</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"pre-order without '#': "</span><span class="p">,</span> <span class="n">preorder_plain</span><span class="p">(</span><span class="n">left_child</span><span class="p">),</span> <span class="n">preorder_plain</span><span class="p">(</span><span class="n">right_child</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>in-order:           [102, 101] [101, 102]
+pre-order without '#':  [101, 102] [101, 102]
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-013">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="write-the-missing-positions">Write the missing positions<a class="anchor-link headerlink" href="#write-the-missing-positions">¶</a></h2>
+<p>Reserve <code>#</code> for an empty subtree. A nonempty tree writes an integer followed by a complete left tree and a complete right tree. The decoder consumes precisely one tree from an iterator. The recursive structure tells it when the left subtree ends. No separate size field is needed.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-7-014">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">serialize</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Node</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+
+    <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s1">'#'</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">root</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">serialize</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">left</span><span class="p">)</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">serialize</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">right</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">deserialize</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Node</span><span class="p">]:</span>
+
+    <span class="n">tokens</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">','</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_build</span><span class="p">(</span><span class="n">tokens</span><span class="p">):</span>
+        <span class="n">val</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">val</span> <span class="o">==</span> <span class="s1">'#'</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">val</span><span class="p">))</span>
+        <span class="n">node</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="n">_build</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+        <span class="n">node</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">_build</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">node</span>
+
+    <span class="k">return</span> <span class="n">_build</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run_task3_tests</span><span class="p">():</span>
+    <span class="n">original</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">104</span><span class="p">)</span>
+    <span class="n">original</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">102</span><span class="p">);</span>  <span class="n">original</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">106</span><span class="p">)</span>
+    <span class="n">original</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">left</span>   <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">101</span><span class="p">);</span>  <span class="n">original</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">right</span>  <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">103</span><span class="p">)</span>
+    <span class="n">original</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">left</span>  <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">105</span><span class="p">);</span>  <span class="n">original</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">107</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"=== Example 2: serialization and deserialization ==="</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">()</span>
+
+    <span class="n">serialized</span> <span class="o">=</span> <span class="n">serialize</span><span class="p">(</span><span class="n">original</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Serialized: </span><span class="si">{</span><span class="n">serialized</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">expected_serial</span> <span class="o">=</span> <span class="s2">"104,102,101,#,#,103,#,#,106,105,#,#,107,#,#"</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [</span><span class="si">{</span><span class="s1">'✓'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">serialized</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">expected_serial</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'✗'</span><span class="si">}</span><span class="s2">] Serialization (expected: </span><span class="si">{</span><span class="n">expected_serial</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">()</span>
+
+    <span class="n">restored</span> <span class="o">=</span> <span class="n">deserialize</span><span class="p">(</span><span class="n">serialized</span><span class="p">)</span>
+    <span class="n">original_inorder</span>  <span class="o">=</span> <span class="n">inorder</span><span class="p">(</span><span class="n">original</span><span class="p">)</span>
+    <span class="n">restored_inorder</span>  <span class="o">=</span> <span class="n">inorder</span><span class="p">(</span><span class="n">restored</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  In-order original: </span><span class="si">{</span><span class="n">original_inorder</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  In-order restored: </span><span class="si">{</span><span class="n">restored_inorder</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [</span><span class="si">{</span><span class="s1">'✓'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">original_inorder</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">restored_inorder</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'✗'</span><span class="si">}</span><span class="s2">] Same trees (in-order)"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [</span><span class="si">{</span><span class="s1">'✓'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">height</span><span class="p">(</span><span class="n">original</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">height</span><span class="p">(</span><span class="n">restored</span><span class="p">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'✗'</span><span class="si">}</span><span class="s2">] Same height: </span><span class="si">{</span><span class="n">height</span><span class="p">(</span><span class="n">original</span><span class="p">)</span><span class="si">}</span><span class="s2"> == </span><span class="si">{</span><span class="n">height</span><span class="p">(</span><span class="n">restored</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">()</span>
+
+    <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+    <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+    <span class="n">evening_orders</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="n">random</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1001</span><span class="p">,</span> <span class="mi">1101</span><span class="p">),</span> <span class="mi">15</span><span class="p">):</span>
+        <span class="n">evening_orders</span> <span class="o">=</span> <span class="n">bst_insert</span><span class="p">(</span><span class="n">evening_orders</span><span class="p">,</span> <span class="n">order_id</span><span class="p">)</span>
+    <span class="n">cycle</span> <span class="o">=</span> <span class="n">deserialize</span><span class="p">(</span><span class="n">serialize</span><span class="p">(</span><span class="n">evening_orders</span><span class="p">))</span>
+    <span class="n">ok</span> <span class="o">=</span> <span class="n">inorder</span><span class="p">(</span><span class="n">evening_orders</span><span class="p">)</span> <span class="o">==</span> <span class="n">inorder</span><span class="p">(</span><span class="n">cycle</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [</span><span class="si">{</span><span class="s1">'✓'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'✗'</span><span class="si">}</span><span class="s2">] BST of 15 evening orders: serialize → deserialize → equal"</span><span class="p">)</span>
+
+<span class="n">run_task3_tests</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>=== Example 2: serialization and deserialization ===
+
+  Serialized: 104,102,101,#,#,103,#,#,106,105,#,#,107,#,#
+  [✓] Serialization (expected: 104,102,101,#,#,103,#,#,106,105,#,#,107,#,#)
+
+  In-order original: [101, 102, 103, 104, 105, 106, 107]
+  In-order restored: [101, 102, 103, 104, 105, 106, 107]
+  [✓] Same trees (in-order)
+  [✓] Same height: 2 == 2
+
+  [✓] BST of 15 evening orders: serialize → deserialize → equal
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-7-015">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">serialize</span><span class="p">(</span><span class="n">left_child</span><span class="p">),</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">serialize</span><span class="p">(</span><span class="n">right_child</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>101,102,#,#,# | 101,#,102,#,#
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-016">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>A binary tree with n real nodes has 2n child slots. Exactly n−1 connect to real children in a nonempty tree. The remaining n+1 slots are empty. Including the value tokens gives 2n+1 tokens. The same count works for the empty tree, represented by one marker.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-7-017">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">size</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">5000</span><span class="p">):</span>
+    <span class="n">journal</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="n">random</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">100_000</span><span class="p">,</span> <span class="mi">1_100_000</span><span class="p">),</span> <span class="n">size</span><span class="p">):</span>
+        <span class="n">journal</span> <span class="o">=</span> <span class="n">bst_insert</span><span class="p">(</span><span class="n">journal</span><span class="p">,</span> <span class="n">order_id</span><span class="p">)</span>
+    <span class="n">tokens</span> <span class="o">=</span> <span class="n">serialize</span><span class="p">(</span><span class="n">journal</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"orders: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">tokens</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s1">'#'</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2"> | markers '#': </span><span class="si">{</span><span class="n">tokens</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s1">'#'</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2"> | height: </span><span class="si">{</span><span class="n">height</span><span class="p">(</span><span class="n">journal</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>orders:  1000 | markers '#':  1001 | height: 20
+orders:  5000 | markers '#':  5001 | height: 29
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-018">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="reject-a-broken-backup">Reject a broken backup<a class="anchor-link headerlink" href="#reject-a-broken-backup">¶</a></h3>
+<p>The first reader assumes trusted input. A truncated sequence can exhaust the iterator. A valid tree followed by another token can be silently accepted. Real importers should reject both and explain which condition failed.</p>
+<p>A second issue is repeated copying. Building a new string at each parent copies the serialized descendants again. A long chain makes that expensive. Emit one token at a time and join once. The next version uses an explicit stack so skewed input does not consume the Python call stack.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-7-019">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">encode_tree</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="n">pending</span> <span class="o">=</span> <span class="p">[</span><span class="n">root</span><span class="p">]</span>
+    <span class="n">tokens</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">while</span> <span class="n">pending</span><span class="p">:</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">pending</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">tokens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"#"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">tokens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">value</span><span class="p">))</span>
+            <span class="n">pending</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">])</span>
+    <span class="k">return</span> <span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_tree</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="n">holder</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">slots</span> <span class="o">=</span> <span class="p">[(</span><span class="n">holder</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">position</span><span class="p">,</span> <span class="n">token</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">slots</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"extra token at </span><span class="si">{</span><span class="n">position</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">parent</span><span class="p">,</span> <span class="n">side</span> <span class="o">=</span> <span class="n">slots</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">token</span> <span class="o">==</span> <span class="s2">"#"</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">child</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">token</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"invalid order at </span><span class="si">{</span><span class="n">position</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+        <span class="nb">setattr</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="n">child</span><span class="p">)</span>
+        <span class="n">slots</span><span class="o">.</span><span class="n">extend</span><span class="p">([(</span><span class="n">child</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">),</span> <span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">)])</span>
+    <span class="k">if</span> <span class="n">slots</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"missing subtree"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">holder</span><span class="o">.</span><span class="n">left</span>
+
+<span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">orders</span><span class="p">,</span> <span class="n">chain</span><span class="p">,</span> <span class="n">left_child</span><span class="p">,</span> <span class="n">right_child</span><span class="p">,</span> <span class="n">Node</span><span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">)):</span>
+    <span class="n">wire</span> <span class="o">=</span> <span class="n">encode_tree</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">wire</span> <span class="o">==</span> <span class="n">serialize</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">encode_tree</span><span class="p">(</span><span class="n">read_tree</span><span class="p">(</span><span class="n">wire</span><span class="p">))</span> <span class="o">==</span> <span class="n">wire</span>
+
+<span class="k">for</span> <span class="n">invalid</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"1,#"</span><span class="p">,</span> <span class="s2">"#,#"</span><span class="p">,</span> <span class="s2">"x,#,#"</span><span class="p">,</span> <span class="s2">"1,2,#,#"</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">read_tree</span><span class="p">(</span><span class="n">invalid</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">invalid</span><span class="p">),</span> <span class="n">error</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="n">invalid</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>'' invalid order at 0
+'1,#' missing subtree
+'#,#' extra token at 1
+'x,#,#' invalid order at 0
+'1,2,#,#' missing subtree
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-020">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The stack holds pending child positions. Push right first so left comes off first. A newly created Node already has two empty children, so reading a marker simply consumes the pending slot. The temporary holder gives the real root a parent during construction.</p>
+<h2 id="practice">Practice<a class="anchor-link headerlink" href="#practice">¶</a></h2>
+<p>Construct a 5,000-node right chain by linking nodes directly. Test only the iterative codec first. Compare exact encodings rather than sorted values. Then change one marker into a value and predict how many additional child slots the reader will need.</p>
+<p>For a second exercise, return the path from the common ancestor to each target. Explain which parts rely on the search ordering and which work for arbitrary binary trees. See <a href="https://docs.python.org/3/library/functions.html#iter">iterators</a> and <a href="https://docs.python.org/3/library/sys.html#sys.getrecursionlimit">recursion depth</a>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=walk-7-0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="step-through-the-implementation">Step through the implementation<a class="anchor-link headerlink" href="#step-through-the-implementation">¶</a></h2>
+<p>Cover the last column and predict the next change. Each table follows a small call to the functions above. The middle column shows the statement about to run. The right column shows arguments on entry and changes since the previous stop in that frame. An unchanged state can still involve a comparison. A return row records the result. Depth increases when a helper calls another traced function.</p>
+<p>These traces use tiny inputs so you can repeat them with a debugger. Containers are shown by value, nodes by their payload and a deleted slot by ×. Intermediate assignments can temporarily break an invariant that must hold again when a public operation returns.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=walk-7-1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="pass-an-inherited-bound">Pass an inherited bound<a class="anchor-link headerlink" href="#pass-an-inherited-bound">¶</a></h3>
+<p>Why is a value greater than its parent still rejected?</p>
+<div class="highlight"><pre><span></span><span class="n">root</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">root</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">root</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span>
+<span class="n">is_valid_bst</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+</pre></div>
+<details markdown="1">
+<summary>Follow the call in 15 steps</summary>
+<table>
+<thead>
+<tr>
+<th>Step · depth</th>
+<th>Next operation</th>
+<th>Changes or result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · 0</td>
+<td><code>if node is None: return True</code></td>
+<td><code>node = node(8), min_val = -inf, max_val = inf</code></td>
+</tr>
+<tr>
+<td>2 · 0</td>
+<td><code>if not (min_val &lt; node.value &lt; max_val): return False</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>3 · 0</td>
+<td><code>return (is_valid_bst(node.left,  min_val, node.value) and</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>4 · 1</td>
+<td><code>if node is None: return True</code></td>
+<td><code>node = node(4), min_val = -inf, max_val = 8</code></td>
+</tr>
+<tr>
+<td>5 · 1</td>
+<td><code>if not (min_val &lt; node.value &lt; max_val): return False</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>6 · 1</td>
+<td><code>return (is_valid_bst(node.left,  min_val, node.value) and</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>7 · 2</td>
+<td><code>if node is None: return True</code></td>
+<td><code>node = None, min_val = -inf, max_val = 4</code></td>
+</tr>
+<tr>
+<td>8 · 2</td>
+<td><code>is_valid_bst()</code></td>
+<td><code>returns True</code></td>
+</tr>
+<tr>
+<td>9 · 1</td>
+<td><code>is_valid_bst(node.right, node.value, max_val))</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>10 · 2</td>
+<td><code>if node is None: return True</code></td>
+<td><code>node = node(9), min_val = 4, max_val = 8</code></td>
+</tr>
+<tr>
+<td>11 · 2</td>
+<td><code>if not (min_val &lt; node.value &lt; max_val): return False</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>12 · 2</td>
+<td><code>is_valid_bst()</code></td>
+<td><code>returns False</code></td>
+</tr>
+<tr>
+<td>13 · 1</td>
+<td><code>return (is_valid_bst(node.left,  min_val, node.value) and</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>14 · 1</td>
+<td><code>is_valid_bst()</code></td>
+<td><code>returns False</code></td>
+</tr>
+<tr>
+<td>15 · 0</td>
+<td><code>is_valid_bst()</code></td>
+<td><code>returns False</code></td>
+</tr>
+</tbody>
+</table>
+<p>The right branch below four inherits eight as a strict upper bound. Nine fails that older constraint.</p>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=walk-7-2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="meet-at-the-root">Meet at the root<a class="anchor-link headerlink" href="#meet-at-the-root">¶</a></h3>
+<p>Which call receives two nonempty answers?</p>
+<div class="highlight"><pre><span></span><span class="n">root</span> <span class="o">=</span> <span class="n">build</span><span class="p">([</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">12</span><span class="p">])</span>
+<span class="n">find_lca</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">root</span><span class="o">.</span><span class="n">left</span><span class="p">,</span> <span class="n">root</span><span class="o">.</span><span class="n">right</span><span class="p">)</span>
+</pre></div>
+<details markdown="1">
+<summary>Follow the call in 15 steps</summary>
+<table>
+<thead>
+<tr>
+<th>Step · depth</th>
+<th>Next operation</th>
+<th>Changes or result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · 0</td>
+<td><code>if root is None:</code></td>
+<td><code>root = node(8), node_a = node(4), node_b = node(12)</code></td>
+</tr>
+<tr>
+<td>2 · 0</td>
+<td><code>if root is node_a or root is node_b:</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>3 · 0</td>
+<td><code>left = find_lca(root.left, node_a, node_b)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>4 · 1</td>
+<td><code>if root is None:</code></td>
+<td><code>root = node(4), node_a = node(4), node_b = node(12)</code></td>
+</tr>
+<tr>
+<td>5 · 1</td>
+<td><code>if root is node_a or root is node_b:</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>6 · 1</td>
+<td><code>return root</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>7 · 1</td>
+<td><code>find_lca()</code></td>
+<td><code>returns node(4)</code></td>
+</tr>
+<tr>
+<td>8 · 0</td>
+<td><code>right = find_lca(root.right, node_a, node_b)</code></td>
+<td><code>left = node(4)</code></td>
+</tr>
+<tr>
+<td>9 · 1</td>
+<td><code>if root is None:</code></td>
+<td><code>root = node(12), node_a = node(4), node_b = node(12)</code></td>
+</tr>
+<tr>
+<td>10 · 1</td>
+<td><code>if root is node_a or root is node_b:</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>11 · 1</td>
+<td><code>return root</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>12 · 1</td>
+<td><code>find_lca()</code></td>
+<td><code>returns node(12)</code></td>
+</tr>
+<tr>
+<td>13 · 0</td>
+<td><code>if left and right:</code></td>
+<td><code>right = node(12)</code></td>
+</tr>
+<tr>
+<td>14 · 0</td>
+<td><code>return root</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>15 · 0</td>
+<td><code>find_lca()</code></td>
+<td><code>returns node(8)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Each child returns its own identity. The common parent is the first frame to see both answers.</p>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=walk-7-3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="write-the-missing-left-child">Write the missing left child<a class="anchor-link headerlink" href="#write-the-missing-left-child">¶</a></h3>
+<p>Which marker comes before the second integer?</p>
+<div class="highlight"><pre><span></span><span class="n">root</span> <span class="o">=</span> <span class="n">build</span><span class="p">([</span><span class="mi">8</span><span class="p">,</span> <span class="mi">12</span><span class="p">])</span>
+<span class="n">serialize</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+</pre></div>
+<details markdown="1">
+<summary>Follow the call in 15 steps</summary>
+<table>
+<thead>
+<tr>
+<th>Step · depth</th>
+<th>Next operation</th>
+<th>Changes or result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · 0</td>
+<td><code>if root is None:</code></td>
+<td><code>root = node(8)</code></td>
+</tr>
+<tr>
+<td>2 · 0</td>
+<td><code>return f"{root.value},{serialize(root.left)},{serialize(root.right)}"</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>3 · 1</td>
+<td><code>if root is None:</code></td>
+<td><code>root = None</code></td>
+</tr>
+<tr>
+<td>4 · 1</td>
+<td><code>return '#'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>5 · 1</td>
+<td><code>serialize()</code></td>
+<td><code>returns '#'</code></td>
+</tr>
+<tr>
+<td>6 · 1</td>
+<td><code>if root is None:</code></td>
+<td><code>root = node(12)</code></td>
+</tr>
+<tr>
+<td>7 · 1</td>
+<td><code>return f"{root.value},{serialize(root.left)},{serialize(root.right)}"</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>8 · 2</td>
+<td><code>if root is None:</code></td>
+<td><code>root = None</code></td>
+</tr>
+<tr>
+<td>9 · 2</td>
+<td><code>return '#'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>10 · 2</td>
+<td><code>serialize()</code></td>
+<td><code>returns '#'</code></td>
+</tr>
+<tr>
+<td>11 · 2</td>
+<td><code>if root is None:</code></td>
+<td><code>root = None</code></td>
+</tr>
+<tr>
+<td>12 · 2</td>
+<td><code>return '#'</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>13 · 2</td>
+<td><code>serialize()</code></td>
+<td><code>returns '#'</code></td>
+</tr>
+<tr>
+<td>14 · 1</td>
+<td><code>serialize()</code></td>
+<td><code>returns '12,#,#'</code></td>
+</tr>
+<tr>
+<td>15 · 0</td>
+<td><code>serialize()</code></td>
+<td><code>returns '8,#,12,#,#'</code></td>
+</tr>
+</tbody>
+</table>
+<p>The root emits a marker for its missing left position before serializing the right subtree. Each leaf contributes two empty children.</p>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=walk-7-4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="read-a-right-only-tree">Read a right-only tree<a class="anchor-link headerlink" href="#read-a-right-only-tree">¶</a></h3>
+<p>Why does the decoder consume exactly five tokens?</p>
+<div class="highlight"><pre><span></span><span class="n">deserialize</span><span class="p">(</span><span class="s2">"8,#,12,#,#"</span><span class="p">)</span>
+</pre></div>
+<details markdown="1">
+<summary>Follow the call in 38 steps</summary>
+<table>
+<thead>
+<tr>
+<th>Step · depth</th>
+<th>Next operation</th>
+<th>Changes or result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · 0</td>
+<td><code>tokens = iter(data.split(','))</code></td>
+<td><code>data = '8,#,12,#,#'</code></td>
+</tr>
+<tr>
+<td>2 · 0</td>
+<td><code>def _build(tokens):</code></td>
+<td><code>tokens = list_iterator</code></td>
+</tr>
+<tr>
+<td>3 · 0</td>
+<td><code>return _build(tokens)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>4 · 1</td>
+<td><code>val = next(tokens)</code></td>
+<td><code>tokens = list_iterator</code></td>
+</tr>
+<tr>
+<td>5 · 1</td>
+<td><code>if val == '#':</code></td>
+<td><code>val = '8'</code></td>
+</tr>
+<tr>
+<td>6 · 1</td>
+<td><code>node = Node(int(val))</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>7 · 2</td>
+<td><code>self.value = value</code></td>
+<td><code>self = Node, value = 8</code></td>
+</tr>
+<tr>
+<td>8 · 2</td>
+<td><code>self.left:  Optional[Node] = None</code></td>
+<td><code>self = node(8)</code></td>
+</tr>
+<tr>
+<td>9 · 2</td>
+<td><code>self.right: Optional[Node] = None</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>10 · 2</td>
+<td><code>__init__()</code></td>
+<td><code>returns None</code></td>
+</tr>
+<tr>
+<td>11 · 1</td>
+<td><code>node.left = _build(tokens)</code></td>
+<td><code>node = node(8)</code></td>
+</tr>
+<tr>
+<td>12 · 2</td>
+<td><code>val = next(tokens)</code></td>
+<td><code>tokens = list_iterator</code></td>
+</tr>
+<tr>
+<td>13 · 2</td>
+<td><code>if val == '#':</code></td>
+<td><code>val = '#'</code></td>
+</tr>
+<tr>
+<td>14 · 2</td>
+<td><code>return None</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>15 · 2</td>
+<td><code>_build()</code></td>
+<td><code>returns None</code></td>
+</tr>
+<tr>
+<td>16 · 1</td>
+<td><code>node.right = _build(tokens)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>17 · 2</td>
+<td><code>val = next(tokens)</code></td>
+<td><code>tokens = list_iterator</code></td>
+</tr>
+<tr>
+<td>18 · 2</td>
+<td><code>if val == '#':</code></td>
+<td><code>val = '12'</code></td>
+</tr>
+<tr>
+<td>19 · 2</td>
+<td><code>node = Node(int(val))</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>20 · 3</td>
+<td><code>self.value = value</code></td>
+<td><code>self = Node, value = 12</code></td>
+</tr>
+<tr>
+<td>21 · 3</td>
+<td><code>self.left:  Optional[Node] = None</code></td>
+<td><code>self = node(12)</code></td>
+</tr>
+<tr>
+<td>22 · 3</td>
+<td><code>self.right: Optional[Node] = None</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>23 · 3</td>
+<td><code>__init__()</code></td>
+<td><code>returns None</code></td>
+</tr>
+<tr>
+<td>24 · 2</td>
+<td><code>node.left = _build(tokens)</code></td>
+<td><code>node = node(12)</code></td>
+</tr>
+<tr>
+<td>25 · 3</td>
+<td><code>val = next(tokens)</code></td>
+<td><code>tokens = list_iterator</code></td>
+</tr>
+<tr>
+<td>26 · 3</td>
+<td><code>if val == '#':</code></td>
+<td><code>val = '#'</code></td>
+</tr>
+<tr>
+<td>27 · 3</td>
+<td><code>return None</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>28 · 3</td>
+<td><code>_build()</code></td>
+<td><code>returns None</code></td>
+</tr>
+<tr>
+<td>29 · 2</td>
+<td><code>node.right = _build(tokens)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>30 · 3</td>
+<td><code>val = next(tokens)</code></td>
+<td><code>tokens = list_iterator</code></td>
+</tr>
+<tr>
+<td>31 · 3</td>
+<td><code>if val == '#':</code></td>
+<td><code>val = '#'</code></td>
+</tr>
+<tr>
+<td>32 · 3</td>
+<td><code>return None</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>33 · 3</td>
+<td><code>_build()</code></td>
+<td><code>returns None</code></td>
+</tr>
+<tr>
+<td>34 · 2</td>
+<td><code>return node</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>35 · 2</td>
+<td><code>_build()</code></td>
+<td><code>returns node(12)</code></td>
+</tr>
+<tr>
+<td>36 · 1</td>
+<td><code>return node</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>37 · 1</td>
+<td><code>_build()</code></td>
+<td><code>returns node(8)</code></td>
+</tr>
+<tr>
+<td>38 · 0</td>
+<td><code>deserialize()</code></td>
+<td><code>returns node(8)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The initial call consumes the first value. The left call consumes a marker. The right call reads a value followed by two markers. No caller needs to guess the size of a subtree.</p>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-021">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="independent-exercise">Independent exercise<a class="anchor-link headerlink" href="#independent-exercise">¶</a></h2>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-022">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7559,12 +9167,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=algo-12-2">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=alg-7-023">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[11]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">tree</span> <span class="o">=</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)),</span> <span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
@@ -7587,7 +9195,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=algo-12-3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-024">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7599,12 +9207,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=algo-12-4">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-7-025">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[12]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">encode</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
@@ -7631,8 +9239,21 @@
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=algo-12-5">
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[8, 4, None, 6, None, None, 12, None, None]
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-7-026">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7640,6 +9261,17 @@
 <p><strong>Your turn.</strong> Test an empty tree and a tree with only a right child. Remove the final marker. How would you report a truncated stream or unexpected trailing values?</p>
 <p><a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/diagrams/trees/">Review the idea</a> · <a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/algorithms_reference/">Algorithm reference</a></p>
 <p><a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/14_graphs/">Next lesson</a> · <a href="https://nikoriak.dev/python-fundamentals/en/practice/06_algorithms/">Python data structures and algorithms: practice problems</a></p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=next-page">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="next">Next<a class="anchor-link headerlink" href="#next">¶</a></h2>
+<p><a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/14_graphs/">Graphs</a></p>
 </div>
 </div>
 </div>

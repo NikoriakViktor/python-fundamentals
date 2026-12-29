@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="If one value is not unique, make a key of several values: (shop, number). A tuple can be a key of a dictionary because it is immutable, as long as…">
+        <meta name="description" content="Find two receipts in one pass, choose composite route keys and compare dictionary lookups with grouping and joins in DuckDB.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -33,7 +33,7 @@
     
     
       
-        <title>Python dictionary with composite keys: tuples as keys</title>
+        <title>Python dictionaries, composite keys and taxi receipts</title>
       
     
     
@@ -79,8 +79,8 @@
     <meta property="og:type" content="article">
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Python dictionary with composite keys: tuples as keys">
-<meta property="og:description" content="If one value is not unique, make a key of several values: (shop, number). A tuple can be a key of a dictionary because it is immutable, as long as…">
+<meta property="og:title" content="Python dictionaries, composite keys and taxi receipts">
+<meta property="og:description" content="Find two receipts in one pass, choose composite route keys and compare dictionary lookups with grouping and joins in DuckDB.">
 <meta property="article:author" content="https://nikoriak.dev/about/">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/06_algorithms/04_hashing_dispatcher/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
@@ -88,12 +88,14 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Python dictionary with composite keys: tuples as keys">
-<meta name="twitter:description" content="If one value is not unique, make a key of several values: (shop, number). A tuple can be a key of a dictionary because it is immutable, as long as…">
+<meta name="twitter:title" content="Python dictionaries, composite keys and taxi receipts">
+<meta name="twitter:description" content="Find two receipts in one pass, choose composite route keys and compare dictionary lookups with grouping and joins in DuckDB.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
-  <script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python dictionary with composite keys: tuples as keys", "description": "If one value is not unique, make a key of several values: (shop, number). A tuple can be a key of a dictionary because it is immutable, as long as…", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/06_algorithms/04_hashing_dispatcher/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
-<meta name="robots" content="noindex, follow">
+  <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/06_algorithms/04_hashing_dispatcher/">
+<link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/04_hashing_dispatcher/">
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Python dictionaries, composite keys and taxi receipts", "description": "Find two receipts in one pass, choose composite route keys and compare dictionary lookups with grouping and joins in DuckDB.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/06_algorithms/04_hashing_dispatcher/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Python Fundamentals", "item": "https://nikoriak.dev/python-fundamentals/en/"}, {"@type": "ListItem", "position": 2, "name": "Python dictionaries, composite keys and taxi receipts", "item": "https://nikoriak.dev/python-fundamentals/en/06_algorithms/04_hashing_dispatcher/"}]}]}</script>
 </head>
   
   
@@ -5022,10 +5024,220 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#keep-the-positions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Keep the positions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#who-owns-a-trip-number" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Who owns a trip number?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-bucket-is-a-starting-point" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A bucket is a starting point
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-counts-as-one-route" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What counts as one route?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#equality-surprises" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Equality surprises
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-does-faster-lookup-cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What does faster lookup cost?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#move-the-question-into-sql" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Move the question into SQL
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Move the question into SQL">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#optional-data-exercise" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Optional data exercise
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#return-every-voucher-pair" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Return every voucher pair
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Practice
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-through-the-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Step through the implementation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step through the implementation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#two-equal-receipts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Two equal receipts
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#which-occurrence-wins" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Which occurrence wins?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#search-one-bucket" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Search one bucket
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#an-exhausted-bucket" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        An exhausted bucket
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#repeated-objects-in-a-memory-estimate" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Repeated objects in a memory estimate
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#independent-exercise" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Independent exercise
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#define-identity-before-building-an-index" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Define identity before building an index
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -6827,10 +7039,220 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#keep-the-positions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Keep the positions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#who-owns-a-trip-number" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Who owns a trip number?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-bucket-is-a-starting-point" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A bucket is a starting point
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-counts-as-one-route" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What counts as one route?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#equality-surprises" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Equality surprises
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-does-faster-lookup-cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What does faster lookup cost?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#move-the-question-into-sql" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Move the question into SQL
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Move the question into SQL">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#optional-data-exercise" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Optional data exercise
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#return-every-voucher-pair" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Return every voucher pair
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Practice
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-through-the-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Step through the implementation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Step through the implementation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#two-equal-receipts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Two equal receipts
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#which-occurrence-wins" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Which occurrence wins?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#search-one-bucket" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Search one bucket
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#an-exhausted-bucket" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        An exhausted bucket
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#repeated-objects-in-a-memory-estimate" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Repeated objects in a memory estimate
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#independent-exercise" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Independent exercise
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#define-identity-before-building-an-index" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Define identity before building an index
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -7535,21 +7957,2007 @@
 <!-- End of mermaid configuration -->
 <div class="jupyter-wrapper" data-jp-theme-light="true" data-jupyter-dark-scheme="slate" data-jupyter-theme="">
 <div class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=algo-3-0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-000">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><a href="https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/en/06_algorithms/04_hashing_dispatcher.ipynb" target="_parent"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"/></a></p>
-<h1 id="python-dictionary-with-composite-keys-tuples-as-keys">Python dictionary with composite keys: tuples as keys<a class="anchor-link headerlink" href="#python-dictionary-with-composite-keys-tuples-as-keys">¶</a></h1>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-001">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="python-dictionaries-composite-keys-and-taxi-receipts">Python dictionaries, composite keys and taxi receipts<a class="anchor-link headerlink" href="#python-dictionaries-composite-keys-and-taxi-receipts">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> If one value is not unique, make a key of several values: <code>(shop, number)</code>. A tuple can be a key of a dictionary because it is immutable, as long as everything inside it is hashable too. Such an index answers repeated queries without a new scan.</p>
+<p><strong>In short.</strong> Find two receipts in one pass, choose composite route keys and compare dictionary lookups with grouping and joins in DuckDB.</p>
+<p>Two passengers paid with one 500-unit voucher. The receipts are in arrival order. Anna sorts the fares, finds a pair and realizes she can no longer tell Iryna which two rides to refund. Maksym asks, “When a receipt for 270 arrives, what single question do we need to ask about the past?”</p>
+<p>The examples use whole currency units. In a real ledger choose integer minor units or a fixed decimal policy before comparing money. Install DuckDB for the SQL section.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=algo-3-1">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-002">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[1]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NamedTuple</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Trip</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">client</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">start</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">end</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">fare</span><span class="p">:</span> <span class="nb">int</span>
+
+<span class="n">trips</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">Trip</span><span class="p">(</span><span class="mi">1120</span><span class="p">,</span> <span class="s2">"Marta"</span><span class="p">,</span> <span class="s2">"Podil"</span><span class="p">,</span> <span class="s2">"Obolon"</span><span class="p">,</span> <span class="mi">230</span><span class="p">),</span>
+    <span class="n">Trip</span><span class="p">(</span><span class="mi">425</span><span class="p">,</span> <span class="s2">"Oleh"</span><span class="p">,</span> <span class="s2">"Station"</span><span class="p">,</span> <span class="s2">"Podil"</span><span class="p">,</span> <span class="mi">150</span><span class="p">),</span>
+    <span class="n">Trip</span><span class="p">(</span><span class="mi">930</span><span class="p">,</span> <span class="s2">"Marta"</span><span class="p">,</span> <span class="s2">"Obolon"</span><span class="p">,</span> <span class="s2">"Podil"</span><span class="p">,</span> <span class="mi">270</span><span class="p">),</span>
+    <span class="n">Trip</span><span class="p">(</span><span class="mi">612</span><span class="p">,</span> <span class="s2">"Iryna"</span><span class="p">,</span> <span class="s2">"Pechersk"</span><span class="p">,</span> <span class="s2">"Station"</span><span class="p">,</span> <span class="mi">180</span><span class="p">),</span>
+    <span class="n">Trip</span><span class="p">(</span><span class="mi">845</span><span class="p">,</span> <span class="s2">"Taras"</span><span class="p">,</span> <span class="s2">"Podil"</span><span class="p">,</span> <span class="s2">"Obolon"</span><span class="p">,</span> <span class="mi">320</span><span class="p">),</span>
+    <span class="n">Trip</span><span class="p">(</span><span class="mi">1035</span><span class="p">,</span> <span class="s2">"Oleh"</span><span class="p">,</span> <span class="s2">"Podil"</span><span class="p">,</span> <span class="s2">"Station"</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span>
+    <span class="n">Trip</span><span class="p">(</span><span class="mi">700</span><span class="p">,</span> <span class="s2">"Olena"</span><span class="p">,</span> <span class="s2">"Obolon"</span><span class="p">,</span> <span class="s2">"Podil"</span><span class="p">,</span> <span class="mi">410</span><span class="p">),</span>
+    <span class="n">Trip</span><span class="p">(</span><span class="mi">510</span><span class="p">,</span> <span class="s2">"Bohdan"</span><span class="p">,</span> <span class="s2">"Station"</span><span class="p">,</span> <span class="s2">"Pechersk"</span><span class="p">,</span> <span class="mi">150</span><span class="p">),</span>
+<span class="p">]</span>
+
+<span class="n">fares</span> <span class="o">=</span> <span class="p">[</span><span class="n">trip</span><span class="o">.</span><span class="n">fare</span> <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fares</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[230, 150, 270, 180, 320, 120, 410, 150]
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-003">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="keep-the-positions">Keep the positions<a class="anchor-link headerlink" href="#keep-the-positions">¶</a></h2>
+<p>Two pointers exploit sorted input. Here the order records time. The exhaustive version keeps that information by considering every pair of distinct positions. Keep it as a reference for small tests.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-004">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[2]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pair_with_sum</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">left</span> <span class="o">&lt;</span> <span class="n">right</span><span class="p">:</span>
+        <span class="n">steps</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">items</span><span class="p">[</span><span class="n">left</span><span class="p">]</span> <span class="o">+</span> <span class="n">items</span><span class="p">[</span><span class="n">right</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">total</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">items</span><span class="p">[</span><span class="n">left</span><span class="p">],</span> <span class="n">items</span><span class="p">[</span><span class="n">right</span><span class="p">]),</span> <span class="n">steps</span>
+        <span class="k">if</span> <span class="n">total</span> <span class="o">&lt;</span> <span class="n">target</span><span class="p">:</span>
+            <span class="n">left</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">right</span> <span class="o">-=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="n">steps</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">pair_with_sum</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="mi">500</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>(None, 7)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-005">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[3]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pair_with_sum_brute</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)):</span>
+            <span class="n">steps</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">items</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">items</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+                <span class="k">return</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">),</span> <span class="n">steps</span>
+    <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="n">steps</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">pair_with_sum_brute</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="mi">500</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>((0, 2), 2)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-006">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>For each amount x we want to know whether target − x occurred earlier. Store its position. Check before inserting so one 250 receipt cannot claim both halves of a 500 voucher. An update keeps the latest occurrence of a value. This rule returns one valid pair, with no promise to enumerate every solution.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-007">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[4]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pair_with_sum_hash</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>
+        <span class="n">steps</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">need</span> <span class="o">=</span> <span class="n">target</span> <span class="o">-</span> <span class="n">value</span>
+        <span class="k">if</span> <span class="n">need</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">seen</span><span class="p">[</span><span class="n">need</span><span class="p">],</span> <span class="n">i</span><span class="p">),</span> <span class="n">steps</span>
+        <span class="n">seen</span><span class="p">[</span><span class="n">value</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span>
+    <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="n">steps</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">pair_with_sum_hash</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="mi">500</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">pair_with_sum_hash</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span> <span class="o">==</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">pair_with_sum_hash</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">pair_with_sum_hash</span><span class="p">([],</span> <span class="mi">500</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"✅ checks passed"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>((0, 2), 3)
+✅ checks passed
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-008">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[5]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">2000</span><span class="p">,</span> <span class="mi">4000</span><span class="p">]:</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">brute</span> <span class="o">=</span> <span class="n">pair_with_sum_brute</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="mi">10</span><span class="o">**</span><span class="mi">9</span><span class="p">)</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">fast</span> <span class="o">=</span> <span class="n">pair_with_sum_hash</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="mi">10</span><span class="o">**</span><span class="mi">9</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">brute</span><span class="p">,</span> <span class="n">fast</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>1000 499500 1000
+2000 1999000 2000
+4000 7998000 4000
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-009">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">values</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5001</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">func</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"all pairs"</span><span class="p">,</span> <span class="n">pair_with_sum_brute</span><span class="p">),</span> <span class="p">(</span><span class="s2">"dictionary"</span><span class="p">,</span> <span class="n">pair_with_sum_hash</span><span class="p">)]:</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+    <span class="n">result</span><span class="p">,</span> <span class="n">steps</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="mi">10</span><span class="o">**</span><span class="mi">9</span><span class="p">)</span>
+    <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">steps</span><span class="si">:</span><span class="s2">&gt;12,</span><span class="si">}</span><span class="s2"> steps  </span><span class="si">{</span><span class="n">elapsed</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="si">:</span><span class="s2">&gt;9.1f</span><span class="si">}</span><span class="s2"> ms"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>all pairs      12,497,500 steps      775.9 ms
+dictionary          5,000 steps        0.5 ms
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-010">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The dictionary does expected constant work per receipt with ordinary keys and a reasonable distribution. A worst-case chain of collisions can make a lookup linear. The scan uses space proportional to the number of distinct fares. Bound that number separately if the menu contains only a few fixed prices.</p>
+<h2 id="who-owns-a-trip-number">Who owns a trip number?<a class="anchor-link headerlink" href="#who-owns-a-trip-number">¶</a></h2>
+<p>Scanning the journal and building an index both visit every trip on a miss or a full build. The second investment pays off across many requests. Keep one authoritative log and decide when to refresh derived data.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-011">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_trip</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="n">trip_id</span><span class="p">):</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">:</span>
+        <span class="n">steps</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">trip</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">trip_id</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">trip</span><span class="p">,</span> <span class="n">steps</span>
+    <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="n">steps</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">find_trip</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="mi">845</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>(Trip(id=845, client='Taras', start='Podil', end='Obolon', fare=320), 5)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-012">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">by_id</span> <span class="o">=</span> <span class="p">{</span><span class="n">trip</span><span class="o">.</span><span class="n">id</span><span class="p">:</span> <span class="n">trip</span> <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">}</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">by_id</span><span class="p">[</span><span class="mi">845</span><span class="p">]</span><span class="o">.</span><span class="n">client</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">by_id</span><span class="p">[</span><span class="mi">845</span><span class="p">]</span><span class="o">.</span><span class="n">client</span> <span class="o">==</span> <span class="s2">"Taras"</span>
+<span class="k">assert</span> <span class="n">by_id</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">999</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">by_id</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">trips</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"✅ checks passed"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Taras
+✅ checks passed
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-013">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">ids</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">))</span>
+<span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>
+<span class="n">big_journal</span> <span class="o">=</span> <span class="p">[</span><span class="n">Trip</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s2">"client"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">]</span>
+<span class="n">calls</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+
+<span class="n">linear_steps</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">find_trip</span><span class="p">(</span><span class="n">big_journal</span><span class="p">,</span> <span class="n">trip_id</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">trip_id</span> <span class="ow">in</span> <span class="n">calls</span><span class="p">)</span>
+<span class="n">index</span> <span class="o">=</span> <span class="p">{</span><span class="n">trip</span><span class="o">.</span><span class="n">id</span><span class="p">:</span> <span class="n">trip</span> <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">big_journal</span><span class="p">}</span>
+<span class="n">index_steps</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">big_journal</span><span class="p">)</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">calls</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">linear_steps</span><span class="p">,</span> <span class="n">index_steps</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>53493 1100
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-014">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Repeated keys deserve a policy. If the office reuses trip numbers on each shift, include the shift in the key. If the number is supposed to be unique, reject the second record before overwriting evidence.</p>
+<h2 id="a-bucket-is-a-starting-point">A bucket is a starting point<a class="anchor-link headerlink" href="#a-bucket-is-a-starting-point">¶</a></h2>
+<p>Reduce a numeric ID modulo eight. Several distinct values can point to one bucket. The bucket keeps the original keys, so a lookup can still distinguish them by equality. A collision differs from assigning a new value to an equal key. This example uses separate chaining. The later implementation lab will probe neighboring slots instead.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-015">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">buckets</span> <span class="o">=</span> <span class="p">[[]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">trip_id</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1120</span><span class="p">,</span> <span class="mi">425</span><span class="p">,</span> <span class="mi">930</span><span class="p">,</span> <span class="mi">612</span><span class="p">,</span> <span class="mi">845</span><span class="p">]:</span>
+    <span class="n">buckets</span><span class="p">[</span><span class="nb">hash</span><span class="p">(</span><span class="n">trip_id</span><span class="p">)</span> <span class="o">%</span> <span class="mi">8</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">trip_id</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">bucket</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">buckets</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="n">bucket</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>0 [1120]
+1 [425]
+2 [930]
+3 []
+4 [612]
+5 [845]
+6 []
+7 []
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-016">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[11]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">find_in_table</span><span class="p">(</span><span class="n">buckets</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+    <span class="n">bucket</span> <span class="o">=</span> <span class="n">buckets</span><span class="p">[</span><span class="nb">hash</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">buckets</span><span class="p">)]</span>
+    <span class="n">comparisons</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">bucket</span><span class="p">:</span>
+        <span class="n">comparisons</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">item</span> <span class="o">==</span> <span class="n">key</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="n">comparisons</span>
+    <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="n">comparisons</span>
+
+<span class="n">buckets</span><span class="p">[</span><span class="nb">hash</span><span class="p">(</span><span class="mi">1128</span><span class="p">)</span> <span class="o">%</span> <span class="mi">8</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1128</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">buckets</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">find_in_table</span><span class="p">(</span><span class="n">buckets</span><span class="p">,</span> <span class="mi">1128</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">find_in_table</span><span class="p">(</span><span class="n">buckets</span><span class="p">,</span> <span class="mi">845</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[1120, 1128]
+(True, 2)
+(True, 1)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-017">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="what-counts-as-one-route">What counts as one route?<a class="anchor-link headerlink" href="#what-counts-as-one-route">¶</a></h2>
+<p>The dispatcher cares whether a car leaves Podil or arrives there. The manager wants total traffic along a corridor in either direction. Both have a valid question and each requires a different definition of equality.</p>
+<p>A dictionary key must have a stable hash while stored. Equal keys must have equal hashes. A tuple works when its contents are hashable too. A mutable list fails immediately.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-018">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[12]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">route_counts</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"Podil"</span><span class="p">,</span> <span class="s2">"Obolon"</span><span class="p">):</span> <span class="mi">2</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">route_counts</span><span class="p">[(</span><span class="s2">"Podil"</span><span class="p">,</span> <span class="s2">"Obolon"</span><span class="p">)])</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">route_counts</span><span class="p">[[</span><span class="s2">"Podil"</span><span class="p">,</span> <span class="s2">"Obolon"</span><span class="p">]]</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"TypeError:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>2
+TypeError: unhashable type: 'list'
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-019">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[13]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">route_counts_naive</span><span class="p">(</span><span class="n">trips</span><span class="p">):</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">:</span>
+        <span class="n">route</span> <span class="o">=</span> <span class="p">(</span><span class="n">trip</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">trip</span><span class="o">.</span><span class="n">end</span><span class="p">)</span>
+        <span class="n">counts</span><span class="p">[</span><span class="n">route</span><span class="p">]</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">counts</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">route_counts_naive</span><span class="p">(</span><span class="n">trips</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{('Podil', 'Obolon'): 2, ('Station', 'Podil'): 1, ('Obolon', 'Podil'): 2, ('Pechersk', 'Station'): 1, ('Podil', 'Station'): 1, ('Station', 'Pechersk'): 1}
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-020">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Sort the two endpoint names once per record to represent an undirected corridor. That operation has two elements regardless of the number of trips. Retaining both entries also preserves a same-zone journey as a pair.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-021">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[14]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">route_key</span><span class="p">(</span><span class="n">trip</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">trip</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">trip</span><span class="o">.</span><span class="n">end</span><span class="p">)))</span>
+
+<span class="n">routes</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">route_key</span><span class="p">(</span><span class="n">trip</span><span class="p">)</span> <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">routes</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">route_key</span><span class="p">(</span><span class="n">trips</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">==</span> <span class="n">route_key</span><span class="p">(</span><span class="n">trips</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"Obolon"</span><span class="p">,</span> <span class="s2">"Podil"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">routes</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="p">[((</span><span class="s2">"Obolon"</span><span class="p">,</span> <span class="s2">"Podil"</span><span class="p">),</span> <span class="mi">4</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"✅ checks passed"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[(('Obolon', 'Podil'), 4), (('Podil', 'Station'), 2)]
+✅ checks passed
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-022">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[15]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">clients</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">trip</span><span class="o">.</span><span class="n">client</span> <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">clients</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">clients</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">del</span> <span class="n">clients</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+<span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"RuntimeError:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+
+<span class="n">clients</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">trip</span><span class="o">.</span><span class="n">client</span> <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">)</span>
+<span class="n">regular</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">count</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">clients</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">regular</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>RuntimeError: dictionary changed size during iteration
+{'Marta': 2, 'Oleh': 2}
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-023">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[16]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">shift_report</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="n">voucher</span><span class="p">):</span>
+    <span class="n">pair</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">pair_with_sum_hash</span><span class="p">([</span><span class="n">trip</span><span class="o">.</span><span class="n">fare</span> <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">],</span> <span class="n">voucher</span><span class="p">)</span>
+    <span class="n">voucher_trips</span> <span class="o">=</span> <span class="p">[</span><span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">id</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">pair</span><span class="p">]</span> <span class="k">if</span> <span class="n">pair</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">routes</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">route_key</span><span class="p">(</span><span class="n">trip</span><span class="p">)</span> <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">)</span>
+    <span class="n">top_route</span><span class="p">,</span> <span class="n">top_count</span> <span class="o">=</span> <span class="n">routes</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">clients</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">trip</span><span class="o">.</span><span class="n">client</span> <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"voucher_trips"</span><span class="p">:</span> <span class="n">voucher_trips</span><span class="p">,</span>
+        <span class="s2">"top_route"</span><span class="p">:</span> <span class="s2">" — "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">top_route</span><span class="p">),</span>
+        <span class="s2">"top_route_trips"</span><span class="p">:</span> <span class="n">top_count</span><span class="p">,</span>
+        <span class="s2">"regular_clients"</span><span class="p">:</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">clients</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">],</span>
+    <span class="p">}</span>
+
+<span class="n">report</span> <span class="o">=</span> <span class="n">shift_report</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">report</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>voucher_trips [1120, 930]
+top_route Obolon — Podil
+top_route_trips 4
+regular_clients ['Marta', 'Oleh']
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-024">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Check the boundaries of the report. A most-common route requires at least one record. When several routes tie, Counter follows first encounter order. If two reports built from different arrival orders must agree, sort tied keys explicitly.</p>
+<h2 id="equality-surprises">Equality surprises<a class="anchor-link headerlink" href="#equality-surprises">¶</a></h2>
+<p>Hashes of strings may change between interpreter sessions. Keep the business key when saving the report. Within one process, equal numeric objects such as 1, 1.0 and True address the same dictionary entry. Validate the type of an identifier before accepting an unexpected Boolean.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-025">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[17]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">237</span><span class="p">,</span> <span class="mi">1120</span><span class="p">,</span> <span class="s2">"JFK Airport"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"Podil"</span><span class="p">,</span> <span class="s2">"Obolon"</span><span class="p">),</span> <span class="mf">12.5</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">!r:</span><span class="s2">&lt;24</span><span class="si">}</span><span class="s2"> hash = </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;21</span><span class="si">}</span><span class="s2">   bucket with 8: </span><span class="si">{</span><span class="nb">hash</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">8</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>237                      hash =                   237   bucket with 8: 5
+1120                     hash =                  1120   bucket with 8: 0
+'JFK Airport'            hash =  -8226787258890150703   bucket with 8: 1
+('Podil', 'Obolon')      hash =  -2388550147598113931   bucket with 8: 5
+12.5                     hash =   1152921504606846988   bucket with 8: 4
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-026">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[18]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">prices</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="s2">"int"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">:</span> <span class="s2">"float"</span><span class="p">,</span> <span class="kc">True</span><span class="p">:</span> <span class="s2">"bool"</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">prices</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="mi">1</span> <span class="o">==</span> <span class="mf">1.0</span> <span class="o">==</span> <span class="kc">True</span><span class="p">,</span> <span class="nb">hash</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="nb">hash</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span> <span class="o">==</span> <span class="nb">hash</span><span class="p">(</span><span class="kc">True</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{1: 'bool'} 1
+True True
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-027">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="what-does-faster-lookup-cost">What does faster lookup cost?<a class="anchor-link headerlink" href="#what-does-faster-lookup-cost">¶</a></h2>
+<p>The table reserves spare slots. Watching its shallow size after each insertion reveals occasional growth. An individual resize can be expensive even when a long series of inserts is cheap per operation. Exact capacities depend on the Python implementation.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-028">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[19]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+<span class="n">previous</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"empty set: </span><span class="si">{</span><span class="n">previous</span><span class="si">}</span><span class="s2"> bytes"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">100</span><span class="p">):</span>
+    <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">size</span> <span class="o">!=</span> <span class="n">previous</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"at </span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2"> elements: </span><span class="si">{</span><span class="n">previous</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">size</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2"> bytes — table resized"</span><span class="p">)</span>
+        <span class="n">previous</span> <span class="o">=</span> <span class="n">size</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>empty set: 216 bytes
+at  5 elements:   216 →   728 bytes — table resized
+at 19 elements:   728 →  2264 bytes — table resized
+at 77 elements:  2264 →  8408 bytes — table resized
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-029">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[20]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">ids</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">,</span> <span class="mi">10_100_000</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">container</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"list"</span><span class="p">,</span> <span class="n">ids</span><span class="p">),</span> <span class="p">(</span><span class="s2">"tuple"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">ids</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"set"</span><span class="p">,</span> <span class="nb">set</span><span class="p">(</span><span class="n">ids</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"dict"</span><span class="p">,</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">ids</span><span class="p">))]:</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">container</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&lt;6</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">1024</span><span class="si">:</span><span class="s2">&gt;8,.0f</span><span class="si">}</span><span class="s2"> KiB   </span><span class="si">{</span><span class="n">size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> bytes per item"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"one number:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">"bytes"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>list        781 KiB     8.0 bytes per item
+tuple       781 KiB     8.0 bytes per item
+set       4,096 KiB    41.9 bytes per item
+dict      5,120 KiB    52.4 bytes per item
+one number: 28 bytes
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-030">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[21]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Midtown"</span><span class="p">,</span> <span class="s2">"Midtown East"</span><span class="p">,</span> <span class="s2">"Midtown East🚕"</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">text</span><span class="si">!r:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="si">}</span><span class="s2"> characters → </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="si">}</span><span class="s2"> bytes"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>'Midtown'    7 characters → 48 bytes
+'Midtown East' 12 characters → 53 bytes
+'Midtown East🚕' 13 characters → 112 bytes
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-031">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>A container holds references. Counting a shared object once per reference inflates an estimate. The following walker remembers identities. It covers selected built-in containers and omits allocator overhead and native buffers. Use it to compare ownership assumptions on one interpreter.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-032">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[22]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">deep_size</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">seen</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+
+    <span class="k">if</span> <span class="n">seen</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">if</span> <span class="nb">id</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">obj</span><span class="p">))</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="n">size</span> <span class="o">+=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">deep_size</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">seen</span><span class="p">)</span> <span class="o">+</span> <span class="n">deep_size</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">seen</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">obj</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">,</span> <span class="nb">set</span><span class="p">,</span> <span class="nb">frozenset</span><span class="p">)):</span>
+        <span class="n">size</span> <span class="o">+=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">deep_size</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">seen</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">obj</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">size</span>
+
+<span class="n">big</span> <span class="o">=</span> <span class="mi">10</span><span class="o">**</span><span class="mi">9</span> <span class="o">+</span> <span class="mi">7</span>
+<span class="n">shared</span> <span class="o">=</span> <span class="p">[</span><span class="n">big</span><span class="p">,</span> <span class="n">big</span><span class="p">,</span> <span class="n">big</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"three references:"</span><span class="p">,</span> <span class="n">deep_size</span><span class="p">(</span><span class="n">shared</span><span class="p">),</span> <span class="s2">"bytes"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"one trip:"</span><span class="p">,</span> <span class="n">deep_size</span><span class="p">(</span><span class="n">trips</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="s2">"bytes"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"log with"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">trips</span><span class="p">),</span> <span class="s2">"trips:"</span><span class="p">,</span> <span class="n">deep_size</span><span class="p">(</span><span class="n">trips</span><span class="p">),</span> <span class="s2">"bytes, list alone —"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">trips</span><span class="p">))</span>
+
+<span class="k">assert</span> <span class="n">deep_size</span><span class="p">([])</span> <span class="o">==</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">([])</span>
+<span class="k">assert</span> <span class="n">deep_size</span><span class="p">(</span><span class="n">shared</span><span class="p">)</span> <span class="o">==</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">shared</span><span class="p">)</span> <span class="o">+</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">big</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">deep_size</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]})</span> <span class="o">==</span> <span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]})</span> <span class="o">+</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="s2">"a"</span><span class="p">)</span>
+                                    <span class="o">+</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="o">+</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">deep_size</span><span class="p">(</span><span class="n">trips</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">trips</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"✅ checks passed"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>three references: 108 bytes
+one trip: 275 bytes
+log with 8 trips: 1646 bytes, list alone — 120
+✅ checks passed
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-033">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="move-the-question-into-sql">Move the question into SQL<a class="anchor-link headerlink" href="#move-the-question-into-sql">¶</a></h2>
+<p>DuckDB can group a relation without first building a dictionary of Python objects. A GROUP BY states which rows share a key. An aggregate states what to retain for each group. The SQL engine chooses its physical plan.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-034">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[23]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
+
+<span class="n">con</span> <span class="o">=</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+<span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"""</span>
+<span class="s2">    CREATE TABLE trips (</span>
+<span class="s2">        id INTEGER PRIMARY KEY,</span>
+<span class="s2">        client VARCHAR,</span>
+<span class="s2">        start VARCHAR,</span>
+<span class="s2">        finish VARCHAR,</span>
+<span class="s2">        fare INTEGER</span>
+<span class="s2">    )</span>
+<span class="s2">"""</span><span class="p">)</span>
+<span class="n">con</span><span class="o">.</span><span class="n">executemany</span><span class="p">(</span><span class="s2">"INSERT INTO trips VALUES (?, ?, ?, ?, ?)"</span><span class="p">,</span> <span class="n">trips</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">"SELECT * FROM trips ORDER BY id"</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>┌───────┬─────────┬──────────┬──────────┬───────┐
+│  id   │ client  │  start   │  finish  │ fare  │
+│ int32 │ varchar │ varchar  │ varchar  │ int32 │
+├───────┼─────────┼──────────┼──────────┼───────┤
+│   425 │ Oleh    │ Station  │ Podil    │   150 │
+│   510 │ Bohdan  │ Station  │ Pechersk │   150 │
+│   612 │ Iryna   │ Pechersk │ Station  │   180 │
+│   700 │ Olena   │ Obolon   │ Podil    │   410 │
+│   845 │ Taras   │ Podil    │ Obolon   │   320 │
+│   930 │ Marta   │ Obolon   │ Podil    │   270 │
+│  1035 │ Oleh    │ Podil    │ Station  │   120 │
+│  1120 │ Marta   │ Podil    │ Obolon   │   230 │
+└───────┴─────────┴──────────┴──────────┴───────┘
+
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-035">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[24]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="s2">"""</span>
+<span class="s2">    SELECT client, count(*) AS trips, sum(fare) AS total</span>
+<span class="s2">    FROM trips</span>
+<span class="s2">    GROUP BY client</span>
+<span class="s2">    ORDER BY trips DESC, client</span>
+<span class="s2">"""</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="n">trip</span><span class="o">.</span><span class="n">client</span> <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">)</span><span class="o">.</span><span class="n">most_common</span><span class="p">())</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>┌─────────┬───────┬────────┐
+│ client  │ trips │ total  │
+│ varchar │ int64 │ int128 │
+├─────────┼───────┼────────┤
+│ Marta   │     2 │    500 │
+│ Oleh    │     2 │    270 │
+│ Bohdan  │     1 │    150 │
+│ Iryna   │     1 │    180 │
+│ Olena   │     1 │    410 │
+│ Taras   │     1 │    320 │
+└─────────┴───────┴────────┘
+
+[('Marta', 2), ('Oleh', 2), ('Iryna', 1), ('Taras', 1), ('Olena', 1), ('Bohdan', 1)]
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-036">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>A primary key can enforce the uniqueness that an ordinary dictionary assignment leaves to the caller. Compare the results of a second assignment with a second insert.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-037">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[25]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">index</span> <span class="o">=</span> <span class="p">{</span><span class="n">trip</span><span class="o">.</span><span class="n">id</span><span class="p">:</span> <span class="n">trip</span> <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">}</span>
+<span class="n">index</span><span class="p">[</span><span class="mi">1120</span><span class="p">]</span> <span class="o">=</span> <span class="n">Trip</span><span class="p">(</span><span class="mi">1120</span><span class="p">,</span> <span class="s2">"Someone"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"dict:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">index</span><span class="p">),</span> <span class="s2">"trips, 1120 now —"</span><span class="p">,</span> <span class="n">index</span><span class="p">[</span><span class="mi">1120</span><span class="p">]</span><span class="o">.</span><span class="n">client</span><span class="p">)</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"INSERT INTO trips VALUES (1120, 'Someone', 'A', 'B', 100)"</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">ConstraintException</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"duplicate key rejected:"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>dict: 8 trips, 1120 now — Someone
+duplicate key rejected: Constraint Error: Duplicate key "id: 1120" violates primary key constraint.
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-038">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>A join answers a related question. For each pickup, which district description matches its name? A missing row drops out of an inner join. Multiple matching descriptions multiply the number of rows. Check dimension keys before summing fares.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-039">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[26]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE TABLE districts (name VARCHAR PRIMARY KEY, kind VARCHAR)"</span><span class="p">)</span>
+<span class="n">con</span><span class="o">.</span><span class="n">executemany</span><span class="p">(</span><span class="s2">"INSERT INTO districts VALUES (?, ?)"</span><span class="p">,</span>
+                <span class="p">[(</span><span class="s2">"Podil"</span><span class="p">,</span> <span class="s2">"central"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Pechersk"</span><span class="p">,</span> <span class="s2">"central"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Station"</span><span class="p">,</span> <span class="s2">"central"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Obolon"</span><span class="p">,</span> <span class="s2">"residential"</span><span class="p">)])</span>
+
+<span class="n">sql</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">    SELECT d.kind, count(*) AS trips, round(avg(t.fare), 1) AS avg_fare</span>
+<span class="s2">    FROM trips AS t</span>
+<span class="s2">    JOIN districts AS d ON t.start = d.name</span>
+<span class="s2">    GROUP BY d.kind</span>
+<span class="s2">    ORDER BY d.kind</span>
+<span class="s2">"""</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="n">sql</span><span class="p">))</span>
+
+<span class="n">kinds</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Podil"</span><span class="p">:</span> <span class="s2">"central"</span><span class="p">,</span> <span class="s2">"Pechersk"</span><span class="p">:</span> <span class="s2">"central"</span><span class="p">,</span> <span class="s2">"Station"</span><span class="p">:</span> <span class="s2">"central"</span><span class="p">,</span> <span class="s2">"Obolon"</span><span class="p">:</span> <span class="s2">"residential"</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="n">kinds</span><span class="p">[</span><span class="n">trip</span><span class="o">.</span><span class="n">start</span><span class="p">]</span> <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="n">trips</span><span class="p">))</span>
+
+<span class="n">plan</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"EXPLAIN "</span> <span class="o">+</span> <span class="n">sql</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">plan</span><span class="p">)</span>
+<span class="n">operators</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="s2">"HASH_JOIN"</span> <span class="ow">in</span> <span class="n">operators</span> <span class="ow">and</span> <span class="s2">"HASH_GROUP_BY"</span> <span class="ow">in</span> <span class="n">operators</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>┌─────────────┬───────┬──────────┐
+│    kind     │ trips │ avg_fare │
+│   varchar   │ int64 │  double  │
+├─────────────┼───────┼──────────┤
+│ central     │     6 │    191.7 │
+│ residential │     2 │    340.0 │
+└─────────────┴───────┴──────────┘
+
+Counter({'central': 6, 'residential': 2})
+╭─ Projection ─────────────────────────────────╮
+│ Projections:                                 │
+│ __internal_decompress_string(#0), #1, #2     │
+│ ~2 rows                                      │
+╰───────────────────────┬──────────────────────╯
+╭─ Order By ────────────┴──────────────────────╮
+│ Order By: kind ASC                           │
+│ ~2 rows                                      │
+╰───────────────────────┬──────────────────────╯
+╭─ Projection ──────────┴──────────────────────╮
+│ Projections:                                 │
+│ __internal_compress_string_uhugeint(#0), #1, │
+│ #2                                           │
+│ ~2 rows                                      │
+╰───────────────────────┬──────────────────────╯
+╭─ Projection ──────────┴──────────────────────╮
+│ Projections: kind, trips, avg_fare           │
+│ ~2 rows                                      │
+╰───────────────────────┬──────────────────────╯
+╭─ Projection ──────────┴──────────────────────╮
+│ Projections:                                 │
+│ #0, #1,                                      │
+│ "/"(CAST(#2 AS DOUBLE), CAST(#3 AS DOUBLE))  │
+│ ~2 rows                                      │
+╰───────────────────────┬──────────────────────╯
+╭─ Projection ──────────┴──────────────────────╮
+│ Projections:                                 │
+│ __internal_decompress_string(#0), #1, #2, #1 │
+│ ~2 rows                                      │
+╰───────────────────────┬──────────────────────╯
+╭─ Hash Group By ───────┴──────────────────────╮
+│ Groups: #0                                   │
+│ Aggregates: count_star(), sum(#1)            │
+│ ~2 rows                                      │
+╰───────────────────────┬──────────────────────╯
+╭─ Projection ──────────┴──────────────────────╮
+│ Projections: kind, fare                      │
+│ ~8 rows                                      │
+╰───────────────────────┬──────────────────────╯
+╭─ Projection ──────────┴──────────────────────╮
+│ Projections:                                 │
+│ #0, __internal_compress_string_uhugeint(#1)  │
+│ ~8 rows                                      │
+╰───────────────────────┬──────────────────────╯
+╭─ Hash Join ───────────┴──────────────────────╮
+│ Join Type: INNER                             │
+│ Conditions: start = name                     │
+│ ~8 rows                                      │
+╰───────────────────────┬──────────────────────╯
+                        ├─────────────────────────────────────────╮
+╭─ Seq Scan ────────────┴──────────────────────╮  ╭─ Seq Scan ────┴──────────────╮
+│ Table: memory.main.trips                     │  │ Table: memory.main.districts │
+│ Type: Sequential Scan                        │  │ Type: Sequential Scan        │
+│ Projections: start, fare                     │  │ Projections: name, kind      │
+│ ~8 rows                                      │  │ ~4 rows                      │
+╰──────────────────────────────────────────────╯  ╰──────────────────────────────╯
+
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-040">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="optional-data-exercise">Optional data exercise<a class="anchor-link headerlink" href="#optional-data-exercise">¶</a></h3>
+<p>Set <code>run_online</code> to True to scan the January 2023 NYC yellow taxi file with network access and DuckDB HTTPS support. The saved notebook leaves this download off. Inspect the <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page">TLC data dictionary</a> before interpreting a fare as the total paid.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=alg-2-041">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[27]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">url</span> <span class="o">=</span> <span class="s2">"https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-01.parquet"</span>
+<span class="n">run_online</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="k">if</span> <span class="n">run_online</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">con</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="sa">f</span><span class="s2">"""</span>
+<span class="s2">        SELECT PULocationID AS pickup_zone, count(*) AS trips, round(avg(fare_amount), 2) AS avg_fare</span>
+<span class="s2">        FROM read_parquet('</span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">')</span>
+<span class="s2">        GROUP BY pickup_zone</span>
+<span class="s2">        ORDER BY trips DESC</span>
+<span class="s2">        LIMIT 5</span>
+<span class="s2">    """</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-042">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="return-every-voucher-pair">Return every voucher pair<a class="anchor-link headerlink" href="#return-every-voucher-pair">¶</a></h2>
+<p>For a batch audit the accountant needs every combination. Keep a list of previous positions for each amount. Output size now matters. With n receipts of 250 and a voucher of 500 there are n(n−1)/2 valid pairs. A generator can avoid retaining the entire result, though producing all the pairs still takes time.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-043">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[28]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combinations</span><span class="p">,</span> <span class="n">product</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">voucher_pairs</span><span class="p">(</span><span class="n">amounts</span><span class="p">,</span> <span class="n">total</span><span class="p">):</span>
+    <span class="n">positions</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">amount</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">amounts</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">positions</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">total</span> <span class="o">-</span> <span class="n">amount</span><span class="p">,</span> <span class="p">()):</span>
+            <span class="k">yield</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span>
+        <span class="n">positions</span><span class="p">[</span><span class="n">amount</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">j</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">amounts</span> <span class="ow">in</span> <span class="n">product</span><span class="p">([</span><span class="mi">100</span><span class="p">,</span> <span class="mi">250</span><span class="p">,</span> <span class="mi">400</span><span class="p">],</span> <span class="n">repeat</span><span class="o">=</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">expected</span> <span class="o">=</span> <span class="p">{(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">amounts</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">amounts</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">==</span> <span class="mi">500</span><span class="p">}</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">voucher_pairs</span><span class="p">(</span><span class="n">amounts</span><span class="p">,</span> <span class="mi">500</span><span class="p">))</span>
+        <span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="o">==</span> <span class="n">expected</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span>
+        <span class="n">first</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">pair_with_sum_hash</span><span class="p">(</span><span class="n">amounts</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">first</span> <span class="ow">in</span> <span class="n">expected</span> <span class="k">if</span> <span class="n">expected</span> <span class="k">else</span> <span class="n">first</span> <span class="ow">is</span> <span class="kc">None</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">voucher_pairs</span><span class="p">([</span><span class="mi">250</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">250</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="mi">250</span><span class="p">],</span> <span class="mi">500</span><span class="p">)))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[(0, 2), (1, 3), (0, 4), (2, 4)]
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-044">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="practice">Practice<a class="anchor-link headerlink" href="#practice">¶</a></h2>
+<p>Count directed routes and compare their combined total with the corridor report. Add a same-zone journey. Then replace the station description with two conflicting rows and predict the join count before running it.</p>
+<p>Read <a href="https://docs.python.org/3/library/collections.html#collections.Counter">Counter</a> and the <a href="https://docs.python.org/3/library/stdtypes.html#mapping-types-dict">Python mapping protocol</a>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=walk-2-0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="step-through-the-implementation">Step through the implementation<a class="anchor-link headerlink" href="#step-through-the-implementation">¶</a></h2>
+<p>Cover the last column and predict the next change. Each table follows a small call to the functions above. The middle column shows the statement about to run. The right column shows arguments on entry and changes since the previous stop in that frame. An unchanged state can still involve a comparison. A return row records the result. Depth increases when a helper calls another traced function.</p>
+<p>These traces use tiny inputs so you can repeat them with a debugger. Containers are shown by value, nodes by their payload and a deleted slot by ×. Intermediate assignments can temporarily break an invariant that must hold again when a public operation returns.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=walk-2-1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="two-equal-receipts">Two equal receipts<a class="anchor-link headerlink" href="#two-equal-receipts">¶</a></h3>
+<p>Does the dictionary contain the current receipt before subtraction?</p>
+<div class="highlight"><pre><span></span><span class="n">pair_with_sum_hash</span><span class="p">([</span><span class="mi">250</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">250</span><span class="p">],</span> <span class="mi">500</span><span class="p">)</span>
+</pre></div>
+<details markdown="1">
+<summary>Follow the call in 18 steps</summary>
+<table>
+<thead>
+<tr>
+<th>Step · depth</th>
+<th>Next operation</th>
+<th>Changes or result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · 0</td>
+<td><code>seen = {}</code></td>
+<td><code>items = [250, 120, 250], target = 500</code></td>
+</tr>
+<tr>
+<td>2 · 0</td>
+<td><code>steps = 0</code></td>
+<td><code>seen = {}</code></td>
+</tr>
+<tr>
+<td>3 · 0</td>
+<td><code>for i, value in enumerate(items):</code></td>
+<td><code>steps = 0</code></td>
+</tr>
+<tr>
+<td>4 · 0</td>
+<td><code>steps += 1</code></td>
+<td><code>i = 0, value = 250</code></td>
+</tr>
+<tr>
+<td>5 · 0</td>
+<td><code>need = target - value</code></td>
+<td><code>steps = 1</code></td>
+</tr>
+<tr>
+<td>6 · 0</td>
+<td><code>if need in seen:</code></td>
+<td><code>need = 250</code></td>
+</tr>
+<tr>
+<td>7 · 0</td>
+<td><code>seen[value] = i</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>8 · 0</td>
+<td><code>for i, value in enumerate(items):</code></td>
+<td><code>seen = {250: 0}</code></td>
+</tr>
+<tr>
+<td>9 · 0</td>
+<td><code>steps += 1</code></td>
+<td><code>i = 1, value = 120</code></td>
+</tr>
+<tr>
+<td>10 · 0</td>
+<td><code>need = target - value</code></td>
+<td><code>steps = 2</code></td>
+</tr>
+<tr>
+<td>11 · 0</td>
+<td><code>if need in seen:</code></td>
+<td><code>need = 380</code></td>
+</tr>
+<tr>
+<td>12 · 0</td>
+<td><code>seen[value] = i</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>13 · 0</td>
+<td><code>for i, value in enumerate(items):</code></td>
+<td><code>seen = {250: 0, 120: 1}</code></td>
+</tr>
+<tr>
+<td>14 · 0</td>
+<td><code>steps += 1</code></td>
+<td><code>i = 2, value = 250</code></td>
+</tr>
+<tr>
+<td>15 · 0</td>
+<td><code>need = target - value</code></td>
+<td><code>steps = 3</code></td>
+</tr>
+<tr>
+<td>16 · 0</td>
+<td><code>if need in seen:</code></td>
+<td><code>need = 250</code></td>
+</tr>
+<tr>
+<td>17 · 0</td>
+<td><code>return (seen[need], i), steps</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>18 · 0</td>
+<td><code>pair_with_sum_hash()</code></td>
+<td><code>returns ((0, 2), 3)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Only an earlier occurrence can satisfy the complement test. There is no moment when receipt zero can be used twice.</p>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=walk-2-2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="which-occurrence-wins">Which occurrence wins?<a class="anchor-link headerlink" href="#which-occurrence-wins">¶</a></h3>
+<p>What changes when a later receipt has the same value as the first?</p>
+<div class="highlight"><pre><span></span><span class="n">pair_with_sum_hash</span><span class="p">([</span><span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">],</span> <span class="mi">500</span><span class="p">)</span>
+</pre></div>
+<details markdown="1">
+<summary>Follow the call in 18 steps</summary>
+<table>
+<thead>
+<tr>
+<th>Step · depth</th>
+<th>Next operation</th>
+<th>Changes or result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · 0</td>
+<td><code>seen = {}</code></td>
+<td><code>items = [100, 100, 400], target = 500</code></td>
+</tr>
+<tr>
+<td>2 · 0</td>
+<td><code>steps = 0</code></td>
+<td><code>seen = {}</code></td>
+</tr>
+<tr>
+<td>3 · 0</td>
+<td><code>for i, value in enumerate(items):</code></td>
+<td><code>steps = 0</code></td>
+</tr>
+<tr>
+<td>4 · 0</td>
+<td><code>steps += 1</code></td>
+<td><code>i = 0, value = 100</code></td>
+</tr>
+<tr>
+<td>5 · 0</td>
+<td><code>need = target - value</code></td>
+<td><code>steps = 1</code></td>
+</tr>
+<tr>
+<td>6 · 0</td>
+<td><code>if need in seen:</code></td>
+<td><code>need = 400</code></td>
+</tr>
+<tr>
+<td>7 · 0</td>
+<td><code>seen[value] = i</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>8 · 0</td>
+<td><code>for i, value in enumerate(items):</code></td>
+<td><code>seen = {100: 0}</code></td>
+</tr>
+<tr>
+<td>9 · 0</td>
+<td><code>steps += 1</code></td>
+<td><code>i = 1</code></td>
+</tr>
+<tr>
+<td>10 · 0</td>
+<td><code>need = target - value</code></td>
+<td><code>steps = 2</code></td>
+</tr>
+<tr>
+<td>11 · 0</td>
+<td><code>if need in seen:</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>12 · 0</td>
+<td><code>seen[value] = i</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>13 · 0</td>
+<td><code>for i, value in enumerate(items):</code></td>
+<td><code>seen = {100: 1}</code></td>
+</tr>
+<tr>
+<td>14 · 0</td>
+<td><code>steps += 1</code></td>
+<td><code>i = 2, value = 400</code></td>
+</tr>
+<tr>
+<td>15 · 0</td>
+<td><code>need = target - value</code></td>
+<td><code>steps = 3</code></td>
+</tr>
+<tr>
+<td>16 · 0</td>
+<td><code>if need in seen:</code></td>
+<td><code>need = 100</code></td>
+</tr>
+<tr>
+<td>17 · 0</td>
+<td><code>return (seen[need], i), steps</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>18 · 0</td>
+<td><code>pair_with_sum_hash()</code></td>
+<td><code>returns ((1, 2), 3)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The second 100 replaces the earlier position. The returned pair is legal, although the first and last receipts would also be a solution.</p>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=walk-2-3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="search-one-bucket">Search one bucket<a class="anchor-link headerlink" href="#search-one-bucket">¶</a></h3>
+<p>If two unrelated keys share a slot, which candidates are inspected?</p>
+<div class="highlight"><pre><span></span><span class="n">find_in_table</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[],</span> <span class="p">[]],</span> <span class="mi">8</span><span class="p">)</span>
+</pre></div>
+<details markdown="1">
+<summary>Follow the call in 13 steps</summary>
+<table>
+<thead>
+<tr>
+<th>Step · depth</th>
+<th>Next operation</th>
+<th>Changes or result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · 0</td>
+<td><code>bucket = buckets[hash(key) % len(buckets)]</code></td>
+<td><code>buckets = [[0, 4, 8], [1], [], []], key = 8</code></td>
+</tr>
+<tr>
+<td>2 · 0</td>
+<td><code>comparisons = 0</code></td>
+<td><code>bucket = [0, 4, 8]</code></td>
+</tr>
+<tr>
+<td>3 · 0</td>
+<td><code>for item in bucket:</code></td>
+<td><code>comparisons = 0</code></td>
+</tr>
+<tr>
+<td>4 · 0</td>
+<td><code>comparisons += 1</code></td>
+<td><code>item = 0</code></td>
+</tr>
+<tr>
+<td>5 · 0</td>
+<td><code>if item == key:</code></td>
+<td><code>comparisons = 1</code></td>
+</tr>
+<tr>
+<td>6 · 0</td>
+<td><code>for item in bucket:</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>7 · 0</td>
+<td><code>comparisons += 1</code></td>
+<td><code>item = 4</code></td>
+</tr>
+<tr>
+<td>8 · 0</td>
+<td><code>if item == key:</code></td>
+<td><code>comparisons = 2</code></td>
+</tr>
+<tr>
+<td>9 · 0</td>
+<td><code>for item in bucket:</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>10 · 0</td>
+<td><code>comparisons += 1</code></td>
+<td><code>item = 8</code></td>
+</tr>
+<tr>
+<td>11 · 0</td>
+<td><code>if item == key:</code></td>
+<td><code>comparisons = 3</code></td>
+</tr>
+<tr>
+<td>12 · 0</td>
+<td><code>return True, comparisons</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>13 · 0</td>
+<td><code>find_in_table()</code></td>
+<td><code>returns (True, 3)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Modulo four sends all three candidates to bucket zero. The search checks equality within the selected bucket, with no visit to bucket one.</p>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=walk-2-4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="an-exhausted-bucket">An exhausted bucket<a class="anchor-link headerlink" href="#an-exhausted-bucket">¶</a></h3>
+<p>How can a miss cost the same number of comparisons as a hit?</p>
+<div class="highlight"><pre><span></span><span class="n">find_in_table</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[],</span> <span class="p">[]],</span> <span class="mi">12</span><span class="p">)</span>
+</pre></div>
+<details markdown="1">
+<summary>Follow the call in 14 steps</summary>
+<table>
+<thead>
+<tr>
+<th>Step · depth</th>
+<th>Next operation</th>
+<th>Changes or result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · 0</td>
+<td><code>bucket = buckets[hash(key) % len(buckets)]</code></td>
+<td><code>buckets = [[0, 4, 8], [1], [], []], key = 12</code></td>
+</tr>
+<tr>
+<td>2 · 0</td>
+<td><code>comparisons = 0</code></td>
+<td><code>bucket = [0, 4, 8]</code></td>
+</tr>
+<tr>
+<td>3 · 0</td>
+<td><code>for item in bucket:</code></td>
+<td><code>comparisons = 0</code></td>
+</tr>
+<tr>
+<td>4 · 0</td>
+<td><code>comparisons += 1</code></td>
+<td><code>item = 0</code></td>
+</tr>
+<tr>
+<td>5 · 0</td>
+<td><code>if item == key:</code></td>
+<td><code>comparisons = 1</code></td>
+</tr>
+<tr>
+<td>6 · 0</td>
+<td><code>for item in bucket:</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>7 · 0</td>
+<td><code>comparisons += 1</code></td>
+<td><code>item = 4</code></td>
+</tr>
+<tr>
+<td>8 · 0</td>
+<td><code>if item == key:</code></td>
+<td><code>comparisons = 2</code></td>
+</tr>
+<tr>
+<td>9 · 0</td>
+<td><code>for item in bucket:</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>10 · 0</td>
+<td><code>comparisons += 1</code></td>
+<td><code>item = 8</code></td>
+</tr>
+<tr>
+<td>11 · 0</td>
+<td><code>if item == key:</code></td>
+<td><code>comparisons = 3</code></td>
+</tr>
+<tr>
+<td>12 · 0</td>
+<td><code>for item in bucket:</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>13 · 0</td>
+<td><code>return False, comparisons</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>14 · 0</td>
+<td><code>find_in_table()</code></td>
+<td><code>returns (False, 3)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The last failed comparison leaves no candidates. Compare this with the previous example where the final candidate succeeds.</p>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=walk-2-5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="repeated-objects-in-a-memory-estimate">Repeated objects in a memory estimate<a class="anchor-link headerlink" href="#repeated-objects-in-a-memory-estimate">¶</a></h3>
+<p>How many times should the same payload contribute to a deep size?</p>
+<div class="highlight"><pre><span></span><span class="n">shared</span> <span class="o">=</span> <span class="p">[</span><span class="mi">12</span><span class="p">]</span>
+<span class="n">sample</span> <span class="o">=</span> <span class="p">[</span><span class="n">shared</span><span class="p">,</span> <span class="n">shared</span><span class="p">]</span>
+<span class="n">deep_size</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span>
+</pre></div>
+<details markdown="1">
+<summary>Follow the call in 31 steps</summary>
+<table>
+<thead>
+<tr>
+<th>Step · depth</th>
+<th>Next operation</th>
+<th>Changes or result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · 0</td>
+<td><code>if seen is None:</code></td>
+<td><code>obj = [[12], [12]], seen = None</code></td>
+</tr>
+<tr>
+<td>2 · 0</td>
+<td><code>seen = set()</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>3 · 0</td>
+<td><code>if id(obj) in seen:</code></td>
+<td><code>seen = {}</code></td>
+</tr>
+<tr>
+<td>4 · 0</td>
+<td><code>seen.add(id(obj))</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>5 · 0</td>
+<td><code>size = sys.getsizeof(obj)</code></td>
+<td><code>seen = {139969057963072}</code></td>
+</tr>
+<tr>
+<td>6 · 0</td>
+<td><code>if isinstance(obj, dict):</code></td>
+<td><code>size = 72</code></td>
+</tr>
+<tr>
+<td>7 · 0</td>
+<td><code>elif isinstance(obj, (list, tuple, set, frozenset)):</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>8 · 0</td>
+<td><code>size += sum(deep_size(item, seen) for item in obj)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>9 · 0</td>
+<td><code>if seen is None:</code></td>
+<td><code>obj = [12], seen = {139969057963072}</code></td>
+</tr>
+<tr>
+<td>10 · 0</td>
+<td><code>if id(obj) in seen:</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>11 · 0</td>
+<td><code>seen.add(id(obj))</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>12 · 0</td>
+<td><code>size = sys.getsizeof(obj)</code></td>
+<td><code>seen = {139969057956864, 139969057963072}</code></td>
+</tr>
+<tr>
+<td>13 · 0</td>
+<td><code>if isinstance(obj, dict):</code></td>
+<td><code>size = 64</code></td>
+</tr>
+<tr>
+<td>14 · 0</td>
+<td><code>elif isinstance(obj, (list, tuple, set, frozenset)):</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>15 · 0</td>
+<td><code>size += sum(deep_size(item, seen) for item in obj)</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>16 · 0</td>
+<td><code>if seen is None:</code></td>
+<td><code>obj = 12, seen = {139969057956864, 139969057963072}</code></td>
+</tr>
+<tr>
+<td>17 · 0</td>
+<td><code>if id(obj) in seen:</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>18 · 0</td>
+<td><code>seen.add(id(obj))</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>19 · 0</td>
+<td><code>size = sys.getsizeof(obj)</code></td>
+<td><code>seen = {139969057956864, 139969057963072, 8278608}</code></td>
+</tr>
+<tr>
+<td>20 · 0</td>
+<td><code>if isinstance(obj, dict):</code></td>
+<td><code>size = 28</code></td>
+</tr>
+<tr>
+<td>21 · 0</td>
+<td><code>elif isinstance(obj, (list, tuple, set, frozenset)):</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>22 · 0</td>
+<td><code>return size</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>23 · 0</td>
+<td><code>deep_size()</code></td>
+<td><code>returns 28</code></td>
+</tr>
+<tr>
+<td>24 · 0</td>
+<td><code>return size</code></td>
+<td><code>seen = {139969057956864, 139969057963072, 8278608}, size = 92</code></td>
+</tr>
+<tr>
+<td>25 · 0</td>
+<td><code>deep_size()</code></td>
+<td><code>returns 92</code></td>
+</tr>
+<tr>
+<td>26 · 0</td>
+<td><code>if seen is None:</code></td>
+<td><code>obj = [12], seen = {139969057956864, 139969057963072, 8278608}</code></td>
+</tr>
+<tr>
+<td>27 · 0</td>
+<td><code>if id(obj) in seen:</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>28 · 0</td>
+<td><code>return 0</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>29 · 0</td>
+<td><code>deep_size()</code></td>
+<td><code>returns 0</code></td>
+</tr>
+<tr>
+<td>30 · 0</td>
+<td><code>return size</code></td>
+<td><code>seen = {139969057956864, 139969057963072, 8278608}, size = 164</code></td>
+</tr>
+<tr>
+<td>31 · 0</td>
+<td><code>deep_size()</code></td>
+<td><code>returns 164</code></td>
+</tr>
+</tbody>
+</table>
+<p>The second reference reaches an identity the walker remembers. Concrete addresses and object sizes vary by process. The generator used for summation adds no new payload.</p>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-045">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="independent-exercise">Independent exercise<a class="anchor-link headerlink" href="#independent-exercise">¶</a></h2>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-046">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7559,12 +9967,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=algo-3-2">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=alg-2-047">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[29]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">orders</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"market"</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">45</span><span class="p">),</span> <span class="p">(</span><span class="s2">"kitchen"</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">70</span><span class="p">),</span> <span class="p">(</span><span class="s2">"market"</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
@@ -7576,8 +9984,21 @@
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=algo-3-3">
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{17: 70, 18: 0}
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-048">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7589,12 +10010,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=algo-3-4">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=alg-2-049">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[30]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">index_shift</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
@@ -7616,7 +10037,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=algo-3-5">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=alg-2-050">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7624,6 +10045,17 @@
 <p><strong>Your turn.</strong> Add a second shift. Which field belongs in the key? With fixed-size keys, compare q full scans costing O(qn) against expected O(n + q) time and O(n) extra space for indexing.</p>
 <p><a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/diagrams/search_hashing/">Review the idea</a> · <a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/algorithms_reference/">Algorithm reference</a></p>
 <p><a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/05_list_data_structure/">Next lesson</a> · <a href="https://nikoriak.dev/python-fundamentals/en/practice/06_algorithms/">Python data structures and algorithms: practice problems</a></p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=next-page">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="next">Next<a class="anchor-link headerlink" href="#next">¶</a></h2>
+<p><a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/05_list_data_structure/">Look inside the list</a></p>
 </div>
 </div>
 </div>
