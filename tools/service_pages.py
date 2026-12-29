@@ -39,7 +39,6 @@ SHORT_ENGLISH = {
     "en/06_algorithms/diagrams/stack_queue_deque/",
     "en/06_algorithms/diagrams/trees/",
     "en/06_algorithms/neo4j/",
-    "en/07_concurrency/03_multithreaded_scraper/",
 }
 TWINS = {f"reference/{name}/": f"reference/python_core/{name}/" for name in (
     "dicts", "exceptions", "file_io_json", "functions", "lists", "sets", "strings", "tuples")}
