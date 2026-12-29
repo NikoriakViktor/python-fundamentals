@@ -2,6 +2,7 @@
 import gzip
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -70,8 +71,7 @@ class ServicePagesTests(unittest.TestCase):
         self.assertNotIn(BOOK + notebook, sitemap.read_text())
         self.assertIn(BOOK + main, sitemap.read_text())
 
-    def test_short_english_page_is_withheld_and_its_pair_stays(self):
-        slug = "06_algorithms/11_sorting_lab/"
+    def add_pair(self, slug):
         for route in (slug, "en/" + slug):
             path = self.file(route)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -79,6 +79,12 @@ class ServicePagesTests(unittest.TestCase):
         sitemap = self.site / "sitemap.xml"
         rows = "".join(f"<url><loc>{BOOK}{route}</loc></url>" for route in (slug, "en/" + slug))
         sitemap.write_text(sitemap.read_text().replace("</urlset>", rows + "</urlset>"))
+        return sitemap
+
+    @patch("service_pages.SHORT_ENGLISH", {"en/sample/short/"})
+    def test_short_english_page_is_withheld_and_its_pair_stays(self):
+        slug = "sample/short/"
+        sitemap = self.add_pair(slug)
         withhold(self.site, BOOK)
         self.assertIn(ROBOTS, self.file("en/" + slug).read_text())
         self.assertNotIn("robots", self.file(slug).read_text())
@@ -86,6 +92,16 @@ class ServicePagesTests(unittest.TestCase):
             self.assertNotIn("hreflang", self.file(route).read_text())
         self.assertIn(BOOK + slug, sitemap.read_text())
         self.assertNotIn(BOOK + "en/" + slug, sitemap.read_text())
+
+    def test_full_sorting_lab_keeps_both_languages_in_search(self):
+        slug = "06_algorithms/11_sorting_lab/"
+        sitemap = self.add_pair(slug)
+        withhold(self.site, BOOK)
+        for route in (slug, "en/" + slug):
+            head = self.file(route).read_text().split("</head>")[0]
+            self.assertNotIn("noindex", head)
+            self.assertIn(PAIR, head)
+            self.assertIn(f"<loc>{BOOK}{route}</loc>", sitemap.read_text())
 
     def test_every_short_english_page_exists(self):
         docs = Path(__file__).resolve().parent.parent / "docs"
