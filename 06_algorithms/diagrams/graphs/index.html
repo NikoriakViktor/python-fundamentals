@@ -3958,8 +3958,8 @@
 </tr>
 <tr>
 <td>Алгоритми</td>
-<td>BFS, DFS без перевірки напрямку</td>
-<td>Топологічне сортування, Dijkstra</td>
+<td>BFS, DFS, Dijkstra: ребро працює в обидва боки</td>
+<td>Ті самі алгоритми, але лише за стрілками; топологічне сортування</td>
 </tr>
 </tbody>
 </table>
@@ -4209,8 +4209,8 @@
 <h2 id="8-sql-join-vs-graph-traversal--проблема-глибини">8. SQL JOIN vs. Graph Traversal — проблема глибини<a class="headerlink" href="#8-sql-join-vs-graph-traversal--проблема-глибини" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TB
     subgraph SQL_Problem["🐌 SQL: друзі друзів — 4 рівні глибини"]
-        SQL1["SELECT * FROM users u1&lt;br&gt;JOIN friendships f1 ON u1.id = f1.user_id&lt;br&gt;JOIN users u2 ON f1.friend_id = u2.id&lt;br&gt;JOIN friendships f2 ON u2.id = f2.user_id&lt;br&gt;... (ще 2 JOINs)&lt;br&gt;&lt;br&gt;⏱️ 1500 секунд при 1M користувачів"]
-        SQL_WARN["⚠️ Проблема: кожен JOIN&lt;br&gt;генерує Cartesian Product&lt;br&gt;Продуктивність деградує&lt;br&gt;ЕКСПОНЕНЦІАЛЬНО"]
+        SQL1["SELECT * FROM users u1&lt;br&gt;JOIN friendships f1 ON u1.id = f1.user_id&lt;br&gt;JOIN users u2 ON f1.friend_id = u2.id&lt;br&gt;JOIN friendships f2 ON u2.id = f2.user_id&lt;br&gt;... (JOIN-и ще для 2 рівнів)&lt;br&gt;&lt;br&gt;⏱️ 1500 секунд при 1M користувачів"]
+        SQL_WARN["⚠️ Проблема: кожен рівень JOIN&lt;br&gt;множить кількість проміжних рядків&lt;br&gt;Їх кількість росте з глибиною&lt;br&gt;ЕКСПОНЕНЦІАЛЬНО"]
     end
 
     subgraph Neo4j_Solution["⚡ Neo4j: та сама задача"]
@@ -4250,6 +4250,7 @@
 <p><strong>Секрет Neo4j:</strong> обхід ребра — це просто <strong>chase pointer</strong> (слідувати по вказівнику).
 Не потрібно сканувати жодний глобальний індекс. Час: <strong>O(1)</strong>, незалежно від розміру БД.</p>
 </blockquote>
+<p>На схемі — класичний формат записів. Нові бази, починаючи з Neo4j 2026.11, типово використовують формат <code>block</code>: там властивості лежать поруч зі своїм вузлом чи зв'язком (докладніше — на сторінці <a href="../../neo4j/">про Neo4j</a>).</p>
 <hr />
 <h2 id="10-nyc-taxi-zone-graph--наш-сценарій">10. NYC Taxi Zone Graph — наш сценарій<a class="headerlink" href="#10-nyc-taxi-zone-graph--наш-сценарій" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
@@ -4297,7 +4298,7 @@
     UB["👤 User B&lt;br&gt;(схожий)"]
     UC["👤 User C&lt;br&gt;(схожий)"]
 
-    P1["📦 Product 1&lt;br&gt;(купив A і B)"]
+    P1["📦 Product 1&lt;br&gt;(купили A, B і C)"]
     P2["📦 Product 2&lt;br&gt;(купив B)"]
     P3["📦 Product 3&lt;br&gt;(купив C)"]
 
@@ -4348,7 +4349,7 @@
     ACC2 --&gt;|"USES"| DEVICE
     KNOWN --&gt;|"USES"| DEVICE
 
-    WARNING["⚠️ Neo4j знаходить:&lt;br&gt;ACC1, ACC2, ACC3 пов'язані через&lt;br&gt;спільні пристрої/IP з відомим шахраєм&lt;br&gt;SQL не знайде це за 5 JOINs"]
+    WARNING["⚠️ Neo4j знаходить:&lt;br&gt;Account A, B і C пов'язані з відомим шахраєм&lt;br&gt;через спільні телефон, IP і пристрій&lt;br&gt;У SQL це довгий ланцюжок JOIN або рекурсивний запит"]
 
     class ACC1,ACC2,ACC3 warning
     class KNOWN error

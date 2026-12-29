@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python first calls __enter__, then runs the body of with, and then always calls __exit__. If an exception happened in the body, __exit__ receives it and…">
+        <meta name="description" content="Python first calls __enter__, then runs the body of with, and then always calls __exit__, which decides whether an exception goes further.">
       
       
         <meta name="author" content="Viktor Nikoriak">
@@ -80,7 +80,7 @@
 <meta property="og:site_name" content="Python Fundamentals — Viktor Nikoriak">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="How the Python with statement works when an error happens">
-<meta property="og:description" content="Python first calls __enter__, then runs the body of with, and then always calls __exit__. If an exception happened in the body, __exit__ receives it and…">
+<meta property="og:description" content="Python first calls __enter__, then runs the body of with, and then always calls __exit__, which decides whether an exception goes further.">
 <meta property="article:author" content="https://nikoriak.dev/about/">
 <meta property="og:url" content="https://nikoriak.dev/python-fundamentals/en/04_program/context_manager_scheme/">
 <meta property="og:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
@@ -89,11 +89,13 @@
 <meta property="og:image:alt" content="Python Fundamentals — Viktor Nikoriak">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How the Python with statement works when an error happens">
-<meta name="twitter:description" content="Python first calls __enter__, then runs the body of with, and then always calls __exit__. If an exception happened in the body, __exit__ receives it and…">
+<meta name="twitter:description" content="Python first calls __enter__, then runs the body of with, and then always calls __exit__, which decides whether an exception goes further.">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card-en.png">
 
-  <script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "How the Python with statement works when an error happens", "description": "Python first calls __enter__, then runs the body of with, and then always calls __exit__. If an exception happened in the body, __exit__ receives it and…", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/04_program/context_manager_scheme/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
-<meta name="robots" content="noindex, follow">
+  <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/04_program/context_manager_scheme/">
+<link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/04_program/context_manager_scheme/">
+<script id="book-seo" type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "How the Python with statement works when an error happens", "description": "Python first calls __enter__, then runs the body of with, and then always calls __exit__, which decides whether an exception goes further.", "inLanguage": "en", "url": "https://nikoriak.dev/python-fundamentals/en/04_program/context_manager_scheme/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "name": "Viktor Nikoriak", "alternateName": "Віктор Нікоряк", "url": "https://nikoriak.dev/about/"}, "isPartOf": {"@type": "Book", "@id": "https://nikoriak.dev/python-fundamentals/en/#book", "name": "Python Fundamentals", "url": "https://nikoriak.dev/python-fundamentals/en/"}, "learningResourceType": "Study material"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Python Fundamentals", "item": "https://nikoriak.dev/python-fundamentals/en/"}, {"@type": "ListItem", "position": 2, "name": "How the Python with statement works when an error happens", "item": "https://nikoriak.dev/python-fundamentals/en/04_program/context_manager_scheme/"}]}]}</script>
 </head>
   
   
@@ -3330,10 +3332,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#trace-a-nested-block" class="md-nav__link">
+  <a href="#a-visual-model-of-how-with-runs" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Trace a nested block
+        A visual model of how <code>with</code> runs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -5649,7 +5673,7 @@
   <span class="md-ellipsis">
     
   
-  Neo4j and Python: from adjacency lists to Cypher
+  Neo4j: how the graph database works, with Cypher queries
 
     
   </span>
@@ -6827,10 +6851,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#trace-a-nested-block" class="md-nav__link">
+  <a href="#a-visual-model-of-how-with-runs" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Trace a nested block
+        A visual model of how <code>with</code> runs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
       </span>
     </span>
   </a>
@@ -7005,7 +7051,7 @@
   </nav>
 
               
-              <article class="md-content__inner md-typeset"><p id="edition-link"><a href="https://nikoriak.dev/python-fundamentals/04_program/context_manager_scheme/" lang="uk">Українська</a></p>
+              <article class="md-content__inner md-typeset">
                 <a id="__skip" tabindex="-1"></a>
                 
                   
@@ -7026,29 +7072,55 @@
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
 <p><strong>In short.</strong> Python first calls <code>__enter__</code>, then runs the body of <code>with</code>, and then always calls <code>__exit__</code>. If an exception happened in the body, <code>__exit__</code> receives it and decides whether it goes further.</p>
-<p>The cashier sees an exception after the file has closed. “Did the failure happen before or after cleanup?” Anna asks. Maksym draws the order of calls.</p>
+<p>When Anna wrote her first <code>__exit__</code> method, she got lost in the order of events. Who calls <code>__enter__</code>? When does <code>__exit__</code> run? And why does an exception sometimes go further and sometimes disappear? Maksym drew this diagram for her.</p>
+<blockquote>
+<p>🧭 <strong>Interactive diagram:</strong> <a href="https://nikoriak.dev/python-fundamentals/en/interactive/flow_04_program_with.html">The life of a with block</a>. It shows the same sequence, and you can go through it step by step. There are three scenarios: "Success", "Body fails" and "Entry fails". In the last one the block never starts, so there is no call to <code>__exit__</code>.</p>
+</blockquote>
+<p>What exactly does Python do when it sees <code>with manager as resource:</code>? And at which point is it decided whether an exception goes further or is suppressed? The diagram answers these questions step by step. The code for each step is in the chapter <a href="../07_context_managers/">Python context manager: <code>with</code>, <code>__enter__</code>, <code>__exit__</code></a>.</p>
+<h2 id="a-visual-model-of-how-with-runs">A visual model of how <code>with</code> runs<a class="headerlink" href="#a-visual-model-of-how-with-runs" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
-    A["Call __enter__"] --&gt; B{"Entry succeeded?"}
-    B --&gt;|No| C["Propagate entry error"]
-    B --&gt;|Yes| D["Bind result and run body"]
-    D --&gt; E{"Exception?"}
-    E --&gt;|No| F["Call __exit__ with three None values"]
-    E --&gt;|Yes| G["Call __exit__ with exception details"]
-    G --&gt; H{"Truthy result?"}
-    H --&gt;|Yes| I["Continue after block"]
-    H --&gt;|No| J["Propagate exception"]
-    F --&gt; I</code></pre>
-<p>The diagram assumes ordinary fall-through and an exit method that completes successfully. A return, break or continue also triggers cleanup before control transfers. If cleanup raises, its exception propagates.</p>
-<h2 id="trace-a-nested-block">Trace a nested block<a class="headerlink" href="#trace-a-nested-block" title="Permanent link">&para;</a></h2>
-<p>Anna enters a tray transaction, then opens a file inside it. The second entry fails. Which exit method still runs?</p>
-<ol>
-<li>The outer manager already saved the tray.</li>
-<li>Opening the inner file raises FileNotFoundError. The inner manager never finishes entry.</li>
-<li>The outer manager receives the exception, restores the tray and returns False.</li>
-<li>The caller can now handle the missing file.</li>
-</ol>
-<p><strong>Change one line.</strong> If the outer manager returns True after restoring the tray, would the caller still receive the error? Explain how a cashier could mistake suppression for success.</p>
-<p><a href="../context_manager_pattern/">Compare the two implementations</a> · <a href="../07_context_managers/">Run the lesson</a></p>
+    A[Start] --&gt; B[Evaluate the expression]
+    B --&gt; C[manager = expression]
+
+    C --&gt; D["Call manager.__enter__"]
+    D --&gt; E["resource = the result of enter"]
+
+    E --&gt; F[Run the body of with]
+
+    F --&gt; G{Was there an exception?}
+
+    G -- no --&gt; H["manager.__exit__ without an error"]
+    G -- yes --&gt; I["manager.__exit__ with the error"]
+
+    I --&gt; J{Did exit return True?}
+
+    J -- yes --&gt; K[The exception is suppressed]
+    J -- no --&gt; L[The exception goes further]
+
+    H --&gt; M[End]
+    K --&gt; M
+    L --&gt; M
+
+    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
+    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
+    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
+    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
+    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
+    class A,B,C,D,E,F,M step;
+    class G,J decision;
+    class H,K success;
+    class L error;
+    class I warning;</code></pre>
+<hr />
+<h2 id="python-documentation">Python documentation<a class="headerlink" href="#python-documentation" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://docs.python.org/3/reference/compound_stmts.html#the-with-statement">The <code>with</code> statement</a>: the same steps in words, that is, <code>__enter__</code>, the body, and <code>__exit__</code> with the information about the exception.</li>
+<li><a href="https://docs.python.org/3/reference/datamodel.html#context-managers">With Statement Context Managers</a>: what <code>True</code> or <code>False</code> returned from <code>__exit__</code> means.</li>
+<li><a href="https://docs.python.org/3/library/contextlib.html"><code>contextlib</code></a>: ready-made managers from the standard library, including <code>suppress</code> (the branch "The exception is suppressed").</li>
+</ul>
+<h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
+<p>This is an extra page for the chapter about context managers. Next in the menu is <a href="../../practice/04_program/">the practice for this part</a>: seven notebooks with automatic checks, from modules to types. After it the story moves on to classes. Anna already has tests, but the data and the rules of the service still live apart, and anyone can add an order to the list and go around the rules. That is the chapter <a href="../../05_oop/01b_delivery_service/">Python class vs function: where to keep the state</a>.</p>
+<p><a href="../context_manager_pattern/">Compare the two implementations</a> · <a href="../07_context_managers/">Run the lesson</a> · <a href="https://nikoriak.dev/python-fundamentals/04_program/context_manager_scheme/">Українська</a></p>
 
 
 

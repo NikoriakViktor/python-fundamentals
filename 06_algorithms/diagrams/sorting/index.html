@@ -2654,10 +2654,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-selection-sort--завжди-рівно-n-1-swap" class="md-nav__link">
+  <a href="#2-selection-sort--не-більше-ніж-n-1-swap" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        2. Selection Sort — завжди рівно n-1 swap
+        2. Selection Sort — не більше ніж n-1 swap
       </span>
     </span>
   </a>
@@ -3572,10 +3572,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-selection-sort--завжди-рівно-n-1-swap" class="md-nav__link">
+  <a href="#2-selection-sort--не-більше-ніж-n-1-swap" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        2. Selection Sort — завжди рівно n-1 swap
+        2. Selection Sort — не більше ніж n-1 swap
       </span>
     </span>
   </a>
@@ -3876,11 +3876,11 @@
 
     subgraph Pass1["Прохід 1: 8 «спливає» в кінець"]
         A1["5"] --&gt; B1["2"] --&gt; C1["1"] --&gt; D1["8"] --&gt; E1["4"]
-        A2["2"] --&gt; B2["5"] --&gt; C2["1"] --&gt; D2["4"] --&gt; E2["8"]
+        A2["2"] --&gt; B2["1"] --&gt; C2["5"] --&gt; D2["4"] --&gt; E2["8"]
     end
 
     subgraph Pass2["Прохід 2: 5 займає місце"]
-        A3["2"] --&gt; B3["1"] --&gt; C3["4"] --&gt; D3["5"] --&gt; E3["8"]
+        A3["1"] --&gt; B3["2"] --&gt; C3["4"] --&gt; D3["5"] --&gt; E3["8"]
     end
 
     subgraph Pass3["Прохід 3: фінал"]
@@ -3893,9 +3893,9 @@
     class A3,B3,C3,D3 step
     class E3,D4,E4 success
     class A4,B4,C4 success</code></pre>
-<p><strong>Головна проблема:</strong> кожен swap = 3 операції запису в пам'ять (через Python tuple unpacking). Для $n=10^4$ до $10^8$ swap → <strong>несумісно з продакшеном</strong>.</p>
+<p><strong>Головна проблема:</strong> кожен swap = 2 операції запису в пам'ять (через Python tuple unpacking). Для $n=10^4$ до $5 \cdot 10^7$ swap → <strong>несумісно з продакшеном</strong>.</p>
 <hr />
-<h2 id="2-selection-sort--завжди-рівно-n-1-swap">2. Selection Sort — завжди рівно n-1 swap<a class="headerlink" href="#2-selection-sort--завжди-рівно-n-1-swap" title="Permanent link">&para;</a></h2>
+<h2 id="2-selection-sort--не-більше-ніж-n-1-swap">2. Selection Sort — не більше ніж n-1 swap<a class="headerlink" href="#2-selection-sort--не-більше-ніж-n-1-swap" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
     classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
     classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
@@ -3925,7 +3925,7 @@
         s3_20["20"]
     end
 
-    subgraph Result["Результат: [3, 8, 11, 12, 20]"]
+    subgraph Result["Крок 4: swap(3,4), результат: [3, 8, 11, 12, 20]"]
         r1["3 ✓"] --&gt; r2["8 ✓"] --&gt; r3["11 ✓"] --&gt; r4["12 ✓"] --&gt; r5["20 ✓"]
     end
 
@@ -3937,7 +3937,7 @@
     class s3_12,s3_11 warning
     class s3_20 step
     class r1,r2,r3,r4,r5 success</code></pre>
-<p><strong>Переваги:</strong> Мінімум swap — рівно $n-1$ незалежно від вхідних даних. Корисно коли операція <strong>swap дорога</strong> (наприклад, запис великих об'єктів на диск).</p>
+<p><strong>Переваги:</strong> Мінімум swap — не більше ніж $n-1$ за будь-яких вхідних даних. Корисно коли операція <strong>swap дорога</strong> (наприклад, запис великих об'єктів на диск).</p>
 <hr />
 <h2 id="3-insertion-sort--вставка-картки-в-руці">3. Insertion Sort — вставка «картки в руці»<a class="headerlink" href="#3-insertion-sort--вставка-картки-в-руці" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TD
@@ -4026,12 +4026,12 @@
     classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
     classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
 
-    subgraph MaxHeap["Max-Heap: [51, 12, 43, 8, 35]"]
+    subgraph MaxHeap["Max-Heap: [51, 35, 43, 8, 12]"]
         R["51&lt;br/&gt;idx=0 (корінь)"]
-        L["12&lt;br/&gt;idx=1"]
+        L["35&lt;br/&gt;idx=1"]
         Ri["43&lt;br/&gt;idx=2"]
         LL["8&lt;br/&gt;idx=3"]
-        LR["35&lt;br/&gt;idx=4"]
+        LR["12&lt;br/&gt;idx=4"]
 
         R --&gt; L
         R --&gt; Ri
@@ -4124,7 +4124,7 @@
     class R1,R2,R3 step
     class IS warning
     class M1,M2 success</code></pre>
-<p><strong>Стабільний + O(n) для реальних даних</strong> = ідеальний вибір для мови загального призначення.</p>
+<p><strong>Стабільний + O(n) для майже впорядкованих даних</strong> = ідеальний вибір для мови загального призначення.</p>
 <hr />
 <h2 id="8-ієрархія-памяті-та-cache-locality">8. Ієрархія пам'яті та Cache Locality<a class="headerlink" href="#8-ієрархія-памяті-та-cache-locality" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TD
@@ -4151,7 +4151,7 @@
 <hr />
 <h2 id="9-порівняння-big-o-кількість-кроків-при-різних-n">9. Порівняння Big-O: кількість кроків при різних n<a class="headerlink" href="#9-порівняння-big-o-кількість-кроків-при-різних-n" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>xychart-beta
-    title "Кроки алгоритмів залежно від n (логарифмічна шкала)"
+    title "Кроки алгоритмів залежно від n"
     x-axis ["n=10", "n=100", "n=1000", "n=10000"]
     y-axis "Кроки (відносні)" 0 --&gt; 100000000
     bar [100, 10000, 1000000, 100000000]
@@ -4206,16 +4206,16 @@
     START["Потрібно сортувати дані"] --&gt; Q1{"Мова / рівень?"}
 
     Q1 --&gt;|"Python"| PYTHON["list.sort() або sorted()&lt;br/&gt;Timsort — завжди!"]
-    Q1 --&gt;|"C / системний"| Q2{"Гарантія O(n²)?"}
+    Q1 --&gt;|"C / системний"| Q2{"Гарантія O(n log n)?"}
 
     Q2 --&gt;|"Потрібна"| Q3{"Обмежена пам'ять?"}
     Q2 --&gt;|"Не потрібна"| QS["Quick Sort&lt;br/&gt;Найшвидший на практиці"]
 
-    Q3 --&gt;|"O(1)"| HS["Heap Sort&lt;br/&gt;Linux планувальник, embedded"]
+    Q3 --&gt;|"O(1)"| HS["Heap Sort&lt;br/&gt;sort() в ядрі Linux, embedded"]
     Q3 --&gt;|"O(n)"| MS["Merge Sort&lt;br/&gt;Зовнішнє сортування"]
 
     Q1 --&gt;|"Спеціальний"| Q4{"Тип даних?"}
-    Q4 --&gt;|"Linked List"| MS2["Merge Sort&lt;br/&gt;O(1) злиття вказівниками"]
+    Q4 --&gt;|"Linked List"| MS2["Merge Sort&lt;br/&gt;O(1) пам'яті: змінюємо лише вказівники"]
     Q4 --&gt;|"Малий масив &lt; 20"| IS["Insertion Sort&lt;br/&gt;Відсутність overhead"]
     Q4 --&gt;|"Майже відсортований"| TS["Timsort / Insertion Sort&lt;br/&gt;O(n) best case"]
 

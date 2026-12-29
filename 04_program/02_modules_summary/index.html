@@ -92,7 +92,9 @@
 <meta name="twitter:description" content="Стандартна бібліотека — це модулі, які встановлюються разом із Python: datetime для дат, pathlib та os для файлів, math і random для чисел, re для пошуку…">
 <meta name="twitter:image" content="https://nikoriak.dev/python-fundamentals/assets/og-card.png">
 
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["TechArticle", "Chapter"], "@id": "https://nikoriak.dev/python-fundamentals/04_program/02_modules_summary/#chapter", "headline": "Стандартна бібліотека Python: datetime, os, random, re", "name": "Стандартна бібліотека Python: datetime, os, random, re", "description": "Стандартна бібліотека — це модулі, які встановлюються разом із Python: datetime для дат, pathlib та os для файлів, math і random для чисел, re для пошуку…", "url": "https://nikoriak.dev/python-fundamentals/04_program/02_modules_summary/", "mainEntityOfPage": "https://nikoriak.dev/python-fundamentals/04_program/02_modules_summary/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card.png", "inLanguage": "uk", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@id": "https://nikoriak.dev/python-fundamentals/#book"}, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "url": "https://nikoriak.dev/about/", "name": "Віктор Нікоряк"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Основи Python", "item": "https://nikoriak.dev/python-fundamentals/"}, {"@type": "ListItem", "position": 2, "name": "Стандартна бібліотека Python: datetime, os, random, re", "item": "https://nikoriak.dev/python-fundamentals/04_program/02_modules_summary/"}]}]}</script>
+  <link rel="alternate" hreflang="uk" href="https://nikoriak.dev/python-fundamentals/04_program/02_modules_summary/">
+<link rel="alternate" hreflang="en" href="https://nikoriak.dev/python-fundamentals/en/04_program/02_modules_summary/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["TechArticle", "Chapter"], "@id": "https://nikoriak.dev/python-fundamentals/04_program/02_modules_summary/#chapter", "headline": "Стандартна бібліотека Python: datetime, os, random, re", "name": "Стандартна бібліотека Python: datetime, os, random, re", "description": "Стандартна бібліотека — це модулі, які встановлюються разом із Python: datetime для дат, pathlib та os для файлів, math і random для чисел, re для пошуку…", "url": "https://nikoriak.dev/python-fundamentals/04_program/02_modules_summary/", "mainEntityOfPage": "https://nikoriak.dev/python-fundamentals/04_program/02_modules_summary/", "image": "https://nikoriak.dev/python-fundamentals/assets/og-card.png", "inLanguage": "uk", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@id": "https://nikoriak.dev/python-fundamentals/#book"}, "author": {"@type": "Person", "@id": "https://nikoriak.dev/about/#person", "url": "https://nikoriak.dev/about/", "name": "Віктор Нікоряк"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Основи Python", "item": "https://nikoriak.dev/python-fundamentals/"}, {"@type": "ListItem", "position": 2, "name": "Стандартна бібліотека Python: datetime, os, random, re", "item": "https://nikoriak.dev/python-fundamentals/04_program/02_modules_summary/"}]}]}</script>
 </head>
   
   
@@ -4734,7 +4736,7 @@ __name__ = '__main__'
 </tr>
 <tr>
 <td>4. Кеш</td>
-<td>зберігає модуль у <code>sys.modules['math']</code></td>
+<td>модуль лежить у <code>sys.modules['math']</code> (запис з'являється там ще перед кроком 3)</td>
 <td>повторний <code>import</code> бере готовий об'єкт</td>
 </tr>
 </tbody>
@@ -4812,27 +4814,27 @@ __name__ = '__main__'
 <h2 id="4-syspath">🗺️ Частина 4: <code>sys.path</code> та порядок пошуку модулів<a class="anchor-link headerlink" href="#4-syspath">¶</a></h2>
 <h3 id="python_2">Де Python шукає модуль?<a class="anchor-link headerlink" href="#python_2">¶</a></h3>
 <p>Коли ти пишеш <code>import mymodule</code>, Python переглядає директорії у <code>sys.path</code> <strong>у порядку</strong>:</p>
-<pre><code>1. Вбудовані модулі (built-ins: sys, builtins) — найвищий пріоритет
-2. sys.modules кеш — чи вже завантажений?
+<pre><code>1. sys.modules кеш — чи вже завантажений?
+2. Вбудовані модулі (built-ins: sys, builtins) — раніше за всі теки
 3. sys.path[0] — поточна директорія (або директорія скрипту)
 4. PYTHONPATH — змінна середовища (якщо встановлена)
 5. Стандартна бібліотека — /usr/lib/python3.x/
 6. site-packages — /usr/lib/python3.x/site-packages/ (pip install)
 </code></pre>
 <h3 id="shadowing">⚠️ Класична помилка: затінення (shadowing)<a class="anchor-link headerlink" href="#shadowing">¶</a></h3>
-<p>Якщо ти назвеш свій файл <code>random.py</code> або <code>math.py</code>,
+<p>Якщо ти назвеш свій файл <code>random.py</code> або <code>json.py</code>,
 Python знайде <strong>твій</strong> файл першим і <strong>не зможе завантажити</strong> стандартний модуль!</p>
 <pre><code>❌ НЕ РОБИ ТАК:
 my_project/
-    random.py   ← «затіняє» стандартний random!
-    math.py     ← «затіняє» стандартний math!
-    os.py       ← «затіняє» стандартний os!
+    random.py       ← «затіняє» стандартний random!
+    json.py         ← «затіняє» стандартний json!
+    statistics.py   ← «затіняє» стандартний statistics!
 
 ✅ ПРАВИЛЬНО:
 my_project/
     my_random.py
-    math_utils.py
-    file_helpers.py
+    json_helpers.py
+    report_statistics.py
 </code></pre>
 </div>
 </div>
@@ -5068,8 +5070,8 @@ math.__file__    = немає: math вбудований в інтерпрета
    print(pi)             ← звідки? Незрозуміло!
 
 ❌ ПОМИЛКА 2: Circular import
-   orders.py: import report
-   report.py: import orders      ← КРАХ!
+   orders.py: from report import print_report
+   report.py: from orders import to_order      ← КРАХ!
 
 ❌ ПОМИЛКА 3: Shadowing стандартних модулів
    Файл random.py → import random бере твій файл, не stdlib!
@@ -5263,7 +5265,7 @@ str f time → str F ormat time  → об'єкт datetime → рядок
 <tr>
 <td><code>%A</code></td>
 <td>Повна назва дня</td>
-<td><code>Thursday</code></td>
+<td><code>Friday</code></td>
 </tr>
 </tbody>
 </table>
@@ -6588,8 +6590,8 @@ json.loads() → dict: &lt;class 'dict'&gt;
 <hr/>
 <h2 id="16-timeit">⏱️ Частина 16: <code>timeit</code> — Бенчмаркінг<a class="anchor-link headerlink" href="#16-timeit">¶</a></h2>
 <p>Модуль <code>timeit</code> вимірює час виконання невеликих фрагментів коду.
-Він автоматично запускає код <strong>багато разів</strong> і усереднює результат,
-щоб зменшити вплив випадкових факторів.</p>
+Він автоматично запускає код <strong>багато разів</strong> і повертає загальний час
+усіх запусків, щоб зменшити вплив випадкових факторів.</p>
 <div class="highlight"><pre><span></span><span class="c1"># Базовий синтаксис</span>
 <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span><span class="n">stmt</span><span class="p">,</span> <span class="n">setup</span><span class="o">=</span><span class="s1">''</span><span class="p">,</span> <span class="n">number</span><span class="o">=</span><span class="mi">1_000_000</span><span class="p">)</span>
 <span class="c1">#              ↑ код     ↑ підготовка  ↑ кількість ітерацій</span>
