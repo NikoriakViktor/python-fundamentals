@@ -146,7 +146,7 @@ graph TB
 
 ---
 
-## 5. Паттерн Ітератор: Механізм `yield`
+## 5. Патерн Ітератор: Механізм `yield`
 
 ```mermaid
 sequenceDiagram
@@ -168,7 +168,7 @@ sequenceDiagram
 
 - Обхід будь-якої кастомної структури даних
 - Lazy evaluation (генерація елементів по одному)
-- Паттерн Observer, pipeline-обробка даних
+- Патерн Observer, pipeline-обробка даних
 
 ---
 
@@ -305,23 +305,23 @@ graph TD
 
 ---
 
-## 10. Паттерни ООП у Структурах Даних
+## 10. Патерни ООП у Структурах Даних
 
 ```mermaid
 graph TB
-    subgraph ADAPTER["Паттерн Адаптер (Stack)"]
+    subgraph ADAPTER["Патерн Адаптер (Stack)"]
         CLI1["Клієнт: push(x), pop()"] --> ADAPT["Stack обгортка"] --> LST["list._data.append/pop"]
         CLI1 -.->|"❌ заблоковано"| HIDDEN["insert(0,x), del[i]"]
     end
 
-    subgraph VISITOR["Паттерн Відвідувач (Tree)"]
+    subgraph VISITOR["Патерн Відвідувач (Tree)"]
         TREE["TreeNode<br>(лише дані + зв'язки)"] -->|"accept"| VIS["NodeVisitor<br>(бізнес-логіка)"]
         VIS --> SV["SizeVisitor"]
         VIS --> PV["PrintVisitor"]
         VIS --> XV["XMLVisitor"]
     end
 
-    subgraph ITERATOR["Паттерн Ітератор"]
+    subgraph ITERATOR["Патерн Ітератор"]
         STRUCT["Структура даних<br>__iter__()"] -->|"yield data"| GEN["Генератор<br>(приховує Node)"] -->|"next()"| CL["for x in obj"]
     end
 

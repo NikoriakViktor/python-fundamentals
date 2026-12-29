@@ -69,7 +69,7 @@ graph LR
 | Ребро | `{u, v}` — симетричне | `(u, v)` — від u до v |
 | Приклад | Facebook-дружба, дорога (2-смугова) | Twitter-підписка, одностороння вулиця |
 | In/Out degree | Немає різниці | `in-degree` ≠ `out-degree` |
-| Алгоритми | BFS, DFS без перевірки напрямку | Топологічне сортування, Dijkstra |
+| Алгоритми | BFS, DFS, Dijkstra: ребро працює в обидва боки | Ті самі алгоритми, але лише за стрілками; топологічне сортування |
 
 ---
 
@@ -326,8 +326,8 @@ flowchart TD
 ```mermaid
 graph TB
     subgraph SQL_Problem["🐌 SQL: друзі друзів — 4 рівні глибини"]
-        SQL1["SELECT * FROM users u1<br>JOIN friendships f1 ON u1.id = f1.user_id<br>JOIN users u2 ON f1.friend_id = u2.id<br>JOIN friendships f2 ON u2.id = f2.user_id<br>... (ще 2 JOINs)<br><br>⏱️ 1500 секунд при 1M користувачів"]
-        SQL_WARN["⚠️ Проблема: кожен JOIN<br>генерує Cartesian Product<br>Продуктивність деградує<br>ЕКСПОНЕНЦІАЛЬНО"]
+        SQL1["SELECT * FROM users u1<br>JOIN friendships f1 ON u1.id = f1.user_id<br>JOIN users u2 ON f1.friend_id = u2.id<br>JOIN friendships f2 ON u2.id = f2.user_id<br>... (JOIN-и ще для 2 рівнів)<br><br>⏱️ 1500 секунд при 1M користувачів"]
+        SQL_WARN["⚠️ Проблема: кожен рівень JOIN<br>множить кількість проміжних рядків<br>Їх кількість росте з глибиною<br>ЕКСПОНЕНЦІАЛЬНО"]
     end
 
     subgraph Neo4j_Solution["⚡ Neo4j: та сама задача"]
@@ -372,6 +372,8 @@ graph LR
 
 > **Секрет Neo4j:** обхід ребра — це просто **chase pointer** (слідувати по вказівнику).
 > Не потрібно сканувати жодний глобальний індекс. Час: **O(1)**, незалежно від розміру БД.
+
+На схемі — класичний формат записів. Нові бази, починаючи з Neo4j 2026.11, типово використовують формат `block`: там властивості лежать поруч зі своїм вузлом чи зв'язком (докладніше — на сторінці [про Neo4j](../neo4j.md)).
 
 ---
 
@@ -429,7 +431,7 @@ graph LR
     UB["👤 User B<br>(схожий)"]
     UC["👤 User C<br>(схожий)"]
 
-    P1["📦 Product 1<br>(купив A і B)"]
+    P1["📦 Product 1<br>(купили A, B і C)"]
     P2["📦 Product 2<br>(купив B)"]
     P3["📦 Product 3<br>(купив C)"]
 
@@ -487,7 +489,7 @@ graph LR
     ACC2 -->|"USES"| DEVICE
     KNOWN -->|"USES"| DEVICE
 
-    WARNING["⚠️ Neo4j знаходить:<br>ACC1, ACC2, ACC3 пов'язані через<br>спільні пристрої/IP з відомим шахраєм<br>SQL не знайде це за 5 JOINs"]
+    WARNING["⚠️ Neo4j знаходить:<br>Account A, B і C пов'язані з відомим шахраєм<br>через спільні телефон, IP і пристрій<br>У SQL це довгий ланцюжок JOIN або рекурсивний запит"]
 
     class ACC1,ACC2,ACC3 warning
     class KNOWN error
