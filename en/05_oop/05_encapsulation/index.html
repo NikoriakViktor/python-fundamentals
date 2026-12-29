@@ -9357,7 +9357,18 @@ tell: 540.0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> If a subclass changed the bill first and checked the percentage after that, would the exception repair the state?</p>
+<p>"I broke the report," says Anna. "I wrote the check myself and then went straight round it in the discount script."</p>
+<p>Maksym pulls up a chair.</p>
+<p>"Show me where you got stuck."</p>
+<p>"I thought you'd ask how on earth I managed it."</p>
+<p>"I know how. Last year I sent our customers their February invoices that way. Twice."</p>
+<p>"What did you do?"</p>
+<p>"Stared at the screen for a very long time. Then a colleague and I took one invoice and went through it line by line. Let's try yours."</p>
+<p>Anna writes the amount on a slip of paper. Maksym adds a discount of 111 per cent.</p>
+<p>"Generous of you."</p>
+<p>"Suppose I've already changed the amount when you shout 'stop'. Which number stays on the paper?"</p>
+<p>"Whichever one you managed to write. I want to see if <code>raise</code> works the same way."</p>
+<p>Find the first line below that changes the order’s state. Where does the check come in relation to that line?</p>
 </div>
 </div>
 </div>
@@ -9440,7 +9451,19 @@ tell: 540.0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> The error was printed, but the bill is -59.4. Now I see it: first check and calculate, and only then change the state.</p>
+<p><strong>Anna:</strong> The discount was rejected, but the bill is already <code>-59.4</code>. I want to check two things now. The method should report the error and leave the previous amount intact.</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">check_rejection</span><span class="p">(</span><span class="n">order</span><span class="p">):</span>
+    <span class="n">before</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">bill</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">order</span><span class="o">.</span><span class="n">apply_discount</span><span class="p">(</span><span class="mi">111</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">order</span><span class="o">.</span><span class="n">bill</span><span class="p">()</span> <span class="o">==</span> <span class="n">before</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">"Unexpected discount"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">check_rejection</span><span class="p">(</span><span class="n">HastyOrder</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mf">540.0</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">check_rejection</span><span class="p">(</span><span class="n">Order</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">540.0</span><span class="p">)))</span>
+</pre></div>
+<p>Expect <code>False</code>, then <code>True</code>. What defect would a test that checked only the exception type have missed?</p>
 </div>
 </div>
 </div>

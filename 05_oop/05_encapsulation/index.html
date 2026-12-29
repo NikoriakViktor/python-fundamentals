@@ -5866,7 +5866,18 @@ tell: 540.0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> Уяви метод, де ті самі рядки стоять навпаки: спершу запис суми, потім перевірка. Виняток він усе одно підніме. Чи поверне виняток стару суму?</p>
+<p>— Це я зламала звіт, — каже Анна. — Сама написала перевірку і сама ж обійшла її в скрипті знижок.</p>
+<p>Максим присуває стілець.</p>
+<p>— Покажи мені, де ти зупинилась.</p>
+<p>— Я думала, ти спитаєш, як я примудрилася.</p>
+<p>— Знаю як. У мене торік так пішли клієнтам рахунки за лютий. Двічі.</p>
+<p>— І що ти зробив?</p>
+<p>— Спершу дуже довго дивився на монітор. Потім ми з колегою взяли один рахунок і пройшли все по рядку. Давай і твій так.</p>
+<p>Анна виписує на папері суму чека. Максим дописує знижку 111 %.</p>
+<p>— Ну ти й щедрий.</p>
+<p>— Уяви, що я вже переписав суму на папері й лише потім ти крикнула «стій». Яке число залишиться на аркуші?</p>
+<p>— Те, яке ти встиг написати. Хочу перевірити, чи так само буде з <code>raise</code>.</p>
+<p>Знайди в методі нижче перший рядок, після якого стан замовлення вже змінився. Де відносно нього стоїть перевірка?</p>
 </div>
 </div>
 </div>
@@ -5949,7 +5960,19 @@ tell: 540.0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Помилка надрукувалася, а в чеку все одно -59.4. Тепер я розумію, чому порядок такий важливий: спершу перевірити й порахувати, і лише потім змінювати стан.</p>
+<p><strong>Анна:</strong> Знижку відхилено, а сума вже <code>-59.4</code>. Тепер я хочу перевіряти дві речі. Метод має повідомити про помилку й залишити попередню суму на місці.</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">check_rejection</span><span class="p">(</span><span class="n">order</span><span class="p">):</span>
+    <span class="n">before</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">bill</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">order</span><span class="o">.</span><span class="n">apply_discount</span><span class="p">(</span><span class="mi">111</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">order</span><span class="o">.</span><span class="n">bill</span><span class="p">()</span> <span class="o">==</span> <span class="n">before</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">"Unexpected discount"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">check_rejection</span><span class="p">(</span><span class="n">HastyOrder</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mf">540.0</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">check_rejection</span><span class="p">(</span><span class="n">Order</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">540.0</span><span class="p">)))</span>
+</pre></div>
+<p>Очікуємо <code>False</code>, потім <code>True</code>. Яка помилка пройшла б повз тест, що перевіряє тільки тип винятку?</p>
 </div>
 </div>
 </div>
