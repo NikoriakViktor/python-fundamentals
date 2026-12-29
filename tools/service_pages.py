@@ -5,9 +5,9 @@ The interactive section holds diagrams that belong to the chapters. Such a page 
 (no robots.txt rule): Google has to read the page to see the noindex.
 READING lists the pages of the section that are reading material in their own right. The English
 ones are still much shorter: add them here once they are written in full.
-SHORT_ENGLISH lists the English labs, projects, summaries and schemes that only outline the Ukrainian page
-(a hundred or two words against thousands). The Ukrainian pages stay in search. Delete a line here
-once its English page is written in full.
+SHORT_ENGLISH lists the English pages that only outline the Ukrainian one (a hundred or two words against
+thousands); the Ukrainian pages stay in search. It is empty: every English chapter is now written in full.
+Add "en/<chapter>/" here only for a new page that is still an outline.
 TWINS lists the notebooks of the reference that repeat a page of reference/python_core/ so that a reader can run
 the code in Colab. Both stay on the site; the notebook names the reference page as canonical and leaves the sitemap.
 """
@@ -21,16 +21,7 @@ from page_descriptions import shorten, text_of
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 SERVICE = re.compile(r"(?:en/)?interactive/")
 READING = re.compile(r"interactive/(?:(?:index\.html)?$|classes/|algorithms_live\.html$|classes_object_map\.html$)")
-SHORT_ENGLISH = {
-    "en/06_algorithms/diagrams/graphs/",
-    "en/06_algorithms/diagrams/greedy_dp/",
-    "en/06_algorithms/diagrams/list_data_structure/",
-    "en/06_algorithms/diagrams/search_hashing/",
-    "en/06_algorithms/diagrams/sorting/",
-    "en/06_algorithms/diagrams/stack_queue_deque/",
-    "en/06_algorithms/diagrams/trees/",
-    "en/06_algorithms/neo4j/",
-}
+SHORT_ENGLISH = set()
 TWINS = {f"reference/{name}/": f"reference/python_core/{name}/" for name in (
     "dicts", "exceptions", "file_io_json", "functions", "lists", "sets", "strings", "tuples")}
 TWINS["reference/python_helper_toolkit/"] = "reference/python_core/introspection_debug_tools/"
