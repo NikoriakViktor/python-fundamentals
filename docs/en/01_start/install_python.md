@@ -5,33 +5,128 @@ description: "Install Python 3 on Windows, macOS or Linux, check the version and
 
 # How to install Python on Windows, macOS and Linux
 
-**In short.** Download Python only from the official site python.org: on Windows it is the Python install manager, on macOS it is an installer, and on Linux Python is usually there already. Check the result in the terminal with `python --version` (on macOS and Linux `python3 --version`).
+**By the end of this lesson** you’ll have a folder called `cafe`, a file with two instructions and a greeting on your screen. You’ll be able to close every window and find your program tomorrow.
 
 [Українська](../../01_start/install_python.md) · **English** · [Getting started](index.md)
 
-Anna has already installed an editor. She types `print("Smachno")`, saves the file and waits. Nothing happens.
+“I clicked Save. Why didn’t anything happen?” Anna asks.
 
-“What did the Save button promise to do?” Maksym asks.
+“When you write a recipe down, is there coffee on the table yet?”
 
-“To put my text on disk. I still have to run it.”
+“No. Someone has to read it and make the coffee.”
 
-“With which program?”
+You write instructions in an **editor**. Saving keeps those instructions on your computer. When you ask **Python** to run the file, it reads and follows them.
 
-That program is Python, the **interpreter**. It reads the text of your code and executes it. This chapter puts it on your computer and shows how to check that the terminal starts the one you wanted.
+## 1. Where to type commands
 
-**In short.**
+A **terminal** is a window where you can ask your computer to do something by typing a command. Choose the row for your computer.
 
-| System | Install | Check in a new terminal |
+| System | Open the window | Type this |
 |---|---|---|
-| Windows | Python install manager from [python.org](https://www.python.org/downloads/), then `py install 3.15` | `py --version` |
-| macOS | the `.pkg` installer from [python.org](https://www.python.org/downloads/macos/) | `python3 --version` |
-| Linux | usually already there | `python3 --version` |
+| Windows | Press the Windows key, type `PowerShell` and press Enter | `py --version` |
+| macOS | Press ⌘ + Space, type `Terminal` and press Return | `python3 --version` |
+| Linux | Find Terminal in your applications menu | `python3 --version` |
 
-## Is Python already installed?
+Type the command in the last column and press Enter. Leave any text already there, such as `PS C:\Users\Anna>` or `$`, alone. It marks where you can start typing. If you see `>>>`, type `exit()` and press Enter to return from Python to the terminal.
 
-Open a terminal. On Windows, use PowerShell. On macOS or Linux, open Terminal. Type the command from the last column of the table.
+**See `Python 3.12.3` or another Python 3 version?** Your computer found Python. Go to step 2 for this exercise. If Windows cannot find `py`, try `python --version`. If only `python` works, substitute it for `py` in the Windows steps below.
 
-If you see `Python 3.10` or newer, you can use it for this book. Go straight to [the check](#which-python).
+**If you still need Python**, follow just your system’s instructions.
+
+- **Windows.** Get the **Python install manager** from [python.org](https://www.python.org/downloads/). Open the download, choose Install and follow the prompts. Open a new PowerShell window. If the manager hasn’t installed Python itself yet, enter `py install 3`.
+- **macOS.** Get the [Python 3 installer for macOS](https://www.python.org/downloads/macos/). Open the `.pkg` file and follow the installer. In Applications, open the folder for your new Python version and run `Install Certificates.command`.
+- **Ubuntu or Debian.** If Python is missing, run `sudo apt update` and then `sudo apt install python3 python3-venv`. On other Linux distributions use your system’s software manager.
+
+Reopen the terminal and repeat the version check. If you still don’t see a version, see [common problems](#common-problems).
+
+## 2. Why create a folder? { #cafe }
+
+Iryna asks Anna to keep a coffee recipe and a price list.
+
+“If I call both files ‘Café’, how will I find the prices?”
+
+“How would you organise the papers on your desk?”
+
+“I’d label each one and put both in a folder marked ‘Café’.”
+
+On a computer **folder** and **directory** mean the same thing here. A folder holds files and other folders. A **project** is everything you need for one piece of work. Our project starts with one file in a folder called `cafe`.
+
+### Create a folder using the mouse
+
+If you already created `cafe` for this lesson, open it and skip to the terminal check. Otherwise choose your system below.
+
+Open your **home folder**, your personal space on the computer. You’ll usually see Documents and Downloads. Stay at that level.
+
+- **Windows.** Press **Win + R**, enter `%USERPROFILE%` and press Enter. In File Explorer, right-click an empty area and choose **New → Folder**.
+- **macOS.** In Finder press **Shift + Command + H**, then **Shift + Command + N**.
+- **Linux.** In Files, open Home, right-click an empty area and choose New Folder.
+
+Type `cafe` and press Enter. Double-click `cafe`. A new folder will be empty. Leave the window open.
+
+### Find the same folder in the terminal
+
+Does the terminal know that Anna opened `cafe` in File Explorer? Each window remembers its own location. The **current folder** is where your terminal is working right now.
+
+Type one line at a time, pressing Enter after each.
+
+**Windows PowerShell**
+
+```powershell
+Set-Location ~
+Set-Location cafe
+Get-Location
+```
+
+**macOS or Linux**
+
+```bash
+cd ~
+cd cafe
+pwd
+```
+
+The first line takes you home (`~`), the second takes you into `cafe` and the third displays its address. `cd` stands for *change directory*. In PowerShell you can also use `cd` for `Set-Location`. Changing folders leaves your files where they are.
+
+A **path** is an address on your computer. Anna sees `C:\Users\Anna\cafe`. On a Mac you might see `/Users/anna/cafe` and on Linux `/home/anna/cafe`. Expect your own account name. Check that the path ends in `cafe`. If the folder wasn’t found, check that you created it directly inside your home folder before continuing.
+
+## 3. Save your first file { #the-first-file-hellopy }
+
+Open **Notepad** from Start on Windows, **TextEdit** on Mac or a **Text Editor** on Linux. In a new TextEdit document choose **Format → Make Plain Text** if offered. Copy both lines into the editor, keeping the straight quotation marks.
+
+```python
+print("Hello, I’m Anna")
+print("I’m learning Python to help Smachno Café")
+```
+
+1. Press **Ctrl + S** (Mac **⌘S**). In the save window find your home folder, then open `cafe`. On Windows you can enter `%USERPROFILE%\cafe` in the address bar and press Enter. On Mac use **Shift + Command + H** again.
+2. Name the file `hello.py`. In Notepad choose **All files** and **UTF-8**. If TextEdit asks, keep the `.py` ending.
+3. Click **Save**. If you already have work in a file with this name, open it to continue working on it.
+
+We chose the name `hello`. The ending `.py` is the **extension**. It identifies a Python source file. Return to the terminal and check the full name.
+
+| System | List the files | When you see `hello.py`, run it |
+|---|---|---|
+| Windows PowerShell | `Get-ChildItem -Name` | `py hello.py` |
+| macOS or Linux | `ls` | `python3 hello.py` |
+
+If the name is `hello.py.txt`, rename it to `hello.py`. In Windows File Explorer, turn on **View → Show → File name extensions**. If the list is empty, compare the location in the save window with the path in your terminal.
+
+## 4. Check the result
+
+You should see two lines in the terminal.
+
+```text
+Hello, I’m Anna
+I’m learning Python to help Smachno Café
+```
+
+**Your turn.** Replace Anna’s name with yours in the editor. Save the file. In the terminal press the up arrow to recall the last run command, then Enter. The old greeting stays above the new one. Can you see your name now?
+
+Close and reopen the editor. Use **File → Open** to find `cafe` and open `hello.py`. In Notepad you may need to select All files. If your name is still there, you know how to resume tomorrow.
+
+**You can stop here.** Continue to [the next lesson about your project folder](environment_setup.md). The rest of this page covers versions, [which Python the terminal found](#which-python) and common problems.
+
+---
 
 ## Which version to choose
 
@@ -164,23 +259,7 @@ Hello, I am Anna
 
 This mode is called the **REPL**. It runs each line at once and forgets everything when you leave with `exit()`.
 
-## The first file: `hello.py`
-
-To keep the code, put it in a file. Create a folder called `cafe` and open it in your terminal with `cd cafe`. In a plain text editor save the following line as `hello.py` inside that folder. Check that the filename does not end in `.txt`.
-
-```python
-print("Smachno Café", 55 + 70, "UAH")
-```
-
-Run `py hello.py` on Windows or `python3 hello.py` on macOS or Linux:
-
-```text
-Smachno Café 125 UAH
-```
-
-**Maksym asks** “If the terminal reports that it cannot open the file, what has already worked?”
-
-The shell found Python. Use `pwd` to check your current folder, then `Get-ChildItem` in PowerShell or `ls` on macOS and Linux to locate the script. Change the café name, save and run again. If you still see the old name, check which copy of the file you edited.
+See [Your first program](01_first_program.ipynb) for the difference between typing directly into Python and running a file.
 
 ## Common problems
 

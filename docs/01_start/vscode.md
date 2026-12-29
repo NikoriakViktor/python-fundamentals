@@ -19,7 +19,7 @@ description: "Встанови розширення Python, відкрий па�
 
 1. Завантаж VS Code з [code.visualstudio.com](https://code.visualstudio.com/) і встанови.
 2. Переконайся, що встановлено Python 3.10+ ([Як встановити Python на Windows, macOS і Linux](install_python.md)).
-3. Відкрий папку проєкту: **File → Open Folder…** (наприклад, клон репозиторію книги `python-fundamentals`).
+3. Обери **File → Open Folder…**. Відкрий домашню папку й вибери [папку `cafe` з першого уроку](install_python.md#cafe). Ліворуч знайди `hello.py` і клацни його. Якщо бачиш лише `Scripts` або `bin` та `pyvenv.cfg`, ти відкрив внутрішню папку `.venv`. Повернись на рівень вище й відкрий `cafe`.
 
 ## Розширення для Python
 

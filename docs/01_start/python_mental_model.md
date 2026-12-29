@@ -59,7 +59,7 @@ requests 2.34.2
 
 ```text
 Traceback (most recent call last):
-  File "…/hello_project/hello.py", line 3, in <module>
+  File "…/cafe/hello.py", line 3, in <module>
     import requests
 ModuleNotFoundError: No module named 'requests'
 ```
@@ -114,10 +114,10 @@ import sys
 print(sys.executable)
 ```
 
-Вивід у проєкті Анни з активованим venv (Linux, Python 3.12; тут і далі початок шляху до папки `hello_project` скорочено до `…`):
+Вивід у проєкті Анни з активованим venv (Linux, Python 3.12; тут і далі початок шляху до папки `cafe` скорочено до `…`):
 
 ```text
-…/hello_project/.venv/bin/python
+…/cafe/.venv/bin/python
 ```
 
 — Запам'ятай цей рядок, — каже Максим. — Коли щось «не бачить» бібліотеку, перше питання — що друкує `sys.executable`.
@@ -197,7 +197,7 @@ flowchart TD
     Python з `.venv`. Активація **додає папку `.venv/bin` на початок PATH**, тож оболонка знаходить python там першим:
 
     ```text
-    …/hello_project/.venv/bin/python
+    …/cafe/.venv/bin/python
     ```
 
     Після `deactivate` PATH повертається до попереднього, і `python` знову не знаходиться.
@@ -328,14 +328,14 @@ for folder in sys.path:
     print(folder)
 ```
 
-Вивід python-а з `.venv` (скрипт лежить у `hello_project`):
+Вивід python-а з `.venv` (скрипт лежить у `cafe`):
 
 ```text
-…/hello_project
+…/cafe
 /usr/lib/python312.zip
 /usr/lib/python3.12
 /usr/lib/python3.12/lib-dynload
-…/hello_project/.venv/lib/python3.12/site-packages
+…/cafe/.venv/lib/python3.12/site-packages
 ```
 
 Перші чотири папки — від базового Python, спільні для всіх venv, створених з нього. Остання — особиста полиця **цього** venv. Звідки взявся конкретний модуль, показує його `__file__`:
@@ -369,7 +369,7 @@ pip install requests
 Остання частина — ключова. Команда `pip` — маленький скрипт, перший рядок якого вказує на «свій» python. Справжні перші рядки файлу `.venv/bin/pip`:
 
 ```text
-#!…/hello_project/.venv/bin/python3
+#!…/cafe/.venv/bin/python3
 # -*- coding: utf-8 -*-
 import re
 ```
@@ -386,7 +386,7 @@ python -m pip --version
 `-m pip` означає «запусти модуль pip **цим** python». Вивід `--version` показує, куди pip ставитиме пакети:
 
 ```text
-pip 24.0 from …/hello_project/.venv/lib/python3.12/site-packages/pip (python 3.12)
+pip 24.0 from …/cafe/.venv/lib/python3.12/site-packages/pip (python 3.12)
 ```
 
 - ✅ pip встановлює бібліотеки — у `site-packages` свого python
@@ -494,8 +494,8 @@ executable = /usr/bin/python3.12
 
 ```text
 до активації:     python не знайдено
-після активації:  …/hello_project/.venv/bin/python
-перша папка PATH: …/hello_project/.venv/bin
+після активації:  …/cafe/.venv/bin/python
+перша папка PATH: …/cafe/.venv/bin
 ```
 
 Вийти — `deactivate`. Активація — лише зручність: можна обійтися без неї й запускати python за повним шляхом, `.venv/bin/python hello.py`. Так роблять IDE.
@@ -510,7 +510,7 @@ executable = /usr/bin/python3.12
 
 — Тепер перевір свою модель, — пропонує Максим.
 
-Анна створює в `hello_project` два середовища: `.venv`, куди встановлює `requests`, і свіже `other_env`. Файл `hello.py`:
+Анна створює в `cafe` два середовища: `.venv`, куди встановлює `requests`, і свіже `other_env`. Файл `hello.py`:
 
 ```python
 import sys
@@ -523,8 +523,8 @@ print("requests", requests.__version__, "з", requests.__file__)
 Запуск python-ом з `.venv`:
 
 ```text
-Python: …/hello_project/.venv/bin/python
-requests 2.34.2 з …/hello_project/.venv/lib/python3.12/site-packages/requests/__init__.py
+Python: …/cafe/.venv/bin/python
+requests 2.34.2 з …/cafe/.venv/lib/python3.12/site-packages/requests/__init__.py
 ```
 
 🤔 **Як думаєш:** що виведе **той самий файл**, якщо запустити його командою `other_env/bin/python hello.py`?
@@ -537,9 +537,9 @@ requests 2.34.2 з …/hello_project/.venv/lib/python3.12/site-packages/requests
     Рядок `Python: …`, а потім `ModuleNotFoundError`:
 
     ```text
-    Python: …/hello_project/other_env/bin/python
+    Python: …/cafe/other_env/bin/python
     Traceback (most recent call last):
-      File "…/hello_project/hello.py", line 3, in <module>
+      File "…/cafe/hello.py", line 3, in <module>
         import requests
     ModuleNotFoundError: No module named 'requests'
     ```
@@ -607,14 +607,14 @@ sequenceDiagram
 ```text
 {
  "argv": [
-  "…/hello_project/.venv/bin/python",
+  "…/cafe/.venv/bin/python",
   "-Xfrozen_modules=off",
   "-m",
   "ipykernel_launcher",
   "-f",
   "{connection_file}"
  ],
- "display_name": "Python (hello_project)",
+ "display_name": "Python (cafe)",
  ...
 }
 ```
@@ -643,7 +643,7 @@ Python Course (.venv)
 - `None`.
 
 ??? success "Перевір себе"
-    `NameError`. Змінні живуть у процесі-кернелі, а не у файлі `.ipynb`. Restart завершує процес і запускає новий — з порожньою пам'яттю. Результат, отриманий через `jupyter_client` для двох кернелів (стандартного і `Python (hello_project)`):
+    `NameError`. Змінні живуть у процесі-кернелі, а не у файлі `.ipynb`. Restart завершує процес і запускає новий — з порожньою пам'яттю. Результат, отриманий через `jupyter_client` для двох кернелів (стандартного і `Python (cafe)`):
 
     ```text
     NameError: name 'x' is not defined

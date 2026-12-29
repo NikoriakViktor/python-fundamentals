@@ -25,7 +25,7 @@ Check the publisher before you install: names can look alike.
 
 ## Select the project environment
 
-1. Choose **File → Open Folder** and open `cafe`. If this is a fresh checkout, [create a local environment](environment_setup.md).
+1. Choose **File → Open Folder** and select [the `cafe` folder from the first lesson](install_python.md#cafe). Click `hello.py` in the left sidebar. If you only see items such as `Scripts` or `bin` and `pyvenv.cfg`, you opened `.venv`. Go up one level and open `cafe`. If you have not done so yet, [create a local environment](environment_setup.md).
 2. Open the Command Palette with **Ctrl+Shift+P** (macOS **⇧⌘P**) and run **Python: Select Interpreter**.
 3. Choose the interpreter inside `.venv`. If the list misses it, enter its path: `.venv\Scripts\python.exe` on Windows, `.venv/bin/python` on macOS and Linux.
 4. Open a new terminal after switching environments.
