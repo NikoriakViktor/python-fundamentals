@@ -27,7 +27,7 @@ Maksym, a developer and friend, asks her to predict what will break before she c
 
 Suppose a customer cancels an order. Anna enters zero instead of removing it from the day’s payments. The revenue still looks right. What happens to the average purchase?
 
-Each stage of the [learning path](learning_path.md) asks a similar question. You will find a reason to move from values to functions, from functions to objects, and from a working program to one that handles a busy shift.
+Each step of the [learning path](learning_path.md) has one task with the expected result. You will find a reason to move from values to functions, from functions to objects, and from a working program to one that handles a busy shift.
 
 ## Choose a chapter
 
