@@ -996,6 +996,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="3. Logical operators and precedence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-you-need-parentheses" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Why you need parentheses
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -7192,6 +7209,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="3. Logical operators and precedence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-you-need-parentheses" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Why you need parentheses
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -8246,8 +8280,55 @@
 <p>In a condition, Python treats every object as either <code>True</code> or <code>False</code>. Values that count as true are called <em>truthy</em>, and values that count as false are called <em>falsy</em>.</p>
 <p><strong>Falsy:</strong> <code>False</code>, <code>None</code>, zeros (<code>0</code>, <code>0.0</code>) and empty containers: <code>""</code>, <code>[]</code>, <code>{}</code>, and also <code>()</code> and <code>set()</code>. Practically <strong>everything else</strong> you will meet in this part of the book is truthy.</p>
 <h3 id="3-logical-operators-and-precedence">3. Logical operators and precedence<a class="anchor-link headerlink" href="#3-logical-operators-and-precedence">¶</a></h3>
-<p><code>not</code> → <code>and</code> → <code>or</code> (from left to right within one level). So <code>not x and y or z</code> is read as <code>((not x) and y) or z</code>.</p>
-<p><strong>Short-circuit evaluation:</strong> Python stops as soon as the result is clear. <code>True or f()</code> does NOT call <code>f()</code>.</p>
+<p>Logical operators combine several "yes" or "no" answers into one. For example, delivery is free if the bill is 500 UAH or more and the district is nearby.</p>
+<div class="highlight"><pre><span></span><span class="n">bill</span> <span class="o">=</span> <span class="mi">540</span>
+<span class="n">is_near</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bill</span> <span class="o">&gt;=</span> <span class="mi">500</span> <span class="ow">and</span> <span class="n">is_near</span><span class="p">)</span>  <span class="c1"># False</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bill</span> <span class="o">&gt;=</span> <span class="mi">500</span> <span class="ow">or</span> <span class="n">is_near</span><span class="p">)</span>   <span class="c1"># True</span>
+</pre></div>
+<p>"Tell me what is decided here, but don't use the words 'condition' and 'operator'," says Maksym.</p>
+<p>"There is a guard at the door to free delivery," says Anna. "The guard asks two questions. Is the bill 500 or more? Is the district nearby? You can answer only 'yes' or 'no'."</p>
+<p>"Why did the first line give <code>False</code>?"</p>
+<p>"The guard there is strict and needs both answers to be 'yes'. The bill is fine, the district isn't, so the guard doesn't let us in."</p>
+<p>"And in the second line?"</p>
+<p>"The guard there is kind. One 'yes' is enough."</p>
+<p>"The strict guard heard the first 'no'. Will there be more questions?"</p>
+<p>"What for? One 'no' has already decided everything."</p>
+<p>"So when does the strict guard refuse?"</p>
+<p>"When the bill is small and the district is far away."</p>
+<p>"Check that on our order."</p>
+<p>"The bill is 540, it's large, but the guard refused. So I was wrong: one 'no' is enough. The bill is small or the district is far away. So when you negate 'and', it becomes 'or'."</p>
+<p>"Write that in code."</p>
+<details>
+<summary>Answer: when the strict guard refuses</summary>
+<p><code>bill &lt; 500 or not is_near</code>. It is the same as <code>not (bill &gt;= 500 and is_near)</code>. This rule is called De Morgan's law. You will find the other rules in <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/05_bool_logic_summary/">the summary of logical operators</a>.</p>
+</details>
+<p>Here are all four possible pairs of answers, with our order in the dashed frame:</p>
+<img alt="A table of answers. Two yes: and gives True, or gives True. Only one yes: and gives False, or gives True. Two no: both and and or give False. Below it is De Morgan's law: not (A and B) is the same as not A or not B" src="https://nikoriak.dev/python-fundamentals/assets/img/bool-guards-en.webp" width="620"/>
+<p><strong>Short-circuit.</strong> Python does not ask extra questions either: <code>and</code> stops at the first falsy value, and <code>or</code> stops at the first truthy one. So <code>True or f()</code> does NOT call <code>f()</code>.</p>
+<h4 id="why-you-need-parentheses">Why you need parentheses<a class="anchor-link headerlink" href="#why-you-need-parentheses">¶</a></h4>
+<p>The rule of the café: an order is accepted from a regular guest or with a bill of 500 UAH or more, and only when the kitchen is open.</p>
+<div class="highlight"><pre><span></span><span class="n">is_regular</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="n">bill</span> <span class="o">=</span> <span class="mi">200</span>
+<span class="n">is_open</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">is_regular</span> <span class="ow">or</span> <span class="n">bill</span> <span class="o">&gt;=</span> <span class="mi">500</span> <span class="ow">and</span> <span class="n">is_open</span><span class="p">)</span>    <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">is_regular</span> <span class="ow">or</span> <span class="n">bill</span> <span class="o">&gt;=</span> <span class="mi">500</span><span class="p">)</span> <span class="ow">and</span> <span class="n">is_open</span><span class="p">)</span>  <span class="c1"># False</span>
+</pre></div>
+<p>"The kitchen is closed. What does the first line say?" asks Maksym.</p>
+<p>"The order was accepted. That's strange, there is nobody to cook it."</p>
+<p>"Who is asked about the kitchen in that line?"</p>
+<p>"Only a guest who came with a large bill. 'Bill and kitchen' stayed together, but the regular guest stands apart and was let in without that question."</p>
+<p>"And what did the parentheses change?"</p>
+<p>"They put 'guest or bill' together. Now it is one question: who is ordering? And everyone is asked about the kitchen."</p>
+<p>"Where have you seen parentheses like these before?"</p>
+<p>"In arithmetic! 2 + 3 × 4 and (2 + 3) × 4. Multiplication holds its numbers tighter than addition. So <code>and</code> binds tighter than <code>or</code>, and with parentheses I say myself what belongs together."</p>
+<img alt="Regular guest: yes, bill 500 or more: no, kitchen is open: no. Without parentheses, and joins the bill and the kitchen, and the result is yes. With parentheses, or joins the guest and the bill, the kitchen is asked separately, and the result is no" src="https://nikoriak.dev/python-fundamentals/assets/img/bool-parentheses-en.webp" width="620"/>
+<p>"Put parentheses into the first line so that the result stays the same."</p>
+<details>
+<summary>Answer: parentheses that change nothing</summary>
+<p><code>is_regular or (bill &gt;= 500 and is_open)</code>. Python reads the line this way anyway, but with parentheses a person can see it too.</p>
+</details>
+<p><strong>Precedence.</strong> <code>not</code> binds tightest, then <code>and</code>, then <code>or</code>. Operators of the same level are read from left to right. So <code>not x and y or z</code> reads as <code>((not x) and y) or z</code>.</p>
 <h3 id="4-none">4. <code>None</code><a class="anchor-link headerlink" href="#4-none">¶</a></h3>
 <p>A special object (there is only one in the whole program) that means "there is no value". A function without <code>return</code> always returns <code>None</code>. Its type is called <code>NoneType</code>, which is why an error such as <code>'NoneType' object is not subscriptable</code> means "there is <code>None</code> here instead of a value". Check for it with <code>is None</code>, not with <code>== None</code>.</p>
 <h3 id="5-if-elif-else">5. <code>if</code> / <code>elif</code> / <code>else</code><a class="anchor-link headerlink" href="#5-if-elif-else">¶</a></h3>
