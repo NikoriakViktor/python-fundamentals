@@ -139,7 +139,7 @@ flowchart TD
     CHECK{"low ≤ high?"}
     MID["mid = (low+high)//2"]
 
-    COMPARE{"arr[mid] ? target"}
+    COMPARE{"target ? arr[mid]"}
 
     LEFT["target < arr[mid]<br>high = mid - 1"]
     RIGHT["target > arr[mid]<br>low = mid + 1"]
@@ -171,7 +171,7 @@ flowchart TD
 
 **Математика O(log n):**
 ```
-n = 1 024 → максимум 10 кроків  (log₂(1024) = 10)
+n = 1 024 → максимум 11 кроків  (log₂(1024) + 1 = 11)
 n = 1 000 000 → максимум 20 кроків
 n = 1 000 000 000 → максимум 30 кроків
 ```
@@ -272,10 +272,10 @@ flowchart TD
 
     COLLISION["Колізія<br>hash('Alice') % 4 = 0<br>hash('Bob') % 4 = 0"]
 
-    subgraph CHAIN["Метод ланцюжків (Chaining)<br>Java, Ruby"]
-        CB0["bucket[0]: None"]
-        CB2["bucket[2]: Alice → Bob → None"]
-        CB4["bucket[4]: Carol → None"]
+    subgraph CHAIN["Метод ланцюжків (Chaining)<br>Java, C++"]
+        CB0["bucket[0]: Alice → Bob → None"]
+        CB2["bucket[2]: None"]
+        CB4["bucket[3]: Carol → None"]
     end
 
     subgraph OPEN["Відкрита адресація<br>Python dict ✓"]
@@ -325,7 +325,7 @@ graph TB
         L1 --> L2
     end
 
-    subgraph IMMUTABLE["Чому незмінність критична"]
+    subgraph IMMUTABLE["Чому незмінність критична: якби список був hashable"]
         M1["my_list = [1, 2]<br>d[my_list] = 'val'  → bucket #42"]
         M2["my_list.append(3)  → hash змінився!"]
         M3["d[my_list]  → шукає в bucket #99<br>'val' назавжди загублено в bucket #42 ❌"]
@@ -519,7 +519,7 @@ graph TD
 
     BINARY --> B1["bisect"]
     BINARY --> B2["Відсортовані БД"]
-    BINARY --> B3["Git blame/log"]
+    BINARY --> B3["git bisect"]
     BINARY --> B4["BST"]
 
     HASH --> H1["dict / set"]

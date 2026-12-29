@@ -253,7 +253,7 @@ graph TD
         B5["5"] --> B3["3"] & B7["7"]
         B3 --> B1["1"] & B4["4"]
         B7 --> B6["6"] & B8["8"]
-        BH["Висота ≈ log₂(7) ≈ 3<br>Пошук: O(log n)"]
+        BH["Висота = ⌊log₂ 7⌋ = 2<br>Пошук: O(log n)"]
     end
 
     subgraph SKEWED["Вироджене BST — вставка 1 2 3 4 5"]
@@ -402,10 +402,10 @@ flowchart TD
 
     FS --> FS1["Директорія = внутрішній вузол"]
     FS --> FS2["Файл = листок"]
-    FS --> FS3["find / du = Post-order DFS"]
+    FS --> FS3["du, find -depth = Post-order DFS"]
 
     DOM --> DOM1["html = корінь"]
-    DOM --> DOM2["CSS-специфічність = LCA"]
+    DOM --> DOM2["commonAncestorContainer = LCA"]
     DOM --> DOM3["querySelector = DFS"]
 
     DB --> DB1["B-tree індекси PostgreSQL / MySQL"]

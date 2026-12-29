@@ -112,11 +112,11 @@ flowchart LR
 flowchart LR
     subgraph deque_mem["deque: doubly-linked list"]
         direction LR
-        HEAD["HEAD<br>vказівник"]
+        HEAD["HEAD<br>вказівник"]
         N1["Node<br>First<br>⟷"]:::warning
         N2["Node<br>..."]
         N3["Node<br>Last"]
-        TAIL["TAIL<br>vказівник"]
+        TAIL["TAIL<br>вказівник"]
         HEAD -->|ptr| N1
         N1 -->|next| N2
         N2 -->|next| N3
