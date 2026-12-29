@@ -4798,7 +4798,17 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Приклад 3.1. Два записи одного й того самого:</strong> <code>map</code> + <code>filter</code> проти comprehension.</p>
-<p><strong>Максим:</strong> Збір додаємо лише до доставок від 200 грн. Запиши це двома способами: через <code>filter</code> і <code>map</code> та через comprehension. Який легше прочитати?</p>
+<p>Максим кладе перед Анною чеки на 180 і 230 гривень.</p>
+<p>— Ти сказала «додати двадцять лише до тих, що від двохсот». Скільки чеків я отримаю назад?</p>
+<p>— Один. На 250.</p>
+<p>— А я очікував два. На 180 і 250. Куди подівся перший?</p>
+<p>— Я ж його відфільтрувала… То ти хочеш бачити весь реєстр чи тільки ті доставки, за які взяли збір?</p>
+<p>— Ось це й запитай в Ірини. А поки покажи обидва звіти.</p>
+<div class="highlight"><pre><span></span><span class="n">fares_demo</span> <span class="o">=</span> <span class="p">[</span><span class="mi">180</span><span class="p">,</span> <span class="mi">230</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">x</span> <span class="o">+</span> <span class="mi">20</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">fares_demo</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;=</span> <span class="mi">200</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">x</span> <span class="o">+</span> <span class="mi">20</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;=</span> <span class="mi">200</span> <span class="k">else</span> <span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">fares_demo</span><span class="p">])</span>
+</pre></div>
+<p>Перше <code>if</code> вирішує, чи залишити запис. У другому рядку з <code>print</code> вираз <code>if ... else</code> визначає, яке значення записати для кожної доставки. Нижче порівняємо два способи отримати короткий звіт.</p>
 </div>
 </div>
 </div>
@@ -5281,6 +5291,20 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="5-any-all">5. <code>any</code> і <code>all</code>: питання «так/ні» до всієї послідовності<a class="anchor-link headerlink" href="#5-any-all">¶</a></h2>
+<p>Ірина просить Анну перевірити, чи є в стосі хоча б один неоплачений рахунок. Другий чек має червону позначку.</p>
+<p>— Далі можеш не гортати, — каже Максим.</p>
+<p>— А якщо ти зараз спитаєш, чи всі рахунки оплачені?</p>
+<p>— Що ти відповіси?</p>
+<p>— Ні. Дивно, одного чека вистачило, щоб відповісти на обидва запитання.</p>
+<p>— Тоді скільки чеків залишилося в тебе в руці?</p>
+<div class="highlight"><pre><span></span><span class="n">paid</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">flag</span> <span class="k">for</span> <span class="n">flag</span> <span class="ow">in</span> <span class="n">paid</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">all</span><span class="p">(</span><span class="n">paid</span><span class="p">))</span>
+</pre></div>
+<p>— Двічі <code>True</code>? То в нас є борг і водночас усі заплатили?</p>
+<p>— Де зараз перші два чеки?</p>
+<p>— Уже відкладені. <code>all</code> побачила лише третій! Поки я думала, що перевіряю той самий стос, я змінила саме запитання.</p>
+<p>Повтори дослід із <code>paid = [True, False, True]</code>. Кожен обхід списку отримує власний ітератор. А якщо червона позначка буде на останньому чеку одноразового ітератора, для яких даних обчислиться <code>all</code>?</p>
 <p><strong>Ірина:</strong> «Чи є хоч одна доставка на Поділ? І чи всі доставки дорожчі за 100 грн?»</p>
 <ul>
 <li><code>any(дані)</code> — <code>True</code>, якщо <strong>хоч один</strong> елемент істинний;</li>
@@ -6040,7 +6064,13 @@ None
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Приклад 6.1. Без початкового значення:</strong> накопиченим стає перший елемент.</p>
-<p><strong>Максим:</strong> Для звіту з багатьох чеків треба зробити одне число. Напиши правило для одного кроку. Які два аргументи воно отримає?</p>
+<p>— Пам’ятаєш трьох офіціантів із чеками на 55, 70 і 95? — питає Максим. — Цього разу ніхто не чекає відповіді від сусіда. Передаємо далі один аркуш. Що ти на ньому напишеш?</p>
+<p>— 55. Наступний закреслить і напише 125. Останній залишить 220.</p>
+<p>— Скільки разів ми додавали числа?</p>
+<p>— Двічі. Я просто переписала першу суму.</p>
+<p>— А якщо я ще до тебе напишу на аркуші нуль?</p>
+<p>— Тоді я також виконую додавання. І навіть якщо ніхто не прийде, на аркуші вже є відповідь.</p>
+<p>Для трьох чеків передбач кількість викликів <code>add_logged</code> з початковим нулем і без нього. У кожному виклику відрізни суму на аркуші від суми нового чека.</p>
 </div>
 </div>
 </div>

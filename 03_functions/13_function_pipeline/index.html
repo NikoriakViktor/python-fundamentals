@@ -4046,7 +4046,14 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Приклад 1.2. Ті самі кроки, інший порядок:</strong> спершу доставка, потім знижка.</p>
-<p><strong>Максим:</strong> Тепер постав доставку перед знижкою. Чи буде ціна та сама? І що в цьому коді стає бізнес-правилом?</p>
+<p>Анна прикріплює до пакунка два цінники. Страви коштують 540 гривень, доставка — 80. Максим дає їй купон на знижку 10 %.</p>
+<p>— Наклей купон на страви.</p>
+<p>— Залишиться 486. Разом із доставкою 566.</p>
+<p>— А тепер поклади обидва цінники в конверт і наклей купон на нього.</p>
+<p>— Тоді знижка діятиме ще й на доставку. Навіть не треба перераховувати весь чек. Різниця буде вісім гривень.</p>
+<p>— Як на чеку в програмі побачити, на що саме ти наклеїла купон?</p>
+<p>— Подивитися, що вже входить у суму на мить виклику функції знижки. Якщо <code>add_fee</code> стоїть раніше, доставка вже в конверті.</p>
+<p>Перед запуском підбери таку вартість доставки, за якої цей тест не виявить перестановки кроків. Чому для перевірки порядку зручно взяти саме 80 грн?</p>
 </div>
 </div>
 </div>
@@ -4188,7 +4195,22 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Для цього і є <code>compose</code>: вона зберігає кортеж кроків у замиканні й повертає функцію <code>pipeline</code>. Та бере одне значення й повертає одне, тож за контрактом не відрізняється від окремого кроку.</p>
+<p>Максим закриває долонею три кроки на схемі. Видно тільки вхід і вихід.</p>
+<p>— Що приймає <code>compose</code>? — питає він.</p>
+<p>— Суму чека… Ні, зачекай. Коли я збираю касу, покупця ще немає. Я передаю правила.</p>
+<p>— А що повертається?</p>
+<p>— Готова каса. Тобто функція, якій уже можна дати суму.</p>
+<p>— Якщо повертається функція, чи можна поставити її на місце одного кроку в іншій касі?</p>
+<p>— Якщо наступний крок розуміє її результат. Давай перевіримо, чи зможу я сховати перші два кроки під однією назвою.</p>
+<div class="highlight"><pre><span></span><span class="n">priced</span> <span class="o">=</span> <span class="n">compose</span><span class="p">(</span><span class="n">PROMO</span><span class="p">[</span><span class="s2">"SUMMER10"</span><span class="p">],</span> <span class="n">add_fee</span><span class="p">)</span>
+<span class="n">nested</span> <span class="o">=</span> <span class="n">compose</span><span class="p">(</span><span class="n">priced</span><span class="p">,</span> <span class="n">to_uah</span><span class="p">)</span>
+<span class="n">flat</span> <span class="o">=</span> <span class="n">compose</span><span class="p">(</span><span class="n">PROMO</span><span class="p">[</span><span class="s2">"SUMMER10"</span><span class="p">],</span> <span class="n">add_fee</span><span class="p">,</span> <span class="n">to_uah</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">bill</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">980</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="n">nested</span><span class="p">(</span><span class="n">bill</span><span class="p">)</span> <span class="o">==</span> <span class="n">flat</span><span class="p">(</span><span class="n">bill</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">priced</span><span class="p">(</span><span class="mi">540</span><span class="p">),</span> <span class="n">nested</span><span class="p">(</span><span class="mi">540</span><span class="p">))</span>
+</pre></div>
+<p>Вивід <code>566.0 566</code> показує, де відбулося округлення до цілого. У цій реалізації <code>compose</code> виконує кроки зліва направо. Спробуй тепер <code>compose()(540)</code>. Що поверне цикл, якщо не виконає жодної ітерації?</p>
 </div>
 </div>
 </div>

@@ -4977,7 +4977,32 @@ trip_total([230, 150, 270]) = 230 + 420 = 650
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="14">Приклад 1.4. Траса обходу меню<a class="anchor-link headerlink" href="#14">¶</a></h3>
-<p>Та сама функція, але з відступами: так видно, у якому порядку Python заходить у категорії й звідки береться кожне число.</p>
+<p>Максим роздає трьом офіціантам по одному чеку на 55, 70 і 95 гривень. Анна стоїть першою й бачить лише свої 55.</p>
+<p>— Скільки разом? — питає Максим.</p>
+<p>— Я запитаю в сусіда, скільки в них там разом, і додам свої 55.</p>
+<p>— А сусід?</p>
+<p>— Він зробить те саме. Стривай, а кого запитає останній?</p>
+<p>— Уяви, що за ним порожній стілець. Яка відповідь звідти дозволить застосувати те саме правило навіть останньому?</p>
+<p>— Нуль. Тоді він передасть назад 95, сусід скаже мені 165, а я тобі 220.</p>
+<p>— Поки останній думає, що мусиш пам’ятати ти?</p>
+<p>— Свої 55. І ще те, що я маю додати їх до відповіді й передати суму тобі. Я ж іще не закінчила!</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">subtotal</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">prices</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="n">price</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"waiting"</span><span class="p">,</span> <span class="n">price</span><span class="p">)</span>
+    <span class="n">rest</span> <span class="o">=</span> <span class="n">subtotal</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"returning"</span><span class="p">,</span> <span class="n">price</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="n">rest</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">price</span> <span class="o">+</span> <span class="n">rest</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">subtotal</span><span class="p">([</span><span class="mi">55</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">95</span><span class="p">]))</span>
+</pre></div>
+<p>Затули рядки після рекурсивного виклику. Коли з’явиться <code>waiting 95</code>, скільки різних значень <code>price</code> одночасно потрібно пам’ятати?</p>
+<details>
+<summary>Перевір себе</summary>
+<p>Три. У кожному <strong>кадрі стека</strong> є своє локальне ім’я <code>price</code> і місце продовження роботи. Ще один виклик для порожнього залишку одразу повертає нуль. Додавання виконуються у зворотному порядку. Усі виклики працюють з одним списком, змінюється лише індекс.</p>
+</details>
+<p>А тепер замість черги маємо меню з підрозділами. Коли можна надрукувати підсумок категорії, якщо в ній кілька підкатегорій?</p>
 </div>
 </div>
 </div>
@@ -5390,7 +5415,13 @@ RecursionError — maximum recursion depth exceeded
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="18">Приклад 1.8. Базовий випадок, якого не досягнемо<a class="anchor-link headerlink" href="#18">¶</a></h3>
-<p>Мало <strong>мати</strong> базовий випадок — до нього треба <strong>дійти</strong>. Дві типові помилки: задача не зменшується, або ми «перестрибуємо» через базу.</p>
+<p>— Як доведеш, що дістанешся виходу? — питає Максим.</p>
+<p>— На кожному кроці число стає меншим.</p>
+<p>— Ти в ліфті на сьомому поверсі. Ліфт спускається одразу на три поверхи й зупиняється лише на нульовому. Назви поверхи.</p>
+<p>— Сім, чотири, один, мінус два… Я вже проїхала вихід. А число й далі меншає.</p>
+<p>— Чи досить тоді перевіряти <code>n == 0</code>?</p>
+<p>— Лише якщо знаю, що потраплю саме в нуль. Для відліку з кроком один треба ще знати, з якого числа стартуємо.</p>
+<p>Нижче знайди дві різні причини <code>RecursionError</code>. Для кожної випиши перші три значення <code>n</code>. Яку перевірку варто зробити ще до початку відліку?</p>
 </div>
 </div>
 </div>
@@ -6710,6 +6741,14 @@ sorted: [('Піца Поділ', 120), ('Вареники 24/7', 120), ('Бор�
 </ul>
 <p>Параметр <code>start</code> каже, що далі розглядаємо лише поїздки після поточної: так кожен набір з'являється один раз.</p>
 <h3 id="31-500">Приклад 3.1. Усі набори на рівно 500 грн<a class="anchor-link headerlink" href="#31-500">¶</a></h3>
+<p>Анна розкладає квитки на столі й фотографує набір, який точно покриває ваучер.</p>
+<p>— Навіщо фотографія? — питає Максим. — Можна записати, на якому столі лежить відповідь.</p>
+<p>— Але я зараз приберу останній квиток, щоб спробувати інший.</p>
+<p>— І що побачить Ірина наприкінці, якщо я сто разів дам їй адресу цього столу?</p>
+<p>— Один порожній стіл. Ось чому я маю зберегти копію набору перед тим, як повернутися до попереднього вибору.</p>
+<p>— А хіба стек не відновить список сам?</p>
+<p>— Стек поверне мене до потрібного рядка. Та всі ми перекладаємо квитки на тому самому столі. Останній квиток маю прибрати я.</p>
+<p>Знайди у <code>voucher_sets</code> фотографію та дію, яка звільняє місце для наступного квитка. На копії коду заміни <code>list(chosen)</code> на <code>chosen</code> й порівняй вміст <code>found</code> після обходу.</p>
 </div>
 </div>
 </div>

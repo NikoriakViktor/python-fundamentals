@@ -8993,7 +8993,17 @@ the rest: [200, 290, 170]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Example 3.1. Two ways to write the same thing:</strong> <code>map</code> + <code>filter</code> and a comprehension.</p>
-<p><strong>Maksym to Anna:</strong> How do you first choose the expensive fares and then add the fee, without creating unnecessary rules? Which version is easier to read?</p>
+<p>Maksym puts two receipts in front of Anna, one for 180 and one for 230.</p>
+<p>"You said 'add twenty only to fares of at least two hundred'. How many receipts do I get back?"</p>
+<p>"One, for 250."</p>
+<p>"I expected two, for 180 and 250. Where did the first one go?"</p>
+<p>"I filtered it out… Do you want the full register or just the deliveries that incurred a fee?"</p>
+<p>"That's the question to ask Iryna. For now, show me both reports."</p>
+<div class="highlight"><pre><span></span><span class="n">fares_demo</span> <span class="o">=</span> <span class="p">[</span><span class="mi">180</span><span class="p">,</span> <span class="mi">230</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">x</span> <span class="o">+</span> <span class="mi">20</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">fares_demo</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;=</span> <span class="mi">200</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">x</span> <span class="o">+</span> <span class="mi">20</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;=</span> <span class="mi">200</span> <span class="k">else</span> <span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">fares_demo</span><span class="p">])</span>
+</pre></div>
+<p>The first <code>if</code> decides whether to keep a record. In the second call to <code>print</code>, the <code>if ... else</code> expression chooses a value for every delivery. Below we compare two ways to produce the shorter report.</p>
 </div>
 </div>
 </div>
@@ -9476,6 +9486,20 @@ the rest: [200, 290, 170]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="5-any-and-all-a-yesno-question-to-the-whole-sequence">5. <code>any</code> and <code>all</code>: a yes/no question to the whole sequence<a class="anchor-link headerlink" href="#5-any-and-all-a-yesno-question-to-the-whole-sequence">¶</a></h2>
+<p>Iryna asks Anna whether the pile contains any unpaid bills. The second slip has a red mark.</p>
+<p>"You can stop looking," says Maksym.</p>
+<p>"What if you ask me whether all the bills are paid?"</p>
+<p>"What would you say?"</p>
+<p>"No. Funny, one bill settled both questions."</p>
+<p>"So how many slips are still in your hand?"</p>
+<div class="highlight"><pre><span></span><span class="n">paid</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">flag</span> <span class="k">for</span> <span class="n">flag</span> <span class="ow">in</span> <span class="n">paid</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">all</span><span class="p">(</span><span class="n">paid</span><span class="p">))</span>
+</pre></div>
+<p>"Twice <code>True</code>? So there's an unpaid bill and everyone paid?"</p>
+<p>"Where are the first two slips now?"</p>
+<p>"Already set aside. <code>all</code> saw only the third one! I thought I was checking the same pile, but I'd changed the question."</p>
+<p>Repeat with <code>paid = [True, False, True]</code>. Each traversal of the list gets its own iterator. If the red mark is on the very last slip of a one-shot iterator, what input is left for <code>all</code>?</p>
 <p><strong>Iryna:</strong> "Is there at least one delivery to Podil? And do all the deliveries cost more than 100 UAH?"</p>
 <ul>
 <li><code>any(data)</code> is <code>True</code> if <strong>at least one</strong> item is truthy;</li>
@@ -10235,7 +10259,13 @@ most expensive in the shift: 270
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Example 6.1. Without an initial value:</strong> the first item becomes the accumulated value.</p>
-<p><strong>Maksym to Anna:</strong> The report needs one total from many values. Which two arguments does the accumulating rule need?</p>
+<p>"Remember the three waiters with bills of 55, 70 and 95?" asks Maksym. "This time nobody waits for a reply. You pass one sheet along the line. What do you write?"</p>
+<p>"55. The next waiter crosses it out and writes 125. The last one writes 220."</p>
+<p>"How many additions did that take?"</p>
+<p>"Two. I just copied the first amount."</p>
+<p>"What if I write zero on the sheet before it reaches you?"</p>
+<p>"Then I do an addition too. And even if nobody turns up, the sheet already has an answer."</p>
+<p>For three bills, predict how often <code>add_logged</code> runs with and without an initial zero. In each call, identify the amount on the sheet and the amount on the new bill.</p>
 </div>
 </div>
 </div>

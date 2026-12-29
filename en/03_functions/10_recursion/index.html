@@ -7780,6 +7780,32 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="watch-the-calls-go-down-and-come-back">Watch the calls go down and come back<a class="anchor-link headerlink" href="#watch-the-calls-go-down-and-come-back">¶</a></h2>
+<p>Maksym hands three waiters a bill each for 55, 70 and 95. Anna is first in line and can see only her own 55.</p>
+<p>"How much altogether?" asks Maksym.</p>
+<p>"I'll ask the next waiter for the total from there to the end, then add my 55."</p>
+<p>"And the next waiter?"</p>
+<p>"He'll do the same. Wait, who will the last waiter ask?"</p>
+<p>"Picture an empty chair at the end. What answer from that chair would let even the last waiter use the same rule?"</p>
+<p>"Zero. So the last waiter sends back 95, the next tells me 165 and I tell you 220."</p>
+<p>"While the last waiter is thinking, what do you have to remember?"</p>
+<p>"My 55. And that I still have to add it to the answer and tell you the total. I haven't finished yet!"</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">subtotal</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">prices</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="n">price</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"waiting"</span><span class="p">,</span> <span class="n">price</span><span class="p">)</span>
+    <span class="n">rest</span> <span class="o">=</span> <span class="n">subtotal</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"returning"</span><span class="p">,</span> <span class="n">price</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="n">rest</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">price</span> <span class="o">+</span> <span class="n">rest</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">subtotal</span><span class="p">([</span><span class="mi">55</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">95</span><span class="p">]))</span>
+</pre></div>
+<p>Cover the lines after the recursive call. When <code>waiting 95</code> appears, how many different values of <code>price</code> must still be remembered?</p>
+<details>
+<summary>Check your answer</summary>
+<p>Three. Each <strong>stack frame</strong> has its own local <code>price</code> and a place to resume. One more call for the empty remainder immediately returns zero. The additions happen in reverse order. All calls share one list and differ in their index.</p>
+</details>
+<p>The next version passes a slice instead. Which part of the calculation stays the same, and where does it create a new list?</p>
 </div>
 </div>
 </div>
@@ -7852,8 +7878,13 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="when-it-never-stops">When it never stops<a class="anchor-link headerlink" href="#when-it-never-stops">¶</a></h2>
-<p>Suppose every ride costs 3. Can the voucher be used up exactly?</p>
-<p>🤔 <strong>Predict first:</strong> what does this version do with 7?</p>
+<p>"How do you know you'll reach the exit?" asks Maksym.</p>
+<p>"The number gets smaller every time."</p>
+<p>"You're on floor seven. The lift drops three floors at a time and stops only at zero. Call out the floors."</p>
+<p>"Seven, four, one, minus two… I've gone past the exit. The number is still getting smaller."</p>
+<p>"Would <code>amount == 0</code> be enough to stop you?"</p>
+<p>"Only if I know I'll land exactly on zero. If each ride costs three, a voucher for seven takes me straight past it."</p>
+<p>The function below asks whether rides costing 3 can use up a voucher exactly. Before running it, predict what happens for 12 and for 7. What should the function return if the balance drops below zero?</p>
 </div>
 </div>
 </div>
@@ -8111,6 +8142,14 @@ Limit: True
 <h2 id="choose-explore-undo">Choose, explore, undo<a class="anchor-link headerlink" href="#choose-explore-undo">¶</a></h2>
 <p>Back to the voucher. Rides cost 3 or 6, and the order does not matter: (3, 3, 6) and (6, 3, 3) are the same purchase.</p>
 <p>At every step the courier <strong>chooses</strong> a ride, <strong>explores</strong> what can be done with the rest, then <strong>undoes</strong> the choice and tries the next one. This is backtracking.</p>
+<p>Anna lays tickets on a table and photographs a combination that uses up the voucher exactly.</p>
+<p>"Why take a photo?" asks Maksym. "We could just write down which table holds the answer."</p>
+<p>"But I'm about to take the last ticket off and try another one."</p>
+<p>"What will Iryna see at the end if I give her the address of this table a hundred times?"</p>
+<p>"One empty table. That's why I need a snapshot before I undo a choice."</p>
+<p>"Won't the call stack restore the list for you?"</p>
+<p>"The stack gets me back to the right line. We're all moving tickets on the same table. I have to take the last ticket off myself."</p>
+<p>Find the snapshot and the undo step in <code>rides</code>. In a copy, change <code>yield tuple(path)</code> to <code>yield path</code>. Compare what you see when you print each answer immediately with what you see after collecting all answers in a list.</p>
 </div>
 </div>
 </div>

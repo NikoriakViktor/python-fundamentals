@@ -8246,7 +8246,14 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Example 1.2. The same steps in another order:</strong> first the delivery, then the discount.</p>
-<p><strong>Maksym to Anna:</strong> Are "the discount first" and "the delivery first" the same? What exactly is the business rule now?</p>
+<p>Anna clips two price tags to a parcel. Food costs 540 hryvnias and delivery costs 80. Maksym gives her a ten per cent discount sticker.</p>
+<p>"Put the sticker on the food."</p>
+<p>"That leaves 486. With delivery it's 566."</p>
+<p>"Now put both tags in an envelope and stick the discount on the envelope."</p>
+<p>"Then delivery gets the discount too. I don't even need to redo the whole bill. The difference will be eight hryvnias."</p>
+<p>"How can you tell where you put the sticker by looking at the program?"</p>
+<p>"Look at what's already in the amount when the discount function runs. If <code>add_fee</code> comes first, delivery is inside the envelope."</p>
+<p>Before running the code, pick a delivery fee that would hide the swap in this test. Why is 80 a useful fee for checking the order?</p>
 </div>
 </div>
 </div>
@@ -8499,7 +8506,22 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> <code>compose</code> returns a closure that stores a tuple of steps. Its contract is the same as the contract of a single step.</p>
+<p>Maksym covers the three steps in the diagram with his hand. Only the input and output are visible.</p>
+<p>"What does <code>compose</code> take?"</p>
+<p>"The bill… No, wait. When I set up the till, there's no customer yet. I give it the rules."</p>
+<p>"And what do you get back?"</p>
+<p>"A working till. A function I can now give a bill to."</p>
+<p>"If you get a function back, could you use it as one step in another till?"</p>
+<p>"If the next step understands its result. Let's see if I can give the first two steps a single name."</p>
+<div class="highlight"><pre><span></span><span class="n">priced</span> <span class="o">=</span> <span class="n">compose</span><span class="p">(</span><span class="n">PROMO</span><span class="p">[</span><span class="s2">"SUMMER10"</span><span class="p">],</span> <span class="n">add_fee</span><span class="p">)</span>
+<span class="n">nested</span> <span class="o">=</span> <span class="n">compose</span><span class="p">(</span><span class="n">priced</span><span class="p">,</span> <span class="n">to_uah</span><span class="p">)</span>
+<span class="n">flat</span> <span class="o">=</span> <span class="n">compose</span><span class="p">(</span><span class="n">PROMO</span><span class="p">[</span><span class="s2">"SUMMER10"</span><span class="p">],</span> <span class="n">add_fee</span><span class="p">,</span> <span class="n">to_uah</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">bill</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">980</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="n">nested</span><span class="p">(</span><span class="n">bill</span><span class="p">)</span> <span class="o">==</span> <span class="n">flat</span><span class="p">(</span><span class="n">bill</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">priced</span><span class="p">(</span><span class="mi">540</span><span class="p">),</span> <span class="n">nested</span><span class="p">(</span><span class="mi">540</span><span class="p">))</span>
+</pre></div>
+<p>The output <code>566.0 566</code> shows where the price became an integer. This implementation of <code>compose</code> runs steps from left to right. Now try <code>compose()(540)</code>. What value comes back if the loop runs zero times?</p>
 </div>
 </div>
 </div>
