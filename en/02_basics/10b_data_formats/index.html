@@ -1184,6 +1184,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="5. NDJSON: one document on one line">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-damaged-record-an-array-and-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        One damaged record: an array and lines
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -6969,6 +6986,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="5. NDJSON: one document on one line">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-damaged-record-an-array-and-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        One damaged record: an array and lines
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -7708,11 +7742,11 @@
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
 <p><strong>In short.</strong> <code>json.loads</code> turns JSON text into dictionaries and lists, and <code>json.dumps</code> does the opposite; <code>json.load</code> and <code>json.dump</code> do the same with a file. CSV is read with the module <code>csv</code>, and all values there are strings. NDJSON is one JSON document on every line of a file.</p>
-<p>In the previous chapter Anna saved the receipts of the café "Smachno" as plain text. Now Iryna, the owner, asks for two more things: a table for the accountant, and a dictionary with the report for the delivery program. Maksym asks: "If you simply write the printed dictionary to a file, will Python be able to restore it?"</p>
+<p>In the <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/10a_files_basics/">previous chapter</a> we wrote plain text to a file. But the report of a café is a dictionary, and a list of receipts is a table. Other programs have to read them: one does the accounts, another one handles delivery. This needs a format that both sides understand.</p>
 <p><strong>The main question:</strong> how do you turn Python objects into text in a standard format, and then restore them and check their types?</p>
 <p>What you need to know first: <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/01b_imports_basics/">Python <code>import</code>: <code>from</code>, <code>as</code> and ModuleNotFoundError</a>, <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/10_dicts_and_comprehensions/">Python dictionaries: <code>get</code>, <code>setdefault</code>, <code>defaultdict</code>, <code>Counter</code></a>, <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/10a_files_basics/">Python read and write files: <code>with open</code>, modes, line by line</a> and <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/01a_errors_basics/">Python <code>try</code> and <code>except</code>: how to read and catch errors</a>. You do not need functions of your own or generators yet.</p>
 <h2 id="1-a-python-object-and-text-are-not-the-same-thing">1. A Python object and text are not the same thing<a class="anchor-link headerlink" href="#1-a-python-object-and-text-are-not-the-same-thing">¶</a></h2>
-<p><strong>Maksym:</strong> What is in <code>report</code> now, a dictionary or text? And what exactly can you write to a text file?</p>
+<p>You can write only text to a text file, and <code>report</code> is a dictionary. Compare its type with the type of <code>str(report)</code>.</p>
 </div>
 </div>
 </div>
@@ -7763,10 +7797,21 @@ str {'cafe': 'Café Smachno', 'checks': 3, 'revenue': 220, 'closed': True, 'comm
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> <code>report</code> is a <code>dict</code>, and <code>str(report)</code> is a text that shows it. The key <code>checks</code> holds the number of receipts. This text is not standard JSON: JSON does not use single quotes, and it writes <code>True</code> and <code>None</code> in a different way.</p>
+<p><code>report</code> is a <code>dict</code>, and <code>str(report)</code> is a text that shows it. The key <code>checks</code> holds the number of receipts. Both look the same on the screen, so Anna decides to send exactly this text to the delivery program:</p>
+<div class="highlight"><pre><span></span><span class="n">text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>
+<span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>  <span class="c1"># JSONDecodeError</span>
+</pre></div>
+<p>"Why couldn't the other program read your report?" asks Maksym.</p>
+<p>"I don't know. Everything is there: the name, the receipts, the revenue."</p>
+<p>"Imagine that you send a recipe to a cook in another country. What does yours say?"</p>
+<p>"'Two glasses of flour, bake as usual.' At home we write it like that, and everybody understands. But that cook doesn't know how big my glass is."</p>
+<p>"What is written 'the home way' in the text of your report?"</p>
+<p>"<code>True</code> and <code>None</code>: only Python writes them like that. And the single quotes. The other program may be written in another language."</p>
+<p>"What will you change in the recipe?"</p>
+<p>"I'll rewrite it by the rules that all cooks know: in grams and degrees. Then it doesn't matter who reads it. So it isn't enough to turn the report into text. I have to do it by shared rules, so that the text becomes a report again on the other side."</p>
+<p>"Find out in the next cell what exactly has changed in the text."</p>
+<p>JSON is a set of such shared rules. Turning an object into text by the rules of a format is called <strong>serialization</strong>. Turning the text back into an object is called <strong>deserialization</strong>.</p>
 <h2 id="2-json-serialization-and-deserialization">2. JSON: serialization and deserialization<a class="anchor-link headerlink" href="#2-json-serialization-and-deserialization">¶</a></h2>
-<p>Turning an object into text is called <strong>serialization</strong>. Turning the text back into an object is called <strong>deserialization</strong>.</p>
-<p><strong>Maksym:</strong> How do you turn a dictionary into standard JSON text that another program will understand? And how do you get the dictionary back?</p>
 </div>
 </div>
 </div>
@@ -7817,7 +7862,7 @@ str
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> <code>dumps</code> turns the data into a <code>str</code>, and <code>loads</code> reads JSON from a <code>str</code>. JSON writes <code>true</code>, <code>false</code> and <code>null</code> instead of <code>True</code>, <code>False</code> and <code>None</code>. With <code>ensure_ascii=False</code> I see the letter <code>é</code> in "Café" as it is. Without it, <code>dumps</code> would write the code <code>\u00e9</code> instead.</p>
+<p><code>dumps</code> turns the data into a <code>str</code>, and <code>loads</code> reads JSON from a <code>str</code>. JSON writes <code>true</code>, <code>false</code> and <code>null</code> instead of <code>True</code>, <code>False</code> and <code>None</code>, and it uses double quotes. With <code>ensure_ascii=False</code> you see the letter <code>é</code> in "Café" as it is. Without it, <code>dumps</code> would write the code <code>\u00e9</code> instead.</p>
 <table>
 <thead>
 <tr>
@@ -7852,8 +7897,7 @@ str
 </tr>
 </tbody>
 </table>
-<p>Not every Python object has a direct match in JSON. For example, a tuple becomes an array in JSON, and it comes back as a list.</p>
-<p><strong>Maksym:</strong> What will happen to a tuple? Will it come back with the same type?</p>
+<p>There is no tuple in this table. What comes back if we turn the coordinates of the café, written as a tuple, into JSON?</p>
 </div>
 </div>
 </div>
@@ -7894,9 +7938,9 @@ str
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> No, the tuple came back as a list. JSON cannot store every Python object together with its exact type. So the two programs have to agree on the data format in advance.</p>
+<p>In JSON the tuple became an array, and the array came back as a list. JSON cannot store every Python object together with its exact type, so the two programs have to agree on the data format in advance.</p>
 <h2 id="3-dump-and-load-working-directly-with-a-file">3. dump and load: working directly with a file<a class="anchor-link headerlink" href="#3-dump-and-load-working-directly-with-a-file">¶</a></h2>
-<p><strong>Maksym:</strong> Why do we need a separate <code>payload</code> if we only want to save the report? How is <code>dump</code> different from <code>dumps</code>?</p>
+<p>To save the report in a file, you do not need the text in between: <code>dump</code> and <code>load</code> work with the file directly.</p>
 </div>
 </div>
 </div>
@@ -7942,8 +7986,8 @@ str
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> <code>dump</code> writes JSON to a file, and <code>load</code> reads a JSON document from a file. <code>dumps</code> and <code>loads</code> work with text, without a file. <code>json.load</code> decodes the whole JSON document at once. It does not go through the objects one by one.</p>
-<p><strong>Maksym:</strong> Suppose another program sent us broken JSON. Can we treat it as a correct empty dictionary?</p>
+<p><code>dump</code> writes JSON to a file, and <code>load</code> reads a JSON document from a file. <code>dumps</code> and <code>loads</code> work with text, without a file (the letter <code>s</code> in the name stands for "string"). <code>json.load</code> decodes the whole JSON document at once. It does not go through the objects one by one.</p>
+<p>Another program can also send damaged JSON. This text has an extra comma after the last value.</p>
 </div>
 </div>
 </div>
@@ -7985,10 +8029,9 @@ str
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> No. The extra comma before <code>}</code> is not allowed in JSON, and I get a <code>JSONDecodeError</code>. This is the specific exception that the JSON parser raises. I will not quietly put <code>{}</code> in place of the data. Later, when we process a lot of data, we will decide what to reject: one record or the whole document.</p>
+<p>The extra comma before <code>}</code> is not allowed in JSON, so the parser raises a <code>JSONDecodeError</code>, its own specific exception. A damaged document is not the same as an empty one, so we do not quietly put <code>{}</code> in place of the data. Later, when we process a lot of data, we will decide what to reject: one record or the whole document.</p>
 <h2 id="4-csv-a-table-with-columns">4. CSV: a table with columns<a class="anchor-link headerlink" href="#4-csv-a-table-with-columns">¶</a></h2>
-<p>Iryna wants a table with a row for each receipt. A CSV file stores a header, rows and separators. The <code>csv</code> module takes care of the quotes and of the commas inside the fields.</p>
-<p><strong>Maksym:</strong> How do you write a list of dictionaries so that the names of the keys become the columns?</p>
+<p>For the accounts, a table with a row for each receipt is more convenient. A CSV file stores a header, rows and separators. The <code>csv</code> module takes care of the quotes and of the commas inside the fields. <code>DictWriter</code> writes a list of dictionaries so that the names of the keys become the columns. Look at the first item: there is a comma in its name.</p>
 </div>
 </div>
 </div>
@@ -8041,8 +8084,8 @@ str
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> The header names the columns. The writer correctly put quotes around the <code>item</code> that has a comma in it: <code>"coffee, large"</code>. The <code>csv</code> module needs <code>newline=""</code> because it controls the line breaks itself.</p>
-<p><strong>Maksym:</strong> What type does <code>total</code> have after <code>DictReader</code>? Can you add such values without converting them?</p>
+<p>The header names the columns. The writer correctly put quotes around the <code>item</code> that has a comma in it: <code>"coffee, large"</code>. The <code>csv</code> module needs <code>newline=""</code> because it controls the line breaks itself.</p>
+<p>Let's read the first receipt back. What type will <code>total</code> have?</p>
 </div>
 </div>
 </div>
@@ -8085,8 +8128,8 @@ str
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> It is a <code>str</code>: CSV gives every value as text. So I cannot add the totals yet. The loop with <code>break</code> takes only the first receipt. How a loop gets the items one by one is explained in later chapters.</p>
-<p><strong>Maksym:</strong> How do you restore the types you need and count the revenue, without reading all the records into a list?</p>
+<p>It is a <code>str</code>: CSV gives every value as text. If you added such values without converting them, <code>"55" + "70"</code> would give <code>"5570"</code>, not 125. The loop with <code>break</code> takes only the first receipt. How a loop gets the items one by one is explained in later chapters.</p>
+<p>Let's turn the fields we need into numbers and count the revenue row by row, without a list of all the records.</p>
 </div>
 </div>
 </div>
@@ -8131,10 +8174,9 @@ str
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> This small piece of code is an adapter: it turns the text back into numbers. After that I can add up the total row by row, and I get 220. It is important to see the difference between the text <code>"55"</code> and the number <code>int("55")</code>.</p>
+<p>This small piece of code is an adapter: it turns the text back into numbers. After that you can add up the total row by row. It is important to see the difference between the text <code>"55"</code> and the number <code>int("55")</code>.</p>
 <h2 id="5-ndjson-one-document-on-one-line">5. NDJSON: one document on one line<a class="anchor-link headerlink" href="#5-ndjson-one-document-on-one-line">¶</a></h2>
-<p>Maksym suggests another way to save the receipts. Each line will be a separate JSON object, instead of one big JSON array for the whole file. This format is called Newline-Delimited JSON (NDJSON, sometimes JSON Lines).</p>
-<p><strong>Maksym:</strong> How do you write one dictionary at a time? Does the file need a list around all of them?</p>
+<p>There is another way to save the receipts. Each line is a separate JSON object, instead of one big JSON array for the whole file. This format is called Newline-Delimited JSON (NDJSON, sometimes JSON Lines). The file has no list around the records, so you can add them one at a time.</p>
 </div>
 </div>
 </div>
@@ -8179,8 +8221,8 @@ str
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> No, it does not. One line is one complete JSON object. In this small example <code>checks</code> is already a list, but a program can also write the records as they arrive, one after another. You cannot read a whole NDJSON file as one JSON document.</p>
-<p><strong>Maksym:</strong> Let's add a damaged line, and then one more correct line. Can we accept the next record after an error?</p>
+<p>One line is one complete JSON object. In this small example <code>checks</code> is already a list, but a program can also write the records as they arrive, one after another. You cannot read a whole NDJSON file as one JSON document.</p>
+<p>Let's add a damaged line to the file, and then one more correct line. Will the program read the record after the error?</p>
 </div>
 </div>
 </div>
@@ -8237,8 +8279,8 @@ str
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> Yes. Four records are accepted and one is rejected, so an error in one JSON line does not stop me from reading the next one. We created the other records ourselves, and their fields are correct. Checking the structure, the keys and the values of a record is a separate step that comes later. In a later chapter about a stream of stock-exchange transactions, the CSV and NDJSON adapters will return the same dictionaries.</p>
-<p><strong>Maksym:</strong> What do we have to close and clean up after the experiment?</p>
+<p>Four records are accepted and one is rejected, so an error in one JSON line does not stop the program from reading the next one. We created the other records ourselves, and their fields are correct. Checking the structure, the keys and the values of a record is a separate step that comes later. In a later chapter about a stream of stock-exchange transactions, the CSV and NDJSON adapters will return the same dictionaries.</p>
+<p>The files are already closed. We only have to remove the temporary folder.</p>
 </div>
 </div>
 </div>
@@ -8278,7 +8320,22 @@ str
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Change one condition.</strong> One receipt is damaged. "Will I be able to read the next one?" Compare a JSON array with the lines of an NDJSON file. Decide where in the code you can catch the error and save the number of the record.</p>
+<h3 id="one-damaged-record-an-array-and-lines">One damaged record: an array and lines<a class="anchor-link headerlink" href="#one-damaged-record-an-array-and-lines">¶</a></h3>
+<p>The same three receipts are written in two ways, and the middle one is damaged:</p>
+<div class="highlight"><pre><span></span><span class="n">array</span> <span class="o">=</span> <span class="s1">'[{"total": 55}, </span><span class="si">{broken}</span><span class="s1">, {"total": 95}]'</span>
+<span class="n">lines</span> <span class="o">=</span> <span class="s1">'{"total": 55}</span><span class="se">\n</span><span class="si">{broken}</span><span class="se">\n</span><span class="s1">{"total": 95}'</span>
+</pre></div>
+<p>"How many receipts can you read from the array?" asks Maksym.</p>
+<p>"Two. The first and the third are fine."</p>
+<p>"Try <code>json.loads(array)</code>."</p>
+<p>"JSONDecodeError. Not a single one! And the first one comes before the damaged one."</p>
+<p>"How is the array different from the three lines? Describe it without the word 'JSON'."</p>
+<p>"The array is one sealed container. You either accept it whole, or you don't accept it. One thing is damaged, and the whole load goes back. The lines are separate boxes. You put one aside and bring in the rest."</p>
+<p>"So boxes are always better?"</p>
+<p>"No. If the container arrived with its seal, I know for sure that everything is inside. If one box got lost on the way, I might not even notice. It depends on what is worse: to refuse everything or to accept an incomplete load."</p>
+<p>"Find the place in our program where a box is put aside."</p>
+<img alt="On the left a JSON array: one container with receipts 55, a damaged one and 95, accepted 0 receipts. On the right NDJSON: three separate boxes, the damaged one is put aside, accepted 2 receipts, 55 and 95" src="https://nikoriak.dev/python-fundamentals/assets/img/json-container-en.webp" width="620"/>
+<p><strong>Change one condition.</strong> Now the program only counts the rejected lines. Catch the error at the level of one record and save its number, so that you can find the damaged receipt later.</p>
 </div>
 </div>
 </div>
@@ -8288,7 +8345,7 @@ str
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> The <code>with</code> blocks have already closed all the files. We removed only our own temporary folder.</p>
+<p>The <code>with</code> blocks have already closed all the files. We removed only our own temporary folder.</p>
 <h2 id="compare-the-formats">Compare the formats<a class="anchor-link headerlink" href="#compare-the-formats">¶</a></h2>
 <table>
 <thead>
@@ -8326,7 +8383,7 @@ str
 <h2 id="practice">Practice<a class="anchor-link headerlink" href="#practice">¶</a></h2>
 <p><a href="https://nikoriak.dev/python-fundamentals/en/practice/02_basics/10_files_formats/">Python file handling exercises: text, CSV and JSON</a>.</p>
 <h2 id="next">Next<a class="anchor-link headerlink" href="#next">¶</a></h2>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/02_basics/11_loops_dicts_comprehensions_summary/">Python cheat sheet: loops, <code>enumerate</code>, dicts, comprehensions</a> and <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/12_loops_for_while/">Python <code>for</code> loop vs <code>while</code> loop: <code>range</code>, <code>enumerate</code>, <code>break</code></a>. After that you will use these basics in <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/01_functions/">Python functions: <code>def</code>, parameters and <code>return</code></a> and when you process streams of data. To go deeper, read <a href="https://nikoriak.dev/python-fundamentals/en/04_program/05_files_json/">Python JSON: <code>json.dump</code>, <code>json.load</code> and reading files</a>: there Anna builds a monthly report.</p>
+<p><a href="https://nikoriak.dev/python-fundamentals/en/02_basics/11_loops_dicts_comprehensions_summary/">Python cheat sheet: loops, <code>enumerate</code>, dicts, comprehensions</a> and <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/12_loops_for_while/">Python <code>for</code> loop vs <code>while</code> loop: <code>range</code>, <code>enumerate</code>, <code>break</code></a>. After that you will use these basics in <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/01_functions/">Python functions: <code>def</code>, parameters and <code>return</code></a> and when you process streams of data. To go deeper, read <a href="https://nikoriak.dev/python-fundamentals/en/04_program/05_files_json/">Python JSON: <code>json.dump</code>, <code>json.load</code> and reading files</a>: a monthly report for a café.</p>
 <p><a href="https://nikoriak.dev/python-fundamentals/en/02_basics/11_loops_dicts_comprehensions_summary/">Next</a> · <a href="https://nikoriak.dev/python-fundamentals/en/practice/02_basics/10_files_formats/">Files and data formats: practice</a> · <a href="https://nikoriak.dev/python-fundamentals/02_basics/10b_data_formats/">Українська</a></p>
 </div>
 </div>

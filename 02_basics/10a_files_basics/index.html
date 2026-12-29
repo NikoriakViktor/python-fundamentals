@@ -3835,11 +3835,11 @@
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
 <p><strong>Коротко.</strong> Файл відкривають через <code>with open("a.txt", encoding="utf-8") as f:</code>, і Python закриє його сам, навіть після помилки. Режим <code>"r"</code> читає, <code>"w"</code> стирає й пише заново, <code>"a"</code> дописує в кінець. Великий файл читай рядок за рядком: <code>for line in f</code>.</p>
-<p>Анна рахує виручку, використовуючи словники і списки. Але Ірина наступного дня не бачить вчорашніх підсумків. Максим питає: «Де живуть твої змінні після завершення програми? Як зберегти інформацію поза нею?»</p>
+<p>Змінні живуть у пам'яті програми. Коли вона завершується, словники й списки з чеками зникають, і наступного дня підсумків уже немає. Щоб дані пережили програму, їх записують у файл.</p>
 <p><strong>Головне питання:</strong> як записати й прочитати файл, не втратити дані та гарантовано закрити його навіть при помилці?</p>
 <p>Передумови: рядки, колекції, for, <a href="https://nikoriak.dev/python-fundamentals/02_basics/01a_errors_basics/">винятки</a> і <a href="https://nikoriak.dev/python-fundamentals/02_basics/01b_imports_basics/">імпорти</a>. Власні функції й генератори ще не потрібні. Всі вправи працюють лише у власній тимчасовій теці (починай зверху).</p>
 <h2 id="1">1. Ім'я, шлях, файл<a class="anchor-link headerlink" href="#1">¶</a></h2>
-<p><strong>Максим:</strong> «Чи існує файл лише тому, що ми склали його шлях? Як не зачепити справжні файли Ірини?»</p>
+<p>Складемо шлях до файла у тимчасовій теці, щоб не зачепити справжні файли. Чи з'явиться файл лише від того, що ми склали шлях?</p>
 </div>
 </div>
 </div>
@@ -3889,9 +3889,9 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> Path описує шлях, а не відкритий файл. Оператор / поєднує частини шляху. TemporaryDirectory створив окремий безпечний каталог для вправ.</p>
+<p><code>Path</code> описує шлях, а не відкритий файл: ми знаємо, де файл був би, але його ще немає. Оператор <code>/</code> поєднує частини шляху. <code>TemporaryDirectory</code> створив окремий безпечний каталог для вправ.</p>
 <h2 id="2">2. Відкрити, виконати дію, закрити<a class="anchor-link headerlink" href="#2">¶</a></h2>
-<p><strong>Максим:</strong> «Що треба зробити після запису? Як допоможе знайомий finally?»</p>
+<p>Відкритий файл треба закрити навіть тоді, коли запис перервала помилка. Для цього підходить уже знайомий <code>finally</code>.</p>
 </div>
 </div>
 </div>
@@ -3937,8 +3937,8 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> open повернув файловий об'єкт. w створює або очищає файл, write записує текст (перенос додаємо самі). close звільняє ресурс; finally допомагає не забути його при винятку.</p>
-<p><strong>Максим:</strong> «Чи можемо скоротити цей шаблон, зберігши закриття після виходу з блоку?»</p>
+<p><code>open</code> повернув файловий об'єкт. <code>w</code> створює або очищає файл, <code>write</code> записує текст (перенос додаємо самі). <code>close</code> звільняє ресурс; <code>finally</code> допомагає не забути його при винятку.</p>
+<p>Той самий шаблон коротше записують через <code>with</code>. Подивись, коли файл закритий, а коли ні.</p>
 </div>
 </div>
 </div>
@@ -3986,8 +3986,8 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> with керує ресурсом. as file прив'язує ім'я відкритого об'єкта. Український текст записуємо і читаємо з однаковим кодуванням UTF-8.</p>
-<p><strong>Максим:</strong> «А якщо всередині with виникне виняток? Передбач file.closed».</p>
+<p><code>with</code> керує ресурсом: відкриває файл на початку блоку й закриває після виходу з нього. <code>as file</code> прив'язує ім'я відкритого об'єкта. Український текст записуємо і читаємо з однаковим кодуванням UTF-8.</p>
+<p>А якщо всередині <code>with</code> виникне виняток? Спрогнозуй <code>file.closed</code>.</p>
 </div>
 </div>
 </div>
@@ -4035,7 +4035,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> with закриває відкритий файл при виході. Він не приховав виняток; його обробив зовнішній except. Власні менеджери контексту — пізніше.</p>
+<p><code>with</code> закриває відкритий файл при виході з блоку, хоч би як цей вихід стався. Він не приховав виняток; його обробив зовнішній <code>except</code>. Власні менеджери контексту — пізніше.</p>
 <h2 id="3">3. Режими відкриття<a class="anchor-link headerlink" href="#3">¶</a></h2>
 <table>
 <thead>
@@ -4067,8 +4067,29 @@
 </tr>
 </tbody>
 </table>
-<p>Перш ніж застосовувати w, переконайся, що старі дані можна знищити. Складені режими r+, w+, a+ — у поглибленій главі.</p>
-<p><strong>Максим:</strong> «Ірина додала борщ. Який режим збереже раніше записані чеки?»</p>
+<p>Складені режими r+, w+, a+ — у поглибленій главі.</p>
+<p>Анна записує три продажі у файл <code>sales.txt</code>:</p>
+<div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">sale</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"кава"</span><span class="p">,</span> <span class="s2">"сирник"</span><span class="p">,</span> <span class="s2">"чай"</span><span class="p">]:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"sales.txt"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+        <span class="n">file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">sale</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+<p>— Скільки рядків у файлі? — питає Максим.</p>
+<p>— Три, я ж записала три продажі.</p>
+<p>— Відкрий його.</p>
+<p>— Там лише «чай». А де кава й сирник?</p>
+<p>— Уяви, що файл — це дошка з меню на вулиці. Що робить з нею <code>open</code> у режимі <code>w</code>?</p>
+<p>— Підходить з мокрою ганчіркою й витирає все, а вже потім пише. Написали «кава», витерли, написали «сирник», витерли, написали «чай».</p>
+<p>— Python попередив, що стирає?</p>
+<p>— Ні. І не мав: <code>w</code> і означає «дай чисту дошку».</p>
+<p>— Коли чиста дошка саме те, що треба?</p>
+<p>— Коли пишу меню на новий день. А для продажів потрібна касова стрічка: новий чек друкується під попереднім, і нічого не зникає. Отже, перш ніж відкривати файл для запису, треба вирішити, що буде з тим, що в ньому вже є.</p>
+<p>— Зміни в програмі одну літеру, щоб дошка стала стрічкою.</p>
+<details>
+<summary>Відповідь</summary>
+<p>Замість <code>"w"</code> потрібен режим <code>"a"</code>. Тоді у файлі три рядки. Якщо запустити програму вдруге, їх стане шість: режим <code>a</code> не знає, що ці продажі вже записано.</p>
+</details>
+<img alt="Що лишається у файлі після кожного запису. Режим w: після кави — кава, після сирника — лише сирник, після чаю — лише чай. Режим a: кава; кава і сирник; кава, сирник і чай" src="https://nikoriak.dev/python-fundamentals/assets/img/file-modes-uk.webp" width="620"/>
+<p>Тепер допишемо борщ до наших чеків.</p>
 </div>
 </div>
 </div>
@@ -4114,8 +4135,8 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> a дописав третій запис, старі не втрачено.</p>
-<p><strong>Максим:</strong> «Як створити звіт, не затираючи готовий?»</p>
+<p><code>a</code> дописав третій запис, старі не втрачено.</p>
+<p>Готовий звіт перезаписувати не можна взагалі. Для цього є режим <code>x</code>: він створює тільки новий файл.</p>
 </div>
 </div>
 </div>
@@ -4163,9 +4184,9 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> x захистив наявний файл від перезапису. read_text — зручний метод Path для невеликого файла; читає весь текст і закривається.</p>
+<p><code>x</code> захистив наявний файл від перезапису. <code>read_text</code> — зручний метод <code>Path</code> для невеликого файла; читає весь текст і закривається.</p>
 <h2 id="4-read-readline-readlines-for">4. read, readline, readlines та for<a class="anchor-link headerlink" href="#4-read-readline-readlines-for">¶</a></h2>
-<p><strong>Максим:</strong> «Чим відрізнятиметься результат read від readlines?»</p>
+<p>Порівняй типи результатів <code>read</code> і <code>readlines</code>.</p>
 </div>
 </div>
 </div>
@@ -4212,8 +4233,8 @@ list ['кава;55\n', 'сирник;70\n', 'борщ;95\n']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> read() повертає один рядок із усім залишком тексту; readlines() — список усіх залишкових рядків. Обидва матеріалізують дані.</p>
-<p><strong>Максим:</strong> «Чому другий readline не поверне перший рядок знову? Що означає порожній результат?»</p>
+<p><code>read()</code> повертає один рядок із усім залишком тексту; <code>readlines()</code> — список усіх залишкових рядків. Обидва матеріалізують дані, тобто тримають у пам'яті все прочитане.</p>
+<p><code>readline()</code> читає по одному рядку. У файлі три рядки. Що поверне четвертий виклик?</p>
 </div>
 </div>
 </div>
@@ -4259,8 +4280,29 @@ list ['кава;55\n', 'сирник;70\n', 'борщ;95\n']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> File пам'ятає позицію читання. '' від readline — кінець; порожній рядок усередині файла з переносом був би '\n'. seek(0) повертає до початку звичайного файла (не кожен потік це підтримує).</p>
-<p><strong>Максим:</strong> «Для виручки потрібен список усіх рядків чи достатньо поточного? Спрогнозуй результат».</p>
+<p>Кінець файла <code>readline</code> позначає порожнім рядком <code>''</code>; порожній рядок усередині файла з переносом був би <code>'\n'</code>. <code>seek(0)</code> повертає до початку звичайного файла (не кожен потік це підтримує).</p>
+<p>Анна двічі поспіль прочитала той самий файл:</p>
+<div class="highlight"><pre><span></span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="n">second</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">first</span><span class="p">))</span>   <span class="c1"># 'кава;55\nсирник;70\nборщ;95\n'</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">second</span><span class="p">))</span>  <span class="c1"># ''</span>
+</pre></div>
+<p>— Файл той самий, команда та сама. Чому друга відповідь порожня? — питає Максим.</p>
+<p>— Мабуть, <code>read</code> забирає текст із файла. Перший раз забрав усе, на другий нічого не лишилося.</p>
+<p>— Як це перевірити?</p>
+<p>— Відкрити файл ще раз... Текст на місці. Отже, нічого він не забирає.</p>
+<p>— Що тоді змінилося між двома читаннями?</p>
+<p>— Місце, де я зупинилася. Це як книжка із закладкою. Перший <code>read</code> дочитав до кінця, і закладка тепер за останньою сторінкою. Далі читати нічого, хоча книжка ціла.</p>
+<p>— А нове <code>open</code>?</p>
+<p>— Кладе нову закладку на початок. Виходить, відкритий файл — це не просто текст, а текст разом із місцем, де я зараз читаю.</p>
+<p>— Зроби так, щоб друге читання теж повернуло весь текст, і не відкривай файл удруге.</p>
+<details>
+<summary>Відповідь</summary>
+<p>Між двома читаннями додай <code>file.seek(0)</code>: закладка повертається на початок.</p>
+</details>
+<p>Щоб порахувати виручку, весь список рядків не потрібен. Достатньо поточного рядка й накопиченої суми.</p>
 </div>
 </div>
 </div>
@@ -4305,9 +4347,9 @@ list ['кава;55\n', 'сирник;70\n', 'борщ;95\n']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> for line in file отримує рядки послідовно. Сума накопичується без проміжного списку. У пам'яті лишаються буфери, поточний рядок і стан підрахунку. Це основа майбутнього генераторного конвеєра.</p>
+<p><code>for line in file</code> отримує рядки послідовно. Сума накопичується без проміжного списку. У пам'яті лишаються буфери, поточний рядок і стан підрахунку. Це основа майбутнього генераторного конвеєра.</p>
 <h2 id="5">5. Файлові помилки<a class="anchor-link headerlink" href="#5">¶</a></h2>
-<p><strong>Максим:</strong> «Якщо вчорашній файл відсутній, чи можна чесно відповісти, що виручка нульова?»</p>
+<p>Вчорашнього файла немає. Чи можна сказати, що виручка була нульова?</p>
 </div>
 </div>
 </div>
@@ -4350,8 +4392,8 @@ list ['кава;55\n', 'сирник;70\n', 'борщ;95\n']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> Відсутність файла не означає нульові дані. Повідомляємо конкретну проблему. Навіть між exists() і open() файл може зникнути.</p>
-<p><strong>Максим:</strong> «Один чек зіпсований. Як обробити його й не втратити наступні правильні рядки?»</p>
+<p>Відсутність файла не означає нульові дані, тому повідомляємо конкретну проблему. Перевірка <code>exists()</code> перед відкриттям не гарантує успіху: між <code>exists()</code> і <code>open()</code> файл може зникнути.</p>
+<p>Інший випадок: файл є, але один рядок у ньому зіпсовано. Треба пропустити його так, щоб не втратити наступні й не забути про пропуск.</p>
 </div>
 </div>
 </div>
@@ -4408,9 +4450,9 @@ list ['кава;55\n', 'сирник;70\n', 'борщ;95\n']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> Зіпсований запис не приховано; коректні оброблено. Для мільйонів помилок варто писати їх у файл послідовно, а не накопичувати список.</p>
+<p>Зіпсований запис не приховано; коректні оброблено. Для мільйонів помилок варто писати їх у файл послідовно, а не накопичувати список.</p>
 <h2 id="6">6. Текст і байти<a class="anchor-link headerlink" href="#6">¶</a></h2>
-<p><strong>Максим:</strong> «Що поверне rb для того самого файла?»</p>
+<p>На диску зберігаються байти, а не літери. Режим <code>rb</code> показує їх без перетворення.</p>
 </div>
 </div>
 </div>
@@ -4451,8 +4493,8 @@ list ['кава;55\n', 'сирник;70\n', 'борщ;95\n']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> rb читає bytes, не декодує в str. Не передаємо encoding в двійковий режим. Хешування та блокове читання — наступні теми.</p>
-<p><strong>Максим:</strong> «Хто створив навчальну теку? Що можемо безпечно прибрати?»</p>
+<p><code>rb</code> читає <code>bytes</code>, не декодує в <code>str</code>. Не передаємо <code>encoding</code> в двійковий режим. Хешування та блокове читання — наступні теми.</p>
+<p>Наприкінці приберемо тимчасову теку, яку створили на початку.</p>
 </div>
 </div>
 </div>
@@ -4492,7 +4534,7 @@ list ['кава;55\n', 'сирник;70\n', 'борщ;95\n']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Зміни одну умову.</strong> Ірина закриває зміну двічі. «Скільки чеків залишиться, якщо ми щоразу відкриваємо файл однаково?» На пробному файлі порівняй повторний запис та дописування. Як відрізнити нову зміну від повторної спроби?</p>
+<p><strong>Зміни одну умову.</strong> Одну й ту саму зміну в кафе закрили двічі. Скільки чеків буде у файлі, якщо програма щоразу відкриває його однаково? На пробному файлі порівняй повторний запис та дописування. Як відрізнити нову зміну від повторної спроби?</p>
 </div>
 </div>
 </div>
@@ -4502,7 +4544,7 @@ list ['кава;55\n', 'сирник;70\n', 'борщ;95\n']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> cleanup прибирає лише власну тимчасову теку. Для повторення почни з її створення.</p>
+<p><code>cleanup</code> прибирає лише власну тимчасову теку. Для повторення почни з її створення.</p>
 <h2 id="_1">Перевір розуміння<a class="anchor-link headerlink" href="#_1">¶</a></h2>
 <ol>
 <li>Що таке відкритий файловий об'єкт?</li>
@@ -4514,7 +4556,7 @@ list ['кава;55\n', 'сирник;70\n', 'борщ;95\n']
 <h2 id="_2">Практика<a class="anchor-link headerlink" href="#_2">¶</a></h2>
 <p><a href="https://nikoriak.dev/python-fundamentals/practice/02_basics/10_files_formats/">Файли та формати даних</a>.</p>
 <h2 id="_3">Далі<a class="anchor-link headerlink" href="#_3">¶</a></h2>
-<p>У <a href="https://nikoriak.dev/python-fundamentals/02_basics/10b_data_formats/">«JSON, CSV та NDJSON»</a> Анна навчиться зберігати не просто рядки, а структуровані дані каси.</p>
+<p><a href="https://nikoriak.dev/python-fundamentals/02_basics/10b_data_formats/">«JSON, CSV та NDJSON»</a>: як зберігати не просто рядки, а структуровані дані каси.</p>
 </div>
 </div>
 </div>

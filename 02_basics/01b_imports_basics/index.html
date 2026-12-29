@@ -3791,11 +3791,10 @@
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
 <p><strong>Коротко.</strong> <code>import math</code> підключає модуль, і його функції викликають через крапку: <code>math.sqrt(9)</code>. <code>from math import sqrt</code> бере одне ім'я, а <code>as</code> дає коротшу назву. <code>ModuleNotFoundError</code> означає, що Python не знайшов такого модуля: у назві помилка або пакет не встановлено.</p>
-<p>Ірина просить округлити кількість упаковок догори. Анна вже знає int(), round() і print(), але не всі інструменти доступні під коротким іменем із початку програми.</p>
-<p>— Навіщо писати власний алгоритм округлення догори, якщо він уже існує? Де його взяти? — питає Максим.</p>
+<p>Сім тістечок треба розкласти в коробки по три. Ділення дає 2,33 коробки, а потрібно три, тобто число слід округлити догори. Власний алгоритм для цього писати не потрібно: у Python є готова функція <code>ceil</code>. Лишається з'ясувати, де вона і чому не працює одразу.</p>
 <p>Потрібні тільки змінні, виклики готових функцій і <a href="https://nikoriak.dev/python-fundamentals/02_basics/01a_errors_basics/">винятки</a>. Власні функції та створення модулів розберемо пізніше.</p>
 <h2 id="1">1. Вбудоване ім'я і модуль<a class="anchor-link headerlink" href="#1">¶</a></h2>
-<p><strong>Максим:</strong> «Чому round працює без підготовки, а ім'я ceil ще не визначене?»</p>
+<p>Функція <code>round</code> працює без підготовки. Чи працюватиме так само <code>ceil</code>?</p>
 </div>
 </div>
 </div>
@@ -3838,8 +3837,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> round — вбудована функція. ceil знаходиться у стандартному модулі math. У свіжому ядрі ім'я ще не визначене.</p>
-<p><strong>Максим:</strong> «Як отримати доступ до math? Що означає крапка у math.ceil?»</p>
+<p><code>round</code> — вбудована функція. <code>ceil</code> міститься у стандартному модулі <code>math</code>, тому у свіжому ядрі це ім'я ще не визначене. Модуль — це файл із готовим кодом. Його підключають інструкцією <code>import</code>.</p>
 </div>
 </div>
 </div>
@@ -3883,9 +3881,33 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> import math прив'язує ім'я модуля. Крапка звертається до його атрибута ceil, а дужки викликають функцію. math постачається зі стандартною бібліотекою Python.</p>
+<p><code>import math</code> прив'язує ім'я модуля. Крапка звертається до його атрибута <code>ceil</code>, а дужки викликають функцію. <code>math</code> постачається зі стандартною бібліотекою Python.</p>
+<p>Анна прибрала <code>math.</code> перед другим викликом, щоб писати коротше:</p>
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mi">7</span> <span class="o">/</span> <span class="mi">3</span><span class="p">))</span>  <span class="c1"># 3</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ceil</span><span class="p">(</span><span class="mi">7</span> <span class="o">/</span> <span class="mi">3</span><span class="p">))</span>       <span class="c1"># NameError</span>
+</pre></div>
+<p>— Обидва рядки просять округлити догори. Чому другий не працює? — питає Максим.</p>
+<p>— Дивно. Модуль я вже підключила, отже, усі його функції тепер мої.</p>
+<p>— Уяви робочий стіл. Що на ньому з'явилося після <code>import math</code>?</p>
+<p>— Усі інструменти... Хоча ні. З'явилася одна скринька з написом <code>math</code>. Інструменти всередині.</p>
+<p>— Як тоді спрацював перший рядок?</p>
+<p>— Крапка відкриває скриньку: візьми зі скриньки <code>math</code> інструмент <code>ceil</code>. А другий рядок шукає <code>ceil</code> просто на столі, і там його немає.</p>
+<p>— Що ж дає <code>import</code>?</p>
+<p>— Не інструменти, а одне ім'я, через яке я дістаю решту.</p>
+<p>— Тобі потрібен лише <code>ceil</code>, і то часто. Що зробиш?</p>
+<p>— Викладу на стіл його самого: <code>from math import ceil</code>.</p>
+<p>— А якщо викласти на стіл усю скриньку?</p>
+<p>— Буде <code>from math import *</code>. Мабуть, зручно... Але якщо там є інструмент з такою самою назвою, як у мене, він ляже зверху, і свого я вже не дістану.</p>
+<p>— Перевір у новому зошиті: скільки дає <code>pow(2, 3)</code> до <code>from math import *</code> і після?</p>
+<details>
+<summary>Відповідь</summary>
+<p>До імпорту <code>8</code>, після <code>8.0</code>. Вбудовану функцію <code>pow</code> непомітно замінила <code>math.pow</code>, яка завжди повертає <code>float</code>. Тому імпортуй імена явно.</p>
+</details>
+<img alt="Які імена з'являються після імпорту. import math: скринька math з функціями всередині, виклик math.ceil. import math as m: та сама скринька з написом m, виклик m.ceil. from math import ceil: на столі лише функція ceil, виклик ceil" src="https://nikoriak.dev/python-fundamentals/assets/img/import-names-uk.webp" width="620"/>
 <h2 id="2">2. Три форми імпорту<a class="anchor-link headerlink" href="#2">¶</a></h2>
-<p><strong>Максим:</strong> «Як надати модулю коротше ім'я? Чи m — нова бібліотека?»</p>
+<p>Коротше ім'я модулю дає <code>as</code>. Перевіримо, чи <code>m</code> і <code>math</code> — той самий модуль.</p>
 </div>
 </div>
 </div>
@@ -3925,8 +3947,8 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> as задає інше ім'я тому самому об'єкту модуля. Саме тому далі зустрінемо import pandas as pd.</p>
-<p><strong>Максим:</strong> «А якщо потрібна тільки одна функція?»</p>
+<p><code>as</code> задає інше ім'я тому самому об'єкту модуля, другої копії не виникає. Саме тому далі зустрінемо <code>import pandas as pd</code>.</p>
+<p>Якщо потрібні лише окремі функції, їх імпортують за назвою. <code>as</code> працює й тут.</p>
 </div>
 </div>
 </div>
@@ -3967,7 +3989,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> from math import ... прив'язує вибрані імена без префікса. Явний імпорт допомагає зрозуміти джерело; не потрібно import *.</p>
+<p><code>from math import ...</code> прив'язує вибрані імена без префікса. З явного імпорту відразу видно, звідки взялася кожна функція.</p>
 <h2 id="3">3. Готові інструменти, які стануть потрібні далі<a class="anchor-link headerlink" href="#3">¶</a></h2>
 <table>
 <thead>
@@ -4007,7 +4029,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Максим:</strong> «Як подивитися потрібну версію Python? Чи sys.version — обов'язково функція?»</p>
+<p>Модуль <code>sys</code> розповідає про сам Python, який виконує твій код. Зверни увагу, чи є дужки після <code>sys.version</code>.</p>
 </div>
 </div>
 </div>
@@ -4048,9 +4070,9 @@ Python: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> version і executable — атрибути; дужки тут не потрібні. В окремому середовищі версія та шлях можуть відрізнятися.</p>
+<p><code>version</code> і <code>executable</code> — атрибути, тобто збережені значення, тому дужки тут не потрібні. В окремому середовищі версія та шлях можуть відрізнятися.</p>
 <h2 id="4">4. Зовнішні пакети та помилки імпорту<a class="anchor-link headerlink" href="#4">¶</a></h2>
-<p><strong>Максим:</strong> «Що станеться, якщо потрібного імені в модулі немає?»</p>
+<p>Імпортуємо з модуля ім'я, якого в ньому немає.</p>
 </div>
 </div>
 </div>
@@ -4091,7 +4113,7 @@ Python: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Зміни одну умову.</strong> Анна викликала <code>ceil</code> після <code>import math</code>. «Яке ім’я з’явилося у твоєму зошиті?» Перевір у чистому середовищі два способи імпорту та поясни, чому попередні клітинки могли приховати помилку.</p>
+<p><strong>Зміни одну умову.</strong> Анна викликала <code>ceil</code> після <code>import math</code>. Які імена з'явилися у твоєму зошиті? Перевір у чистому середовищі два способи імпорту та поясни, чому попередні клітинки могли приховати помилку.</p>
 </div>
 </div>
 </div>
@@ -4101,7 +4123,7 @@ Python: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Висновок Анни.</strong> ImportError — проблема імпорту. Якщо модуль не знаходиться у поточному середовищі, може виникнути ModuleNotFoundError.</p>
+<p>ImportError означає проблему імпорту: модуль є, а такого імені в ньому немає. Якщо самого модуля немає у поточному середовищі, виникає ModuleNotFoundError.</p>
 <ul>
 <li><code>python -m pip install pandas</code> — команда в терміналі активного середовища, яка встановлює сторонній пакет.</li>
 <li><code>import pandas as pd</code> — інструкція Python для вже доступного модуля.</li>
@@ -4117,7 +4139,7 @@ Python: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
 <h2 id="_2">Практика<a class="anchor-link headerlink" href="#_2">¶</a></h2>
 <p><a href="https://nikoriak.dev/python-fundamentals/practice/02_basics/09_errors_imports/">Винятки, імпорти та перевірки</a>.</p>
 <h2 id="_3">Далі<a class="anchor-link headerlink" href="#_3">¶</a></h2>
-<p>У <a href="https://nikoriak.dev/python-fundamentals/02_basics/02_str_int_float_methods/">«Рядки в Python: методи, f-рядки, зрізи, числа <code>int</code> і <code>float</code>»</a> Анна використовуватиме math і textwrap. Власні модулі, пакети, <code>__name__</code> та архітектуру проєкту розберемо <a href="https://nikoriak.dev/python-fundamentals/04_program/01_modules_stdlib/">у частині «Програма»</a>.</p>
+<p>У <a href="https://nikoriak.dev/python-fundamentals/02_basics/02_str_int_float_methods/">«Рядки в Python: методи, f-рядки, зрізи, числа <code>int</code> і <code>float</code>»</a> стануть у пригоді <code>math</code> і <code>textwrap</code>. Власні модулі, пакети, <code>__name__</code> та архітектуру проєкту розберемо <a href="https://nikoriak.dev/python-fundamentals/04_program/01_modules_stdlib/">у частині «Програма»</a>.</p>
 </div>
 </div>
 </div>

@@ -7708,9 +7708,9 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Anna restarts her notebook and loses the shift. “Which part of your program actually asked the computer to keep the receipts?” asks Maksym.</p>
-<p>Variables live in memory and vanish with the program. A file stays. <strong>The question:</strong> how do you write and read one without losing data, and be sure it is closed even when something goes wrong?</p>
-<p>All the examples use a temporary practice directory, so no real shift can be overwritten.</p>
+<p>Variables live in memory and vanish with the program. When it ends, the lists and dictionaries with the receipts are gone, and the next day there is no total to show. A file stays on the disk.</p>
+<p><strong>The question:</strong> how do you write and read a file without losing data, and be sure it is closed even when something goes wrong?</p>
+<p>All the examples use a temporary practice directory, so no real data can be overwritten.</p>
 </div>
 </div>
 </div>
@@ -7873,7 +7873,24 @@ After the error, closed: True
 </tr>
 </tbody>
 </table>
-<p>“What would happen if you reopened the file in write mode for each sale?” asks Maksym.</p>
+<p>Anna writes three sales to the file <code>sales.txt</code>:</p>
+<div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">sale</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"coffee"</span><span class="p">,</span> <span class="s2">"cake"</span><span class="p">,</span> <span class="s2">"tea"</span><span class="p">]:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"sales.txt"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">target</span><span class="p">:</span>
+        <span class="n">target</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">sale</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+<p>"How many lines are there in the file?" asks Maksym.</p>
+<p>"Three. I wrote three sales."</p>
+<p>"Open it."</p>
+<p>"It only says 'tea'. Where are the coffee and the cake?"</p>
+<p>"Imagine that the file is a menu board in the street. What does <code>open</code> in mode <code>w</code> do with it?"</p>
+<p>"It comes with a wet cloth and wipes everything off, and only then it writes. We wrote 'coffee', wiped it off, wrote 'cake', wiped it off, wrote 'tea'."</p>
+<p>"Did Python warn you?"</p>
+<p>"No. And it didn't have to: <code>w</code> means 'give me a clean board'."</p>
+<p>"When is a clean board exactly what you need?"</p>
+<p>"When I write the menu for a new day. But for sales I need the paper roll of a till: a new receipt is printed under the last one, and nothing disappears. So before I open a file for writing, I have to decide what happens to the things that are already in it."</p>
+<p>"Change one letter in the program and turn the board into a paper roll."</p>
+<img alt="What is left in the file after each write. Mode w: coffee, then only cake, then only tea. Mode a: coffee; coffee and cake; coffee, cake and tea" src="https://nikoriak.dev/python-fundamentals/assets/img/file-modes-en.webp" width="620"/>
+<p>The next cell runs both versions:</p>
 </div>
 </div>
 </div>
@@ -7919,7 +7936,7 @@ a -&gt; ['coffee', 'cake', 'tea']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>With <code>"w"</code> only the last sale survived. Each opening emptied the file before writing. This is the most expensive mistake in this chapter, because Python reports nothing: you asked for an empty file and you got one.</p>
+<p>With <code>"w"</code> only the last sale survived, and with <code>"a"</code> all three did. Python reported nothing in the first case: you asked for an empty file and you got one. If you run the version with <code>"a"</code> twice without removing the file, it will hold six lines, because the mode does not know that these sales are already there.</p>
 <p>For a report that must never be overwritten, use <code>"x"</code>:</p>
 </div>
 </div>
@@ -8022,7 +8039,27 @@ again: 'café,130\n'
 <li><code>readlines()</code> returns a list of lines, each with its <code>\n</code>.</li>
 <li><code>readline()</code> returns the next line. An empty string means the end. An empty line in the middle would be <code>"\n"</code>.</li>
 </ul>
-<p>A file remembers its position. That explains a classic puzzle: call <code>read()</code> twice, and the second result is empty. <code>seek(0)</code> goes back to the start.</p>
+<p>Anna reads the same file twice in a row:</p>
+<div class="highlight"><pre><span></span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">source</span><span class="p">:</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="n">second</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">first</span><span class="p">))</span>   <span class="c1"># 'café,130\ntea,60\n'</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">second</span><span class="p">))</span>  <span class="c1"># ''</span>
+</pre></div>
+<p>"The same file and the same command. Why is the second answer empty?" asks Maksym.</p>
+<p>"I think <code>read</code> takes the text out of the file. The first time it took everything, and nothing was left for the second."</p>
+<p>"How can you check that?"</p>
+<p>"Open the file again... The text is still there. So it doesn't take anything out."</p>
+<p>"Then what changed between the two calls?"</p>
+<p>"The place where I stopped. It's like a book with a bookmark. The first <code>read</code> went to the end, and now the bookmark is behind the last page. There's nothing more to read, but the book is complete."</p>
+<p>"And a new <code>open</code>?"</p>
+<p>"It puts a new bookmark at the beginning. So an open file isn't just the text. It's the text together with the place where I'm reading."</p>
+<p>"Make the second call return the whole text too, but don't open the file again."</p>
+<details markdown="1">
+<summary>Answer</summary>
+<p>Add <code>source.seek(0)</code> between the two calls: the bookmark goes back to the beginning.</p>
+</details>
 <p>For a small file there is a shortcut without <code>open</code>: <code>path.read_text(encoding="utf-8")</code>.</p>
 </div>
 </div>
@@ -8034,7 +8071,7 @@ again: 'café,130\n'
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="one-line-at-a-time">One line at a time<a class="anchor-link headerlink" href="#one-line-at-a-time">¶</a></h2>
-<p>To add up the revenue, Anna needs only the current line, not the whole file.</p>
+<p>To add up the revenue you need only the current line, not the whole file.</p>
 </div>
 </div>
 </div>
@@ -8146,7 +8183,7 @@ Line by line stays under 100 KB: True
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="when-the-data-is-bad">When the data is bad<a class="anchor-link headerlink" href="#when-the-data-is-bad">¶</a></h2>
-<p>“If yesterday’s file is missing, can you honestly say that the revenue was zero?”</p>
+<p>Yesterday's file is missing. Can you honestly say that the revenue was zero?</p>
 </div>
 </div>
 </div>
@@ -8188,7 +8225,7 @@ Line by line stays under 100 KB: True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>A missing file is not zero revenue. Anna handles that specific failure and leaves others, such as a permission error, visible.</p>
+<p>A missing file is not zero revenue. The program handles that specific failure and leaves others, such as a permission error, visible.</p>
 <p>Checking <code>path.exists()</code> first looks tidier, but the file can disappear between the check and the opening. Try to open it and handle the refusal.</p>
 <p>One damaged line should not cancel the rest, and it should not disappear quietly either:</p>
 </div>
@@ -8322,7 +8359,7 @@ café,130
 <summary>A program reads a file twice and gets nothing the second time. Why?</summary>
 <p>The position is at the end after the first reading. Open the file again or call <code>seek(0)</code>.</p>
 </details>
-<p><strong>Change one condition.</strong> Iryna closes the same shift twice. How many receipts end up in the file with <code>"w"</code>, and how many with <code>"a"</code>? How could the program tell a new shift from a repeated attempt?</p>
+<p><strong>Change one condition.</strong> The same shift is closed twice. How many receipts end up in the file with <code>"w"</code>, and how many with <code>"a"</code>? How could the program tell a new shift from a repeated attempt?</p>
 </div>
 </div>
 </div>
