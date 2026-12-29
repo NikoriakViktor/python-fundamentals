@@ -8603,8 +8603,16 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> "Do not hurry to write a decorator. First try an ordinary function that takes a user and an action. If a guest is not allowed to delete, how will you make sure that the action was not called at all?"</p>
-<p>Anna does not really delete anything in the experiment. Instead she uses a list of events. If there is no record in the list, the body of the action did not run.</p>
+<p>"I checked," says Anna. "The guest got <code>None</code>, so nothing was deleted."</p>
+<p>"What does <code>list.append</code> return?" asks Maksym.</p>
+<p>"Also <code>None</code>. But the list changes… Oh."</p>
+<p>"Imagine you go to the records office and come away empty-handed. Does that prove the clerk never opened your file?"</p>
+<p>"No. I'd need evidence inside the office. I'd put a paper seal across the folder."</p>
+<p>"How could we do that here?"</p>
+<p>"I'll have the action append <code>"delete"</code> to <code>actions</code> instead of deleting anything. After a guest tries, the list should be empty."</p>
+<p>"What if you forgot to connect the action at all?"</p>
+<p>"Then it would still be empty after an administrator tried. That's why I need both tests!"</p>
+<p>Find where the code hands over the action for later. What would happen to the seal if Anna passed <code>record_delete()</code> instead of <code>record_delete</code>?</p>
 </div>
 </div>
 </div>
@@ -9806,9 +9814,14 @@ Refused: None Success: None
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="stage-6-several-decorators-on-one-function-the-order-matters">Stage 6. Several decorators on one function: the order matters<a class="anchor-link headerlink" href="#stage-6-several-decorators-on-one-function-the-order-matters">¶</a></h3>
-<p>You can put decorators on top of each other. Iryna wants to see in the log who moderated the comments under the posts and when. We will build a simple <code>log_call</code>, which prints the fact of a call, and combine it with <code>require_role</code>.</p>
-<p>🤔 <strong>What do you think:</strong> a guest calls a function that has both decorators. Will <code>log_call</code> print its line <code>📞 call …</code> if the guest is denied access? Does it depend on which decorator is written higher?</p>
-<p><strong>Maksym:</strong> Iryna wants to know about denied attempts. If the log is outside the check, what will it see? And if the check is outside? Why does "finished" not always mean that the comment was moderated?</p>
+<p>Maksym sketches a turnstile and a reception desk on the floor plan of the records office.</p>
+<p>"Iryna wants to know how many visitors were turned away. Where do you put the receptionist?"</p>
+<p>"Before the turnstile. Otherwise the receptionist never sees anyone who is turned away."</p>
+<p>"Ten visitors signed in," says Maksym. "How many were refused?"</p>
+<p>"I can't tell. We've only recorded arrivals. We need to record the decision as well."</p>
+<p>"What if the log says 'finished'?"</p>
+<p>"The receptionist could have finished a conversation by sending someone home. Show me what the access check does when it refuses a request."</p>
+<p>Here <code>require_role</code> prints a refusal and returns <code>None</code>. Both wrappers print 📞, but only <code>log_call</code> includes the arguments. For the guest, look for the line with <code>(2,)</code> and check separately for a moderation message. Which line disappears if you move the desk behind the turnstile?</p>
 </div>
 </div>
 </div>

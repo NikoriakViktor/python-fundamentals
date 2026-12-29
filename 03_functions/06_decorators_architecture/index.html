@@ -4905,7 +4905,16 @@ flowchart TD
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Вистачило однієї фабрики. Потрібну роль вона зафіксувала під час <code>def</code>, а поточну <code>wrapper</code> читає при кожному виклику: відгуки Марія відкрила, а на тарифах отримала «Потрібна роль 'admin', а маємо 'moderator'». Але це перевірка точної рівності, тож <code>admin</code> не стає <code>moderator</code> автоматично. Для кількох ролей підходить <code>require_role(*allowed_roles)</code> з попередньої глави.</p>
+<p>— Повісьмо на двері тарифного відділу табличку «Лише для адміністраторів», — пропонує Анна.</p>
+<p>— Хто зараз біля дверей? — питає Максим.</p>
+<p>— Ірина. Вона адміністраторка.</p>
+<p>— Тоді запишемо на табличці ще й «Перед дверима Ірина». Зручно, не треба щоразу перевіряти перепустку.</p>
+<p>— А якщо за хвилину підійде Марія? Ти назавжди залишив там Ірину!</p>
+<p>— Який рядок програми ти б не дозволила мені перенести з <code>wrapper</code> у <code>real_decorator</code>?</p>
+<p>— <code>current = USER_CONTEXT.get("role")</code>. Табличку вішаємо один раз, а перепустку читаємо при кожній спробі.</p>
+<p>— А що саме отримує <code>real_decorator</code>?</p>
+<p>— Саму функцію. Це мить, коли ми вибираємо, на які двері повісити табличку.</p>
+<p>Марія пройшла до відгуків і отримала <code>PermissionError</code> на тарифах. Чи пройде Ірина з роллю <code>admin</code> до відгуків? Перевір умову <code>current != role</code>. У цій моделі кожні двері приймають рівно одну роль. У попередній главі <code>require_role(*allowed_roles)</code> дозволяв перелічити кілька.</p>
 </div>
 </div>
 </div>
@@ -5431,6 +5440,25 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Анна:</strong> <code>publish_review</code> не змінилася: <code>censor</code> запам'ятав список слів, замінив обидва на <code>***</code> і передав текст далі. Але простий <code>replace</code> чутливий до регістру, тож «Відстій» з великої літери проскочить. І ще він замінює підрядки всередині довших слів. Це приклад композиції, а не повноцінна модерація.</p>
+<p>Ірина дописала слово до списку вже після того, як Анна налаштувала перевірку відгуків.</p>
+<p>— Доведеться ще раз застосувати декоратор? — питає Анна.</p>
+<p>— А що ти дала редактору, фотокопію списку чи ключ від шухляди, де він лежить?</p>
+<p>— Ключ. Коли допишу слово на тому самому аркуші, редактор його побачить.</p>
+<p>— А якщо покладеш новий список на свій стіл і назвеш його так само?</p>
+<p>— Він і далі відкриватиме ту саму шухляду. Треба перевірити обидва випадки.</p>
+<div class="highlight"><pre><span></span><span class="n">terms</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"cold"</span><span class="p">]</span>
+
+<span class="nd">@censor</span><span class="p">(</span><span class="n">terms</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">preview</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">text</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">preview</span><span class="p">(</span><span class="s2">"cold and late"</span><span class="p">))</span>
+<span class="n">terms</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"late"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">preview</span><span class="p">(</span><span class="s2">"cold and late"</span><span class="p">))</span>
+<span class="n">terms</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"hot"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">preview</span><span class="p">(</span><span class="s2">"hot and late"</span><span class="p">))</span>
+</pre></div>
+<p>Порівняй <code>*** and late</code>, <code>*** and ***</code> та <code>hot and ***</code>. Зовнішнє ім’я <code>terms</code> уже вказує на новий список, а <code>banned_words</code> у замиканні досі посилається на попередній. Щоб зафіксувати перелік рядків на момент налаштування, на початку фабрики можна виконати <code>banned_words = tuple(banned_words)</code>.</p>
 </div>
 </div>
 </div>

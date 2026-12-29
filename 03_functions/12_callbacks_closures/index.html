@@ -4592,8 +4592,15 @@ Telegram: Замовлення №2: водій D-1 виїхав, 180 грн
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Приклад 2.5. Кілька каналів одразу.</strong> Клієнт хоче і SMS, і Telegram. <code>dispatch</code> приймає <strong>одну</strong> функцію — тож зробимо функцію, яка всередині викликає кілька. <code>notify_many</code> приймає канали й <strong>повертає</strong> нову функцію (це вже фабрика — тема розділу 3).</p>
-<p><strong>Максим:</strong> Ірина просить одразу два сповіщення. А <code>dispatch</code> приймає одну функцію. Перепишеш її чи спершу збереш із двох дій одну?</p>
+<p><strong>Приклад 2.5. Кілька каналів одразу.</strong></p>
+<p>— Клієнт хоче SMS і повідомлення у Telegram, — каже Анна. — Додам до <code>dispatch</code> ще один параметр.</p>
+<p>— А коли відкриваєш у залі штори, скільки мотузок тягнеш? — питає Максим.</p>
+<p>— Одну. Вона розводить обидві половини.</p>
+<p>— Де ж тоді роздвоєння?</p>
+<p>— За карнизом. Руці байдуже, скільки там полотен. Тобто я можу залишити в <code>dispatch</code> один виклик <code>notify(text)</code>.</p>
+<p>— А коли ти вирішиш, які канали під’єднати?</p>
+<p>— Коли клієнт обере їх. Тоді я зберу одну функцію з двох. А текст з’явиться пізніше, коли призначать водія.</p>
+<p>Знайди в <code>notify_many</code> рядок, який повертає готову дію, і рядок, який запускає окремий канал. Цикл викликає канали по черзі. Що буде з другим, якщо перший підніме виняток?</p>
 </div>
 </div>
 </div>
@@ -5324,7 +5331,16 @@ Telegram: Замовлення №3: водій D-3 виїхав, 270 грн
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Не запам'ятала: на чек 500 усі три дали 600. Вони посилаються на ту саму змінну циклу й читають її вже після його завершення, коли там 100. Це пізнє зв'язування.</p>
+<p>— Три функції, а кожна додала сотню. Невже Python створив одну функцію тричі? — питає Анна.</p>
+<p>— Перевір <code>fees[0] is fees[1]</code>. Що показує?</p>
+<p>— <code>False</code>. Тоді чому вони так дружно помилились?</p>
+<p>— Уяви трьох кур’єрів. Я по черзі пишу тарифи 60, 80, 100 на одній дошці. Кожному кажу «додай до чека суму з дошки». Коли вони подивилися на дошку?</p>
+<p>— Коли отримали чеки. А на той час ти вже написав 100. Я думала, що роздала їм фотографії дошки!</p>
+<p>— Як перевіриш, чи справді дошка одна?</p>
+<div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">fees</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="n">fees</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fees</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="vm">__closure__</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="n">fees</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="vm">__closure__</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+<p>У цьому прикладі функції різні, а комірка для <code>fee</code> спільна. Що треба змінити під час створення функцій, щоб кожен кур’єр мав власну дошку?</p>
 </div>
 </div>
 </div>

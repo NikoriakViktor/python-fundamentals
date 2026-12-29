@@ -8793,8 +8793,15 @@ Telegram: Order #2: driver D-1 is on the way, 180 UAH
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Example 2.5. Several channels at once.</strong> A customer wants both an SMS and Telegram. <code>dispatch</code> takes <strong>one</strong> function, so let us make a function that calls several others inside. <code>notify_many</code> takes channels and <strong>returns</strong> a new function (this is already a factory, the topic of section 3).</p>
-<p><strong>Maksym to Anna:</strong> Iryna asks for two messages at the same time. Do you need to rewrite <code>dispatch</code>, or can you first build one action out of two?</p>
+<p><strong>Example 2.5. Several channels at once.</strong></p>
+<p>"The customer wants both SMS and Telegram," says Anna. "I'll add another parameter to <code>dispatch</code>."</p>
+<p>"How many cords do you pull to open the curtains in the dining room?" asks Maksym.</p>
+<p>"One. It moves both halves."</p>
+<p>"Where does it split?"</p>
+<p>"Behind the rail. My hand doesn't need to know how many panels there are. I can leave <code>dispatch</code> with a single call to <code>notify(text)</code>."</p>
+<p>"When do you choose which channels to connect?"</p>
+<p>"When the customer picks them. That's when I'll build one function out of two. The text comes later, when we assign a driver."</p>
+<p>In <code>notify_many</code>, find the line that returns the combined action and the line that calls each channel. The loop calls them in sequence. What happens to the second if the first raises an exception?</p>
 </div>
 </div>
 </div>
@@ -9525,7 +9532,16 @@ Telegram: Order #3: driver D-3 is on the way, 270 UAH
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> All the functions refer to the loop variable, which is read after the loop has finished; so each of them adds 100. This is late binding.</p>
+<p>"Three functions, and every one added a hundred. Did Python give me the same function three times?" asks Anna.</p>
+<p>"Try <code>fees[0] is fees[1]</code>. What do you get?"</p>
+<p>"<code>False</code>. So how did they all make the same mistake?"</p>
+<p>"Imagine three couriers. I write 60, then 80, then 100 on a single board. I tell each courier to add the amount on the board to the bill. When do they look up?"</p>
+<p>"When they get a bill. By then you've written 100. I thought I'd given them photographs of the board!"</p>
+<p>"How could you tell whether they share a board?"</p>
+<div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">fees</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="n">fees</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fees</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="vm">__closure__</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="n">fees</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="vm">__closure__</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+<p>Here the functions are distinct but share a cell for <code>fee</code>. What could you change when creating the functions to give each courier a separate board?</p>
 </div>
 </div>
 </div>
