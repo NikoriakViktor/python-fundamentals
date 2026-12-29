@@ -9,112 +9,104 @@ description: "Learn Python in this order: run a program, types and loops, functi
 
 [Українська](../learning_path.md) · **English** · [Book home](index.md)
 
-“I can run every cell,” Anna says. “What if Iryna asks for something different tomorrow?”
+This path shows the order in which to learn Python: every step builds on the ones before it. Read the chapters of a step, solve the task without a hint and compare your result with "Check yourself". If your result is different, that line names the most common mistake, and the chapters are linked below it.
 
-Maksym closes the notebook. “Let’s change one thing about yesterday’s order. What do you expect to happen?”
+If you already write Python, start with the tasks. The first one that you can't solve shows your step.
 
-Try the question before reading the next paragraph. All nine sections are available in English. Use the exercises to check your predictions.
+[Install Python](01_start/install_python.md) · [Choose an editor or Colab](01_start/index.md)
 
-## 1. Run a program from a clean start
+## 1. Run a program
 
-Iryna sees yesterday’s price. Anna has edited the file, but which copy did she run?
+- **What to learn:** how Python runs a file, how a file differs from the interactive mode, the `print()` function, your first error message.
+- **Task:** write one line, `55 + 70`, in a file called `sum.py` and run it in the terminal. Replace the line with `print(55 + 70)`, save the file and run it again. Then type `55 + 70` in the interactive mode.
+- **Check yourself:** the first run prints nothing, the second prints 125, and the interactive mode shows 125 even without `print()`. If you still see the old output after the change, the file isn't saved or you ran another copy of it.
+- **Chapters:** [Your first program](01_start/01_first_program.ipynb) · [How Python works](01_start/python_mental_model.md) · [Jupyter Notebook](01_start/jupyter.md)
 
-**Check your understanding.** Add a shift label, save the change and restart the kernel. Recreate the receipt from the first cell. Explain how an old output can survive the loss of every variable.
+## 2. Types, loops and files
 
-**What comes next?** The tablet sends the price as the text `"55"`. How can Anna add one hryvnia?
+- **What to learn:** variables and types, conditions, lists and dictionaries, loops, reading a text file.
+- **Task:** create a file `checks.txt` with three lines: 55, cancelled, 70. Read it and calculate the number of paid receipts, the revenue and the average receipt.
+- **Check yourself:** 2 receipts, 125 in total, 62.50 on average. If you got 41.67, the cancelled receipt was counted as zero. If Python raised a `TypeError`, the string `"55"` from the file wasn't converted to a number with `int()`.
+- **Chapters:** [Variables and types](02_basics/01_variables_and_types.ipynb) · [Conditions](02_basics/04_bool_and_conditions.ipynb) · [Lists](02_basics/08_lists_tuples_sets.ipynb) · [Dictionaries](02_basics/10_dicts_and_comprehensions.ipynb) · [Files](02_basics/10a_files_basics.ipynb) · [Loops](02_basics/12_loops_for_while.ipynb) · [Practice](practice/02_basics/index.md)
 
-[Your first Python program: `print()`, REPL and running a script](01_start/01_first_program.ipynb) · [Jupyter kernels](01_start/jupyter.md)
+## 3. Functions
 
-## 2. Turn receipts into a report
+- **What to learn:** parameters and arguments, the difference between `return` and `print()`, local and global variables.
+- **Task:** write a function `average(bills)` that returns the average receipt, and returns `None` for an empty list. Call it for Saturday `[55, 70]`, Sunday `[40, 60, 95]` and an empty list `[]`.
+- **Check yourself:** 62.5, 65.0 and `None`. Add 10 to the result for Saturday: you should get 72.5. If you get a `TypeError` instead, the function prints the result and doesn't return it.
+- **Chapters:** [Functions](03_functions/01_functions.ipynb) · [`return` or `print`](03_functions/02_functions_abstraction.ipynb) · [Variable scope](03_functions/03_namespaces_legb.ipynb) · [Practice](practice/03_functions/index.md)
 
-The till sends three lines. The first says 55, the second says “cancelled” and the third says 70. Anna replaces the cancellation with zero. “How many customers paid?” asks Maksym.
+## 4. Modules, exceptions and JSON
 
-**Check your understanding.** Explain why the revenue is 125 in both versions, but the average is either 62.50 or 41.67. What should an empty shift display?
+- **What to learn:** `import`, the `if __name__ == "__main__":` check, handling exceptions, reading and writing JSON.
+- **Task:** move `average` from the previous step to a file `report.py`. When you run `report.py`, it should read a list from the file `bills.json` and print the average receipt, or report that the file is missing. In a file `main.py`, import `average` and print the average of `[40, 60, 95]`.
+- **Check yourself:** if `bills.json` contains `[55, 70]`, the command `python report.py` prints 62.5, and `python main.py` prints only 65.0. Delete `bills.json`: `main.py` works as before. If it prints anything else or raises `FileNotFoundError`, the code that reads the file is outside the `if __name__ == "__main__":` block.
+- **Chapters:** [Modules](04_program/01_modules_stdlib.ipynb) · [Exceptions](04_program/03_exceptions.ipynb) · [JSON](04_program/05_files_json.ipynb) · [Practice](practice/04_program/index.md)
 
-**What comes next?** Iryna wants the same report for every weekend. Which part stays the same?
+## 5. Functional style
 
-[Variables and types](02_basics/01_variables_and_types.ipynb) · [Read and process files](02_basics/10a_files_basics.ipynb) · [Practice and projects](practice/02_basics/index.md)
+- **What to learn:** functions as objects, decorators, generators, closures, function composition.
+- **Task:** write a function `discount` that takes 10% off a price, and a function `delivery` that adds 30. Write `run(price, steps)`, which applies every function from the list `steps` to the price in order. Calculate a price of 200 in two orders: the discount first and then delivery, and the other way round.
+- **Check yourself:** 210 and 207. In the second case the discount applies to delivery too, so the order of the steps is also a rule. If Python raised a `TypeError`, the list contains calls such as `discount()`, but it needs the functions themselves: `[discount, delivery]`.
+- **Chapters:** [Functions as objects](03_functions/04_function_objects.ipynb) · [Decorators](03_functions/05_decorators.ipynb) · [Generators](03_functions/07_iterators_generators.ipynb) · [Closures](03_functions/12_callbacks_closures.ipynb) · [Function composition](03_functions/13_function_pipeline.ipynb) · [The taxi project](03_functions/04_first_class_functions.ipynb) · [Practice](practice/03_functions/index.md)
 
-## 3. Turn repeated code into a function
+## 6. Tests, types and context managers
 
-Iryna wants a report for Saturday, then for Sunday. Anna copies the cell and forgets to change one name, so Sunday shows Saturday’s revenue. “What is the same in these two cells, and what is different?” asks Maksym.
+- **What to learn:** tests in `pytest`, type hints and `mypy`, the `with` statement.
+- **Task:** write a function `fare(km)`: a ride costs 20 per kilometre, but never less than 80. Add three tests: for 2, 4 and 10 km. Then remove the minimum price from the function and run the tests again.
+- **Check yourself:** the correct prices are 80, 80 and 200. Without the minimum price one test fails, the one for 2 km: `assert 40 == 80`. The rides of 4 and 10 km don't reveal this mistake, so test values on both sides of a boundary.
+- **Chapters:** [Context managers](04_program/07_context_managers.ipynb) · [`pytest`](04_program/09_pytest.ipynb) · [Type hints](04_program/10_type_hints.ipynb) · [`mypy`](04_program/10a_mypy.ipynb) · [Practice](practice/04_program/index.md)
 
-**Check your understanding.** Write one function with a parameter and call it twice. Pass an empty list. What does the code that called the function receive from `print`, and what from `return`?
+## 7. Classes and objects
 
-**What comes next?** Can Iryna run this calculation without Anna’s notebook?
+- **What to learn:** classes and instances, `__init__` and `self`, inheritance and composition, encapsulation.
+- **Task:** create a class `Shift` (a working shift) with the methods `add(amount)`, `close()` and `total()`. A closed shift accepts no receipts: `add` raises a `ValueError`. Create two shifts. Add a receipt of 55 to the first one and close it. Then try to add a receipt of 70 to both.
+- **Check yourself:** the first shift rejects the second receipt, and its total stays 55. The total of the second shift is 70. If both totals are 125, the list of receipts was created in the class body, so all shifts share it. Create it in `__init__`.
+- **Chapters:** [Classes](05_oop/01_classes.ipynb) · [Inheritance](05_oop/03_inheritance_polymorphism.ipynb) · [Encapsulation](05_oop/05_encapsulation.ipynb) · [Practice](practice/05_oop/index.md)
 
-[Functions](03_functions/01_functions.ipynb) · [Namespaces](03_functions/03_namespaces_legb.ipynb) · [Practice](practice/03_functions/index.md)
+## 8. Algorithms and data structures
 
-## 4. Build a program from modules
+- **What to learn:** estimating complexity (Big O), search, hash tables, sorting, trees and graphs.
+- **Task:** two cafés number their orders separately: Podil, no. 17, 230; Obolon, no. 17, 180; Podil, no. 18, 95. Build a dictionary that gives the amount of an order directly, without going through the list.
+- **Check yourself:** the dictionary has 3 entries, and order no. 17 from Podil costs 230. If it has 2 entries, the key is only the number, and the second order no. 17 replaced the first. The key must combine the café and the number. Building the dictionary takes one pass through the list, but the time of every later lookup no longer depends on the number of orders.
+- **Chapters:** [Big O](06_algorithms/01_big_o.ipynb) · [Hash tables](06_algorithms/04_hashing_dispatcher.ipynb) · [Practice](practice/06_algorithms/index.md)
 
-Importing a calculation unexpectedly prints yesterday’s report. “When did you ask it to open a file?”
+## 9. Concurrency
 
-**Check your understanding.** Separate the calculation from the entry point. Import it without touching a file. Distinguish a missing file from a valid shift with no payments.
+- **What to learn:** the difference between waiting (I/O) and computing (CPU), threads, processes, `asyncio`.
+- **Task:** write a function `ask(seconds)` that imitates a request to a server with `time.sleep(seconds)`. Call it for 1, 2 and 3 seconds, first one after another and then in a `ThreadPoolExecutor` with three threads. Measure the time of both versions with `time.perf_counter()`.
+- **Check yourself:** about 6 seconds one after another and 3 seconds in threads: the total time equals the longest wait. If the threads take 6 seconds too, `.result()` is called right after each `submit()`, so every request waits for the one before it. Threads usually don't speed up calculations in Python: those need processes.
+- **Chapters:** [Introduction to concurrency](07_concurrency/01_concurrency_intro.ipynb) · [Processes](07_concurrency/04_multiprocessing.ipynb) · [`asyncio`](07_concurrency/06_asyncio.ipynb) · [Practice](practice/07_concurrency/index.md)
 
-**What comes next?** Every week Iryna brings a new promo code. Can you add a rule without one more `elif`?
+## Check yourself before web development
 
-[Modules](04_program/01_modules_stdlib.ipynb) · [Exceptions](04_program/03_exceptions.ipynb) · [Files and JSON](04_program/05_files_json.ipynb) · [Practice](practice/04_program/index.md)
+1. You created a variable in a notebook, wrote a file to disk and restarted the kernel. What is still there?
+2. A 10% discount on a receipt of 201, in whole units, gives 181 or 180, depending on the formula: `201 - 201 // 10` or `201 * 90 // 100`. Why are the results different, and which one is correct?
+3. An exception happened inside a `with open(...)` block. Will the file be closed, and will the exception disappear?
+4. A program calculates the flooded area from four map tiles, but none of them was downloaded. Can the report say "0% flooded"?
+5. A function has two decorators: one writes calls to a log, the other checks permissions. When does a rejected call get into the log?
 
-## 5. Compose functions
+<details markdown="1">
+<summary>Answers</summary>
 
-Anna mixes permissions, file access and discounts in one report. “Can you verify a discount before the file arrives?”
+1. The file. Variables live in the memory of the process, so you have to create them again.
+2. The `//` operator rounds down. The first formula rounds the discount (20.1 to 20), the second rounds the amount after the discount (180.9 to 180). The customer's rule decides which one is correct. Find it out and write it down as a test.
+3. The file will be closed. The exception won't disappear: `with` closes the file and passes the exception on.
+4. No. Zero means that there is data and no flooding. Here there is no data, so the share is unknown: the function should return `None`, and the report should say that 0 of 4 tiles arrived.
+5. When the log is the outer decorator, that is, the one written above. If the permission check is the outer one, it stops the call before it reaches the log. Read more in [the Decorator pattern](05_oop/patterns/pattern_03_decorator.md).
 
-**Check your understanding.** Apply a 10% discount to 200, then add a delivery fee of 30. Reverse the steps. Explain the difference between 210 and 207. Which rule must Iryna clarify? Try passing the steps as functions.
+</details>
 
-**What comes next?** A payment fails in the middle of an order. Who puts back everything that the function has already changed?
+After this book you can [continue with Django in English](https://nikoriak.dev/notes_chat_app/en/).
 
-[Functions as objects](03_functions/04_function_objects.ipynb) · [A pipeline of functions](03_functions/13_function_pipeline.ipynb) · [Pricing project](03_functions/04_first_class_functions.ipynb) · [Practice](practice/03_functions/index.md)
+## Terms that are easy to confuse
 
-## 6. Make the program reliable
-
-On Friday Anna simplifies the taxi tariff and checks one long ride. On Monday short rides cost less than the minimum price. “Which ride did you not check?” asks Maksym.
-
-**Check your understanding.** Write the minimum price as a test, then break the tariff on purpose and read what pytest says. Who closes the file if an exception happens in the middle of a `with` block?
-
-**What comes next?** Two tills share the program. How can one close without shutting down the other?
-
-[Context managers](04_program/07_context_managers.ipynb) · [Testing with pytest](04_program/09_pytest.ipynb) · [Type hints](04_program/10_type_hints.ipynb) · [mypy](04_program/10a_mypy.ipynb) · [Practice](practice/04_program/index.md)
-
-## 7. Model state with objects
-
-Three functions share a list of receipts and a flag that says whether a shift is open. One forgets to check the flag. “Who should enforce that rule?”
-
-**Check your understanding.** Close one shift and try to add a receipt to both. Explain which state belongs to each instance and why a discount calculation can remain a standalone function.
-
-**What comes next?** The dispatcher now has a hundred thousand orders. Why does finding an order take longer every week?
-
-[Classes](05_oop/01_classes.ipynb) · [Encapsulation](05_oop/05_encapsulation.ipynb) · [Composition](05_oop/patterns/pattern_03_composition.md) · [Practice](practice/05_oop/index.md)
-
-## 8. Choose a data structure
-
-Anna indexes orders by number. Searches speed up, but an order disappears. “Can two restaurants both issue order 17?”
-
-**Check your understanding.** Build a key from the restaurant and order number. Compare the cost of building an index with the cost of searching repeatedly.
-
-**What comes next?** A lookup takes milliseconds. The report still takes thirty seconds. Where does the time go?
-
-[Big O](06_algorithms/01_big_o.ipynb) · [Hash tables and keys](06_algorithms/04_hashing_dispatcher.ipynb) · [Algorithm reference](06_algorithms/algorithms_reference.md) · [Practice](practice/06_algorithms/index.md)
-
-## 9. Coordinate concurrent work
-
-Three restaurants take one, two and three seconds to reply. Occasionally the slowest one never answers. “Can Iryna use a partial report?”
-
-**Check your understanding.** Explain why sequential waits take about six seconds and overlapping waits can take about three. Set a timeout and label incomplete results. Measure CPU work separately.
-
-**What comes next?** Iryna wants the report in a browser. Which functions can you keep, and where should the application check the user’s permissions?
-
-[Concurrency](07_concurrency/01_concurrency_intro.ipynb) · [Flood mapping lab](07_concurrency/05_flood_pipeline_lab.ipynb) · [Asyncio](07_concurrency/06_asyncio.ipynb) · [Concurrency exercises](practice/07_concurrency/index.md) · [Continue with Django in English](https://nikoriak.dev/notes_chat_app/en/)
-
-## Before you build a web application
-
-Restart the kernel after the first receipt. Which names disappear? Which files can you still open? Then follow [a request through two middleware layers](05_oop/patterns/pattern_03_decorator.md). Where would you check permissions if the log must include rejected requests?
-
-| Terms | Explain the difference |
+| Terms | The difference |
 | --- | --- |
-| Parameter and argument | In `def total(price)`, price names a parameter. In `total(45)`, 45 is the argument. |
-| Class and instance | Two tills share a class. Each instance keeps its own receipts. |
-| Callback | In `sorted(rows, key=price)`, the caller supplies a function and the sorting algorithm calls it. |
-| Hash and key | Unequal keys can share a hash. Assigning to the same key again replaces its value. |
-| Iterable and iterator | A list can supply a fresh iterator. The iterator remembers its position. |
-| Thread and stream | A thread executes instructions. A stream supplies data. |
-| Concurrency and parallelism | Waiting periods can overlap on a single core. Parallel operations execute at the same instant. |
+| Parameter and argument | In `def total(price)` the name `price` is a parameter. In the call `total(45)` the value 45 is an argument. |
+| Class and instance | A class describes data and methods. An instance is a separate object of that class with its own data. |
+| Callback | In `sorted(rows, key=price)` we pass the function `price`, and the sorting algorithm calls it. |
+| Hash and key | Different keys can have the same hash, and a dictionary still tells them apart. Assigning to the same key again replaces the value. |
+| Iterable and iterator | You can go through a list many times. An iterator remembers its position, and it is exhausted at the end. |
+| Thread and stream | A thread executes instructions. A stream supplies items to process. |
+| Concurrency and parallelism | Concurrent tasks overlap in time even on one core. Parallel tasks run at the same moment on different cores. |

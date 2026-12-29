@@ -19,4 +19,4 @@ Solve 20 exercises in five notebooks. Replace each placeholder, run the check an
 
 Combine the [flood pipeline](https://nikoriak.dev/python-fundamentals/en/07_concurrency/05_flood_pipeline_lab/) with the [deadline example](https://nikoriak.dev/python-fundamentals/en/07_concurrency/06_asyncio/). Use simulated inputs. Report how many tiles arrived, how many passed validation and how much area is unknown. Explain which background operations could continue after cancellation.
 
-[Return to Anna’s learning path](../../learning_path.md)
+[Return to the learning path](../../learning_path.md)
