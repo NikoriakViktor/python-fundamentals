@@ -2022,23 +2022,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="4. Functional decomposition">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#example-find-the-average-score-of-the-satisfied-guests-only" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Example: find the average score of the satisfied guests only
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -7315,23 +7298,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="4. Functional decomposition">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#example-find-the-average-score-of-the-satisfied-guests-only" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Example: find the average score of the satisfied guests only
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -8301,9 +8267,21 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="how-a-programmer-thinks">🧠 How a programmer thinks<a class="anchor-link headerlink" href="#how-a-programmer-thinks">¶</a></h2>
-<p>Programmers do not write long sequences of instructions. They design a <strong>system that transforms data</strong>.
-Functions are more than "grouped code": they are a <strong>tool for managing complexity</strong>.</p>
-<p>When a programmer sees a new task, they ask four questions:</p>
+<p>"Three," says Anna. "I'd set up three stations on a production line. The first keeps bills of at least 500 hryvnias, the second adds tax and the third adds up the amounts."</p>
+<p>Maksym puts a bill for 480 hryvnias at the start of the line.</p>
+<p>"Will it reach the end?"</p>
+<p>"No. It's twenty short."</p>
+<p>"Swap the first two stations. Let's use ten per cent for this example."</p>
+<p>"That makes 528. Now the bill gets through! Iryna said 'at least five hundred', but she didn't say before or after tax."</p>
+<p>"Would we have spotted that if we'd tested only bills for 600?"</p>
+<p>"No. I'd take this 480 bill to Iryna. All she has to tell me is whether it belongs in the report."</p>
+<div class="highlight"><pre><span></span><span class="n">bills</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span> <span class="mi">500</span><span class="p">]</span>
+<span class="n">before</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bills</span> <span class="k">if</span> <span class="n">b</span> <span class="o">&gt;=</span> <span class="mi">500</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">([</span><span class="n">b</span> <span class="o">+</span> <span class="n">b</span> <span class="o">//</span> <span class="mi">10</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">before</span><span class="p">]))</span>
+<span class="n">with_tax</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span> <span class="o">+</span> <span class="n">b</span> <span class="o">//</span> <span class="mi">10</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bills</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">([</span><span class="n">b</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">with_tax</span> <span class="k">if</span> <span class="n">b</span> <span class="o">&gt;=</span> <span class="mi">500</span><span class="p">]))</span>
+</pre></div>
+<p>For these two bills the tax comes to a whole number of hryvnias. The first report gives <code>550</code>, the second <code>1078</code>. What other mistake could a bill of exactly 500 catch?</p>
 <pre><code>1. PREDICATE   — What should be kept or dropped? (yes / no)
 2. TRANSFORMER — How do I change the form of the data? (one → another)
 3. REDUCER     — How do I combine it into a final result? (many → one)
@@ -8842,24 +8820,19 @@ shortest name: 'tea'
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="4-functional-decomposition">4. Functional decomposition<a class="anchor-link headerlink" href="#4-functional-decomposition">¶</a></h2>
-<p><strong>The "divide and conquer" strategy</strong></p>
-<pre><code>A big task
-      ↓  decomposition
-┌─────┴─────┐
-│           │
-Subtask 1   Subtask 2
-│           │
-function1() function2()
-</code></pre>
-<p><strong>The single responsibility principle:</strong> one function = one task.
-If a function is hard to name, it probably does too much.</p>
-<h3 id="example-find-the-average-score-of-the-satisfied-guests-only">Example: find the average score of the satisfied guests only<a class="anchor-link headerlink" href="#example-find-the-average-score-of-the-satisfied-guests-only">¶</a></h3>
-<p>Iryna gave the guests a form where they rate the service from 0 to 100. Below, in section 5, Anna splits the calculation in exactly this way:</p>
-<pre><code>Task: avg_satisfied_score(scores)
-            ↓
-   filter_satisfied(scores)     ← predicate: score &gt;= 60
-   calculate_average(satisfied) ← reducer: sum/len
-</code></pre>
+<p>"We promised four patterns, but I only have three stations," says Anna. "Where's the fourth?"</p>
+<p>"Who decided how many stations to set up and what each would pass to the next?" asks Maksym.</p>
+<p>"I did. So I was already doing decomposition when I laid out the line."</p>
+<p>Maksym hands Anna surveys with scores of 45, 65 and 85.</p>
+<p>"For the average among satisfied guests, keep scores of at least 60. What goes through?"</p>
+<p>"65 and 85. That gives 75."</p>
+<p>"Now Iryna wants the average for all guests as well."</p>
+<p>"Then I threw away the 45 too soon. I'll keep all the valid scores and split the line there. One branch takes the average straight away. The other selects satisfied guests first."</p>
+<p>Find <code>enriched</code> and <code>satisfied</code> in the survey example below. Which list contains the 45? What happens to the second average if every score is below 60?</p>
+<details>
+<summary>Check your answer</summary>
+<p>The 45 belongs only to <code>enriched</code>. If <code>satisfied</code> is empty, dividing by <code>len(satisfied)</code> raises <code>ZeroDivisionError</code>. Check for scores before dividing and agree with Iryna on how to show missing data.</p>
+</details>
 </div>
 </div>
 </div>

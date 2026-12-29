@@ -7665,9 +7665,6 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="1-a-list-that-remembers-other-peoples-orders">1. A list that remembers other people's orders<a class="anchor-link headerlink" href="#1-a-list-that-remembers-other-peoples-orders">¶</a></h2>
 <p>🤔 <strong>What do you think, before you read on:</strong> Anna writes <code>def add_dish(dish, order=[])</code>. The function adds a dish to the order of a table and returns the order. For the first table, <code>add_dish("borscht")</code> gives <code>['borscht']</code>. What will the second table get from <code>add_dish("coffee")</code>: <code>['coffee']</code> or something else?</p>
-<p><strong>Symptom:</strong> the function "remembers" previous calls, and somebody else's borscht appears in the order of a new table.</p>
-<p><strong>Why:</strong> <code>def</code> is a <strong>statement that is executed</strong>. The default value is calculated <strong>ONCE</strong>, when <code>def</code> runs, and is stored in the attribute <code>__defaults__</code> of the function. All the calls without this argument get <strong>the same object</strong>. With <code>int</code> or <code>str</code> you do not notice it (they cannot be changed), but a <code>list</code>, <code>dict</code> or <code>set</code> changes "in place".</p>
-<p><strong>The right way:</strong> <code>None</code> as a marker for "not passed" + a new object inside the body.</p>
 </div>
 </div>
 </div>
@@ -7696,7 +7693,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Why did the previous dish stay in the next order? Look at the default values.</p>
+<p>Before running the calls, draw as many order pads as you expect <code>order=[]</code> to create for the first two tables. Compare your drawing with the two values of <code>id(order)</code>.</p>
 </div>
 </div>
 </div>
@@ -7745,7 +7742,18 @@ add_dish("tea", []) → ['tea']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Where should the list be created so that every new guest gets their own?</p>
+<p>"Table two only ordered coffee," says Anna. "Who put borscht on their bill?"</p>
+<p>"When did you give the waiter a fresh order pad?" asks Maksym.</p>
+<p>"Every time he went to a table. Look, there's an empty list in the parentheses."</p>
+<p>"Look at the first line of output. How many tables had he visited when we printed <code>__defaults__</code>?"</p>
+<p>"None. But the list was already there. I handed him the pad at the start of the shift!"</p>
+<p>"What counts as the start of a shift in Python?"</p>
+<p>"Executing <code>def</code>. Then I called the function twice and it picked up the same pad both times. Even the ID matches."</p>
+<p>"Why didn't the tea come with borscht too?"</p>
+<p>"Table three brought its own list. So I only need to hand out a fresh pad when a guest arrives without one."</p>
+<p>"Where do you know what the guest brought?"</p>
+<p>"Inside the function. I'll leave <code>None</code> in the header and move <code>order = []</code> under <code>if order is None</code>."</p>
+<p>Python evaluates the default expression each time it executes <code>def</code>. Rerun just the calls, then rerun both cells starting with the definition. When does the old order disappear?</p>
 </div>
 </div>
 </div>
@@ -7823,7 +7831,15 @@ __defaults__: (None,)  ← does not change
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Some people write the check in a shorter way: <code>order = order or []</code>. Why would this line let down a caller who passes their own <strong>empty</strong> list? Predict what will be in <code>tray_a</code> and in <code>tray_b</code>.</p>
+<p>"What if a guest brings a pad with nothing written in it?" asks Maksym.</p>
+<p>"I'd still write in their pad."</p>
+<p>Anna shortens the check to <code>order = order or []</code>.</p>
+<p>"Which side does <code>or</code> pick if the list on the left is empty?"</p>
+<p>"The new list. But they're both empty. What difference does it make?"</p>
+<p>"The guest is waiting outside with their own pad. Where will they see the tea?"</p>
+<p>Anna takes two blank sheets, writes “tea” on one and hands Maksym the other.</p>
+<p>"Now I see it. I checked whether there were any entries. I meant to check whether the guest brought a pad."</p>
+<p>Predict the contents of <code>tray_a</code> and <code>tray_b</code>. Why would a test of the return value alone miss the problem?</p>
 </div>
 </div>
 </div>
@@ -7886,9 +7902,7 @@ with `is None`: tray_b = ['tea']
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2-a-copy-or-the-list-itself-passing-by-object-reference">2. A copy or the list itself: passing by object reference<a class="anchor-link headerlink" href="#2-a-copy-or-the-list-itself-passing-by-object-reference">¶</a></h2>
-<p><strong>Maksym:</strong> "So does the function get a copy of the list or the list itself?" This is the main question of the chapter.</p>
-<p>In Python arguments are not copied (it is not pass-by-value), and this is not a classic C++ reference either (it is not pass-by-reference).
-The parameter becomes <strong>one more name for the same object</strong> that the argument refers to.</p>
+<p>At the start of a call the parameter becomes <strong>another name for the same object</strong>. Follow <code>lst</code> as Anna first replaces the list and then, in a separate call, changes its contents.</p>
 <pre><code>outside:   prices ──┐
                     ├──►  [55, 70]     ← ONE object in memory
 inside:       lst ──┘

@@ -3273,9 +3273,6 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="1">1. Список, який пам'ятає чужі замовлення<a class="anchor-link headerlink" href="#1">¶</a></h2>
 <p>🤔 <strong>Як думаєш, перш ніж читати далі:</strong> Анна пише <code>def add_dish(dish, order=[])</code>: додає страву в замовлення столика і повертає його. Перший столик: <code>add_dish("борщ")</code> дає <code>['борщ']</code>. Що дасть другий столик, <code>add_dish("кава")</code>, — <code>['кава']</code> чи щось інше?</p>
-<p><strong>Симптом:</strong> функція «пам'ятає» попередні виклики — у замовленні нового столика опиняється чужий борщ.</p>
-<p><strong>Чому:</strong> <code>def</code> — це <strong>виконувана інструкція</strong>. Значення за замовчуванням обчислюється <strong>ОДИН РАЗ</strong> — коли виконується <code>def</code>, — і зберігається в атрибуті функції <code>__defaults__</code>. Усі виклики без цього аргументу отримують <strong>той самий об'єкт</strong>. Для <code>int</code>/<code>str</code> це непомітно (їх не можна змінити), а <code>list</code>/<code>dict</code>/<code>set</code> змінюються «на місці».</p>
-<p><strong>Як правильно:</strong> <code>None</code> як маркер «не передали» + новий об'єкт усередині тіла.</p>
 </div>
 </div>
 </div>
@@ -3304,7 +3301,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Чому попередня страва залишилась у наступному замовленні? Зазирни в стандартні значення.</p>
+<p>Перед запуском намалюй стільки блокнотів, скільки, на твою думку, створить <code>order=[]</code> для перших двох столиків. Зістав малюнок із двома значеннями <code>id(order)</code>.</p>
 </div>
 </div>
 </div>
@@ -3353,7 +3350,18 @@ add_dish("чай", []) → ['чай']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Де створити список, щоб кожен новий гість отримав власний?</p>
+<p>— За другим столиком замовили тільки каву, — каже Анна. — Хто їм дописав борщ?</p>
+<p>— Коли ти видала офіціантові чистий блокнот? — питає Максим.</p>
+<p>— Щоразу, коли він підходив до столика. Ось же порожній список у дужках.</p>
+<p>— Поглянь на перший рядок виводу. До якого столика він уже встиг підійти, коли ми надрукували <code>__defaults__</code>?</p>
+<p>— Ще ні до якого. А список вже є… То я видала блокнот на початку зміни!</p>
+<p>— Яка подія в Python відповідає початку зміни?</p>
+<p>— Виконання <code>def</code>. Потім я двічі викликала функцію, і обидва рази вона взяла той самий блокнот. Навіть номер той самий.</p>
+<p>— А чому до чаю не додали борщ?</p>
+<p>— Третій столик приніс свій список. Отже, мені треба видавати чистий блокнот, тільки коли гість прийшов без свого.</p>
+<p>— Де ти вже знаєш, із чим прийшов гість?</p>
+<p>— Усередині функції. Залишу в заголовку <code>None</code>, а рядок <code>order = []</code> перенесу туди, де перевіряю <code>if order is None</code>.</p>
+<p>Вираз для значення за замовчуванням обчислюється щоразу, коли виконується <code>def</code>. Спробуй повторити тільки клітинку з викликами, а потім обидві клітинки від визначення функції. Коли зникне старе замовлення?</p>
 </div>
 </div>
 </div>
@@ -3431,7 +3439,15 @@ __defaults__: (None,)  ← не змінюється
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Дехто пише перевірку коротше: <code>order = order or []</code>. Чому цей рядок підведе того, хто передає свій <strong>порожній</strong> список? Передбач, що буде в <code>tray_a</code> і в <code>tray_b</code>.</p>
+<p>— А якщо гість приніс свій блокнот, але в ньому ще нічого немає? — питає Максим.</p>
+<p>— Тоді все одно писатиму в його блокноті.</p>
+<p>Анна скорочує перевірку до <code>order = order or []</code>.</p>
+<p>— Що обере <code>or</code>, якщо зліва лежить порожній список?</p>
+<p>— Новий список. Але ж обидва порожні, яка різниця?</p>
+<p>— Гість чекає за дверима зі своїм блокнотом. Де він побачить запис про чай?</p>
+<p>Анна бере два чисті аркуші. На одному пише «чай», а другий простягає Максимові.</p>
+<p>— Тепер бачу. Я перевіряла, чи є записи, а мала перевірити, чи є сам блокнот.</p>
+<p>Передбач вміст <code>tray_a</code> та <code>tray_b</code>. Чому перевірки тільки поверненого значення було б замало?</p>
 </div>
 </div>
 </div>
@@ -3494,9 +3510,7 @@ __defaults__: (None,)  ← не змінюється
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2">2. Копія чи сам список: передача за посиланням на об'єкт<a class="anchor-link headerlink" href="#2">¶</a></h2>
-<p><strong>Максим:</strong> «То функція отримує копію списку чи сам список?» Це і є головне питання глави.</p>
-<p>У Python аргументи не копіюються (не pass-by-value) і це не класичне C++-посилання (не pass-by-reference).
-Параметр стає <strong>ще одним ім'ям для того самого об'єкта</strong>, на який вказує аргумент.</p>
+<p>У момент виклику параметр стає <strong>ще одним ім’ям того самого об’єкта</strong>. Простеж, куди вказує <code>lst</code>, коли Анна замінює список, а потім коли змінює його вміст.</p>
 <pre><code>ззовні:   prices ──┐
                    ├──►  [55, 70]     ← ОДИН об'єкт у пам'яті
 всередині:  lst  ──┘

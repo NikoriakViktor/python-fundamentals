@@ -7686,8 +7686,18 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="1-conflicts-between-arguments-in-a-call">1. Conflicts between arguments in a call<a class="anchor-link headerlink" href="#1-conflicts-between-arguments-in-a-call">¶</a></h2>
+<p>At the reservations desk Maksym lays out two cards, <code>guest</code> and <code>table</code>. Anna dictates a booking for <code>seat(guest, table)</code>.</p>
+<p><code>seat("Olena", guest="Olena", table=5)</code></p>
+<p>"Who gets a seat?" asks Anna.</p>
+<p>"Where do I put the second Olena?"</p>
+<p>"It's the same person! I just made the name explicit."</p>
+<p>"What's already on the <code>guest</code> card by the time I reach <code>guest="Olena"</code>?"</p>
+<p>"The first Olena. Wait, does Python check whether the field is free even if the values match?"</p>
+<p>"How could you test that without seating anyone?"</p>
+<p>"I'll keep the names identical and put a <code>print</code> at the very start of the function. If all I see is an error, the body never ran."</p>
+<p>The next cell already has that <code>print</code>. Run it, then try Anna’s call separately. Which of these three cases do you see?</p>
 <ol>
-<li><strong>One value twice</strong>, by position <strong>and</strong> by name → <code>TypeError</code> while the code runs.</li>
+<li><strong>One parameter filled twice</strong>, by position <strong>and</strong> by name → <code>TypeError</code> while the code runs.</li>
 <li><strong>A positional argument after a named one</strong> → <code>SyntaxError</code> before the code runs (this is why we show it with <code>compile</code>).</li>
 <li><strong>An unknown name</strong> → <code>TypeError: ... unexpected keyword argument</code>.</li>
 </ol>
@@ -7996,12 +8006,15 @@ seat("Olena", 5, "window")  → TypeError: seat() takes 2 positional arguments b
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="3-kwargs-hides-the-signature-and-swallows-mistakes">3. <code>**kwargs</code> hides the signature and swallows mistakes<a class="anchor-link headerlink" href="#3-kwargs-hides-the-signature-and-swallows-mistakes">¶</a></h2>
-<p><code>**kwargs</code> looks like a universal solution, but:</p>
-<ul>
-<li>the IDE and type checkers (mypy) <strong>will not tell you</strong> which parameters exist;</li>
-<li>a typo (<code>debyg=True</code> instead of <code>debug=True</code>) goes into the dictionary <strong>silently</strong> and is ignored, or it "explodes" much later, deep in the code.</li>
-</ul>
-<p><strong>Rule:</strong> if you know the names of the parameters, <strong>write them explicitly</strong> (keyword-only, with <code>*</code>). <code>**kwargs</code> is for real go-betweens (wrappers, decorators, forwarding settings).</p>
+<p>Anna fixes the booking. The till is back up, but the detailed report still hasn't appeared.</p>
+<p>"I passed <code>debyg=True</code>. Why did Python let that through?"</p>
+<p>"Suppose the front desk also has an envelope for special requests," says Maksym. "Where would the receptionist put that slip?"</p>
+<p>"In the envelope. Then when I ask for <code>debug</code> they'll… Oh. I wrote a <code>y</code>."</p>
+<p>"Did the slip get lost?"</p>
+<p>"No, it's in <code>kwargs</code>. I can even print it. Nobody ever looks for it under that name."</p>
+<p>"When would you keep the envelope?"</p>
+<p>"If I were passing requests on to an event planner. Here I make the report myself and I know all the options. I'd write <code>*, debug=False</code>."</p>
+<p>In the first version, compare the key in the dictionary with the one <code>get</code> looks up. In the second, see whether the function gets as far as adding up the bills with the same typo.</p>
 </div>
 </div>
 </div>

@@ -2229,17 +2229,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-solution-global" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The solution: <code>global</code>
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#the-solution-for-enclosing-nonlocal" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2277,28 +2266,6 @@
   
     <nav class="md-nav" aria-label="🧬 A mental model">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#the-key-idea" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The key idea
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#memory-and-legb-together" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Memory and LEGB together
-      </span>
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#all-the-levels-in-one-example" class="md-nav__link">
@@ -7516,17 +7483,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-solution-global" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The solution: <code>global</code>
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#the-solution-for-enclosing-nonlocal" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -7564,28 +7520,6 @@
   
     <nav class="md-nav" aria-label="🧬 A mental model">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#the-key-idea" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The key idea
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#memory-and-legb-together" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Memory and LEGB together
-      </span>
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#all-the-levels-in-one-example" class="md-nav__link">
@@ -8928,9 +8862,27 @@ They are for debugging, for metaprogramming, and for understanding better how Py
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="legb-how-python-looks-for-variables">🧠 LEGB: how Python looks for variables<a class="anchor-link headerlink" href="#legb-how-python-looks-for-variables">¶</a></h2>
-<p><strong>Maksym:</strong> "Good, names live in dictionaries. But there are several dictionaries. In what order does Python check them?"</p>
-<p>When Python sees the name of a variable, it looks for it in a strict order:
-🔤 <strong>L → E → G → B</strong></p>
+<p>Anna starts a placement at an organisation where several documents have the same title, “Schedule”. Her office has one, her department has one, and there's a schedule for the entire organisation.</p>
+<p>"Which schedule do you use?" asks Maksym.</p>
+<p>"My office's. If we don't have our own, I look in the department, then the organisation."</p>
+<p>"What if someone from another department phones and asks you to read out the schedule?"</p>
+<p>"I wouldn't start searching their filing cabinet just because they called me."</p>
+<p>"Then predict whose name <code>read_schedule</code> will find when another department calls it."</p>
+<div class="highlight"><pre><span></span><span class="n">waiter</span> <span class="o">=</span> <span class="s2">"Taras"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_schedule</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">waiter</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">call_from_office</span><span class="p">():</span>
+    <span class="n">waiter</span> <span class="o">=</span> <span class="s2">"Maria"</span>
+    <span class="k">return</span> <span class="n">read_schedule</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">call_from_office</span><span class="p">())</span>
+</pre></div>
+<p>"I got <code>Taras</code>. What would it take to get <code>Maria</code>?" asks Anna.</p>
+<p>"Where did you write <code>def read_schedule</code>?"</p>
+<p>"At module level. I could move the definition inside <code>call_from_office</code>. Though if every department needs to supply its own waiter, I'd just pass the name as an argument."</p>
+<p><strong>E</strong> in LEGB refers to the functions that enclose the definition in the source code. There can be several. Move both lines of <code>read_schedule</code> just below <code>waiter = "Maria"</code>, indenting them one level further. Then explain how <code>len</code> works even when it is missing from all three filing cabinets.</p>
 <table>
 <thead>
 <tr>
@@ -8962,7 +8914,6 @@ They are for debugging, for metaprogramming, and for understanding better how Py
 </tr>
 </tbody>
 </table>
-<p>🏗 <strong>As a picture</strong></p>
 <div class="highlight"><pre><span></span>┌──────────────────────────────┐
 │        Built-in (B)          │
 │  print, len, str, int, ...   │
@@ -8983,7 +8934,6 @@ They are for debugging, for metaprogramming, and for understanding better how Py
 │  the current function        │
 └──────────────────────────────┘
 </pre></div>
-<p>Python starts from Local and moves up.</p>
 <hr/>
 <h3 id="l-local">L — Local<a class="anchor-link headerlink" href="#l-local">¶</a></h3>
 </div>
@@ -9280,9 +9230,23 @@ Outside function: Taras
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Python sees the assignment <code>tips_total = 50</code> inside the function. So it treats <code>tips_total</code> as a local variable and does not let you reach the global one.</p>
-<hr/>
-<h3 id="the-solution-global">The solution: <code>global</code><a class="anchor-link headerlink" href="#the-solution-global">¶</a></h3>
+<p>"Hang on," says Anna. "If the office has nothing, we try the department. Why didn't <code>print</code> get the ten from the module?"</p>
+<p>"Is there a difference between 'we have no schedule of our own' and 'we keep our own schedule but today's page is blank'?"</p>
+<p>"If we keep our own, I can't announce someone else's. But how does Python know we have one? It hasn't reached <code>tips_total = 50</code> yet."</p>
+<p>"Can we leave the assignment in the code and make sure it never runs?"</p>
+<p>"I'll put it after <code>return</code>."</p>
+<div class="highlight"><pre><span></span><span class="n">tips_total</span> <span class="o">=</span> <span class="mi">10</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_tips</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">tips_total</span>
+    <span class="n">tips_total</span> <span class="o">=</span> <span class="mi">50</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">read_tips</span><span class="p">())</span>
+<span class="k">except</span> <span class="ne">UnboundLocalError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"UnboundLocalError"</span><span class="p">)</span>
+</pre></div>
+<p>The line after <code>return</code> is deliberate. Comment out just <code>tips_total = 50</code> and run the whole example again. How can a line that never runs change the result?</p>
 </div>
 </div>
 </div>
@@ -9292,7 +9256,9 @@ Outside function: Taras
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Anna asks Maksym when exactly Python "sees" this. It does not happen when Python reaches the line with the assignment. It happens earlier, when Python compiles the function. Let's check this on <code>register_order</code> from the start of the chapter and look into the bytecode with the <code>dis</code> module:</p>
+<p>While compiling the function, Python determines which names are local. Unless declared <code>global</code> or <code>nonlocal</code>, the assignment makes <code>tips_total</code> local throughout the function. Reading it before it has a value raises <code>UnboundLocalError</code>. Let’s use <code>dis</code> to check this in <code>register_order</code>.</p>
+<hr/>
+<p>The line after <code>return</code> is deliberate. Comment out just <code>tips_total = 50</code> and run the whole example again. How can a line that never runs change the result?</p>
 </div>
 </div>
 </div>
@@ -9556,24 +9522,11 @@ global count: 0
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="a-mental-model">🧬 A mental model<a class="anchor-link headerlink" href="#a-mental-model">¶</a></h2>
-<p>When Python sees a name:</p>
+<p>To predict what a name will mean inside a function, ask two questions.</p>
 <ol>
-<li>Is it in Local?</li>
-<li>If not, is it in Enclosing?</li>
-<li>If not, is it in Global?</li>
-<li>If not, is it in Built-in?</li>
-<li>If not, <code>NameError</code></li>
+<li><strong>Which scope owns the name?</strong> Check the parameters, assignments throughout the body and any <code>global</code> or <code>nonlocal</code> declarations. For enclosing scopes, look at where the function was written.</li>
+<li><strong>Does the name have a value yet?</strong> Reading an unbound local raises <code>UnboundLocalError</code>. For a global lookup, Python checks the module and then the built-ins. If neither has the name, it raises <code>NameError</code>.</li>
 </ol>
-<h3 id="the-key-idea">The key idea<a class="anchor-link headerlink" href="#the-key-idea">¶</a></h3>
-<p>LEGB is not about "where the variable was created". It is about:
-🔎 <strong>Where Python looks for it.</strong></p>
-<h3 id="memory-and-legb-together">Memory and LEGB together<a class="anchor-link headerlink" href="#memory-and-legb-together">¶</a></h3>
-<p><code>name → namespace → object in memory</code></p>
-<p>LEGB determines:</p>
-<ul>
-<li>which namespace to search</li>
-<li>which name is connected to which object</li>
-</ul>
 </div>
 </div>
 </div>
