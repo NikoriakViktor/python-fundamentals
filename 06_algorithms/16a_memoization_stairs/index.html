@@ -4705,6 +4705,26 @@ CacheInfo(hits=28, misses=31, maxsize=None, currsize=31)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>На третій сходинці Максим зупинився.</p>
+<p>— Я ступив на одну й потім на дві. Ти навпаки. У нас різні шляхи. Чому відповідь далі одна?</p>
+<p>— Бо Остапу лишилося стільки ж сходинок. А якби після подвійного кроку був обов’язковий одинарний?</p>
+<div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cache</span>
+
+<span class="nd">@cache</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">ways</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">last_double</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">left</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">1</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="n">ways</span><span class="p">(</span><span class="n">left</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">left</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">last_double</span><span class="p">:</span>
+        <span class="n">count</span> <span class="o">+=</span> <span class="n">ways</span><span class="p">(</span><span class="n">left</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">count</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">ways</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="n">ways</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
+</pre></div>
+<details>
+<summary>Звірити відповідь</summary>
+<p>1 і 2. Тепер для ключа кешу потрібна ще одна ознака. Від попереднього кроку залежить дозволений наступний.</p>
+</details>
 <h2 id="_1">🧭 Перевір розуміння<a class="anchor-link headerlink" href="#_1">¶</a></h2>
 <p><strong>1.</strong> Чому <code>stairs(30)</code> без кешу робить 2 692 537 викликів, а з кешем — 59?</p>
 <details><summary>Відповідь</summary>

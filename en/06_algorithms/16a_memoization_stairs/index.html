@@ -8167,6 +8167,26 @@ table, n = 3000: 627 digits in the answer
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Maksym stops on the third stair.</p>
+<p>"I went one then two. You went two then one. Why can we reuse the answer from here?"</p>
+<p>"Same distance left. But what if Ostap had to take a single step after every double?"</p>
+<div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cache</span>
+
+<span class="nd">@cache</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">ways</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">last_double</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">left</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">1</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="n">ways</span><span class="p">(</span><span class="n">left</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">left</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">last_double</span><span class="p">:</span>
+        <span class="n">count</span> <span class="o">+=</span> <span class="n">ways</span><span class="p">(</span><span class="n">left</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">count</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">ways</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="n">ways</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
+</pre></div>
+<details>
+<summary>Check your reasoning</summary>
+<p>1 and 2. The previous step now affects the next legal move, so it belongs in the cache key.</p>
+</details>
 <h2 id="check-your-understanding">🧭 Check your understanding<a class="anchor-link headerlink" href="#check-your-understanding">¶</a></h2>
 <p><strong>1.</strong> Why does <code>stairs(30)</code> make 2,692,537 calls without a cache and 59 with it?</p>
 <details><summary>Answer</summary>

@@ -8363,6 +8363,22 @@ the new fare 170:   LRUCache(capacity=2, keys=['Center→Obolon', 'Podil→Obolo
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Maksym points to the route across the bridge.</p>
+<p>"I just checked it. Why calculate it again?"</p>
+<p>"Taras says the bridge is closed. How would the cache know?"</p>
+<div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
+
+<span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">minutes</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">map_version</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"open"</span><span class="p">:</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"closed"</span><span class="p">:</span> <span class="mi">23</span><span class="p">}[</span><span class="n">map_version</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">([</span><span class="n">minutes</span><span class="p">(</span><span class="s2">"A-B"</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"open"</span><span class="p">,</span> <span class="s2">"open"</span><span class="p">,</span> <span class="s2">"closed"</span><span class="p">)])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">minutes</span><span class="o">.</span><span class="n">cache_info</span><span class="p">()</span><span class="o">.</span><span class="n">hits</span><span class="p">)</span>
+</pre></div>
+<details>
+<summary>Check your reasoning</summary>
+<p><code>[8, 8, 23]</code>, one hit. The data source must signal the change. LRU only decides which entry to evict.</p>
+</details>
 <h2 id="check-your-understanding">🧭 Check your understanding<a class="anchor-link headerlink" href="#check-your-understanding">¶</a></h2>
 <p><strong>1.</strong> Which line makes the cache LRU and not FIFO?</p>
 <details><summary>Answer</summary>

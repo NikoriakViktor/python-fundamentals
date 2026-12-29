@@ -7865,8 +7865,13 @@
 <h1 id="python-big-o-notation-explained-with-examples">Python Big O notation explained with examples<a class="anchor-link headerlink" href="#python-big-o-notation-explained-with-examples">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> Big O shows how the number of operations grows when there is more data. <code>O(1)</code> does not depend on the size, <code>O(n)</code> is one pass, and <code>O(n²)</code> is a loop inside a loop: twice as much data means four times as much work.</p>
-<p>After her first freelance order (analytics for an online store), Anna comes back to the café "Smachno". Meanwhile the "Smachno + Taxi" delivery service, which she wrote with functions and classes, has grown into a real dispatch office: every order, driver and trip goes into a log. Iryna brings a complaint from the dispatcher. The check "did any order get into the log twice?" gave an instant answer on hundreds of records. The log has grown to thousands of records, and the same check has become noticeably slow. Anna reads the code again: it is correct, and the answer is correct. So what went wrong?</p>
+<p><strong>In short.</strong> Big O gives an upper bound on how work grows with input size. A fixed amount of work is <code>O(1)</code>. Visiting every record once at constant cost per record takes <code>O(n)</code>. Checking every pair of records takes <code>O(n²)</code> time.</p>
+<p>Anna still remembered the first morning of lockdown. Iryna had called from the empty dining room at Smachno.</p>
+<p>"The soup’s on the stove. Nobody can come in for lunch. How do we get lunch to them?"</p>
+<p>That was how Smachno + Taxi began. Iryna wrote the first few addresses on paper bags. Now the log held thousands of entries.</p>
+<p>Today she called from the kitchen again.</p>
+<p>"Anna, I’ve got one bag marked 425 and two drivers coming to pick it up. I just caught the second one in time."</p>
+<p>Anna found two entries for 425. The duplicate check found them too. By the time it finished, both drivers had already received the address.</p>
 <p>What we already have: a delivery service written with functions and classes, and <code>list</code>, <code>set</code> and <code>dict</code> from the part on the basics of the language. What this step adds: <strong>a way to estimate the price of a solution before you run it</strong>, that is, how the work grows when there is more data.</p>
 <blockquote>
 <p><strong>The main question of this chapter:</strong> two solutions give the same answer. Why does one of them take thousands of times longer on big data, and how can you predict this before you run it?</p>
@@ -8640,6 +8645,20 @@ OK: all_unique_a is O(n²) (a double loop over all pairs), all_unique_b is O(n) 
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Maksym laid out four receipts.</p>
+<p>"How many pairs will you check if every number is different?"</p>
+<p>"Three with the first, two with the second, one with the third. Six."</p>
+<p>He added a fifth.</p>
+<p>"Start over?"</p>
+<p>"I already know the first four are distinct. I can compare the new one with each of them. If I’ve kept a set of IDs, I can do one lookup."</p>
+<p>How many pairs will a sixth receipt add?</p>
+<div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)))</span>
+</pre></div>
+<details>
+<summary>Check your reasoning</summary>
+<p>6, 10, 15 pairs. The sixth receipt adds five pairs. A set uses extra memory and gives an average lookup cost of <code>O(1)</code>.</p>
+</details>
 <h2 id="check-your-understanding">🧭 Check your understanding<a class="anchor-link headerlink" href="#check-your-understanding">¶</a></h2>
 <p><strong>1.</strong> A function has one loop, <code>for order_id in order_ids: ...</code>, with no loops nested inside. Why is it <code>O(n)</code>, and not <code>O(1)</code> or <code>O(n²)</code>?</p>
 <details><summary>Answer</summary><code>O(n)</code>: the body of the loop runs once for each number in <code>order_ids</code>, in proportion to the size of the input.</details>
