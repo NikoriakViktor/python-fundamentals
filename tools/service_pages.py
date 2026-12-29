@@ -27,8 +27,6 @@ SHORT_ENGLISH = {
     "en/02_basics/projects/cafe_shift_quest/",
     "en/02_basics/projects/parcel_puzzle/",
     "en/02_basics/projects/restaurant_tips/",
-    "en/03_functions/06_decorators_architecture/",
-    "en/03_functions/09_iterators_advanced/",
     "en/04_program/02_modules_summary/",
     "en/04_program/04_exceptions_summary/",
     "en/04_program/06_files_json_summary/",
