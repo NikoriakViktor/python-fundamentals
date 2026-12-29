@@ -9,11 +9,65 @@ description: "Learn Python in this order: run a program, types and loops, functi
 
 [Українська](../learning_path.md) · **English** · [Book home](index.md)
 
-This path shows the order in which to learn Python: every step builds on the ones before it. Read the chapters of a step, solve the task without a hint and compare your result with "Check yourself". If your result is different, that line names the most common mistake, and the chapters are linked below it.
-
-If you already write Python, start with the tasks. The first one that you can't solve shows your step.
+This path shows the order in which to learn Python: every step builds on the ones before it. If you already write Python, start with the tasks. The first one that you can't solve shows your step.
 
 [Install Python](01_start/install_python.md) · [Choose an editor or Colab](01_start/index.md)
+
+## How to tell that you can go on
+
+Anna is learning Python and has just read the chapter on loops. Maksym, an experienced developer, asks her to explain an example from it. The program has three receipts: 55, 70 and 40.
+
+```python
+total = 0
+for bill in [55, 70, 40]:
+    total = total + bill
+print(total)  # 165
+```
+
+"Tell me what happens here," says Maksym. "But don't use the words 'loop' and 'variable'."
+
+"There is a pile of receipts on the table and a clean sheet of paper," says Anna. "I write zero on the sheet. I take a receipt, add it to the number on the sheet and put it aside. I take the next one. When the receipts run out, the sheet shows the revenue."
+
+"What changes here, and what doesn't?"
+
+"The receipt in my hand changes, and so does the number on the sheet. But the action is the same every time."
+
+![Three steps of the loop. The pile holds receipts 55, 70 and 40. Anna takes one receipt (bill) and adds it to the number on the sheet (total): 0, 55, 125, 165](../assets/img/loop-receipts-en.webp){ width="620" height="778" style="height:auto" }
+
+"And if there are a thousand receipts?"
+
+"The same action, I just repeat it a thousand times. Wait, so the program doesn't get any longer!"
+
+"Good. Now I need the largest receipt, not the sum."
+
+"The pile is the same. But on the sheet I keep the largest number I have seen so far. When a larger receipt comes up, I write that one instead."
+
+"What is left of the first program?"
+
+"Almost everything. Only one action is different. So a loop isn't about sums. It's about going through everything one by one and remembering something on the way."
+
+"Then write the program for the largest receipt yourself."
+
+Try to write this program before you open the answer.
+
+<details markdown="1">
+<summary>The largest receipt</summary>
+
+```python
+largest = 0
+for bill in [55, 70, 40]:
+    if bill > largest:
+        largest = bill
+print(largest)  # 70
+```
+
+</details>
+
+Check yourself in the same way at every step:
+
+1. Explain an example from the chapter in simple words, without technical terms.
+2. Say what changes in the program if the request changes.
+3. Solve the task of the step without a hint and compare your result with "Check yourself". If your result is different, that line names the most common mistake, and the chapters are linked below it.
 
 ## 1. Run a program
 
