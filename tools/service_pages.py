@@ -22,11 +22,6 @@ NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 SERVICE = re.compile(r"(?:en/)?interactive/")
 READING = re.compile(r"interactive/(?:(?:index\.html)?$|classes/|algorithms_live\.html$|classes_object_map\.html$)")
 SHORT_ENGLISH = {
-    "en/02_basics/10b_data_formats/",
-    "en/02_basics/11_loops_dicts_comprehensions_summary/",
-    "en/02_basics/projects/cafe_shift_quest/",
-    "en/02_basics/projects/parcel_puzzle/",
-    "en/02_basics/projects/restaurant_tips/",
     "en/04_program/02_modules_summary/",
     "en/04_program/04_exceptions_summary/",
     "en/04_program/06_files_json_summary/",
