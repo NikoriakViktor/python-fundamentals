@@ -4140,7 +4140,7 @@
 <hr/>
 <h2 id="1">1. Основний механізм: крок за кроком<a class="anchor-link headerlink" href="#1">¶</a></h2>
 <p>Перш ніж писати декоратори з <code>@</code>, розберемо механізм <strong>вручну</strong> — без синтаксичного цукру. Анна бере найменшу функцію сервісу доставки — сповіщення кур'єрові — і загортає її руками.</p>
-<p><strong>Максим — Анні:</strong> Анно, у блозі ти вже створювала охоронця для дій. Якщо відкинути символ @, чи можеш відновити механізм з трьох функцій: оригіналу, фабрики обгортки й wrapper? Коли саме надрукується дія кур'єра?</p>
+<p><strong>Максим:</strong> У блозі ти вже ставила охоронця перед діями. Тепер забудь про символ <code>@</code> і збери той самий механізм руками з трьох функцій: оригіналу, фабрики обгортки й <code>wrapper</code>. І скажи наперед, коли саме надрукується повідомлення кур'єрові.</p>
 </div>
 </div>
 </div>
@@ -4201,7 +4201,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Зовнішня функція отримує об'єкт і повертає новий; присвоєння змінює прив'язку імені. Лише виклик нового об'єкта друкує «до», виконує оригінал і друкує «після».</p>
+<p><strong>Анна:</strong> Сам <code>my_decorator</code> нічого не надрукував: він отримав функцію як об'єкт і повернув новий об'єкт, а присвоєння прив'язало до нього старе ім'я. Усі три рядки з'явилися лише після виклику: «ДО», замовлення для Остапа, «ПІСЛЯ».</p>
 </div>
 </div>
 </div>
@@ -4217,7 +4217,7 @@
 3. return wrapper               → повертає новий об'єкт (не результат!)
 4. notify_courier = ...         → замінює ім'я на нову функцію
 </code></pre>
-<p>Після кроку 4 ім'я <code>notify_courier</code> <strong>більше не вказує на оригінал</strong>. Воно вказує на <code>wrapper</code>. Оригінальна функція жива — і в цьому прикладі обгортка зберігає посилання на нього в замиканні.</p>
+<p>Після кроку 4 ім'я <code>notify_courier</code> <strong>більше не вказує на оригінал</strong>. Воно вказує на <code>wrapper</code>. Оригінальна функція жива — і в цьому прикладі обгортка зберігає посилання на неї в замиканні.</p>
 </div>
 </div>
 </div>
@@ -4230,7 +4230,7 @@
 <hr/>
 <h2 id="2">2. Синтаксичний цукор <code>@</code><a class="anchor-link headerlink" href="#2">¶</a></h2>
 <p>Python дає скорочення для <code>f = decorator(f)</code> — символ <code>@</code>. Це <strong>те саме</strong>, просто коротший запис.</p>
-<p><strong>Максим — Анні:</strong> Як Python скорочує присвоєння обгортки через @? Чи зміниться порядок дій, якщо переписати явне присвоєння в цей синтаксис?</p>
+<p><strong>Максим:</strong> Запиши обгортання спершу явним присвоєнням, а потім через <code>@</code>. Що саме Python скоротив, і чи зміниться порядок дій?</p>
 </div>
 </div>
 </div>
@@ -4291,7 +4291,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Обидва записи спочатку огортають функцію, а потім викликач отримує новий об'єкт за її ім'ям. Символ @ не виконує бізнес-дію сам.</p>
+<p><strong>Анна:</strong> Порядок той самий: «ДО», повідомлення, «ПІСЛЯ». В обох записах функцію спершу загорнуто, а потім викликач отримує за її ім'ям уже новий об'єкт. Сам символ <code>@</code> бізнес-дії не виконує: ні кухні, ні клієнтові він нічого не друкує.</p>
 </div>
 </div>
 </div>
@@ -4315,7 +4315,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>🐛 Дебаг 1: зламаний декоратор — дві помилки</strong></p>
 <p>Анна хоче, щоб SMS клієнтам ішли великими літерами, — їх так легше помітити на екрані блокування. Наївна обгортка, яку пише кожен, хто вперше бачить декоратор: <code>wrapper</code> без параметрів. Клітинка нижче навмисно падає, тому виклик загорнуто в <code>try</code>.</p>
-<p><strong>Максим — Анні:</strong> Пригадай помилку з <code>rename_post</code>: якщо SMS отримує ім'я, як обгортка без параметрів прийме цей виклик? Чия саме сигнатура викличе TypeError?</p>
+<p><strong>Максим:</strong> Пригадай помилку з <code>rename_post</code> у блозі. Функція <code>sms_text</code> чекає на ім'я, а в обгортки параметрів немає. Чия сигнатура спричинить <code>TypeError</code>: оригіналу чи обгортки?</p>
 </div>
 </div>
 </div>
@@ -4368,7 +4368,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Після декорування ім'я вказує на <code>wrapper()</code>, тому Python відхиляє аргумент до входу в тіло. Виправлення потребує передачі всіх припустимих аргументів, не зміни SMS.</p>
+<p><strong>Анна:</strong> Обгортки: у повідомленні стоїть <code>wrapper() takes 0 positional arguments but 1 was given</code>. Ім'я <code>sms_text</code> уже вказує на <code>wrapper</code>, тож Python відхилив аргумент ще до входу в тіло. Текст SMS тут ні до чого: треба, щоб обгортка передавала далі всі аргументи, які дозволяє оригінал.</p>
 </div>
 </div>
 </div>
@@ -4391,7 +4391,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>🐛 Дебаг 2: декоратор повертає <code>None</code></strong></p>
 <p>Друга типова помилка — забути <code>return wrapper</code>. Ця клітинка теж падає навмисно:</p>
-<p><strong>Максим — Анні:</strong> А якщо оголосити правильний wrapper, але забути повернути його з декоратора? Яке значення отримає ім'я <code>build_daily_report</code> ще до першого виклику?</p>
+<p><strong>Максим:</strong> Тепер <code>wrapper</code> правильний, але декоратор забув його повернути. Що лежатиме під іменем <code>build_daily_report</code> ще до першого виклику?</p>
 </div>
 </div>
 </div>
@@ -4447,7 +4447,7 @@ TypeError: 'NoneType' object is not callable
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Без <code>return wrapper</code> зовнішня функція неявно повертає None. Python прив'язує це значення до імені; виклик None спричиняє TypeError. Це інша помилка, на етапі декорування.</p>
+<p><strong>Анна:</strong> <code>None</code>, це видно в першому рядку виводу. Зовнішня функція без <code>return wrapper</code> неявно повертає <code>None</code>, Python прив'язує його до імені, а виклик <code>None</code> дає <code>TypeError</code>. Це вже інша помилка: минулого разу бракувало параметрів під час виклику, а тут усе зіпсувалося ще на етапі декорування.</p>
 </div>
 </div>
 </div>
@@ -4458,7 +4458,7 @@ TypeError: 'NoneType' object is not callable
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>💡 <strong>Пояснення:</strong> якщо <code>return wrapper</code> відсутній, <code>timer_decorator</code> повертає <code>None</code>. Тоді <code>build_daily_report = None</code> — це видно в першому рядку виводу, — і виклик <code>build_daily_report()</code> падає.</p>
-<p><strong>Максим — Анні:</strong> Як разом виправити обидві проблеми та зберегти результат, змінивши лише його регістр? Де потрібен <code>return</code> для wrapper, а де — для самого декоратора?</p>
+<p><strong>Максим:</strong> Виправ обидві помилки разом. Текст SMS має лишитися той самий, змінюємо тільки регістр. Тобі знадобляться два <code>return</code>: який із них належить <code>wrapper</code>, а який — самому декоратору?</p>
 </div>
 </div>
 </div>
@@ -4509,7 +4509,7 @@ TypeError: 'NoneType' object is not callable
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Внутрішня функція приймає й передає аргументи, повертає перетворений рядок. Зовнішня повертає саму внутрішню функцію; контракт «рядок → рядок» визначає призначення цього декоратора.</p>
+<p><strong>Анна:</strong> Внутрішній <code>return</code> віддає рядок великими літерами, зовнішній — саму функцію <code>wrapper</code>. Спрацювали обидва виклики, і з <code>"Олена"</code>, і з <code>name="Богдан"</code>, бо обгортка приймає й передає будь-які аргументи. Але цей декоратор годиться лише для функцій, що повертають рядок: його контракт — «рядок → рядок».</p>
 </div>
 </div>
 </div>
@@ -4564,7 +4564,7 @@ flowchart TD
     class Call,Result,Log step
     class Logger warning
     class Original success
-</pre></div><p><strong>Максим — Анні:</strong> У платежах повторюється журналювання, але дії й параметри різні. Як побудувати одну обгортку, що побачить і позиційні, і іменовані параметри, не змінюючи обчислення?</p>
+</pre></div><p><strong>Максим:</strong> Журналювання в усіх платіжних функцій однакове, а дії й параметри різні. Напиши одну обгортку, яка побачить і позиційні, й іменовані аргументи. І щоб жодне обчислення від неї не змінилося.</p>
 </div>
 </div>
 </div>
@@ -4637,7 +4637,7 @@ flowchart TD
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> <code>log_action</code> бачить аргументи та результат незалежно від функції. У реальній системі не варто друкувати всі аргументи без редагування: вони можуть містити токени або платіжні дані.</p>
+<p><strong>Анна:</strong> Та сама <code>log_action</code> показала <code>args=(6, 12)</code> у доставки й <code>kwargs={'greeting': 'Вітаю'}</code> у привітання, а результати, 72 і «Вітаю, Олено!», повернула без змін. Їй байдуже, яку функцію загорнуто. Але в реальній системі я не друкувала б усі аргументи підряд: серед них можуть бути токени або платіжні дані, і їх треба спершу приховати.</p>
 </div>
 </div>
 </div>
@@ -4652,7 +4652,7 @@ flowchart TD
 <pre><code>⏱ [day_revenue] виконано за 23.45 мс
 </code></pre>
 <p>Анна перевіряє його на мільйоні чеків — приблизно стільки кафе з доставкою набирає за кілька років. <code>time.perf_counter()</code> повертає секунди (з високою точністю), тож різницю множимо на 1000.</p>
-<p><strong>Максим — Анні:</strong> Чи можна виміряти час функції <code>day_revenue</code>, не додаючи годинник усередину розрахунку? Чи повинен декоратор повертати час замість виторгу?</p>
+<p><strong>Максим:</strong> Виміряй час <code>day_revenue</code>, але годинника всередину розрахунку не клади. І подумай, що має повернути обгортка: час чи виторг?</p>
 </div>
 </div>
 </div>
@@ -4715,7 +4715,7 @@ flowchart TD
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> <code>timer_log</code> викликає функцію між двома readings монотонного годинника й повертає її результат. Вимірювання — окремий ефект; арифметика лишилась доступною для тестів.</p>
+<p><strong>Анна:</strong> Виторг: 196250000 повернулося таким самим. <code>timer_log</code> викликає функцію між двома зчитуваннями монотонного годинника, а час лише друкує. Вимірювання — окремий ефект, тож саму арифметику й далі можна перевіряти тестами.</p>
 </div>
 </div>
 </div>
@@ -4752,7 +4752,7 @@ flowchart TD
     class Auth decision
     class Func success
     class Error error
-</pre></div><p><strong>Максим — Анні:</strong> Ірина просить відрізняти відсутність права від успішної функції, що повертає None. Як змінити контракт відмови? Чи може виклик без прав дістатися тіла видалення?</p>
+</pre></div><p><strong>Максим:</strong> У блозі й відмова, і успіх повертали <code>None</code>. Ірина просить їх розрізняти. Що має зробити обгортка, коли права немає, замість того щоб мовчки повернутися? І чи дістанеться виклик без прав до тіла, яке видаляє замовлення?</p>
 </div>
 </div>
 </div>
@@ -4829,7 +4829,7 @@ flowchart TD
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> <code>requires_admin</code> піднімає PermissionError до виклику. Обробник помилок тепер може явно розрізняти відмову й успіх. Словник USER_CONTEXT — тільки локальна модель експерименту, не реалізація захисту вебсервера.</p>
+<p><strong>Анна:</strong> Не дістанеться: для ролі <code>guest</code> обгортка підняла <code>PermissionError</code> ще до виклику, а «Усі замовлення видалено!» з'явилося лише тоді, коли зайшла Ірина. Тепер обробник помилок явно відрізняє відмову від успіху. А <code>USER_CONTEXT</code> — тільки словник для нашого експерименту, а не захист вебсервера.</p>
 </div>
 </div>
 </div>
@@ -4841,7 +4841,7 @@ flowchart TD
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Приклад: фабрика <code>@requires_role(role)</code></strong></p>
 <p>Узагальнимо <code>requires_admin</code>: <strong>фабрика декораторів</strong> <code>requires_role(role)</code> приймає будь-яку роль. Тоді замість <code>@requires_admin</code> можна писати <code>@requires_role("admin")</code> або <code>@requires_role("moderator")</code>. Для цього потрібен третій рівень вкладеності: <code>requires_role(role)</code> → <code>real_decorator(func)</code> → <code>wrapper(*args, **kwargs)</code>.</p>
-<p><strong>Максим — Анні:</strong> Марія має модерувати відгуки, але не міняти тарифи. Чи потрібні дві різні перевірки, або фабрика, яка запам'ятовує потрібну роль? Коли читати фактичну роль?</p>
+<p><strong>Максим:</strong> Марія має модерувати відгуки, але не міняти тарифи. Напишеш дві різні перевірки чи одну фабрику, яка запам'ятає потрібну роль? І коли читати фактичну роль: під час <code>def</code> чи під час виклику?</p>
 </div>
 </div>
 </div>
@@ -4905,7 +4905,7 @@ flowchart TD
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Фабрика фіксує потрібну роль, wrapper читає поточну при виклику. Це перевірка точної рівності, тому admin не отримує moderator автоматично; для кількох ролей підходить попередня <code>require_role(*allowed_roles)</code>.</p>
+<p><strong>Анна:</strong> Вистачило однієї фабрики. Потрібну роль вона зафіксувала під час <code>def</code>, а поточну <code>wrapper</code> читає при кожному виклику: відгуки Марія відкрила, а на тарифах отримала «Потрібна роль 'admin', а маємо 'moderator'». Але це перевірка точної рівності, тож <code>admin</code> не стає <code>moderator</code> автоматично. Для кількох ролей підходить <code>require_role(*allowed_roles)</code> з попередньої глави.</p>
 </div>
 </div>
 </div>
@@ -5084,7 +5084,7 @@ flowchart TD
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> <code>guest_review</code> та <code>owner_review</code> — дві обгортки над однією функцією. Вони використовують різні джерела контексту, але одне правило доступу. Я можу замінити спосіб отримання користувача без переписування бізнес-дії.</p>
+<p><strong>Анна:</strong> <code>guest_review</code> та <code>owner_review</code> — дві обгортки над однією функцією <code>record_review</code>. Джерела контексту в них різні, а правило доступу одне, і в <code>history</code> потрапило тільки 42. Отже, я можу замінити спосіб отримання користувача й не переписувати бізнес-дію.</p>
 <table>
 <thead>
 <tr>
@@ -5147,7 +5147,7 @@ flowchart TD
     class Input,Italic2,Bold2 step
     class Bold,Italic warning
     class Core,Output success
-</pre></div><p><strong>Максим — Анні:</strong> Анна хоче наочно простежити, як вкладені обгортки працюють разом. Який HTML вийде, якщо bold зовні italic? Як зміниться вкладеність від третьої обгортки?</p>
+</pre></div><p><strong>Максим:</strong> Простеж на тегах, як вкладені обгортки працюють разом. Який HTML вийде, якщо <code>bold</code> зовні, а <code>italic</code> усередині? І куди стане третя обгортка?</p>
 </div>
 </div>
 </div>
@@ -5222,7 +5222,7 @@ flowchart TD
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Застосування декораторів іде знизу вгору, а входження під час виклику — ззовні всередину; результат проходить у зворотному напрямку. Такий самий принцип визначає порядок журналу й авторизації.</p>
+<p><strong>Анна:</strong> Вийшло <code>&lt;b&gt;&lt;i&gt;Борщ&lt;/i&gt;&lt;/b&gt;</code>, а третя обгортка, <code>&lt;u&gt;</code>, стала найближче до тексту. Застосовуються декоратори знизу вгору, виклик входить ззовні всередину, а результат іде назад і дорогою обростає тегами. Так само порядок визначить, хто перший побачить виклик: журнал чи авторизація.</p>
 </div>
 </div>
 </div>
@@ -5258,9 +5258,9 @@ flowchart TD
 <hr/>
 <h2 id="7">7. Фабрики декораторів — декоратори з аргументами<a class="anchor-link headerlink" href="#7">¶</a></h2>
 <p>Іноді потрібно передати параметр у декоратор: <code>@repeat(times=3)</code> або <code>@censor(words=["відстій"])</code>.
-Щоб окремо налаштувати параметри й потім прийняти саму функцію, тут використаємо <strong>фабрика декораторів</strong> — ще один рівень.</p>
+Щоб окремо налаштувати параметри й потім прийняти саму функцію, тут використаємо <strong>фабрику декораторів</strong> — ще один рівень.</p>
 <p><strong>🔮 Передбачення:</strong> Що саме повертає <code>repeat(times=3)</code>? Це декоратор чи wrapper?</p>
-<p><strong>Максим — Анні:</strong> Як налаштувати повторювану поведінку один раз, а виконувати потрібне число повторів при кожному виклику? Що пам'ятають рівні вкладеності?</p>
+<p><strong>Максим:</strong> Налаштуй повтор один раз, біля <code>def</code>, а потрібне число повторів виконуй при кожному виклику. Що пам'ятатиме кожен рівень вкладеності?</p>
 </div>
 </div>
 </div>
@@ -5331,7 +5331,7 @@ flowchart TD
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Фабрика пам'ятає times, декоратор — func, wrapper виконує цикл. Це ілюстрація параметризованої поведінки; повторювати платіж або видалення без контролю ідемпотентності не можна.</p>
+<p><strong>Анна:</strong> Фабрика пам'ятає <code>times</code>, декоратор — <code>func</code>, а <code>wrapper</code> виконує цикл: три дзвінки й два нагадування Остапові. Дзвінок повторювати безпечно, це лише приклад поведінки з параметром. А платіж чи видалення так повторювати не можна без контролю ідемпотентності, тобто без гарантії, що повтор нічого не змінить удруге.</p>
 </div>
 </div>
 </div>
@@ -5378,7 +5378,7 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <span class="n">publish_review</span><span class="p">(</span><span class="s2">"Борщ — відстій, а кава гидота"</span><span class="p">)</span>
 <span class="c1"># Публікуємо: Борщ — ***, а кава ***</span>
 </pre></div>
-<p><strong>Максим — Анні:</strong> Як переписати правило очищення відгуку в зовнішню обгортку? Чи зміниться сама бізнес-функція публікації? Які обмеження має replace?</p>
+<p><strong>Максим:</strong> Винеси очищення відгуку в зовнішню обгортку. Чи зміниться сама <code>publish_review</code>? І подумай, що <code>replace</code> пропустить, а що зачепить зайвого.</p>
 </div>
 </div>
 </div>
@@ -5430,7 +5430,7 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> <code>censor</code> фіксує список слів, змінює текст і передає його далі. Простий replace чутливий до регістру й замінює також підрядки; це демонстрація композиції, не повноцінна модерація.</p>
+<p><strong>Анна:</strong> <code>publish_review</code> не змінилася: <code>censor</code> запам'ятав список слів, замінив обидва на <code>***</code> і передав текст далі. Але простий <code>replace</code> чутливий до регістру, тож «Відстій» з великої літери проскочить. І ще він замінює підрядки всередині довших слів. Це приклад композиції, а не повноцінна модерація.</p>
 </div>
 </div>
 </div>
@@ -5454,7 +5454,7 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <h2 id="8-functoolswraps">8. <code>functools.wraps</code> — збереження метаданих<a class="anchor-link headerlink" href="#8-functoolswraps">¶</a></h2>
 <p>Є одна проблема з декораторами: після огортання функція <strong>втрачає своє ім'я і документацію</strong>.</p>
 <p><strong>🔮 Передбачення:</strong> Що виведе <code>delivery_cost.__name__</code> після застосування декоратора?</p>
-<p><strong>Максим — Анні:</strong> Чому в інструментах діагностики знову з'явилось ім'я wrapper? Що тепер означає ім'я delivery_cost, а чому належить docstring?</p>
+<p><strong>Максим:</strong> В інструментах діагностики знову з'явилося ім'я <code>wrapper</code>. На що тепер вказує <code>delivery_cost</code>, і чий docstring ми побачимо?</p>
 </div>
 </div>
 </div>
@@ -5509,7 +5509,7 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Обгортка — інший об'єкт із власними метаданими. Без <code>wraps</code> назва та документація оригіналу не збережені на обгортці, хоча математичний результат той самий.</p>
+<p><strong>Анна:</strong> На обгортку, а це інший об'єкт із власними метаданими. Тому надрукувалося <code>wrapper</code> і рядок документації обгортки. Вартість вона порахує так само, але назву й документацію оригіналу без <code>wraps</code> не збережено.</p>
 </div>
 </div>
 </div>
@@ -5519,7 +5519,7 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим — Анні:</strong> Як перевірити виправлення не тільки друком, а й за допомогою метаданих? Що забезпечує <code>__wrapped__</code>?</p>
+<p><strong>Максим:</strong> Виправ це. А потім перевір не тільки результат, а й метадані: ім'я та docstring. І з'ясуй, навіщо <code>wraps</code> додає ще й <code>__wrapped__</code>.</p>
 </div>
 </div>
 </div>
@@ -5577,7 +5577,7 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> <code>wraps</code> переносить ім'я та docstring, пов'язує обгортку з оригіналом. Інструменти inspect можуть відновити сигнатуру; сама обгортка й надалі виконує додану поведінку.</p>
+<p><strong>Анна:</strong> Тепер видно <code>delivery_cost</code> і справжній опис. <code>wraps</code> переніс ім'я та docstring, а в <code>__wrapped__</code> лишив посилання на оригінал: за ним інструменти <code>inspect</code> можуть відновити сигнатуру. Сама обгортка нікуди не зникла, вона й далі виконує додану поведінку.</p>
 </div>
 </div>
 </div>
@@ -5591,7 +5591,7 @@ ring_bell = decorator(ring_bell)  # отримуємо wrapper (func захоп�
 <h2 id="9-functoolslru_cache">9. <code>functools.lru_cache</code> — кешування як декоратор<a class="anchor-link headerlink" href="#9-functoolslru_cache">¶</a></h2>
 <p>Стандартна бібліотека Python містить готові декоратори. <code>@lru_cache</code> кешує результати функції — це мемоізація без жодного додаткового коду. Перш ніж ставити кеш на функції сервісу, Анна з Максимом заміряють його на класичному прикладі — рекурсивних числах Фібоначчі, де повторних обчислень мільйони.</p>
 <p><strong>🔮 Передбачення:</strong> Без кешу <code>fibonacci(35)</code> робить мільйони рекурсивних викликів. Що станеться з <code>@lru_cache</code>?</p>
-<p><strong>Максим — Анні:</strong> Анна бачить повторне виконання тих самих підзадач. Чи можна додати кеш незалежно від тіла рекурсивної функції? Як перевірити не лише час, а й рівність результатів?</p>
+<p><strong>Максим:</strong> Рекурсія знову й знову рахує ті самі підзадачі. Додай кеш, не чіпаючи тіла функції. І порівняй не лише час, а й результати: швидка, але неправильна відповідь нам не потрібна.</p>
 </div>
 </div>
 </div>
@@ -5661,7 +5661,7 @@ CacheInfo(hits=33, misses=36, maxsize=None, currsize=36)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Два алгоритми обчислюють те саме число Фібоначчі. <code>lru_cache</code> зберігає результати за аргументами; misses і hits показують виконання й повторне використання. Права доступу з прихованим контекстом так кешувати небезпечно.</p>
+<p><strong>Анна:</strong> Обидві функції дали 9227465, тільки друга — майже миттєво. <code>lru_cache</code> зберігає результати за аргументами: <code>misses=36</code> — стільки разів тіло справді виконалося, <code>hits=33</code> — стільки відповідей узято з кешу. А от права доступу, які залежать від прихованого контексту, так кешувати небезпечно: роль зміниться, а кеш віддасть стару відповідь.</p>
 </div>
 </div>
 </div>
@@ -5712,7 +5712,7 @@ flowchart TD
     class Core success
 </pre></div><p>Кожен шар відповідає за <strong>одну</strong> річ. Бізнес-логіка (<code>process_payment</code>) — чиста, без захаращення.</p>
 <p>Це навчальна арифметика комісії, а не приймання реального платежу: тут немає перевірки додатності й скінченності суми, точного грошового типу, ідемпотентності та інтеграції з платіжним провайдером.</p>
-<p><strong>Максим — Анні:</strong> Платіж має три різні вимоги: журнал, право, тип. Який шар повинен відхилити гостя, а який — неправильний тип? Чи запуститься ядро, якщо один із них не пропустить?</p>
+<p><strong>Максим:</strong> Платіж має три різні вимоги: журнал, право, тип. Який шар повинен відхилити гостя, а який — рядок замість числа? І чи запуститься ядро, якщо хоч один із них не пропустить?</p>
 </div>
 </div>
 </div>
@@ -5829,7 +5829,7 @@ flowchart TD
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Обгортки утворили послідовність перевірок. Ядро розраховує комісію лише після успіху авторизації й валідації. Неправильний тип дає TypeError, відмова за роллю — PermissionError. Це навчальна модель розрахунку, не платіжний шлюз.</p>
+<p><strong>Анна:</strong> Гостя відхилив <code>requires_admin</code> з <code>PermissionError</code>, а рядок <code>'100'</code> — <code>validate_type</code> з <code>TypeError</code>. Комісію 2.01 ядро порахувало лише в першому тесті, після обох перевірок. Журнал стоїть зовні, тому рядок <code>📞</code> є в усіх трьох тестах, а <code>✅</code> — тільки в першому. І це навчальна модель розрахунку, а не платіжний шлюз.</p>
 </div>
 </div>
 </div>
@@ -5853,7 +5853,7 @@ flowchart TD
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="appget">Збудуй сам: маршрутизатор у стилі <code>@app.get</code><a class="anchor-link headerlink" href="#appget">¶</a></h3>
 <p>Повернімось до головного питання. Згадай відповідь з початку глави: декоратор виконується <strong>в момент <code>def</code></strong>. Значить, він може не загортати функцію, а просто <strong>записати її кудись</strong>. Максим питає: чи вистачить цього, щоб збудувати серце вебфреймворку?</p>
-<p><strong>Максим — Анні:</strong> Ірина хоче нову вебадресу для звіту. Чи обов'язково кожен декоратор створює wrapper? Що станеться з ROUTES вже під час виконання def?</p>
+<p><strong>Максим:</strong> Ірина хоче нову вебадресу для звіту. Чи кожен декоратор мусить створювати <code>wrapper</code>? Подивись, що з'явиться в <code>ROUTES</code>, щойно виконається <code>def</code>.</p>
 </div>
 </div>
 </div>
@@ -5912,7 +5912,7 @@ flowchart TD
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Фабрика get повертає реєстратор, той зберігає сам об'єкт функції в словнику й повертає його без зміни. Реєстрація — ефект визначення, а не перехоплення HTTP-запиту.</p>
+<p><strong>Анна:</strong> Не мусить. Фабрика <code>get</code> повернула реєстратор <code>register</code>, а той зберіг саму функцію в словнику й повернув її без зміни. Обидва маршрути, <code>/payments</code> і <code>/health</code>, записано вже під час <code>def</code>. HTTP-запиту тут ніхто не перехоплював: реєстрація — це ефект самого визначення.</p>
 </div>
 </div>
 </div>
@@ -5923,7 +5923,7 @@ flowchart TD
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>🤔 <strong>Як думаєш:</strong> ми ще жодного разу не викликали <code>list_payments</code> чи <code>health</code>. Чому <code>ROUTES</code> уже не порожній? І що поверне запит на шлях, якого ніхто не реєстрував?</p>
-<p><strong>Максим — Анні:</strong> Як диспетчер знайде зареєстровану дію та як поводитиметься для невідомої адреси? Чи доведеться міняти механізм handle для кожного маршруту?</p>
+<p><strong>Максим:</strong> Напиши диспетчер, який за адресою знайде зареєстровану функцію. Як він поведеться з невідомою адресою? І чи доведеться міняти <code>handle</code> для кожного нового маршруту?</p>
 </div>
 </div>
 </div>
@@ -5971,7 +5971,7 @@ flowchart TD
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> <code>handle</code> шукає обробник за шляхом, викликає знайдений або повертає 404. Це той самий словник команд із глави про функції як об'єкти першого класу, тепер у формі навчального маршрутизатора.</p>
+<p><strong>Анна:</strong> Для <code>/health</code> і <code>/payments</code> <code>handle</code> знайшов обробник і викликав його, а для <code>/refunds</code> повернув 404. Міняти <code>handle</code> не треба: новий маршрут сам додасться до <code>ROUTES</code>. Та це ж той самий словник команд із глави про функції як об'єкти першого класу, тільки тепер він працює навчальним маршрутизатором.</p>
 </div>
 </div>
 </div>
@@ -5987,7 +5987,7 @@ flowchart TD
 </details>
 <p>Ось спрощена модель одного аспекту <code>@app.get</code>: фабрика декораторів на шість рядків (разом із docstring) і словник. Справжній FastAPI ще розбирає параметри з URL, перевіряє типи й перетворює відповідь на JSON, і має складнішу маршрутизацію; принцип реєстрації через декоратор тут аналогічний. Додати новий шлях — один рядок над новою функцією; <code>handle</code> при цьому не змінюється.</p>
 <p>Покроково, від <code>def</code> до відповіді <code>404</code>: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_decorator_call.html#router">сценарій ④ «Маршрутизатор @get»</a>.</p>
-<p><strong>Максим — Анні:</strong> Чому @dataclass стоїть над class, @property над методом, а @app.get над функцією? Що в кожному разі одержує декоратор та що стає значенням імені?</p>
+<p><strong>Максим:</strong> <code>@dataclass</code> стоїть над класом, <code>@property</code> — над методом, а <code>@app.get</code> — над функцією. Що в кожному разі одержує декоратор і що потім стає значенням імені?</p>
 </div>
 </div>
 </div>
@@ -6079,7 +6079,7 @@ Payment(amount=100.5, currency='UAH', status='pending')
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Прозріння Анни:</strong> Механізм декорування не обмежений функціями: dataclass обробляє клас, property створює дескриптор для керованого доступу до атрибута, реєстратор маршруту зберігає функцію. Це місток до ООП і майбутнього читання коду фреймворків.</p>
+<p><strong>Анна:</strong> <code>@dataclass</code> отримав клас і повернув його ж, але вже з <code>__init__</code> і <code>__repr__</code>: платіж сам показав усі поля. <code>@property</code> отримав метод і створив дескриптор, тобто об'єкт, який керує доступом до атрибута, тому площа 78.54 читається без дужок. А <code>@app.get</code> лише запам'ятовує функцію й повертає її. Отже, декорувати можна не тільки функції. Це місток до ООП і до коду фреймворків, який я колись читатиму.</p>
 </div>
 </div>
 </div>
@@ -6267,7 +6267,7 @@ Payment(amount=100.5, currency='UAH', status='pending')
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Зміни одну умову.</strong> Відхилені спроби доступу не потрапили в журнал. «Яка обгортка бачить виклик першою?» Поміняй місцями журналювання й перевірку ролі. Порівняй обидва журнали для одного гостя.</p>
+<p><strong>Зміни одну умову.</strong> Уяви, що відхилені спроби доступу не потрапили в журнал. «Яка обгортка бачить виклик першою?» Поміняй місцями журналювання й перевірку ролі. Порівняй обидва журнали для одного гостя.</p>
 </div>
 </div>
 </div>
