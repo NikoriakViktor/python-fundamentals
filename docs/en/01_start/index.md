@@ -25,14 +25,17 @@ If you want to try the experiment now, open [Your first Python program: `print()
 
 ## Choose where to run the code
 
-You write **source code** in a **code editor**. The **Python interpreter** executes it. An **integrated development environment (IDE)** such as PyCharm brings the editor, a debugger and other development tools together.
+“Maksym, yesterday I wrote my first line. Today I want to add a second one. What do I open?”
 
-A **Jupyter notebook** combines explanations, code cells and output. Its **kernel** is the process that executes the code and keeps track of variables between runs. Restart the kernel and those variables disappear, even if the old output is still on screen.
+“Where did you save the first one?”
 
-For the quickest start, use [Google Colab](colab.md). To work on your own computer, follow Anna’s route below. Choose one editor. You can leave the others for later.
+At closing time Iryna puts the receipts in a labelled folder. Tomorrow she can find a particular receipt and check the total. A **file** keeps what you wrote. A **folder** helps you find that file tomorrow.
 
-1. [Install Python](install_python.md). Try an expression in the **Python REPL** (read–eval–print loop). Then save a **script** called `hello.py`. Find out how your terminal locates Python through `PATH`.
-2. [Create a virtual environment](environment_setup.md). Create a **virtual environment** in `.venv` so the café project can have its own package versions. Run the same file again using that environment.
+For a quick experiment, [work in your browser](colab.md). On your own computer, start with the first two steps. The rest can wait.
+
+1. [Install Python](install_python.md), create a folder called `cafe` and save `hello.py` inside it. Run it, change the greeting and run it again.
+2. [Return to the café folder](environment_setup.md). Give the program a separate place for its extra tools.
+
 3. [Build a mental model of Python](python_mental_model.md). Trace a command from the terminal to the interpreter. This helps when a package works in one place and seems to disappear in another.
 4. [Explore the Zen of Python](zen_of_python.md). Try `import this`. Pick one idea you can explain with an example.
 5. Open the project in [PyCharm](pycharm.md) or [VS Code](vscode.md). Select the interpreter in `.venv`.
