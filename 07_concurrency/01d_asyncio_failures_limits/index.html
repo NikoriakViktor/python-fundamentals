@@ -4056,7 +4056,13 @@ ok      Шаурма Центр: відкрито
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="13-">Приклад 1.3. Тайм-аут: ресторан, що мовчить<a class="anchor-link headerlink" href="#13-">¶</a></h3>
-<p>Ресторан, що не відповів за <code>timeout</code> секунд, отримує статус <code>"&lt;назва&gt;: не відповідає"</code>. <code>asyncio.wait_for(корутина, timeout=...)</code> скасовує корутину після тайм-ауту й кидає <code>asyncio.TimeoutError</code> (на Python 3.10 це не той самий клас, що вбудований <code>TimeoutError</code>; з 3.11 — той самий).</p>
+<p>— Минула секунда. Ресторан закритий, — каже Анна.</p>
+<p>— Ти почула «ми закриті» чи просто поклала слухавку? — питає Максим.</p>
+<p>— Просто перестала чекати. Треба написати «не відповідає».</p>
+<p>— А якщо ти вже встигла продиктувати замовлення, чи можна сміливо продиктувати його вдруге?</p>
+<p>— Ні. Його могли записати, а відповідь загубилася. Спершу перевірю номер замовлення.</p>
+<p>— А що відбувається на нашому боці з корутиною, яка ще чекає?</p>
+<p>Коли час спливає, <code>asyncio.wait_for</code> просить скасувати операцію й чекає завершення скасування. У прикладі нижче після цього виникає <code>asyncio.TimeoutError</code>. Якщо прибирання займає час, фактичне очікування може перевищити ліміт.</p>
 </div>
 </div>
 </div>
@@ -4090,7 +4096,38 @@ ok      Шаурма Центр: відкрито
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Чи встигне запізніла відповідь змінити вже зібраний звіт?</p>
+<p>— Я натиснула «скасувати». Можна віддати телефон іншому оператору? — питає Анна.</p>
+<p>— Ти попросила колегу закінчити розмову. Звідки знаєш, що вона вже поклала слухавку?</p>
+<p>— Дочекаюся підтвердження. А якщо вона досі чекає відповіді ресторану, як їй дати нагоду прибрати за собою?</p>
+<p>— Спробуй покласти слухавку у <code>finally</code>. Тільки переконайся спочатку, що розмова справді почалася.</p>
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">cancellation_demo</span><span class="p">():</span>
+    <span class="n">started</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">operator</span><span class="p">():</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"calling"</span><span class="p">)</span>
+            <span class="n">started</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+            <span class="k">await</span> <span class="n">reply</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"hung up"</span><span class="p">)</span>
+
+    <span class="n">task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">operator</span><span class="p">())</span>
+    <span class="k">await</span> <span class="n">started</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+    <span class="n">task</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">log</span><span class="p">,</span> <span class="n">task</span><span class="o">.</span><span class="n">done</span><span class="p">())</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">task</span>
+    <span class="k">except</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">CancelledError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">log</span><span class="p">,</span> <span class="n">task</span><span class="o">.</span><span class="n">cancelled</span><span class="p">())</span>
+
+<span class="k">await</span> <span class="n">cancellation_demo</span><span class="p">()</span>
+</pre></div>
+<p>Спочатку бачимо <code>['calling'] False</code>, потім <code>['calling', 'hung up'] True</code>. Виклик <code>cancel()</code> подав запит. Коли задача отримала <code>CancelledError</code>, вона виконала <code>finally</code> і передала виняток далі. Тут його обробляє той, хто попросив скасування. Якби ми скасували задачу до входу в <code>try</code>, цей блок <code>finally</code> міг би взагалі не виконатися.</p>
+<p>Повернімося до <code>safe_check</code>. Чи змінить запізніла відповідь уже зібраний звіт?</p>
 </div>
 </div>
 </div>
@@ -4146,6 +4183,12 @@ ok      Шаурма Центр: відкрито
 <h2 id="2">2. Замовлення приходять поступово<a class="anchor-link headerlink" href="#2">¶</a></h2>
 <h3 id="21-asyncioqueue">Приклад 2.1. Черга <code>asyncio.Queue</code>: кур'єри без потоків<a class="anchor-link headerlink" href="#21-asyncioqueue">¶</a></h3>
 <p>Той самий патерн «виробник — споживач», що з <a href="https://nikoriak.dev/python-fundamentals/07_concurrency/01a_shared_state/">чергою <code>queue.Queue</code></a>, але в одному потоці. <code>await queue.get()</code> чекає замовлення, не блокуючи цикл; <code>queue.task_done()</code> + <code>await queue.join()</code> — «дочекатися, поки все розвезуть».</p>
+<p>— Останній кур’єр забрав пакет. Черга порожня. Можна закривати зміну?</p>
+<p>— Де зараз пакет? — питає Максим.</p>
+<p>— У дорозі. Тоді <code>get()</code> означає «забрав», а <code>task_done()</code> у нашій моделі означає «доставив».</p>
+<p>— Якщо останній кур’єр затримається, що раніше покаже кінець роботи, <code>empty()</code> чи <code>join()</code>?</p>
+<p>— <code>empty()</code> вже дасть <code>True</code>, а <code>join()</code> ще чекатиме. І тільки тепер я бачу, чому так важливо, у якому рядку ми викликаємо <code>task_done()</code>.</p>
+<p><code>join()</code> чекає, поки лічильник незавершених робіт стане нульовим. Черга довіряє викликам <code>task_done()</code>. Факт доставки вона самостійно перевірити не може.</p>
 </div>
 </div>
 </div>

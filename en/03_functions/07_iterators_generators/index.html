@@ -8396,9 +8396,24 @@ Type of the iterator: &lt;class 'tuple_iterator'&gt;
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="2-yield-a-function-that-can-pause">2. <code>yield</code>: a function that can pause<a class="anchor-link headerlink" href="#2-yield-a-function-that-can-pause">¶</a></h3>
-<p>Bills arrive at the till: 1, 2, 3… Anna wants to give out a number only when the next order appears, and not prepare the whole list of numbers in advance.</p>
-<p>"The function has a local variable <code>number</code>. Can we return its value without losing the variable itself and our place in the loop?" asks Maksym.</p>
-<p>First Anna checks how an ordinary <code>return</code> works. Then she will try another mechanism.</p>
+<p>Anna hands a guest ticket 41. Maksym takes the roll off the counter and puts a fresh one in its place.</p>
+<p>"What number will the next guest get?" he asks.</p>
+<p>"One. Give me my roll back. The next ticket on it is 42."</p>
+<p>"Both rolls say 'tickets'. Isn't that enough?"</p>
+<p>"I need to know where we stopped. Hang on, I keep calling the function afresh. I'm changing the roll myself!"</p>
+<p>"What will you leave on the counter between guests?"</p>
+<p>"The same iterator. And to issue tickets without a printed roll, I only need the current number and a reminder to add one next."</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tickets</span><span class="p">():</span>
+    <span class="n">number</span> <span class="o">=</span> <span class="mi">41</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">number</span>
+        <span class="n">number</span> <span class="o">+=</span> <span class="mi">1</span>
+
+<span class="n">roll</span> <span class="o">=</span> <span class="n">tickets</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">roll</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">roll</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">tickets</span><span class="p">()),</span> <span class="nb">next</span><span class="p">(</span><span class="n">tickets</span><span class="p">()))</span>
+</pre></div>
+<p>Why do we see <code>41 42</code> and then <code>41 41</code>? After <code>next(roll)</code> the generator is suspended at <code>yield</code>. The line <code>number += 1</code> runs only when we resume that same generator. Compare this with an ordinary <code>return</code> below.</p>
 </div>
 </div>
 </div>

@@ -4272,9 +4272,24 @@ alias:      560
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="2-yield">2. <code>yield</code> — функція, що ставиться на паузу<a class="anchor-link headerlink" href="#2-yield">¶</a></h3>
-<p>На касу надходять чеки: 1, 2, 3… Анна хоче видавати номер лише тоді, коли з'являється чергове замовлення, а не готувати весь список номерів заздалегідь.</p>
-<p>— У функції ж є локальна змінна <code>number</code>. Чи можна повернути її значення, не втративши саму змінну і місце в циклі? — питає Максим.</p>
-<p>Спочатку Анна перевіряє, як працює звичайний <code>return</code>. Потім спробує інший механізм.</p>
+<p>Анна видає гостю талон із номером 41. Максим забирає зі стійки рулон і кладе на його місце новий.</p>
+<p>— Який номер отримає наступний гість? — питає він.</p>
+<p>— Один. Поверни мій рулон, там наступний номер 42.</p>
+<p>— Але ж на обох написано «талони». Хіба цього замало?</p>
+<p>— Мені потрібно знати, де ми зупинилися. Стривай, я ж у програмі щоразу викликаю функцію заново. Виходить, сама міняю рулон!</p>
+<p>— Що тоді залишиш на стійці між двома гостями?</p>
+<p>— Один і той самий ітератор. А щоб видавати номери без готового рулону, достатньо пам’ятати поточне число і те, що далі треба додати одиницю.</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tickets</span><span class="p">():</span>
+    <span class="n">number</span> <span class="o">=</span> <span class="mi">41</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">number</span>
+        <span class="n">number</span> <span class="o">+=</span> <span class="mi">1</span>
+
+<span class="n">roll</span> <span class="o">=</span> <span class="n">tickets</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">roll</span><span class="p">),</span> <span class="nb">next</span><span class="p">(</span><span class="n">roll</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">tickets</span><span class="p">()),</span> <span class="nb">next</span><span class="p">(</span><span class="n">tickets</span><span class="p">()))</span>
+</pre></div>
+<p>Чому бачимо <code>41 42</code>, а потім <code>41 41</code>? Після першого <code>next(roll)</code> генератор стоїть на <code>yield</code>. Рядок <code>number += 1</code> виконається лише тоді, коли ми продовжимо цей самий генератор. Порівняй це зі звичайним <code>return</code> нижче.</p>
 </div>
 </div>
 </div>

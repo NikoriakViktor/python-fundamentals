@@ -7989,7 +7989,29 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>When will the body of the coroutine start to run?</p>
+<p>Anna writes the names of two restaurants on cards and lays them beside the phone.</p>
+<p>"Are both restaurants checking for a free table?" asks Maksym.</p>
+<p>"I haven't called either of them yet."</p>
+<p>"But you've written <code>check_restaurant_async(...)</code> twice. Where does the comparison with a card break down?"</p>
+<p>"A card just reminds me whom to call. A coroutine object already holds the arguments and can keep my place if I pause halfway through."</p>
+<p>"How could you prove the call hasn't started yet?"</p>
+<p>"I'll leave a trace on the very first line of the body."</p>
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">trace_call</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">log</span><span class="p">):</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">name</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">test_call</span><span class="p">():</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">call</span> <span class="o">=</span> <span class="n">trace_call</span><span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">log</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="k">await</span> <span class="n">call</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
+
+<span class="k">await</span> <span class="n">test_call</span><span class="p">()</span>
+</pre></div>
+<p>First <code>[]</code>, then <code>A ['A']</code>. Here <code>await call</code> begins executing the coroutine in the current task. We didn’t create a separate task for it. Now predict what <code>type(coro)</code> will show in the main example.</p>
 </div>
 </div>
 </div>
@@ -8145,7 +8167,34 @@ borscht: finished
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="example-13-a-timeline-where-the-loop-switches">Example 1.3. A timeline: where the loop switches<a class="anchor-link headerlink" href="#example-13-a-timeline-where-the-loop-switches">¶</a></h3>
-<p>Let's add the time since the start to every step. The arrow → means that the coroutine reached <code>await</code> and gave control back; ← means that it came back after waiting.</p>
+<p>"I created both coroutines in advance," says Anna. "Now the second one will run while the first waits."</p>
+<p>"Who picks up the second card if it's still in your hand?"</p>
+<p>"The event loop?"</p>
+<p>"How does it know what's in your hand?"</p>
+<p>"Oh. My function knows about the variable <code>b</code>. I haven't asked anyone to run <code>b</code> yet."</p>
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">compare_calls</span><span class="p">(</span><span class="n">together</span><span class="p">):</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ask</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span> <span class="o">+</span> <span class="s2">"+"</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span> <span class="o">+</span> <span class="s2">"-"</span><span class="p">)</span>
+
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">ask</span><span class="p">(</span><span class="s2">"A"</span><span class="p">),</span> <span class="n">ask</span><span class="p">(</span><span class="s2">"B"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">together</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">a</span>
+        <span class="k">await</span> <span class="n">b</span>
+    <span class="nb">print</span><span class="p">(</span><span class="o">*</span><span class="n">log</span><span class="p">)</span>
+
+<span class="k">await</span> <span class="n">compare_calls</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">await</span> <span class="n">compare_calls</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+<p>A <code>+</code> means start and a <code>-</code> means finish. The first run prints <code>A+ A- B+ B-</code>. A typical second trace is <code>A+ B+ A- B-</code>. Find the evidence that both jobs started before either finished. <code>gather</code> schedules the supplied coroutines as tasks. <code>sleep(0)</code> lets other tasks run. Real requests can finish in a different order.</p>
+<p>Below we record the time before and after each wait.</p>
 </div>
 </div>
 </div>

@@ -3763,7 +3763,29 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Коли почне виконуватися тіло корутини?</p>
+<p>Анна записує на двох картках назви ресторанів і кладе їх біля телефону.</p>
+<p>— Обидва вже шукають вільний столик? — питає Максим.</p>
+<p>— Я ще нікому не подзвонила.</p>
+<p>— А в програмі ти вже двічі написала <code>check_restaurant_async(...)</code>. Де закінчується аналогія з карткою?</p>
+<p>— Картка тільки нагадує, кому дзвонити. А об’єкт корутини вже містить аргументи й може зберегти місце, де я перерву розмову.</p>
+<p>— Тоді яким дослідом покажеш, що дзвінок ще не почався?</p>
+<p>— Попрошу залишити слід у першому ж рядку тіла.</p>
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">trace_call</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">log</span><span class="p">):</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">name</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">test_call</span><span class="p">():</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">call</span> <span class="o">=</span> <span class="n">trace_call</span><span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">log</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="k">await</span> <span class="n">call</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
+
+<span class="k">await</span> <span class="n">test_call</span><span class="p">()</span>
+</pre></div>
+<p>Спочатку <code>[]</code>, потім <code>A ['A']</code>. У цьому прикладі <code>await call</code> починає виконувати корутину в поточній задачі. Окремої задачі для неї ми не створювали. Перевір тепер, що покаже <code>type(coro)</code> в основному прикладі.</p>
 </div>
 </div>
 </div>
@@ -3937,7 +3959,34 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="13">Приклад 1.3. Шкала часу: де цикл перемикається<a class="anchor-link headerlink" href="#13">¶</a></h3>
-<p>Додамо до кожного кроку час від старту. Стрілка → — корутина дійшла до <code>await</code> і віддала керування; ← — повернулася після очікування.</p>
+<p>— Я створила обидві корутини заздалегідь, — каже Анна. — Тепер друга почне працювати, поки перша чекає.</p>
+<p>— Хто візьме другу картку, якщо ти досі тримаєш її в руці?</p>
+<p>— Цикл подій?</p>
+<p>— А звідки йому відомо, що в тебе в руці?</p>
+<p>— Ага. Змінна <code>b</code> відома моїй функції. Я ще нікому не доручила виконати <code>b</code>.</p>
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">compare_calls</span><span class="p">(</span><span class="n">together</span><span class="p">):</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ask</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span> <span class="o">+</span> <span class="s2">"+"</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span> <span class="o">+</span> <span class="s2">"-"</span><span class="p">)</span>
+
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">ask</span><span class="p">(</span><span class="s2">"A"</span><span class="p">),</span> <span class="n">ask</span><span class="p">(</span><span class="s2">"B"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">together</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">a</span>
+        <span class="k">await</span> <span class="n">b</span>
+    <span class="nb">print</span><span class="p">(</span><span class="o">*</span><span class="n">log</span><span class="p">)</span>
+
+<span class="k">await</span> <span class="n">compare_calls</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">await</span> <span class="n">compare_calls</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+<p>Позначка <code>+</code> означає початок, <code>-</code> — завершення. У першому запуску побачиш <code>A+ A- B+ B-</code>. У другому типовий слід — <code>A+ B+ A- B-</code>. Знайди доказ, що обидві роботи вже почалися до першого завершення. <code>gather</code> планує передані корутини як задачі, а <code>sleep(0)</code> дає іншим задачам нагоду виконатися. Порядок завершення реальних запитів може бути іншим.</p>
+<p>Нижче замість позначок записуємо час перед очікуванням і після нього.</p>
 </div>
 </div>
 </div>

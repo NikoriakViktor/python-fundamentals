@@ -8276,7 +8276,13 @@ the group cancelled the rest, the errors: ['Sushi Obolon: the server does not an
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="example-13-a-timeout-a-restaurant-that-is-silent">Example 1.3. A timeout: a restaurant that is silent<a class="anchor-link headerlink" href="#example-13-a-timeout-a-restaurant-that-is-silent">¶</a></h3>
-<p>A restaurant that did not answer within <code>timeout</code> seconds gets the status <code>"&lt;name&gt;: no answer"</code>. <code>asyncio.wait_for(coroutine, timeout=...)</code> cancels the coroutine when the time is over and raises <code>asyncio.TimeoutError</code> (in Python 3.10 it is not the same class as the built-in <code>TimeoutError</code>; since 3.11 it is the same).</p>
+<p>"A second has passed. The restaurant is closed," says Anna.</p>
+<p>"Did you hear 'we're closed', or did you hang up?" asks Maksym.</p>
+<p>"I just stopped waiting. I'll write 'no reply'."</p>
+<p>"If you had already placed an order, would it be safe to place it again?"</p>
+<p>"No. They might have written it down and the reply got lost. I'd check the order number first."</p>
+<p>"What happens on our side to the coroutine that's still waiting?"</p>
+<p>At the deadline, <code>asyncio.wait_for</code> requests cancellation and waits for cancellation to finish. In the example below this leads to <code>asyncio.TimeoutError</code>. Cleanup can take the total wait beyond the deadline.</p>
 </div>
 </div>
 </div>
@@ -8310,7 +8316,38 @@ the group cancelled the rest, the errors: ['Sushi Obolon: the server does not an
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Can a late answer still change a report that is already made?</p>
+<p>"I pressed cancel. Can I hand the phone to another operator?" asks Anna.</p>
+<p>"You asked your colleague to end the call. How do you know she's hung up?"</p>
+<p>"I'll wait for confirmation. But if she's still waiting for the restaurant, how does she get a chance to clean up?"</p>
+<p>"Try hanging up in <code>finally</code>. First make sure the call has actually started."</p>
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">cancellation_demo</span><span class="p">():</span>
+    <span class="n">started</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">operator</span><span class="p">():</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"calling"</span><span class="p">)</span>
+            <span class="n">started</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+            <span class="k">await</span> <span class="n">reply</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"hung up"</span><span class="p">)</span>
+
+    <span class="n">task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">operator</span><span class="p">())</span>
+    <span class="k">await</span> <span class="n">started</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+    <span class="n">task</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">log</span><span class="p">,</span> <span class="n">task</span><span class="o">.</span><span class="n">done</span><span class="p">())</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">task</span>
+    <span class="k">except</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">CancelledError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">log</span><span class="p">,</span> <span class="n">task</span><span class="o">.</span><span class="n">cancelled</span><span class="p">())</span>
+
+<span class="k">await</span> <span class="n">cancellation_demo</span><span class="p">()</span>
+</pre></div>
+<p>First we see <code>['calling'] False</code>, then <code>['calling', 'hung up'] True</code>. The call to <code>cancel()</code> made a request. When the task received <code>CancelledError</code>, it ran <code>finally</code> and propagated the exception to the caller that requested cancellation. If we cancelled before the task entered <code>try</code>, this <code>finally</code> might never run.</p>
+<p>Back to <code>safe_check</code>. Can a late reply change the report we already collected?</p>
 </div>
 </div>
 </div>
@@ -8366,6 +8403,12 @@ Shawarma Center: open
 <h2 id="2-orders-arrive-little-by-little">2. Orders arrive little by little<a class="anchor-link headerlink" href="#2-orders-arrive-little-by-little">¶</a></h2>
 <h3 id="example-21-the-queue-asyncioqueue-couriers-without-threads">Example 2.1. The queue <code>asyncio.Queue</code>: couriers without threads<a class="anchor-link headerlink" href="#example-21-the-queue-asyncioqueue-couriers-without-threads">¶</a></h3>
 <p>This is the same producer–consumer pattern as with the <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/01a_shared_state/">queue <code>queue.Queue</code></a>, but in one thread. <code>await queue.get()</code> waits for an order without blocking the loop; <code>queue.task_done()</code> together with <code>await queue.join()</code> means "wait until everything is delivered".</p>
+<p>"The last courier has picked up the parcel. The queue is empty. Can we close the shift?"</p>
+<p>"Where's the parcel?" asks Maksym.</p>
+<p>"On the road. So <code>get()</code> means 'picked up', and in this model <code>task_done()</code> means 'delivered'."</p>
+<p>"If the last courier is delayed, what will <code>empty()</code> and <code>join()</code> tell you?"</p>
+<p>"<code>empty()</code> will already be <code>True</code> while <code>join()</code> is still waiting. Now I see why it matters where we put <code>task_done()</code>."</p>
+<p><code>join()</code> waits for the unfinished work count to reach zero. The queue relies on calls to <code>task_done()</code>. It cannot verify a delivery itself.</p>
 </div>
 </div>
 </div>
