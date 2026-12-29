@@ -8001,13 +8001,15 @@ TypeError: Can't instantiate abstract class Delivery without an implementation f
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="3-what-exactly-python-checks">3. What exactly Python checks<a class="anchor-link headerlink" href="#3-what-exactly-python-checks">¶</a></h2>
-<p>Anna is pleased: "Now it is impossible to make a mistake." Maksym writes two classes.</p>
-<p>🤔 <strong>What do you think:</strong> which of them will Python reject?</p>
-<ul>
-<li>a) <code>FreeRide</code>, because <code>fare()</code> returns text and not a number;</li>
-<li>b) <code>Taxi</code>, because its <code>fare</code> demands an extra argument;</li>
-<li>c) neither.</li>
-</ul>
+<p>Anna wrote “free” in the fare box on a form.</p>
+<p>"Would you accept that?"</p>
+<p>"I would. The till has to add ten for packaging. What does it see?"</p>
+<p>"A string. I should have written zero."</p>
+<p>Maksym slid a second form across the table. In the fare box he had written “How many kilometres?”</p>
+<p>"I can work that one out if someone gives me the distance."</p>
+<p>"Who’s going to ask for it when the till calls <code>delivery.fare()</code>?"</p>
+<p>Anna looked again at the two completed forms.</p>
+<p><strong>Make two predictions for each class.</strong> Can you create an instance? If so, where will <code>delivery.fare() + 10</code> fail, at the call or at the addition?</p>
 </div>
 </div>
 </div>
@@ -8269,39 +8271,21 @@ Revenue: 110
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>ABC</code> asks about <strong>origin</strong>: do you inherit from me? <code>Protocol</code> asks about <strong>ability</strong>: do you have these names? The partner's class knows nothing about <code>HasFare</code>, and it passed the check.</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th><code>ABC</code></th>
-<th><code>Protocol</code></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Who fits</td>
-<td>only subclasses</td>
-<td>anyone with the required names</td>
-</tr>
-<tr>
-<td>When you see the error</td>
-<td>when an object is created</td>
-<td>in a type checker (mypy) or in <code>isinstance</code></td>
-</tr>
-<tr>
-<td>Finished methods for subclasses</td>
-<td>yes, this is the main benefit</td>
-<td>usually not</td>
-</tr>
-<tr>
-<td>When to use it</td>
-<td>a family of your classes with shared code</td>
-<td>classes of others, or a simple demand "be able to <code>fare</code>"</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Anna's rule:</strong> for one class I need nothing. For several of my classes with shared code, <code>ABC</code>. For code that is not mine, <code>Protocol</code>.</p>
+<p>"So all we need is a box marked “fare”?"</p>
+<p>"For an <code>isinstance</code> check against our <code>@runtime_checkable</code> protocol, the required names will do here. Let’s try your second form."</p>
+<div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MeteredCourier</span><span class="p">:</span>
+    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"taxi"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">fare</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">40</span> <span class="o">+</span> <span class="mi">12</span> <span class="o">*</span> <span class="n">km</span>
+
+<span class="n">courier</span> <span class="o">=</span> <span class="n">MeteredCourier</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">courier</span><span class="p">,</span> <span class="n">HasFare</span><span class="p">))</span>  <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">courier</span><span class="o">.</span><span class="n">fare</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span>               <span class="c1"># 136</span>
+</pre></div>
+<p>"Cover the eight with your finger," Anna said. "That’s how our report will call it."</p>
+<p>Try <code>courier.fare()</code>. You’ll get a <code>TypeError</code>. The runtime check missed the required <code>km</code> argument. A static type checker such as mypy can flag the incompatible signature in <code>service: HasFare = courier</code> before the program runs.</p>
+<p><strong>Anna’s choice.</strong> She keeps <code>Delivery</code> as an abstract base for her own classes that share code. In <code>HasFare</code> she describes just what the report uses. A partner can meet those requirements without inheriting from her class. To check the price itself, Anna still picks a trip whose fare she knows.</p>
 </div>
 </div>
 </div>

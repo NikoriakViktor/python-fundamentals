@@ -8997,7 +8997,25 @@ Mean rating:            2.96 / 5.0
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="four-purchases-you-can-check-with-a-pencil">Four purchases you can check with a pencil<a class="anchor-link headerlink" href="#four-purchases-you-can-check-with-a-pencil">¶</a></h3>
-<p>Two purchases were delivered for 100 and 300 rupees. A third, priced at 900, was returned. A fourth, priced at 700, is still in transit. Which two prices belong in the delivered total? Which four flags belong in the return rate?</p>
+<p>The owner asked which category was most profitable. Anna ran her pencil down the list of columns.</p>
+<p>"Where do you record what you paid for the goods?"</p>
+<p>"In our accounts. What can you tell me without that?"</p>
+<p>"Revenue from delivered purchases. For profit I’ll need your costs too."</p>
+<p>She wrote four prices in rupees on scraps of paper. Two purchases delivered for 100 and 300, one returned for 900, one still in transit for 700.</p>
+<p>"How many came back?"</p>
+<p>"One in three," the owner said.</p>
+<p>Maksym opened his mouth. Anna rested her hand on the fourth slip.</p>
+<p>"What about this one?"</p>
+<p>"I don’t know how that one ends yet."</p>
+<p>"So you’re counting purchases with a known outcome. My report currently counts every purchase. Let’s see both figures."</p>
+<div class="highlight"><pre><span></span><span class="n">statuses</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Delivered"</span><span class="p">,</span> <span class="s2">"Delivered"</span><span class="p">,</span> <span class="s2">"Returned"</span><span class="p">,</span> <span class="s2">"In Transit"</span><span class="p">]</span>
+<span class="n">returned</span> <span class="o">=</span> <span class="n">statuses</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"Returned"</span><span class="p">)</span>
+<span class="n">resolved</span> <span class="o">=</span> <span class="n">returned</span> <span class="o">+</span> <span class="n">statuses</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"Delivered"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">returned</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">statuses</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># 25%</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">returned</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">resolved</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>       <span class="c1"># 33.3%</span>
+</pre></div>
+<p><strong>Change only the fourth status to <code>Delivered</code>.</strong> Which fraction moves even though nothing else came back?</p>
+<p>For this exercise the owner treats <code>Delivered</code> and <code>Returned</code> as final. For a real report Anna will ask when the return window closes. With no resolved purchases the second fraction is undefined. The report below uses the mean of <code>is_returned</code> across <strong>all purchases</strong>.</p>
 <p>The example below deliberately gives the excluded purchases unusually long shipping times. If the delivery function accidentally averages the whole column, the mistake should be obvious.</p>
 </div>
 </div>
@@ -10488,6 +10506,10 @@ Name: S09, dtype: float64
 <p>A reporting screen could replace a missing delivered amount with zero if the shop explicitly treats absence of deliveries as zero delivered revenue. Preserve the difference between that case and missing source prices. The earlier guard rejects missing prices for this reason.</p>
 <h2 id="8-compose-an-analyticsengine">8. Compose an AnalyticsEngine<a class="anchor-link headerlink" href="#8-compose-an-analyticsengine">¶</a></h2>
 <p>“I don’t want three different ways to start the report,” says the owner. “I want a summary on Monday and the same numbers on my dashboard.”</p>
+<p>"Order coffee and cheese pancakes at Iryna’s," Maksym suggested. "How many times do you go to the counter?"</p>
+<p>"Once. Behind the counter the barista makes the coffee and the cook handles the pancakes."</p>
+<p>"If you change your mind and ask for tea, whose job changes?"</p>
+<p>"The barista’s. Oh. If the owner wants a different denominator for returns, I’ll open <code>ReturnAnalyzer</code>. Why would I touch the seller ranking?"</p>
 <p>Anna briefly considers inheriting from all three analyzers. Each has a method named summary. Which one should an engine call? Method resolution would choose a path through classes. The owner is asking for particular results from several collaborators in a particular order.</p>
 <p>The engine <strong>has</strong> a sales analyzer, a returns analyzer and a seller analyzer. It can ask each one a different question. A simple public entry point that delegates to a group of more specialized objects is often called a <strong>facade</strong>.</p>
 <p>Follow a single result through the next class. The dashboard asks for <code>top_seller</code>. The engine requests one entry from the seller ranking. The seller analyzer filters delivered rows and groups their prices by merchant. The engine returns the group label. Where would you change the definition if the owner wanted to rank by order count instead?</p>
@@ -11363,6 +11385,17 @@ python<span class="w"> </span>-m<span class="w"> </span>streamlit<span class="w"
 <h2 id="documentation-and-next-steps">Documentation and next steps<a class="anchor-link headerlink" href="#documentation-and-next-steps">¶</a></h2>
 <p>The <a href="https://docs.python.org/3/library/functools.html">functools reference</a> covers wraps and callable metadata. The <a href="https://docs.python.org/3/tutorial/classes.html">classes tutorial</a> explains inheritance and overriding. The <a href="https://docs.python.org/3/library/contextlib.html">contextlib reference</a> expands on generator context managers.</p>
 <p>The client can now inspect the definitions before sharing a real export. Anna has a reusable interface and a set of small examples that tell her when a change breaks an old promise.</p>
+<p>Before handing over the report, Anna asked the owner to explain the 25 percent back to her.</p>
+<p>"One purchase out of four in our example. As for my shop, we’ll find out when I send you the file."</p>
+<p>Anna nodded. For the first time that afternoon, she put down her pencil.</p>
+<p>That evening her phone lit up with her first payment. She laid two cinema tickets in front of Maksym. Six faint ticks were still visible on the back.</p>
+<p>"I thought you’d thrown those away."</p>
+<p>"I nearly did. Then I lost one and spent half an evening looking for it."</p>
+<p>He carefully nudged the tickets together.</p>
+<p>"Maksym, I’d like to take you out to dinner. On one condition."</p>
+<p>"What’s that?"</p>
+<p>"When I ask if you want to go out with me, will you give me a straight answer just this once?"</p>
+<p>"Yes, Anna. I’d love to."</p>
 <p>For a closer look at the design, browse the <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/design_patterns/">patterns introduction</a>, <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/getattribute/">attribute lookup</a>, the <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">pattern collection</a> or the <a href="https://nikoriak.dev/python-fundamentals/en/practice/05_oop/">OOP practice section</a>. The next main question is how much work the engine does as the input grows. Follow Anna into <a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/01_big_o/">Big O and algorithmic complexity</a>.</p>
 </div>
 </div>

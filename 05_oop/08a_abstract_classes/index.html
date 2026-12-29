@@ -4510,13 +4510,15 @@ TypeError: Can't instantiate abstract class Delivery without an implementation f
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="3-python">3. Що саме перевіряє Python<a class="anchor-link headerlink" href="#3-python">¶</a></h2>
-<p>Анна зраділа: «Тепер помилитися неможливо». Максим пише два класи.</p>
-<p>🤔 <strong>Як думаєш:</strong> який із них Python відхилить?</p>
-<ul>
-<li>а) <code>FreeRide</code>, бо <code>fare()</code> повертає текст, а не число;</li>
-<li>б) <code>Taxi</code>, бо його <code>fare</code> вимагає зайвий аргумент;</li>
-<li>в) жодного.</li>
-</ul>
+<p>Анна вписала в бланк навпроти вартості поїздки «безкоштовно».</p>
+<p>— Приймуть? — запитала вона.</p>
+<p>— Я б прийняв. А каса має додати десять гривень за пакування. Що вона побачить?</p>
+<p>— Рядок. Треба було написати нуль.</p>
+<p>Максим посунув їй другий бланк. У графі стояло «Скажіть, скільки кілометрів».</p>
+<p>— Тут я порахую, якщо мені дадуть відстань.</p>
+<p>— А хто її запитає, коли каса викличе <code>delivery.fare()</code>?</p>
+<p>Анна знову подивилася на два заповнені бланки.</p>
+<p><strong>Зроби два прогнози для кожного класу.</strong> Чи вдасться створити екземпляр? Якщо так, де в <code>delivery.fare() + 10</code> зупиниться обчислення — під час виклику чи під час додавання?</p>
 </div>
 </div>
 </div>
@@ -4778,39 +4780,21 @@ isinstance HasFare:  True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>ABC</code> питає про <strong>походження</strong>: чи ти наслідуєш мене. <code>Protocol</code> питає про <strong>вміння</strong>: чи є в тебе ці імена. Клас партнера нічого не знає про <code>HasFare</code>, а перевірку пройшов.</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th><code>ABC</code></th>
-<th><code>Protocol</code></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Хто підходить</td>
-<td>лише нащадки</td>
-<td>кожен, хто має потрібні імена</td>
-</tr>
-<tr>
-<td>Коли видно помилку</td>
-<td>при створенні об'єкта</td>
-<td>у перевірці типів (mypy) або в <code>isinstance</code></td>
-</tr>
-<tr>
-<td>Готові методи для нащадків</td>
-<td>так, це головна користь</td>
-<td>зазвичай ні</td>
-</tr>
-<tr>
-<td>Коли брати</td>
-<td>родина твоїх класів зі спільним кодом</td>
-<td>чужі класи або проста вимога «вмій <code>fare</code>»</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Правило Анни:</strong> один клас — нічого не треба. Кілька моїх класів зі спільним кодом — <code>ABC</code>. Код чужий — <code>Protocol</code>.</p>
+<p>— То досить, щоб на бланку була графа «Вартість»? — запитав Максим.</p>
+<p>— Для <code>isinstance</code> з нашим <code>@runtime_checkable</code> протоколом вистачить потрібних імен. Давай підсунемо йому другий бланк.</p>
+<div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MeteredCourier</span><span class="p">:</span>
+    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"taxi"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">fare</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">km</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">40</span> <span class="o">+</span> <span class="mi">12</span> <span class="o">*</span> <span class="n">km</span>
+
+<span class="n">courier</span> <span class="o">=</span> <span class="n">MeteredCourier</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">courier</span><span class="p">,</span> <span class="n">HasFare</span><span class="p">))</span>  <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">courier</span><span class="o">.</span><span class="n">fare</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span>               <span class="c1"># 136</span>
+</pre></div>
+<p>— А тепер закрий пальцем вісімку, — сказала Анна. — Саме так кур’єра викличе наш звіт.</p>
+<p>Спробуй <code>courier.fare()</code>. Отримаєш <code>TypeError</code>. Перевірка під час виконання пропустила обов’язковий параметр <code>km</code>. Статичний аналізатор типів, наприклад mypy, помітить несумісність у рядку <code>service: HasFare = courier</code> ще до запуску.</p>
+<p><strong>Як обирає Анна.</strong> Для своїх доставок зі спільним кодом вона залишає <code>Delivery</code> як абстрактну основу. Для звіту описує в <code>HasFare</code> лише те, що звіт використовує. Партнер може виконати ці вимоги без наслідування. А щоб перевірити сам тариф, Анна все одно бере поїздку з відомою ціною.</p>
 </div>
 </div>
 </div>
