@@ -8244,11 +8244,10 @@
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
 <p><strong>In short.</strong> You create a class with the word <code>class</code> and set the data of every object in <code>__init__</code> through <code>self</code>: <code>self.bill = bill</code>. An attribute written in the body of the class is shared by all objects, so a list there is a typical trap.</p>
-<p>Do you remember the end of the chapter <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/04_first_class_functions/">on functional design</a>? Anna wrote a functional pipeline for the taxi, compared two independent closures with a <code>TaxiPricing</code> class, and checked that both gave the same receipts and the same errors. She saw that a function, a dictionary, a list, a method and a class itself are all objects. She also saw what a class is for: not to hide every function, but to organize the state and behavior of a particular service in a clear way. The pure rules and the tests did not change. They remained the base of the refactoring.</p>
-<p><strong>Maksym to Anna:</strong> "You already know how to call <code>kyiv.quote(ride)</code>. But what exactly does Python do when you type the dot? How does the method get the Kyiv settings and not some others? And how can you use the same approach for orders and for independent cafés, without copying their rules?"</p>
-<p>After Friday's story with the tariff, the "Smachno + Taxi" service has tests, and Anna changes the code calmly. But Maksym scrolls through it and points at the line <code>orders.append(...)</code> in someone else's script: "The tests check your functions. Who checks the people who write to the list and skip your functions?" The data (<code>orders</code>) still lives apart from the functions. The rules "only the service gives out numbers" and "one delivery per order" can be avoided by simply appending to the list. Meanwhile Iryna is opening a second café and wants the program to manage both. In this chapter the state and the rules move into one <strong>class</strong>: a template that Python uses to create objects with their own data and their own actions.</p>
+<p>A program for a café stores orders: the number, the time, the bill, the tip and the number of guests. For one order, five variables are enough. When there are hundreds of orders, the data of each one must stay together, and the actions on that data should be written once: calculate the total, show the receipt. This is what a <strong>class</strong> is for. It is a description from which Python creates objects with their own data and shared actions.</p>
+<p>There are six conversations in this chapter. Anna is learning Python and writes this program, and Maksym, an experienced developer, asks her questions. Try to answer before Anna does.</p>
 <blockquote>
-<p><strong>The main question of these three chapters:</strong> how do we organize state and rules so that normal work with the program goes through the methods of a service, and so that two cafés do not need two sets of lists?</p>
+<p><strong>The main question of these three chapters:</strong> how do we organize data and rules so that the program works with them through methods, and so that two cafés do not need everything written twice?</p>
 </blockquote>
 <blockquote>
 <p>🧭 <strong>Interactive diagram:</strong> <a href="https://nikoriak.dev/python-fundamentals/en/interactive/flow_05_oop_attribute_lookup.html">How attribute lookup works</a>. Step through the scenarios "Property", "Plain attribute" and "Missing" to see where Python takes a value from when you write <code>obj.attr</code>.</p>
@@ -8285,13 +8284,11 @@
 <li><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/01a_class_rules/">Python <code>classmethod</code> vs <code>staticmethod</code>, <code>isinstance</code> vs <code>type</code></a></li>
 <li><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/01b_delivery_service/">Python class vs function: where to keep the state</a></li>
 </ol>
-<p><strong>How to work through this chapter with Anna</strong></p>
-<p>We do not just read finished classes here. Maksym helps Anna discover the rules by asking questions. This is the Socratic method: first your own guess, then an experiment, and only then a conclusion.</p>
+<p><strong>How to work through this chapter</strong></p>
 <ol>
-<li><strong>Before each code cell</strong>, stop at Maksym's question. Imagine the state of the objects, predict the output, or write your own version.</li>
-<li>Run the cell. Go from top to bottom: a class definition alone does not create an instance of the class.</li>
-<li>Read the explanation under the cell. Compare the result with your guess. If they differ, explain which assumption was wrong.</li>
-<li>Use what you found in the next step. Do not memorize decorators: work out why you need them.</li>
+<li>Before you run a cell, try to predict what it will print.</li>
+<li>Run the cells from top to bottom. A class definition alone does not create an object.</li>
+<li>If the result differs from your prediction, use the explanation under the cell to find out which assumption was wrong.</li>
 </ol>
 <p>Work in Colab or in local Jupyter. You will find more tasks with automatic checks at the end of the chapter.</p>
 <p>The theory and the diagrams are in <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/classes_mental_model/">the mental model of classes</a> and in <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/">the list of patterns</a>.</p>
@@ -8328,7 +8325,7 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="1-everything-is-an-object">1. Everything is an object<a class="anchor-link headerlink" href="#1-everything-is-an-object">¶</a></h2>
-<p>Anna is not ready to write her own class yet. First she explores how Python's existing objects work.</p>
+<p>Before we write our own class, let's look at how Python's existing objects work.</p>
 <h3 id="example-11-every-value-has-a-class">Example 1.1. Every value has a class<a class="anchor-link headerlink" href="#example-11-every-value-has-a-class">¶</a></h3>
 </div>
 </div>
@@ -8339,7 +8336,18 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> At the till, a number, a district name and a list of bills behave differently. How can you find out who defines the available operations? Before you run the cell, write down what you think <code>type</code> returns for each value. And is the function <code>len</code> an object too, or is it an exception?</p>
+<p>Anna shows two lines that differ only in the quotes:</p>
+<div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="mi">540</span> <span class="o">+</span> <span class="mi">10</span><span class="p">)</span>      <span class="c1"># 550</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"540"</span> <span class="o">+</span> <span class="s2">"10"</span><span class="p">)</span>  <span class="c1"># 54010</span>
+</pre></div>
+<p>"Tell me why the results are different," says Maksym.</p>
+<p>"The first line has two amounts: 540 hryvnias and 10 more. Together that is 550. The second line has two pieces of paper with something written on them. I put them side by side and read it all: 54010."</p>
+<p>"The plus sign is the same. What decides what it does?"</p>
+<p>"The things on both sides of it. Numbers are added, and pieces of text are joined."</p>
+<p>"So what do you need to know about a value to predict the result?"</p>
+<p>"What it is: a number, a text or a list. Its look would fool me, because the digits are the same. So every value has a kind, and the kind decides what you can do with it."</p>
+<p>"Ask Python what kind three values from the till are."</p>
+<p>In Python this kind is called the <strong>class</strong>, or type, of a value. The function <code>type</code> shows it. Try to name the classes of the three values first. And is the function <code>len</code> an object too?</p>
 </div>
 </div>
 </div>
@@ -8382,7 +8390,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> I see <code>int</code>, <code>str</code> and <code>list</code>, and both checks give <code>True</code>. So a type is not just a name for a kind of data. It is the class of the object itself. And a function is an object too. If values have a class, does a class have a class of its own?</p>
+<p>The classes of the three values are <code>int</code>, <code>str</code> and <code>list</code>. A type is not just a name for a kind of data. It is the class that the object is an instance of. Both checks give <code>True</code>: a number is an object, and so is the function <code>len</code>. Next we check whether a class has a class of its own.</p>
 </div>
 </div>
 </div>
@@ -8402,7 +8410,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Check <code>int</code> and <code>str</code> themselves, not numbers and strings. Do you expect these classes to have two different types? What exactly does the <code>is</code> operator compare?</p>
+<p>Now we pass the classes <code>int</code> and <code>str</code> themselves to <code>type</code>, not a number and a string. The <code>is</code> operator checks whether both expressions give the same object. Will the type of these two classes be the same?</p>
 </div>
 </div>
 </div>
@@ -8442,7 +8450,7 @@ True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> Both classes have the type <code>type</code>, and <code>is</code> returns <code>True</code>: it is one and the same class object. So I can pass a class around as a value. But being an instance of <code>type</code> and inheriting from another class are different relations. Now let's look at the second one.</p>
+<p>Both classes have the type <code>type</code>, and <code>is</code> returns <code>True</code>: it is one and the same object. So a class is an object too, and you can assign it to a variable or pass it to a function. Being an instance of <code>type</code> and inheriting from another class are different relations. The next example shows the second one.</p>
 </div>
 </div>
 </div>
@@ -8462,7 +8470,7 @@ True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> How does Python know where to go next if <code>int</code> itself does not have the method you need? Try to place <code>int</code>, <code>str</code> and <code>object</code> in two chains. Then compare three ways to see the search order.</p>
+<p>If the class <code>int</code> does not have the method you need, Python goes on to its base classes. The order of this search is called the MRO (method resolution order). The cell shows it in three ways for <code>int</code> and <code>str</code>.</p>
 </div>
 </div>
 </div>
@@ -8504,7 +8512,7 @@ True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>mro()</code> and <code>type.mro(…)</code> return lists, and <code>__mro__</code> is a tuple. The order itself is the same: the specific class first, then <code>object</code>. <strong>Anna:</strong> So the MRO (method resolution order) is the order in which Python searches the classes for an attribute. It is not a list of the types of a variable. Let me check whether this works for my menu too.</p>
+<p><code>mro()</code> and <code>type.mro(…)</code> return lists, and <code>__mro__</code> is a tuple. The order is the same in all three: the specific class first, then <code>object</code>. The MRO describes the order in which Python goes through the classes when it searches for an attribute. It is not a list of the types of a variable.</p>
 </div>
 </div>
 </div>
@@ -8525,7 +8533,7 @@ True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Anna wants to describe a general category, "dish", and a separate kind of dish, "soup". <strong>Maksym:</strong> How do you tell Python that every soup is a dish? Try to write two empty classes yourself. The second one must refer to the first.</p>
+<p>A menu has dishes, and soup is one of them. The class <code>Dish</code> describes a dish in general, and <code>Soup</code> is a kind of dish. You write the base class in parentheses after the name. Both classes are empty for now.</p>
 </div>
 </div>
 </div>
@@ -8555,7 +8563,7 @@ True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>This cell prints nothing. Running <code>class Dish</code> creates one class, and <code>class Soup(Dish)</code> creates another one with <code>Dish</code> as its base class. <code>pass</code> lets you leave the body empty. But we have not made any borshch yet, so now we check an instance.</p>
+<p>This cell prints nothing. Running <code>class Dish</code> creates one class, and <code>class Soup(Dish)</code> creates another one with <code>Dish</code> as its base class. <code>pass</code> lets you leave the body empty. There are no instances yet.</p>
 </div>
 </div>
 </div>
@@ -8565,7 +8573,7 @@ True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> If <code>borshch</code> is created from <code>Soup</code>, will Python also accept it as a dish? Which element must stand between <code>Soup</code> and <code>object</code> in the MRO?</p>
+<p>Let's create <code>borshch</code>, an instance of the class <code>Soup</code>. Will Python also accept it as a dish? Which class will stand between <code>Soup</code> and <code>object</code> in the MRO?</p>
 </div>
 </div>
 </div>
@@ -8608,7 +8616,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> The order is <code>Soup → Dish → object</code>. The only direct base class is <code>Dish</code>, but both <code>isinstance</code> checks are true. So an object can be an instance of its own class and also count as an instance of the base classes. This will matter when we have different ways to place an order.</p>
+<p>The order is <code>Soup → Dish → object</code>. There is only one direct base class, <code>Dish</code>, but both <code>isinstance</code> checks are true: an instance of a class also counts as an instance of all its base classes. So code that works with dishes can work with soups too.</p>
 </div>
 </div>
 </div>
@@ -8628,7 +8636,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> We have two arrows: "was created by the class" and "inherits from". What do you think <code>type(type)</code> shows? And <code>type.__bases__</code>? Draw the two arrows separately before you check.</p>
+<p>There are two different relations between objects and classes: "whose instance is it" and "what does it inherit from". <code>type(...)</code> shows the first one, and <code>__bases__</code> shows the second one. Try to draw both relations for <code>type</code> and <code>object</code> before you run the cell.</p>
 </div>
 </div>
 </div>
@@ -8680,7 +8688,7 @@ is object a class? True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> <code>type</code> is an instance of <code>type</code> itself, but its base class is <code>object</code>. <code>object</code> has no base classes, and at the same time it is an instance of <code>type</code>. This is not an endless inheritance chain: we simply have two kinds of relation. For everyday code it is enough to remember that a class is an object, and that the MRO describes inheritance.</p>
+<p><code>type</code> is an instance of <code>type</code> itself, but its base class is <code>object</code>. <code>object</code> has no base classes, and at the same time it is an instance of <code>type</code>. This is not an endless chain, because these are two different relations. For everyday code it is enough to remember that a class is an object, and that the MRO describes inheritance.</p>
 </div>
 </div>
 </div>
@@ -8707,7 +8715,7 @@ type    →  type  (its own class)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Back to the menu. When you write <code>district.upper()</code>, who knows which string to turn into capital letters? Try to pass this string to <code>str.upper</code> yourself. Can you add a bill to a list in the same way?</p>
+<p>You can call a method through an object, <code>district.upper()</code>, or through the class, <code>str.upper(district)</code>. Will the result be the same? Can you add a bill to a list in the same way, with <code>list.append</code>?</p>
 </div>
 </div>
 </div>
@@ -8753,7 +8761,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Both <code>upper</code> calls give <code>PODIL</code>, and <code>list.append(prices, 320)</code> changes that same list. The methods <code>upper</code> and <code>append</code> are in the dictionaries of their classes. <strong>Anna:</strong> I see! In a normal call through an instance, the object is passed in as the first argument. Now I can create my own object with actions like these.</p>
+<p>Both <code>upper</code> calls give <code>PODIL</code>, and <code>list.append(prices, 320)</code> changes that same list. The methods <code>upper</code> and <code>append</code> are in the dictionaries of their classes. When you call a method through an object, Python itself passes the object as the first argument. The methods of your own class will work in the same way.</p>
 </div>
 </div>
 </div>
@@ -8764,8 +8772,27 @@ True True
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2-how-to-create-a-class-design-order-first-then-write">2. How to create a class: design <code>Order</code> first, then write<a class="anchor-link headerlink" href="#2-how-to-create-a-class-design-order-first-then-write">¶</a></h2>
-<p>Anna wants to start with <code>class Order:</code> right away. Maksym stops her: "First say it in words. What does an order know, what can it do, and what should it not do?"</p>
-<p>Someone once designed the built-in classes. A <code>list</code> <strong>knows</strong> its elements, <strong>can</strong> <code>append</code> and <code>sort</code>, and <strong>changes</strong> itself. A <code>tuple</code> knows its elements but has no <code>append</code>, because its <strong>rule</strong> is that it never changes. Start your own class in the same way: not with <code>class</code>, but with a <strong>class card</strong>, which is five questions.</p>
+<p>Anna keeps two orders in separate variables:</p>
+<div class="highlight"><pre><span></span><span class="n">order_bill</span><span class="p">,</span> <span class="n">order_tip</span><span class="p">,</span> <span class="n">order_guests</span> <span class="o">=</span> <span class="mi">540</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">2</span>
+<span class="n">lunch_bill</span><span class="p">,</span> <span class="n">lunch_tip</span><span class="p">,</span> <span class="n">lunch_guests</span> <span class="o">=</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">1</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">order_bill</span> <span class="o">+</span> <span class="n">order_tip</span><span class="p">)</span>  <span class="c1"># 590</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lunch_bill</span> <span class="o">+</span> <span class="n">lunch_tip</span><span class="p">)</span>  <span class="c1"># 350</span>
+</pre></div>
+<p>"Tell me what is stored here, but don't use the word 'variable'," says Maksym.</p>
+<p>"There are six pieces of paper on the table. Three are about the first order, three are about the lunch, and each one says whose number it is. To get a total, I look for two papers of the same order and add them up."</p>
+<p>"And if there are a hundred orders?"</p>
+<p>"Three hundred papers and a hundred lines of addition that look almost the same. And one day I will take the bill of one order and the tip of another."</p>
+<p>"What is the same in all the orders, and what is different?"</p>
+<p>"The headings are the same: bill, tip, guests. And the total is calculated in the same way. Only the numbers are different."</p>
+<p>"How would a café do this on paper?"</p>
+<p>"It would print a form with empty lines. For each order you take a new form and fill in its numbers. And the rule 'bill plus tip' would hang on the wall next to the till."</p>
+<p>"How many times is the rule written then?"</p>
+<p>"Once, even with a hundred forms. So first I need to describe not an order, but what all orders have in common: the lines and the rules. And each order is a form that is already filled in."</p>
+<p>"Then describe an order form in words: what is written on it, and what do you calculate from it?"</p>
+<img alt="The class Order: a blank form with the lines bill, tip and guests, and the rule total() on the wall, written only once. Below it are two filled-in forms: order with 540, 50, 2 and the total 590, and lunch with 320, 30, 1 and the total 350" src="https://nikoriak.dev/python-fundamentals/assets/img/order-form-en.webp" width="620"/>
+<p>In a program, the blank form together with the rules is a <strong>class</strong>, and a filled-in form is an <strong>instance</strong> of the class. The lines become <strong>attributes</strong>, and the rules become <strong>methods</strong>.</p>
+<p>The built-in classes work in the same way. A <code>list</code> <strong>knows</strong> its elements, <strong>can</strong> <code>append</code> and <code>sort</code>, and <strong>changes</strong> itself. A <code>tuple</code> knows its elements but has no <code>append</code>, because its <strong>rule</strong> is that it never changes. Start your own class not with <code>class</code>, but with a <strong>class card</strong>, which is five questions.</p>
 <table>
 <thead>
 <tr>
@@ -8803,7 +8830,7 @@ True True
 </tbody>
 </table>
 <div class="highlight"><pre><span></span>thing          →  class card     →  class Order   →  order = Order(...)  →  order.total()
-(an order         (design:          (blueprint)      (instance:             (the method works with
+(an order         (design:          (blank form)     (instance:             (the method works with
  at a table)       no code yet)                       its own attributes)    the data of this order)
 </pre></div>
 <p>A noun → a <strong>class</strong>, "knows" → <strong>attributes</strong>, "can do" → <strong>methods</strong>, rules → <strong>checks</strong>, "does not do" → the limit of its responsibility.</p>
@@ -8813,6 +8840,7 @@ True True
 <li><strong>a class with no "can do" at all</strong>: if an object only stores data, a <code>NamedTuple</code> (<a href="https://nikoriak.dev/python-fundamentals/en/02_basics/08_lists_tuples_sets/">Lists, tuples and sets</a>) may be simpler;</li>
 <li><strong>a class that does everything</strong>: it reads a file, calculates, prints and sends an SMS. The answer to the fifth question must not be empty.</li>
 </ul>
+<p>You need a class where data and the actions on it must stay together. If there is no shared data, a plain function is enough.</p>
 <h3 id="example-21-from-card-to-code">Example 2.1. From card to code<a class="anchor-link headerlink" href="#example-21-from-card-to-code">¶</a></h3>
 <p>"Knows" becomes the lines of <code>__init__</code>, and "can do" becomes methods. We will add the rules in chapter <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/01a_class_rules/">Python <code>classmethod</code> vs <code>staticmethod</code>, <code>isinstance</code> vs <code>type</code></a>.</p>
 </div>
@@ -8824,7 +8852,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Iryna asks for one order card instead of five separate variables. <strong>Maksym:</strong> What must every order remember, and what should be calculated when it is needed? First try to write the fields and the method signatures on paper, then compare them with the code.</p>
+<p>Let's turn the card into code. Every order stores its number, time, bill, tip and number of guests. It calculates the total with the tip and the amount per guest when they are needed. First try to write the fields and the method signatures on paper, then compare them with the code.</p>
 </div>
 </div>
 </div>
@@ -8867,7 +8895,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Now the class <code>Order</code> exists, but there are no orders yet. When an instance is initialized, <code>__init__</code> will write the arguments to <code>self.id</code>, <code>self.time</code>, <code>self.bill</code>, <code>self.tip</code> and <code>self.guests</code>. The methods are stored in the class: <code>total</code> adds the tip, and <code>per_guest</code> divides only the bill, without the tip. <strong>Anna:</strong> I have a blueprint. Now let it make the first card.</p>
+<p>Now the class <code>Order</code> exists, but there are no orders yet. When an instance is initialized, <code>__init__</code> will write the arguments to <code>self.id</code>, <code>self.time</code>, <code>self.bill</code>, <code>self.tip</code> and <code>self.guests</code>. The methods are stored in the class: <code>total</code> adds the tip, and <code>per_guest</code> divides only the bill, without the tip.</p>
 </div>
 </div>
 </div>
@@ -8877,7 +8905,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Order #1 is 540 UAH, with a 50 UAH tip and two guests. Before you create it, work out the total and the bill per guest. Do you have to pass <code>self</code> yourself in <code>Order(...)</code>?</p>
+<p>Let's create order #1: 540 UAH, a 50 UAH tip and two guests. Work out the total and the bill per guest first. Notice that <code>__init__</code> has six parameters, but we pass five arguments to <code>Order(...)</code>.</p>
 </div>
 </div>
 </div>
@@ -8918,7 +8946,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>We got <code>540.0</code>, <code>590.0</code> and <code>270.0</code>. Calling the class creates an instance, and <code>__init__</code> sets its fields. <code>self</code> is passed automatically. <code>order.bill</code> is a stored value, and <code>order.total()</code> is a calculation. <strong>Anna:</strong> One card holds both data and actions. But won't all the cards be the same?</p>
+<p>We got <code>540.0</code>, <code>590.0</code> and <code>270.0</code>. Calling the class creates an instance, and <code>__init__</code> sets its fields. Python passes the sixth argument, <code>self</code>, by itself: it is the object that was just created. <code>order.bill</code> is a stored value, and <code>order.total()</code> is a calculation.</p>
 </div>
 </div>
 </div>
@@ -8939,7 +8967,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Anna creates a second record with the same data, and a third one for a lunch. <strong>Maksym:</strong> If two objects have the same number, are they one object? Predict the results of <code>==</code> and <code>is</code> separately, and also the total for the lunch.</p>
+<p>Let's create two more instances: <code>order_2</code> with the same data as <code>order</code>, and <code>lunch</code> with different data. Are <code>order</code> and <code>order_2</code> equal? Are they one object? Work out the total for the lunch too.</p>
 </div>
 </div>
 </div>
@@ -8984,7 +9012,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>This class has no <code>__eq__</code> of its own, so both comparisons are false: two instances created separately are not the same object, even if their fields are equal. The totals are 590, 590 and 350 UAH. <code>lunch.__dict__</code> shows the state of the lunch only. <strong>Anna:</strong> So one version of a method works with different data. How does it tell them apart?</p>
+<p>This class has no <code>__eq__</code> of its own, so both comparisons are false: two filled-in forms with the same numbers are still two forms. The totals are 590, 590 and 350 UAH: the method is the same, and the data is different. <code>lunch.__dict__</code> shows the state of the lunch only.</p>
 </div>
 </div>
 </div>
@@ -9010,7 +9038,20 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Can you call <code>total</code> without putting the dot after a particular order? Name the class first, and then pass the object itself. Predict why the call for the lunch returns a different amount.</p>
+<p>The method <code>total</code> is written once, in the class:</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">bill</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">tip</span>
+</pre></div>
+<p>"There is one rule and many orders," says Maksym. "How does the rule know whose numbers to add?"</p>
+<p>"The rule itself doesn't know. The note on the wall says: 'take the bill, add the tip'. I come up to it with my form and take the numbers from the form."</p>
+<p>"Where is this form in the code?"</p>
+<p>"It must be <code>self</code>. The rule says <code>self.bill</code>: the bill from the form that someone brought."</p>
+<p>"Who brings a form when you write <code>lunch.total()</code>? The parentheses are empty."</p>
+<p>"They are... But there is <code>lunch</code> before the dot. So Python takes the object before the dot and hands it to the method."</p>
+<p>"How can you check that?"</p>
+<p>"I can hand over the form myself: call the method through the class and put the lunch in the parentheses. If I'm right, the total will be the same."</p>
+<p>"How much?"</p>
+<p>"320 and 30, so 350."</p>
 </div>
 </div>
 </div>
@@ -9050,7 +9091,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Both ways of calling give the same results. For the lunch it is 350 UAH. Here <code>order.total()</code> is equivalent to <code>Order.total(order)</code>: the method receives the current instance as its first argument. <strong>Anna:</strong> So <code>self</code> is not a special magic variable. It is a normal parameter with a name that everyone agreed to use.</p>
+<p>Both ways of calling give the same results. For the lunch it is 350 UAH. Here <code>order.total()</code> is equivalent to <code>Order.total(order)</code>: the method receives the current instance as its first argument. <code>self</code> is not a keyword. It is a normal parameter with a name that everyone agreed to use.</p>
 </div>
 </div>
 </div>
@@ -9071,7 +9112,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>A waiter wants to check how many people fit at a table. Anna adds two methods, but in one of them she leaves out <code>self</code> on purpose. <strong>Maksym:</strong> Which one will break, and why, even if its body does not use any fields?</p>
+<p>The class <code>Table</code> describes a table in the café. In the method <code>describe</code>, <code>self</code> is left out on purpose. Will the method break if its body does not use any fields?</p>
 </div>
 </div>
 </div>
@@ -9117,7 +9158,7 @@ True True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> The table has four seats. Will three people fit? Six? What will Python pass to <code>describe()</code> when we call it through <code>table</code>?</p>
+<p>The table has four seats. We check whether three people fit, then six, and then call <code>describe()</code>. What will Python pass to this method when we call it through <code>table</code>?</p>
 </div>
 </div>
 </div>
@@ -9162,7 +9203,7 @@ TypeError: Table.describe() takes 0 positional arguments but 1 was given
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The checks give <code>True</code> and <code>False</code>. <code>describe()</code> raises a <code>TypeError</code>: the function expects zero positional arguments but gets the instance. <strong>Anna:</strong> Now I understand why a normal method must accept <code>self</code>. Later I will find out when I can leave it out on purpose.</p>
+<p>The checks give <code>True</code> and <code>False</code>. <code>describe()</code> raises a <code>TypeError</code>: the function expects zero positional arguments but gets the instance. So a normal method must accept <code>self</code>, even if it does not use it. The next chapter covers methods that do not need an instance.</p>
 </div>
 </div>
 </div>
@@ -9182,7 +9223,7 @@ TypeError: Table.describe() takes 0 positional arguments but 1 was given
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>A guest decides to leave a bigger tip. <strong>Maksym:</strong> If you change only the <code>tip</code> field, do you also have to update a stored <code>total</code>? And what happens if you read <code>tips</code> instead of <code>tip</code>?</p>
+<p>A guest decides to leave a bigger tip. We change only the <code>tip</code> field. Will the result of <code>total()</code> change? And what happens if we mistype the name and read <code>tips</code> instead of <code>tip</code>?</p>
 </div>
 </div>
 </div>
@@ -9231,7 +9272,7 @@ AttributeError: 'Order' object has no attribute 'tips'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The total changed from 590 to 640 UAH without any manual update, because the method reads the current fields each time. Reading <code>tips</code>, which does not exist, gives an <code>AttributeError</code>. At the end the example restores 50 UAH. <strong>Anna:</strong> It is better not to store a calculated result as separate state. But the field is still open to everyone, so even a wrong assignment is possible.</p>
+<p>The total changed from 590 to 640 UAH without any manual update, because the method reads the current fields each time. That is why it is better not to store a calculated result in a separate field: you would have to update it by hand. Reading <code>tips</code>, which does not exist, gives an <code>AttributeError</code>. At the end the example restores 50 UAH.</p>
 </div>
 </div>
 </div>
@@ -9241,7 +9282,7 @@ AttributeError: 'Order' object has no attribute 'tips'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>One difference is important here: reading an attribute that does not exist and assigning to it are not the same thing. Reading fails, while assigning creates the attribute. Protection from a wrong assignment is the subject of the chapter on <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/05_encapsulation/">encapsulation</a>.</p>
+<p>Reading an attribute that does not exist and assigning to it work differently: reading raises an error, while assigning silently creates a new attribute. Protection from a wrong assignment is the subject of the chapter on <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/05_encapsulation/">encapsulation</a>.</p>
 <h3 id="example-26-__repr__-how-an-object-shows-itself">Example 2.6. <code>__repr__</code>: how an object shows itself<a class="anchor-link headerlink" href="#example-26-__repr__-how-an-object-shows-itself">¶</a></h3>
 </div>
 </div>
@@ -9252,7 +9293,7 @@ AttributeError: 'Order' object has no attribute 'tips'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Anna sends Iryna a record of an order: "I understand it, but will a person understand it?" <strong>Maksym:</strong> We have not described how the object should look. Will a plain <code>print(order)</code> show the number, the amount and the date?</p>
+<p>We have not described how an order should look on the screen yet. Will <code>print(order)</code> show the number, the amount and the date?</p>
 </div>
 </div>
 </div>
@@ -9290,7 +9331,7 @@ AttributeError: 'Order' object has no attribute 'tips'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The default result looks like <code>&lt;__main__.Order object at 0x…&gt;</code>. The address changes between runs, and there is no amount. <strong>Anna:</strong> The data is there, but Python does not know what is important to a person. I need to define how the object is shown, not print its fields by hand in every place.</p>
+<p>The default result looks like <code>&lt;__main__.Order object at 0x…&gt;</code>. The address changes between runs, and there is no amount. The data is in the object, but Python does not know which part of it to show to a person. You describe that once, in the class, so that you do not have to print the fields by hand in every place.</p>
 </div>
 </div>
 </div>
@@ -9300,7 +9341,7 @@ AttributeError: 'Order' object has no attribute 'tips'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Which three facts are enough to tell orders apart in a log? Try to write <code>__repr__</code> yourself, with a time format and two digits after the decimal point.</p>
+<p>To tell orders apart in a log, the number, the time and the amount are enough. Try to write the method <code>__repr__</code> yourself, with a time format and two digits after the decimal point.</p>
 </div>
 </div>
 </div>
@@ -9349,7 +9390,7 @@ AttributeError: 'Order' object has no attribute 'tips'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Do you think <code>__repr__</code> helps only a single object, or also a list of two orders? Check both ways of printing.</p>
+<p>Does <code>__repr__</code> help only a single object, or also a list of two orders? Let's check both ways of printing.</p>
 </div>
 </div>
 </div>
@@ -9391,7 +9432,7 @@ AttributeError: 'Order' object has no attribute 'tips'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Now you can read the number, the date and the amount both on a single card and in the whole list. When a class has no <code>__str__</code> of its own, printing an object uses its <code>__repr__</code>. A list also uses the <code>__repr__</code> of its elements. <strong>Anna:</strong> The description of an order now lives in one place.</p>
+<p>Now you can read the number, the date and the amount both for a single order and in the whole list. When a class has no <code>__str__</code> of its own, printing an object uses its <code>__repr__</code>. A list also uses the <code>__repr__</code> of its elements. The description of an order now lives in one place.</p>
 </div>
 </div>
 </div>
@@ -9412,7 +9453,7 @@ AttributeError: 'Order' object has no attribute 'tips'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Iryna asks for a receipt for a group, with the tip included. <strong>Maksym:</strong> We already have <code>total()</code>. Why write the addition again in <code>share()</code>? Try to build the chain <code>receipt → share → total</code>, and explain who should print the text.</p>
+<p>Let's add a receipt for a group: the total and the share of each guest, with the tip included. <code>total()</code> already does the addition, so the new methods call it: <code>receipt → share → total</code>. Think about who should print the text of the receipt: the method or the code that called it.</p>
 </div>
 </div>
 </div>
@@ -9474,7 +9515,7 @@ AttributeError: 'Order' object has no attribute 'tips'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Four guests, a bill of 980 UAH and a tip of 120 UAH. Before you run the cell, work out two different amounts per guest: without the tip and with it. Will <code>per_guest()</code> and <code>share()</code> be equal?</p>
+<p>Four guests, a bill of 980 UAH and a tip of 120 UAH. Before you run the cell, work out two different amounts per guest: without the tip and with it.</p>
 </div>
 </div>
 </div>
@@ -9517,7 +9558,7 @@ per_guest: 245.0 | share: 275.0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The receipt shows 1100 UAH in total and 275 UAH per guest, while <code>per_guest</code> gives 245 UAH. <strong>Anna:</strong> The name of a method should tell you its rule. There is no need to copy formulas: one method can call another on the same <code>self</code>. Let me test this idea on a completely different thing, a driver.</p>
+<p>The receipt shows 1100 UAH in total and 275 UAH per guest, while <code>per_guest</code> gives 245 UAH, because it divides the bill without the tip. The name of a method should tell you its rule. The formulas are not repeated: one method calls another on the same <code>self</code>.</p>
 </div>
 </div>
 </div>
@@ -9549,7 +9590,7 @@ per_guest: 245.0 | share: 275.0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Taras asks to count the trips of each driver. <strong>Maksym:</strong> What belongs to one driver: the name, the number of trips, or the <code>deliver</code> method? How do you create a zero counter for each driver? Write your own version of the class before you look at the example.</p>
+<p>Every taxi driver has their own name and their own trip counter, and the method <code>deliver</code> is shared. The counter should start at zero. Write your own version of the class before you look at the example.</p>
 </div>
 </div>
 </div>
@@ -9585,7 +9626,7 @@ per_guest: 245.0 | share: 275.0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Every <code>Courier</code> will have its own <code>name</code> and <code>trips</code>, set in <code>__init__</code>. <code>deliver</code> increases only <code>self.trips</code>, and <code>__repr__</code> shows the current state. The class is defined, but nobody has made a trip yet.</p>
+<p>Every <code>Courier</code> will have its own <code>name</code> and <code>trips</code>, set in <code>__init__</code>. <code>deliver</code> increases only <code>self.trips</code>, and <code>__repr__</code> shows the current state. The class is defined, but there are no drivers and no trips yet.</p>
 </div>
 </div>
 </div>
@@ -9595,7 +9636,7 @@ per_guest: 245.0 | share: 275.0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> D-3 makes two trips, and D-1 makes one. Will the call <code>d3.deliver()</code> change the counter of D-1? Imagine a separate memory card for each instance.</p>
+<p>D-3 makes two trips, and D-1 makes one. Will the call <code>d3.deliver()</code> change the counter of D-1?</p>
 </div>
 </div>
 </div>
@@ -9637,7 +9678,7 @@ per_guest: 245.0 | share: 275.0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The output shows 2 trips and 1 trip. <strong>Anna:</strong> The method is the same, but <code>self</code> is different, and the counters are independent. This is exactly what we want for drivers. A tariff that is common to all drivers is the opposite case: it should not be copied to every card.</p>
+<p>D-3 has two trips, and D-1 has one. The method is the same, but <code>self</code> is different each time, so the counters are independent. A tariff that is common to all deliveries is the opposite case: it should not be copied into every object. The next section is about that.</p>
 </div>
 </div>
 </div>
@@ -9648,7 +9689,6 @@ per_guest: 245.0 | share: 275.0
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="3-class-attributes-and-the-namespace">3. Class attributes and the namespace<a class="anchor-link headerlink" href="#3-class-attributes-and-the-namespace">¶</a></h2>
-<p>Maksym: "Delivery to Obolon costs the same for every order. Where should we keep these prices: in each delivery or in one place?"</p>
 <p>You can put an attribute not only in an instance but also in the <strong>class itself</strong>. Such an attribute is shared by everyone. One example is the delivery fee by district, which is the same for all deliveries.</p>
 <h3 id="example-31-the-tariff-is-a-class-attribute">Example 3.1. The tariff is a class attribute<a class="anchor-link headerlink" href="#example-31-the-tariff-is-a-class-attribute">¶</a></h3>
 </div>
@@ -9660,7 +9700,23 @@ per_guest: 245.0 | share: 275.0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Iryna approves one common table of fees. <strong>Maksym:</strong> Each delivery has a district and a driver, but the tariff is the same for all. Where will you store the price table? Plan the instance data and the class data separately.</p>
+<p>Delivery to Obolon costs the same for every order. In Anna's first version, each delivery stores the whole price list:</p>
+<div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Delivery</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">order_id</span><span class="p">,</span> <span class="n">district</span><span class="p">,</span> <span class="n">driver</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">order_id</span> <span class="o">=</span> <span class="n">order_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">district</span> <span class="o">=</span> <span class="n">district</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">driver</span> <span class="o">=</span> <span class="n">driver</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fees</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Podil"</span><span class="p">:</span> <span class="mi">60</span><span class="p">,</span> <span class="s2">"Obolon"</span><span class="p">:</span> <span class="mi">80</span><span class="p">,</span> <span class="s2">"Pechersk"</span><span class="p">:</span> <span class="mi">90</span><span class="p">}</span>
+</pre></div>
+<p>"Imagine that each delivery is a form. What is written on it?" asks Maksym.</p>
+<p>"The order number, the district, the driver and the whole price list by district."</p>
+<p>"Which of these belong to this delivery only?"</p>
+<p>"The number, the district and the driver. The price list is the same on every form, and I copy it again each time."</p>
+<p>"Tomorrow Obolon will cost 85. What do you have to do?"</p>
+<p>"Correct every form. If I miss one, two deliveries to Obolon will have different prices."</p>
+<p>"Where would a price list like this hang in a café?"</p>
+<p>"There would be one on the wall, next to the rules. The form keeps the district, and I look up the price on the wall. So what belongs to one delivery goes on its form, and what all deliveries share stays next to the rules, in the class."</p>
+<p>"Then move the price list to the class."</p>
 </div>
 </div>
 </div>
@@ -9704,7 +9760,7 @@ per_guest: 245.0 | share: 275.0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Obolon costs 80 UAH, Podil costs 60. Create two deliveries. Will their fees be equal? And will the <code>FEES</code> dictionary be one object? Do not mix up equal values and identity, which you check with <code>is</code>.</p>
+<p>Let's create two deliveries, to Obolon and to Podil. Their fees will be different. And do they have one <code>FEES</code> dictionary or two? <code>==</code> checks whether values are equal, and <code>is</code> checks whether it is the same object.</p>
 </div>
 </div>
 </div>
@@ -9746,7 +9802,7 @@ True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The result is 80 and 60, and the identity check of the three references to <code>FEES</code> gives <code>True</code>. <strong>Anna:</strong> The districts differ, but the table is shared. Now I want to see where each name is actually stored.</p>
+<p>The result is 80 and 60, and the identity check of the three references to <code>FEES</code> gives <code>True</code>. The districts differ, but the table is shared. Next we look at where each name is actually stored.</p>
 </div>
 </div>
 </div>
@@ -9766,7 +9822,7 @@ True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Must <code>first.__dict__</code> contain <code>FEES</code> and <code>fare</code> for you to use them? First predict the four true-or-false results of the membership checks.</p>
+<p>We get <code>FEES</code> and <code>fare</code> through <code>first</code>. Does that mean they are in <code>first.__dict__</code>? Try to predict the four results of the membership checks.</p>
 </div>
 </div>
 </div>
@@ -9808,7 +9864,7 @@ True False
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The instance dictionary contains only the order number, the district and the driver. <code>FEES</code> and <code>fare</code> are in the class dictionary. With the dot, Python looks for attributes not only in the instance itself. <strong>Anna:</strong> Now I can separate "I can access it" from "it is stored right here".</p>
+<p>The instance dictionary contains only the order number, the district and the driver. <code>FEES</code> and <code>fare</code> are in the class dictionary. With the dot, Python looks for attributes not only in the instance itself. So "you can access it through the object" does not yet mean "it is stored in this object".</p>
 </div>
 </div>
 </div>
@@ -9837,7 +9893,7 @@ True False
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Iryna makes delivery free for one order. <strong>Maksym:</strong> What happens if you assign a new dictionary through <code>second.FEES = ...</code> and not through <code>Delivery.FEES</code>? Will the price of the first delivery still be 80?</p>
+<p>One delivery has a special offer: it is free. We assign a new dictionary through <code>second.FEES = ...</code>, not through <code>Delivery.FEES</code>. Will the price of the first delivery still be 80?</p>
 </div>
 </div>
 </div>
@@ -9880,7 +9936,7 @@ after it:      80 60 | FEES in second: False
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>During the special offer the first delivery costs 80 and the second costs 0. <code>second.__dict__</code> got its own <code>FEES</code> attribute, which shadowed (hid) the class one. After <code>del second.FEES</code> the search finds the shared table again and returns 60. <strong>Anna:</strong> Assigning through an instance is not the same as changing the class.</p>
+<p>During the special offer the first delivery costs 80 and the second costs 0. <code>second.__dict__</code> got its own <code>FEES</code> attribute, which shadowed (hid) the class one. After <code>del second.FEES</code> the search finds the shared table again and returns 60. Assigning through an instance does not change the class.</p>
 </div>
 </div>
 </div>
@@ -9903,7 +9959,7 @@ after it:      80 60 | FEES in second: False
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Now Iryna changes the fees for everyone. How can you update the table in one place, so that even the deliveries that already exist see the new prices? Predict the result before and after the old prices are restored.</p>
+<p>Now the fees change for everyone. We assign a new dictionary to the class itself. Will the deliveries that already exist see the new prices?</p>
 </div>
 </div>
 </div>
@@ -9947,7 +10003,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>After the assignment to <code>Delivery.FEES</code> the deliveries see 85 and 65. After it is restored, they see 80 and 60. They do not store a copy of the table or the result of <code>fare()</code>. <strong>Anna:</strong> If I needed the historical fee, fixed at the moment of delivery, I would store the price separately. The current model reads the current fees on purpose.</p>
+<p>After the assignment to <code>Delivery.FEES</code> the deliveries see 85 and 65. After it is restored, they see 80 and 60. They do not store a copy of the table or the result of <code>fare()</code>. If you need the price fixed at the moment of delivery, store it in a separate field of the instance. This model always reads the current fees.</p>
 </div>
 </div>
 </div>
@@ -9967,7 +10023,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Taras wants one trip counter for all drivers. Anna moves <code>trips = 0</code> to the class but keeps the old <code>self.trips += 1</code>. <strong>Maksym:</strong> Is it enough to move the starting value to make the counter shared?</p>
+<p>We need one trip counter for all drivers. In the first attempt, <code>trips = 0</code> is moved to the class, and the line <code>self.trips += 1</code> stays as it was.</p>
 </div>
 </div>
 </div>
@@ -9999,7 +10055,17 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The class body created a shared starting attribute <code>trips</code>. But for an integer, <code>+=</code> means: read the value, calculate a new one, and assign it through <code>self</code>. The next cell checks where that assignment writes the result.</p>
+<p>"What happens when a driver makes a trip?" asks Maksym.</p>
+<p>"The counter now hangs on the wall, one for everybody. The driver comes up and adds one."</p>
+<p>"The line <code>self.trips += 1</code> does several things. Name them in order."</p>
+<p>"Read the number, add one, write the new number."</p>
+<p>"Where does it read from the first time?"</p>
+<p>"There is no such line on the driver's form, so from the wall. It says zero there."</p>
+<p>"And where does it write?"</p>
+<p>"Back to the wall. Wait, no. It says <code>self.trips =</code>, and <code>self</code> is the driver's form. So the new number will appear on the form."</p>
+<p>"What will the wall show after two trips?"</p>
+<p>"Still zero. I read the shared number but write to my own. That won't give us a shared counter."</p>
+<p>"Check it."</p>
 </div>
 </div>
 </div>
@@ -10009,7 +10075,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Let a driver make two trips. Before you run it, choose a guess: will both counters become 2, or only the counter of the instance? In which dictionary should <code>trips</code> appear?</p>
+<p>Driver D-3 makes two trips. We compare the driver's counter with the counter of the class, and look for <code>trips</code> in the dictionary of the instance.</p>
 </div>
 </div>
 </div>
@@ -10052,7 +10118,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>We got <code>2 0</code>, and <code>courier.__dict__</code> contains its own <code>trips: 2</code>. The starting zero was read from the class, but the new number was written to the instance. <strong>Anna:</strong> So for a common total I must change the class attribute explicitly, and for a personal counter I change the instance attribute.</p>
+<p>We got <code>2 0</code>, and <code>courier.__dict__</code> contains its own <code>trips: 2</code>. The starting zero was read from the class, but the new number was written to the instance. To change a shared counter, you must assign to the class attribute explicitly. To change a personal one, assign to the instance attribute.</p>
 </div>
 </div>
 </div>
@@ -10072,7 +10138,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> What names would you give the two counters, so that nobody mixes up their meaning again? Try to make one trip increase both the personal number and the common one.</p>
+<p>Let's give the two counters different names: <code>trips</code> for the personal one and <code>total_trips</code> for the shared one. One trip should increase both.</p>
 </div>
 </div>
 </div>
@@ -10116,7 +10182,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Repeat the same evening with two drivers. What will the three numbers be: the trips of D-3, the trips of D-1, and all trips together?</p>
+<p>Let's repeat the same evening with two drivers: D-3 makes two trips, and D-1 makes one. What will the three numbers be: the trips of D-3, the trips of D-1, and all trips together?</p>
 </div>
 </div>
 </div>
@@ -10160,7 +10226,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The result is <code>2 1 3</code>, and the dictionary of D-3 has only its own fields. <strong>Anna:</strong> Now the model matches reality. In the earlier example the value was an immutable number, and the assignment created a new value. But what if the shared attribute is a mutable list?</p>
+<p>The result is <code>2 1 3</code>, and the dictionary of D-3 has only its own fields. The shared value here was a number. You cannot change a number itself, so each assignment wrote a new one. If the shared attribute is a list, which can be changed in place, the mistake looks different.</p>
 </div>
 </div>
 </div>
@@ -10180,7 +10246,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The café now has shopping carts. At first Anna puts an empty list in the class, just like the tariff. <strong>Maksym:</strong> If two customers get two carts, how many lists will be created? What exactly does <code>append</code> do: does it assign a new list or change the existing one?</p>
+<p>The café now has shopping carts. The empty list of dishes is written in the body of the class, just like the tariff.</p>
 </div>
 </div>
 </div>
@@ -10209,7 +10275,15 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The class <code>Cart</code> has a single list <code>items</code>, created once. The method <code>add</code> reads this list through <code>self.items</code> and changes it in place, without creating an instance attribute. Nothing has been added yet, so let's see what happens with two customers.</p>
+<p>"Oksana and Taras each got a cart," says Maksym. "Oksana added borshch. Tell me what is on the table."</p>
+<p>"Two carts. Oksana's has borshch in it, and Taras's is empty."</p>
+<p>"How many times did Python run the line <code>items = []</code>?"</p>
+<p>"Once, when it created the class. Wait, then there is only one list of dishes too, and it hangs on the wall."</p>
+<p>"Where will <code>add</code> write the borshch?"</p>
+<p>"To the list that it finds. Oksana doesn't have her own, so it finds the one on the wall and writes there."</p>
+<p>"What will Taras see in his cart?"</p>
+<p>"Borshch that he didn't order! With the trips, I read the shared number but wrote to my own. And <code>append</code> doesn't assign anything, it writes straight to the shared list."</p>
+<p>"Check it. And then tell me when a new list should appear."</p>
 </div>
 </div>
 </div>
@@ -10219,7 +10293,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Oksana orders borshch, and Taras orders nothing. Predict what is in Taras's cart, and the result of the <code>is</code> check. Could the program send him someone else's order?</p>
+<p>Oksana orders borshch, and Taras orders nothing. We print what is in Taras's cart, and use <code>is</code> to check whether it is the list of the class itself.</p>
 </div>
 </div>
 </div>
@@ -10259,7 +10333,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>To his surprise, Taras sees <code>['borshch']</code>, and the identity check with the class list is true. <strong>Anna:</strong> Two instances do not yet mean two lists: both read one mutable object. This is a real bug that I have seen myself, not just a rule from a book.</p>
+<p>Taras's cart holds <code>['borshch']</code>, and the identity check with the class list is true. There are two instances but one list: the method <code>add</code> changes it in place and does not create an instance attribute.</p>
 </div>
 </div>
 </div>
@@ -10269,7 +10343,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> At what moment should a new empty list be created, so that Taras never gets Oksana's dish? Try to change only the place where the list is created.</p>
+<p>Each cart needs its own list, so the list should be created when the cart is created, that is, in <code>__init__</code>. The method <code>add</code> stays the same.</p>
 </div>
 </div>
 </div>
@@ -10299,7 +10373,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The new <code>Cart.__init__</code> runs <code>self.items = []</code> for each new cart. The method <code>add</code> is the same, but the list it changes now belongs to one instance. This is an important difference between a shared table and independent state.</p>
+<p><code>__init__</code> runs <code>self.items = []</code> for each new cart. The method <code>add</code> is the same, but now it finds the list of one particular instance through <code>self.items</code>.</p>
 </div>
 </div>
 </div>
@@ -10309,7 +10383,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Which test will prove that we fixed the sharing of data between carts, and did not just get a lucky printout? Repeat the scenario and write an <code>assert</code> for Taras.</p>
+<p>Let's repeat the scenario and add a check. <code>assert</code> stops the program if Taras's cart is not empty, so the mistake cannot go unnoticed.</p>
 </div>
 </div>
 </div>
@@ -10350,7 +10424,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Now Oksana has borshch, Taras has an empty list, and the <code>assert</code> passes. <strong>Anna:</strong> My principle is this: I share state only on purpose, and I create independent state during initialization. One question is left: why can't we always see a class attribute by its name, without the dot?</p>
+<p>Now Oksana has borshch, Taras has an empty list, and the <code>assert</code> passes. The rule is simple: keep in the class what is shared by everyone on purpose, and create the state of each object in <code>__init__</code>.</p>
 </div>
 </div>
 </div>
@@ -10371,7 +10445,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Iryna asks to include VAT in the menu prices. <strong>Maksym:</strong> <code>VAT</code> is written above the methods, in the class body. Can a normal method read it by its bare name, like a local variable? Compare two versions.</p>
+<p>The menu should show prices with VAT. The rate <code>VAT</code> is written in the class body, above the methods. Can a method read it simply by its name, like a local variable? Let's compare two versions.</p>
 </div>
 </div>
 </div>
@@ -10403,7 +10477,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Both methods are defined without an error. In <code>price_wrong</code>, Python will search for the bare name <code>VAT</code> by the LEGB rule, and the class namespace does not become an enclosing scope for a normal method. In <code>price_with_vat</code>, the attribute is found through <code>self</code>. Let's call both and see the difference.</p>
+<p>Both methods are defined without an error. In <code>price_wrong</code>, Python will search for the bare name <code>VAT</code> by the LEGB rule, and the class namespace does not become an enclosing scope for a normal method. In <code>price_with_vat</code>, the attribute is found through <code>self</code>.</p>
 </div>
 </div>
 </div>
@@ -10413,7 +10487,7 @@ as before:  80 60
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> The price without VAT is 100, and the rate is 0.2. Which method returns 120, and which one can raise an error? Would it change anything if there were a global <code>VAT</code> with a different value?</p>
+<p>The price without VAT is 100, and the rate is 0.2. Which method returns 120, and which one raises an error?</p>
 </div>
 </div>
 </div>
@@ -10458,7 +10532,7 @@ NameError: name 'VAT' is not defined
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Through <code>self.VAT</code> we get 120.0, and through the class we see the rate, 0.2. The bare <code>VAT</code> raises a <code>NameError</code> in this example. If a global name <code>VAT</code> existed, the method would take that one and not the class attribute. <strong>Anna:</strong> LEGB and attribute lookup with the dot are two different mechanisms. Now I can decide on purpose what belongs to the class and what belongs to the instance.</p>
+<p>Through <code>self.VAT</code> we get 120.0, and through the class we see the rate, 0.2. The bare <code>VAT</code> raises a <code>NameError</code> in this example. If a global name <code>VAT</code> existed, the method would take that one and not the class attribute. The search for a name by LEGB and the search for an attribute with the dot are two different mechanisms.</p>
 </div>
 </div>
 </div>
@@ -10469,7 +10543,7 @@ NameError: name 'VAT' is not defined
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="check-your-understanding">🧭 Check your understanding<a class="anchor-link headerlink" href="#check-your-understanding">¶</a></h2>
-<p>Maksym checks whether Anna has understood the ideas, not just memorized them. Answer by yourself first, and then open the answers.</p>
+<p>Answer in your own words first, and then open the answers.</p>
 <ol>
 <li>Why is the method <code>total</code> declared with the parameter <code>self</code>, but called as <code>order.total()</code> with no arguments? And what does Python do on <code>Order(1, …)</code>?</li>
 <li>Why, after two calls of <code>deliver()</code> in example 3.5, is <code>courier.trips</code> 2 but <code>Courier.trips</code> 0?</li>
@@ -10482,7 +10556,7 @@ NameError: name 'VAT' is not defined
 <li><code>order.total()</code> is <code>Order.total(order)</code>: Python itself passes the instance as the first argument, so <code>self</code> is the object whose method was called. <code>Order(1, …)</code> creates an empty object and calls <code>__init__</code> to write the attributes and check the data.</li>
 <li><code>self.trips += 1</code> is an assignment through the instance. It creates the attribute <code>trips</code> in <code>courier.__dict__</code> and shadows the class attribute, which stays 0.</li>
 <li>The namespace of a class is not part of LEGB. Methods look for names locally, in the enclosing <strong>functions</strong>, in the module and among the built-ins. You reach class attributes only with the dot.</li>
-<li>The body of the class runs once, so there would be one list for all the orders (example 3.7). <code>__init__</code> runs for every object and gives each one its own list.</li>
+<li>The body of the class runs once, so there would be one list for all the carts (example 3.7). <code>__init__</code> runs for every object and gives each one its own list.</li>
 </ol>
 </details>
 </div>
@@ -10525,7 +10599,7 @@ NameError: name 'VAT' is not defined
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="next">Next<a class="anchor-link headerlink" href="#next">¶</a></h2>
-<p><strong>Growth point.</strong> The class <code>Order</code> keeps the data together with the actions. But try <code>Order(1, -500, 0)</code>: an order for minus five hundred hryvnias and zero guests appears without a word. And the till sends no numbers at all, only the line <code>"2024-07-19 18:30;540.00;50;2"</code>. Who checks the data and parses the line: <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/01a_class_rules/">Python <code>classmethod</code> vs <code>staticmethod</code>, <code>isinstance</code> vs <code>type</code></a>.</p>
+<p>The class <code>Order</code> keeps the data together with the actions, but it does not check the data. <code>Order(1, datetime(2024, 7, 19, 18, 30), -500.0, 0.0, 0)</code> creates an order for minus five hundred hryvnias and zero guests without any error. Besides, the till sends no numbers, only the line <code>"2024-07-19 18:30;540.00;50;2"</code>. The next chapter shows how to check the data and parse such a line: <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/01a_class_rules/">Python <code>classmethod</code> vs <code>staticmethod</code>, <code>isinstance</code> vs <code>type</code></a>.</p>
 <p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/01a_class_rules/">Next — Python <code>classmethod</code> vs <code>staticmethod</code>, <code>isinstance</code> vs <code>type</code></a> · <a href="https://nikoriak.dev/python-fundamentals/05_oop/01_classes/">Українська</a></p>
 </div>
 </div>
