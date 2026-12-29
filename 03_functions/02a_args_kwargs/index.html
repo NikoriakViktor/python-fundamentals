@@ -3318,20 +3318,26 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Дописувати параметр після кожного нового чека не вихід. <strong>Максим:</strong> «Скільки параметрів ти напишеш у <code>def</code>, якщо не знаєш, скільки чеків прийде?»</p>
-<pre><code>def func(*args):
-             ↑
-   зірочка «пакує» всі позиційні аргументи у TUPLE
-</code></pre>
-<p><strong>Коли використовувати:</strong></p>
-<ul>
-<li>Кількість аргументів <strong>невідома заздалегідь</strong></li>
-<li>Функція повинна прийняти <strong>будь-яку кількість</strong> значень</li>
-</ul>
-<div class="highlight"><pre><span></span><span class="n">process_sales</span><span class="p">(</span><span class="mi">150</span><span class="p">)</span>                  <span class="err">→</span> <span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="mi">150</span><span class="p">,)</span>
-<span class="n">process_sales</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">75</span><span class="p">)</span>         <span class="err">→</span> <span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">75</span><span class="p">)</span>
-<span class="n">process_sales</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">)</span>  <span class="err">→</span> <span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">)</span>
+<p>— Додам четвертий параметр, — каже Анна. — Хоча вже бачу, що ти спитаєш про п’ятий.</p>
+<p>— А я хотів спитати про вчора. Як ти сама порахувала виторг, коли каса не працювала? — питає Максим.</p>
+<p>— Брала чеки зі стосу й додавала суми.</p>
+<p>— Скільки їх було?</p>
+<p>— Звідки мені знати? Я ж рахувала гроші… Ага. Мені досить одного слова «стос», хоч би скільки там було чеків.</p>
+<p>— Тоді можна написати <code>def total(bills)</code> і передати список. Навіщо ще щось?</p>
+<p>— Якщо список уже є, так і зроблю. Але я хочу, щоб касир міг написати <code>process_sales(150, 300, 75)</code>. Хто в такому разі складе чеки докупи?</p>
+<p>У визначенні функції <code>*args</code> доручає це Python. Усі позиційні аргументи, які залишилися після заповнення звичайних позиційних параметрів, потрапляють у кортеж.</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">collect</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">args</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">75</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="mi">150</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">collect</span><span class="p">())</span>
 </pre></div>
+<p>Спробуй записати всі три результати. Де знадобиться кома, хоча число лише одне?</p>
+<details>
+<summary>Відповідь</summary>
+<p><code>(150, 300, 75)</code>, <code>(150,)</code>, <code>()</code>. Без коми <code>(150)</code> було б звичайним числом у дужках.</p>
+</details>
 </div>
 </div>
 </div>
@@ -3868,10 +3874,20 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2-kwargs">2. <code>**kwargs</code> — довільні <strong>іменовані</strong> аргументи → словник<a class="anchor-link headerlink" href="#2-kwargs">¶</a></h2>
-<pre><code>def func(**kwargs):
-              ↑↑
-   дві зірочки «пакують» усі зайві  ключ=значення  у DICT
-</code></pre>
+<p>Максим кладе на стіл два папірці. На обох написано «5».</p>
+<p>— Один означає номер столика, другий — чайові. Котрий із них можна викинути, якщо гість не залишив чайових?</p>
+<p>— Другий, якщо ми завжди пишемо чайові другими.</p>
+<p>— А якщо я знайшов у касі один папірець? Іноді гість бере каву із собою і залишає чайові.</p>
+<p>— Тоді п’ятірка може означати будь-що. Я б підписала папірці. Навіть якщо залишиться тільки <code>tip=5</code>, я знатиму, що це.</p>
+<p>— Яке питання ти ставиш тепер замість «що йде другим»?</p>
+<p>— «Чи є тут чайові?» Для цього зручно мати словник.</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">labels</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">kwargs</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">labels</span><span class="p">(</span><span class="n">table</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">labels</span><span class="p">(</span><span class="n">tip</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>
+</pre></div>
+<p>У першому словнику ключ <code>"table"</code>, у другому — <code>"tip"</code>. Що поверне <code>labels(tip=0)</code> і чим це відрізняється від <code>labels()</code>?</p>
 <table>
 <thead>
 <tr>

@@ -7686,12 +7686,33 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="1-unpacking-with-in-a-call-from-any-collection">1. Unpacking with <code>*</code> <strong>in a call</strong>, from any collection<a class="anchor-link headerlink" href="#1-unpacking-with-in-a-call-from-any-collection">¶</a></h2>
+<p>The till now sends all the bills for the evening in a single list. Anna brings back the function that collects arguments.</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">collect</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">args</span>
+
+<span class="n">bills</span> <span class="o">=</span> <span class="p">[</span><span class="mi">150</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">75</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="n">bills</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="o">*</span><span class="n">bills</span><span class="p">))</span>
+</pre></div>
+<p>"How many things did I pass in the first call?" Anna repeats. "Three. Are you going to say one?"</p>
+<p>"You're working in a cloakroom," says Maksym. "I hand you a bag with three coats in it. How many tickets do I get?"</p>
+<p>"One for the bag. I don't even know what's in it."</p>
+<p>"Now I take out the coats and hand them in separately."</p>
+<p>"Three. So the first call gives me <code>([150, 300, 75],)</code>. That's what the comma is doing there!"</p>
+<p>"What about the second call? We have a star on each side. Do they cancel out?"</p>
+<p>"Then I'd get my list back. But I take out three numbers, and the function collects them into a tuple. I get <code>(150, 300, 75)</code>."</p>
+<p>"What if the bag is empty?"</p>
+<details>
+<summary>Check your prediction</summary>
+<p><code>collect([])</code> returns <code>([],)</code>, a tuple with one item. With <code>collect(*[])</code> there are no arguments, so the result is <code>()</code>. Unpacking leaves the original list intact.</p>
+</details>
+<p><code>*</code> <strong>in a call</strong>, from any collection</p>
 <p>The same star <strong>in a different place</strong> does the opposite:</p>
 <pre><code>def f(*args)      ← in a DEFINITION:  many arguments  →  one tuple       (packing)
 f(*collection)    ← in a CALL:        one collection  →  many arguments  (unpacking)
 </code></pre>
 <p><code>*</code> works with <strong>any iterable object</strong>: <code>list</code>, <code>tuple</code>, <code>set</code>, <code>str</code>, <code>range</code>, a generator, <code>dict</code> (it gives the keys).</p>
-<p>⚠️ <strong>A set (<code>set</code>) has no order.</strong> For small integers CPython usually gives them "in ascending order", but for strings the order can change <strong>from one run to the next</strong>. Do not unpack a <code>set</code> into a function where the order matters.</p>
+<p>⚠️ A set has no guaranteed order. Use a list or tuple for courses that must arrive in a particular order.</p>
 <p>In one of the cells below, <code>(p * 2 for p in (55, 70, 120))</code> is a generator expression. It looks like a list comprehension in round brackets, and it gives its values one at a time, when <code>for</code> asks for them. For details, see the chapter <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/07_iterators_generators/">Python generators and iterators: how <code>yield</code> works</a>.</p>
 </div>
 </div>
@@ -8250,19 +8271,30 @@ tables_total(2, *set_menu)   = 490
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Now the same idea for dictionaries.</p>
 <h2 id="2-unpacking-with-dict-in-a-call">2. Unpacking with <code>**dict</code> in a call<a class="anchor-link headerlink" href="#2-unpacking-with-dict-in-a-call">¶</a></h2>
-<p>The payment terminal gives the amount and the tip as a dictionary, and the function that prints the bill expects named arguments. <code>**</code> turns the pairs <code>key: value</code> into named arguments <code>key=value</code>.</p>
-<div class="highlight"><pre><span></span><span class="n">payment</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"total"</span><span class="p">:</span> <span class="mf">540.0</span><span class="p">,</span> <span class="s2">"tip"</span><span class="p">:</span> <span class="mf">50.0</span><span class="p">}</span>
-<span class="n">print_check</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"Maria"</span><span class="p">,</span> <span class="o">**</span><span class="n">payment</span><span class="p">)</span>   <span class="c1"># the same as print_check(5, "Maria", total=540.0, tip=50.0)</span>
+<p>The bill has fields in the order <code>table, waiter, total, tip</code>. After an update the terminal sends the tip first.</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">print_check</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">waiter</span><span class="p">,</span> <span class="n">total</span><span class="p">,</span> <span class="n">tip</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="n">tip</span><span class="p">)</span>
+
+<span class="n">payment</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"tip"</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span> <span class="s2">"total"</span><span class="p">:</span> <span class="mi">540</span><span class="p">}</span>
+<span class="n">print_check</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"Maria"</span><span class="p">,</span> <span class="o">*</span><span class="n">payment</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="n">print_check</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"Maria"</span><span class="p">,</span> <span class="o">**</span><span class="n">payment</span><span class="p">)</span>
 </pre></div>
-<p>The rules:</p>
+<p>"Fifty for lunch and a tip of five hundred and forty?" says Anna. "Why didn't Python complain?"</p>
+<p>"What did the function see after <code>*payment.values()</code>?" asks Maksym.</p>
+<p>"Two numbers, 50 and 540. Both fields filled. I took the labels off the slips myself!"</p>
+<p>"And in the second call?"</p>
+<p>"The labels are still there. It's like filling in a form. You can start with any field if you know what goes where."</p>
+<p>"What if the terminal renames <code>tip</code> to <code>tips</code>?"</p>
+<p>"There's no such field. This time I want the program to stop. Otherwise we could print a perfectly plausible bill that's wrong."</p>
+<p>The first call prints <code>50 540</code>, the second prints <code>540 50</code>. These rules apply to this signature.</p>
 <ul>
 <li>the keys of the dictionary must be <strong>strings</strong> and match the names of the parameters;</li>
 <li>an extra key → <code>TypeError: ... got an unexpected keyword argument</code>;</li>
 <li>a missing required one → <code>TypeError: ... missing ... required ...</code>;</li>
 <li>a key that repeats an argument already passed by position → <code>TypeError: ... got multiple values for argument</code>.</li>
 </ul>
+<p>A function with <code>**kwargs</code> can also collect unknown names. A required <code>tip</code> parameter still needs a value.</p>
 </div>
 </div>
 </div>

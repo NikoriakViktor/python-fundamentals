@@ -3294,12 +3294,33 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="1-">1. Розпаковка <code>*</code> <strong>при виклику</strong> — з будь-якої колекції<a class="anchor-link headerlink" href="#1-">¶</a></h2>
+<p>Каса тепер надсилає всі чеки за вечір одним списком. Анна дістає з попередньої глави функцію, яка збирає аргументи.</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">collect</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">args</span>
+
+<span class="n">bills</span> <span class="o">=</span> <span class="p">[</span><span class="mi">150</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">75</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="n">bills</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="o">*</span><span class="n">bills</span><span class="p">))</span>
+</pre></div>
+<p>— Скільки речей я передала в першому виклику? — перепитує Анна. — Три. Хочеш сказати, одну?</p>
+<p>— Уяви, що ти працюєш у гардеробі, — каже Максим. — Я здаю тобі сумку з трьома куртками. Скільки номерків ти мені даси?</p>
+<p>— Один за сумку. Я ж не знаю, що в ній.</p>
+<p>— А тепер я виймаю куртки й здаю кожну окремо.</p>
+<p>— Три. Тобто в першому виклику я отримаю <code>([150, 300, 75],)</code>. Ось навіщо там кома!</p>
+<p>— А в другому? У нас тепер зірочка з обох боків. Вони скасують одна одну?</p>
+<p>— Тоді я мала б отримати назад список. Але ж я спершу виймаю три числа, а функція збирає їх у кортеж. Вийде <code>(150, 300, 75)</code>.</p>
+<p>— А що буде, якщо сумка порожня?</p>
+<details>
+<summary>Перевір прогноз</summary>
+<p><code>collect([])</code> поверне <code>([],)</code> — один аргумент. У <code>collect(*[])</code> немає жодного аргументу, тож отримаємо <code>()</code>. Початковий список після розпакування залишається на місці.</p>
+</details>
+<p><code>*</code> <strong>при виклику</strong> — з будь-якої колекції</p>
 <p>Та сама зірочка, але <strong>в іншому місці</strong> робить протилежне:</p>
 <pre><code>def f(*args)      ← в ОГОЛОШЕННІ:  багато аргументів  →  один tuple   (пакування)
 f(*collection)    ← у ВИКЛИКУ:     одна колекція      →  багато аргументів (розпаковка)
 </code></pre>
 <p><code>*</code> працює з <strong>будь-яким ітерованим об'єктом</strong>: <code>list</code>, <code>tuple</code>, <code>set</code>, <code>str</code>, <code>range</code>, генератор, <code>dict</code> (віддає ключі).</p>
-<p>⚠️ <strong>Множина (<code>set</code>) не має порядку.</strong> Для невеликих цілих чисел CPython зазвичай віддає їх «по зростанню», але для рядків порядок може змінюватися <strong>між запусками</strong>. Не розпаковуйте <code>set</code> у функцію, де порядок важливий.</p>
+<p>⚠️ Порядок елементів множини не гарантований. Для страв, які треба подати в певній черзі, вибери список або кортеж.</p>
 <p>У клітинці нижче <code>(p * 2 for p in (55, 70, 120))</code> — генераторний вираз: як list comprehension, але в круглих дужках, і значення він видає по одному, коли їх просить <code>for</code>. Докладно — розділ <a href="https://nikoriak.dev/python-fundamentals/03_functions/07_iterators_generators/">«Ітератори та генератори Python: як працює <code>yield</code>»</a>.</p>
 </div>
 </div>
@@ -3858,19 +3879,30 @@ tables_total(2, *set_menu)   = 490
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Тепер та сама думка для словників.</p>
 <h2 id="2-dict">2. Розпаковка <code>**dict</code> при виклику<a class="anchor-link headerlink" href="#2-dict">¶</a></h2>
-<p>Термінал оплати віддає суму й чайові словником, а функція друку чека чекає іменованих аргументів. <code>**</code> перетворює пари <code>ключ: значення</code> на іменовані аргументи <code>ключ=значення</code>.</p>
-<div class="highlight"><pre><span></span><span class="n">payment</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"total"</span><span class="p">:</span> <span class="mf">540.0</span><span class="p">,</span> <span class="s2">"tip"</span><span class="p">:</span> <span class="mf">50.0</span><span class="p">}</span>
-<span class="n">print_check</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"Марія"</span><span class="p">,</span> <span class="o">**</span><span class="n">payment</span><span class="p">)</span>   <span class="c1"># те саме, що print_check(5, "Марія", total=540.0, tip=50.0)</span>
+<p>У бланку чека поля йдуть у порядку <code>table, waiter, total, tip</code>. Термінал після оновлення надсилає чайові першими.</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">print_check</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">waiter</span><span class="p">,</span> <span class="n">total</span><span class="p">,</span> <span class="n">tip</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="n">tip</span><span class="p">)</span>
+
+<span class="n">payment</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"tip"</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span> <span class="s2">"total"</span><span class="p">:</span> <span class="mi">540</span><span class="p">}</span>
+<span class="n">print_check</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"Maria"</span><span class="p">,</span> <span class="o">*</span><span class="n">payment</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="n">print_check</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s2">"Maria"</span><span class="p">,</span> <span class="o">**</span><span class="n">payment</span><span class="p">)</span>
 </pre></div>
-<p>Правила:</p>
+<p>— За обід 50 гривень, а чайових 540? — дивується Анна. — Чому Python не поскаржився?</p>
+<p>— Що побачила функція після <code>*payment.values()</code>? — питає Максим.</p>
+<p>— Два числа, 50 і 540. Обидва поля заповнені. Я ж сама зняла підписи з папірців!</p>
+<p>— А в другому виклику?</p>
+<p>— Там залишилися підписи. Це як заповнювати анкету. Можна почати з будь-якого поля, якщо знаєш, що куди вписувати.</p>
+<p>— Тоді що станеться, якщо термінал перейменує <code>tip</code> на <code>tips</code>?</p>
+<p>— Такої графи у бланку немає. Цього разу я хочу, щоб програма зупинилася. Інакше ми можемо надрукувати цілком переконливий, але неправильний чек.</p>
+<p>Перший виклик друкує <code>50 540</code>, другий — <code>540 50</code>. Для цієї сигнатури діють такі правила.</p>
 <ul>
 <li>ключі словника мають бути <strong>рядками</strong> й збігатися з іменами параметрів;</li>
 <li>зайвий ключ → <code>TypeError: ... got an unexpected keyword argument</code>;</li>
 <li>відсутній обов'язковий → <code>TypeError: ... missing ... required ...</code>;</li>
 <li>ключ, що дублює вже переданий позиційно аргумент → <code>TypeError: ... got multiple values for argument</code>.</li>
 </ul>
+<p>Якщо функція має <code>**kwargs</code>, туди можуть потрапити й невідомі імена. Обов’язковий параметр <code>tip</code> усе одно треба заповнити.</p>
 </div>
 </div>
 </div>

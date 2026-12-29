@@ -1830,17 +1830,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#what-happens-during-a-call-the-stack-frame" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What happens during a call (the stack frame)
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#pause-the-outer-call-two-frames-at-the-same-time" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1906,28 +1895,6 @@
   
     <nav class="md-nav" aria-label="5. Pure functions">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#two-rules-of-a-pure-function" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Two rules of a pure function
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#impure-vs-pure-a-comparison" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Impure vs pure: a comparison
-      </span>
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#the-same-difference-in-built-in-tools" class="md-nav__link">
@@ -7124,17 +7091,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#what-happens-during-a-call-the-stack-frame" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What happens during a call (the stack frame)
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#pause-the-outer-call-two-frames-at-the-same-time" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -7200,28 +7156,6 @@
   
     <nav class="md-nav" aria-label="5. Pure functions">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#two-rules-of-a-pure-function" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Two rules of a pure function
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#impure-vs-pure-a-comparison" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Impure vs pure: a comparison
-      </span>
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#the-same-difference-in-built-in-tools" class="md-nav__link">
@@ -8290,7 +8224,16 @@ To change the rate → edit one place only: def apply_tax(bill, rate=0.22)
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="2-a-mental-model-of-execution-the-stack-frame">2. A mental model of execution — the stack frame<a class="anchor-link headerlink" href="#2-a-mental-model-of-execution-the-stack-frame">¶</a></h2>
-<p>Anna is calculating the bill for a table: food plus drinks. <strong>Maksym:</strong> "Where does <code>result</code> live while the function is running, and what happens to it after <code>return</code>?"</p>
+<p>Anna puts two identical bill slips side by side. Each has three fields for food, drinks and the total.</p>
+<p>"How many designs did you need?" asks Maksym.</p>
+<p>"One. I printed it twice."</p>
+<p>"Write 540 in the total field on the first slip. What's in the same field on the second?"</p>
+<p>"It's blank. That's a different sheet."</p>
+<p>"I can only see one line that says <code>result = food + drinks</code>. Where's the second sheet?"</p>
+<p>"I'm looking at the design! I get another sheet when I call <code>table_total</code> again."</p>
+<p>"You enter 540 in the ledger and give the slip to the guest. What's left in the ledger?"</p>
+<p>"The number 540. Now I see how <code>answer</code> can hold the amount even when I can't reach the field called <code>result</code>."</p>
+<p>Each call has its own <strong>stack frame</strong> with its own local names. When one function calls another, the first waits. Its frame keeps track of where to resume.</p>
 <h3 id="function-syntax">Function syntax<a class="anchor-link headerlink" href="#function-syntax">¶</a></h3>
 <pre><code>def  function_name  ( param1, param2 ) :  ← signature
      │                │
@@ -8300,24 +8243,14 @@ To change the rate → edit one place only: def apply_tax(bill, rate=0.22)
     result = param1 + param2
     return result   ← hand the value back
 </code></pre>
-<h3 id="what-happens-during-a-call-the-stack-frame">What happens during a call (the stack frame)<a class="anchor-link headerlink" href="#what-happens-during-a-call-the-stack-frame">¶</a></h3>
-<pre><code>1. CALL:     table_total(420, 120)   ← arguments are passed to the function
-                ↓
-2. STACK:    Python creates a temporary "box" in memory
-             ┌─────────────────────┐
-             │  food = 420         │ ← local variables live here
-             │  drinks = 120       │
-             │  result = 540       │
-             └─────────────────────┘
-                ↓
-3. RETURN:   540 goes back to the main program
-             the "box" is destroyed → food, drinks, result are gone for good
-</code></pre>
-<blockquote>
-<p><strong>Important:</strong> local variables exist <strong>only while</strong> the function is running.
-They are invisible from outside. This is called <strong>isolation (scope)</strong>.</p>
-</blockquote>
-<p>Before we look inside the box, here is a short reminder of what a function is. In the previous chapter <code>add_service</code> added a percentage; here it is even simpler and adds a flat 10 UAH.</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">table_total</span><span class="p">(</span><span class="n">food</span><span class="p">,</span> <span class="n">drinks</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">food</span> <span class="o">+</span> <span class="n">drinks</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+<span class="n">answer</span> <span class="o">=</span> <span class="n">table_total</span><span class="p">(</span><span class="mi">420</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span>
+</pre></div>
+<p>The assignment binds <code>answer</code> to the returned value. This is where the ledger analogy ends. Assignment does not copy the object.</p>
+<p>First, follow a simpler function. Here <code>add_service</code> adds a flat 10 UAH. We’ll come back to the two slips below.</p>
 </div>
 </div>
 </div>
@@ -9060,22 +8993,23 @@ book_table("Olena",     4)       ← real values, "letters in the envelopes"
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="4-return-vs-print-a-critical-difference">4. <code>return</code> vs <code>print</code>, a critical difference<a class="anchor-link headerlink" href="#4-return-vs-print-a-critical-difference">¶</a></h2>
-<p>This is one of the most common beginner mistakes. Anna is writing a function that adds two bills of the same table, and her first version simply prints the sum.</p>
-<pre><code>print()  →  for a PERSON     (shows it on the screen, the program gets nothing)
-return   →  for the PROGRAM  (hands the value back to the pipeline)
-</code></pre>
-<div class="highlight"><pre><span></span><span class="c1"># MISTAKE: print instead of return</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">bad_sum_bills</span><span class="p">(</span><span class="n">bill_a</span><span class="p">,</span> <span class="n">bill_b</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">bill_a</span> <span class="o">+</span> <span class="n">bill_b</span><span class="p">)</span>   <span class="err">←</span> <span class="n">shows</span> <span class="mi">860</span><span class="p">,</span> <span class="n">but</span> <span class="n">the</span> <span class="n">program</span> <span class="n">gets</span> <span class="kc">None</span>
+<p>Anna adds two bills. The screen shows 860, then <code>None</code> on the next line.</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">bad_sum_bills</span><span class="p">(</span><span class="n">bill_a</span><span class="p">,</span> <span class="n">bill_b</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">bill_a</span> <span class="o">+</span> <span class="n">bill_b</span><span class="p">)</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">bad_sum_bills</span><span class="p">(</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>        <span class="err">←</span> <span class="n">prints</span><span class="p">:</span> <span class="kc">None</span>
-<span class="n">result</span> <span class="o">*</span> <span class="mi">2</span>           <span class="err">←</span> <span class="ne">TypeError</span><span class="p">:</span> <span class="n">unsupported</span> <span class="n">operand</span> <span class="nb">type</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="o">*</span><span class="p">:</span> <span class="s1">'NoneType'</span> <span class="ow">and</span> <span class="s1">'int'</span>
+<span class="n">bad_result</span> <span class="o">=</span> <span class="n">bad_sum_bills</span><span class="p">(</span><span class="mi">540</span><span class="p">,</span> <span class="mi">320</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bad_result</span><span class="p">)</span>
 </pre></div>
-<blockquote>
-<p>If a function has no <code>return</code>, Python returns <code>None</code> <strong>automatically</strong>.
-<code>None</code> is an "empty value": not <code>0</code> and not <code>""</code>, but the <strong>absence</strong> of a value.</p>
-</blockquote>
+<p>"Where did the 860 go?" asks Anna.</p>
+<p>"I'll be the till," says Maksym. "You ask me to announce the total and pass you a note. I call out 'eight hundred and sixty' and hand you a blank slip. What did you hear?"</p>
+<p>"Eight hundred and sixty."</p>
+<p>"What if the next shift only gets the slip?"</p>
+<p>"They'll have nothing to add to the day's takings. I'll write <code>return print(bill_a + bill_b)</code>."</p>
+<p>"What does the call to <code>print(860)</code> itself return?"</p>
+<p>"Oh, <code>None</code> again. I passed on what came back from the loudspeaker. I need to pass on the sum itself."</p>
+<p>"Who decides whether to announce it?"</p>
+<p>"The caller. A cashier can print the total. A daily report can just add it to the other totals."</p>
+<p>When execution reaches the end of a function without a <code>return</code>, Python returns <code>None</code>. Look at the two lines of output in the example above. If you change the body to <code>return bill_a + bill_b</code>, which line disappears?</p>
 </div>
 </div>
 </div>
@@ -9381,24 +9315,17 @@ bad_result * 2 → TypeError: unsupported operand type(s) for *: 'NoneType' and 
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="5-pure-functions">5. Pure functions<a class="anchor-link headerlink" href="#5-pure-functions">¶</a></h2>
-<p><strong>Maksym:</strong> "If the discount function changes the list of prices you gave it, who will find out first: you, or Iryna when she sees the report?" To avoid such surprises, we make functions pure.</p>
-<h3 id="two-rules-of-a-pure-function">Two rules of a pure function<a class="anchor-link headerlink" href="#two-rules-of-a-pure-function">¶</a></h3>
-<pre><code>1. DETERMINISM:       the same arguments → ALWAYS the same result
-2. NO SIDE EFFECTS:   it changes nothing outside itself
-</code></pre>
-<p><strong>Mental model:</strong> a perfect machine in a factory.
-You put in the same raw material → you get the same product.
-The machine does not "pollute the workshop": it does not change global variables.</p>
-<h3 id="impure-vs-pure-a-comparison">Impure vs pure: a comparison<a class="anchor-link headerlink" href="#impure-vs-pure-a-comparison">¶</a></h3>
-<div class="highlight"><pre><span></span><span class="c1"># IMPURE: mutates the input list!</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">add_value_impure</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-    <span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>   <span class="err">←</span> <span class="n">changes</span> <span class="n">the</span> <span class="n">ORIGINAL</span>
-    <span class="k">return</span> <span class="n">items</span>
-
-<span class="c1"># PURE: creates a NEW list</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">add_value_pure</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">items</span> <span class="o">+</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span>  <span class="err">←</span> <span class="n">the</span> <span class="n">original</span> <span class="n">stays</span> <span class="k">as</span> <span class="n">it</span> <span class="n">was</span>
-</pre></div>
+<p>Iryna asks for a preview of the menu with a 10% discount. A minute later the cashier calls. The till is already charging 108 UAH for borshch instead of 120.</p>
+<p>"All I did was show Iryna the prices!" says Anna.</p>
+<p>"What did you draw the preview on?" asks Maksym.</p>
+<p>"The same sheet the cashier reads from. Wait, I called the result <code>preview</code>."</p>
+<p>"How many sheets do you have if you put a second label on one sheet?"</p>
+<p>"One. How can I tell if that's what happened in the program?"</p>
+<p>"Ignore the return value. Don't even assign it to a variable. Can you still tell that the call happened?"</p>
+<p>"I can check the original list. If it says 108, the call left a trace. And if Iryna asks for another preview, I'll be taking ten per cent off 108!"</p>
+<p>"What if you made each preview on a fresh sheet?"</p>
+<p>"I'd start at 120 both times. Now I know what to check even if both functions give me the right price the first time."</p>
+<p>Changing the input list is a <strong>side effect</strong>. Printing is another. A <strong>pure function</strong> has no such effects and its result depends only on its inputs. Suppose the function checked the calendar for a Friday discount. Even returning a fresh list would leave it dependent on the date. What could you pass in as a parameter?</p>
 <h3 id="the-same-difference-in-built-in-tools">The same difference in built-in tools<a class="anchor-link headerlink" href="#the-same-difference-in-built-in-tools">¶</a></h3>
 <table>
 <thead>

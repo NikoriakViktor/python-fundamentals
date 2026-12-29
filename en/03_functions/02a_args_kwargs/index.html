@@ -7710,20 +7710,26 @@ four bills:  TypeError: evening_total() takes 3 positional arguments but 4 were 
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Adding a parameter after every new bill is not a way out. <strong>Maksym:</strong> "How many parameters will you write in <code>def</code> if you do not know how many bills will come?"</p>
-<pre><code>def func(*args):
-         ↑
-   the star "packs" all positional arguments into a TUPLE
-</code></pre>
-<p><strong>When to use it:</strong></p>
-<ul>
-<li>The number of arguments is <strong>not known in advance</strong></li>
-<li>The function has to accept <strong>any number</strong> of values</li>
-</ul>
-<div class="highlight"><pre><span></span><span class="n">process_sales</span><span class="p">(</span><span class="mi">150</span><span class="p">)</span>                  <span class="err">→</span> <span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="mi">150</span><span class="p">,)</span>
-<span class="n">process_sales</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">75</span><span class="p">)</span>         <span class="err">→</span> <span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">75</span><span class="p">)</span>
-<span class="n">process_sales</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">)</span>  <span class="err">→</span> <span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">)</span>
+<p>"I'll add a fourth parameter," says Anna. "Though I can already hear you asking about a fifth."</p>
+<p>"I was going to ask about yesterday," says Maksym. "How did you add up the takings when the till broke down?"</p>
+<p>"I took receipts off the pile and added up the amounts."</p>
+<p>"How many receipts were there?"</p>
+<p>"How should I know? I was counting money. Oh. The word 'pile' works however many receipts there are."</p>
+<p>"Then we could write <code>def total(bills)</code> and pass a list. Why bother with anything else?"</p>
+<p>"If I already have a list, that's what I'll do. But I'd like the cashier to be able to write <code>process_sales(150, 300, 75)</code>. Who makes the pile then?"</p>
+<p>In a function definition, <code>*args</code> gives Python that job. It collects the positional arguments left over after filling the regular positional parameters into a tuple.</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">collect</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">args</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">75</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="mi">150</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">collect</span><span class="p">())</span>
 </pre></div>
+<p>Write down all three results. Which one needs a comma even though it holds just one number?</p>
+<details>
+<summary>Answer</summary>
+<p><code>(150, 300, 75)</code>, <code>(150,)</code>, <code>()</code>. Without the comma, <code>(150)</code> would just be a number in parentheses.</p>
+</details>
 </div>
 </div>
 </div>
@@ -8260,10 +8266,20 @@ inside:      args = (10, 'coffee', True)   ← a tuple, it cannot be changed
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2-kwargs-any-named-arguments-a-dictionary">2. <code>**kwargs</code>: any <strong>named</strong> arguments → a dictionary<a class="anchor-link headerlink" href="#2-kwargs-any-named-arguments-a-dictionary">¶</a></h2>
-<pre><code>def func(**kwargs):
-         ↑↑
-   two stars "pack" all the extra  key=value  pairs into a DICT
-</code></pre>
+<p>Maksym puts two slips of paper on the table. Both say “5”.</p>
+<p>"One is the table number and one is the tip. Which can I throw away if the guest leaves no tip?"</p>
+<p>"The second, if we always put the tip second."</p>
+<p>"What if I find a single slip in the till? Sometimes someone leaves a tip on a takeaway coffee."</p>
+<p>"Then the five could mean either thing. I'd label the slips. Even if all I see is <code>tip=5</code>, I know what it means."</p>
+<p>"What question replaces 'what comes second'?"</p>
+<p>"'Is there a tip?' A dictionary would be handy for that."</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">labels</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">kwargs</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">labels</span><span class="p">(</span><span class="n">table</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">labels</span><span class="p">(</span><span class="n">tip</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>
+</pre></div>
+<p>The first dictionary has the key <code>"table"</code>, the second has <code>"tip"</code>. What does <code>labels(tip=0)</code> return, and how does it differ from <code>labels()</code>?</p>
 <table>
 <thead>
 <tr>
