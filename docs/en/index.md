@@ -41,7 +41,7 @@ The examples target Python 3.12. Start with a prediction, then run the notebook 
 | [Programs: modules, exceptions, files](04_program/01_modules_stdlib.ipynb) | What happens when a file is missing? | [32 exercises](practice/04_program/index.md) |
 | [Functional Python](03_functions/04_function_objects.ipynb) | How do we add a rule without another `elif`? | [Exercises 3–7](practice/03_functions/index.md) |
 | [Reliable programs](04_program/07_context_managers.ipynb) | Who cleans up when a payment fails? | [Exercises 4–7](practice/04_program/index.md) |
-| [Object-Oriented Programming](05_oop/01_classes.ipynb) | Who can close a shift? | [28 exercises](practice/05_oop/index.md) |
+| [Object-Oriented Programming](05_oop/01_classes.ipynb) | Who can close a shift? | [36 exercises](practice/05_oop/index.md) |
 | [Algorithms and Data Structures](06_algorithms/01_big_o.ipynb) | How much work does a lookup take? | [36 exercises](practice/06_algorithms/index.md) |
 | [Concurrency](07_concurrency/01_concurrency_intro.ipynb) | Which waits can overlap? | [20 exercises](practice/07_concurrency/index.md) |
 

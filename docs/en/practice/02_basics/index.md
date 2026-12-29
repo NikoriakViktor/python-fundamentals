@@ -24,13 +24,13 @@ Anna has a working till. Can she trust its totals? Try each problem before openi
 - [Python dictionaries: `get`, `setdefault`, `defaultdict`, `Counter`](https://nikoriak.dev/python-fundamentals/en/02_basics/10_dicts_and_comprehensions/) · [Practice](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/07_dicts_comprehensions/)
 - [Python read and write files: `with open`, modes, line by line](https://nikoriak.dev/python-fundamentals/en/02_basics/10a_files_basics/) · [Practice](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/10_files_formats/)
 - [Python JSON and CSV: read, write and NDJSON](https://nikoriak.dev/python-fundamentals/en/02_basics/10b_data_formats/)
-- [Python nested dictionary: totals and counts in a daily report](https://nikoriak.dev/python-fundamentals/en/02_basics/11_loops_dicts_comprehensions_summary/)
+- [Python cheat sheet: loops, `enumerate`, dicts, comprehensions](https://nikoriak.dev/python-fundamentals/en/02_basics/11_loops_dicts_comprehensions_summary/)
 - [Python `for` loop vs `while` loop: `range`, `enumerate`, `break`](https://nikoriak.dev/python-fundamentals/en/02_basics/12_loops_for_while/) · [Practice](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/08_loops_for_while/)
 
 ## Projects
 
 - [Python beginner project: close a café shift](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/cafe_shift_quest/)
-- [Python beginner project: find the mystery parcel](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/parcel_puzzle/)
-- [Python tips project: compare tip rates by shift](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/restaurant_tips/)
+- [Python beginner project: open the mystery parcel](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/parcel_puzzle/)
+- [Python project: restaurant tips, from a dictionary to a report](https://nikoriak.dev/python-fundamentals/en/02_basics/projects/restaurant_tips/)
 
 Next up — [Functions](https://nikoriak.dev/python-fundamentals/en/03_functions/01_functions/)
