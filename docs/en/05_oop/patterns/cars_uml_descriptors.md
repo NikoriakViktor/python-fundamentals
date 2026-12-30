@@ -171,4 +171,24 @@ The descriptor looks for its own key, and the reader has never heard of it. Catc
 
 **Change one requirement.** The tank may be at most 100 litres. Would you add a parameter to `Positive` or write a second descriptor?
 
+## Will the record survive a second edit?
+
+Taras changes horsepower from 86 to 90. Iryna sees 90 miles per gallon.
+
+“But I checked both numbers,” says Anna. “How do I test that one of them **stayed put**?”
+
+Sketch the car after each write before opening the answer. Start at 25 miles per gallon.
+
+<details markdown="1">
+<summary>Maksym lays out both tickets from row seven</summary>
+
+“Change the seat on my ticket. What happens to yours?”
+
+“Nothing. So after editing horsepower I should check fuel economy too. Our descriptor remembers one key, so each field needs its own instance.”
+
+</details>
+
+In the [lab](../08_descriptors_lab.ipynb), change the weight of the second car in the two-car experiment. Which three numbers should stay put?
+
+
 [Descriptor: one rule for several tariff fields](pattern_01_descriptor.md) · [Descriptors, the chapter](../07a_descriptors.ipynb) · [All patterns](index.md)

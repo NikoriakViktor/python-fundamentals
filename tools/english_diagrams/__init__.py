@@ -98,6 +98,8 @@ def build(site, book):
             extra += '<div id="repeat-order"></div><script src="../../assets/repeat-order.js"></script>'
         if key == "pattern_01_descriptor":
             extra += '<div id="rates"></div><script src="../../assets/rates.js"></script>'
+        if key == "pattern_01_template_method":
+            extra += '<div id="dispatch"></div><script src="../../assets/dispatch.js"></script>'
         panels = "".join(panel(label, steps, i) for i, (label, steps) in enumerate(scenarios))
         html = template.replace("@URL@", base + key + ".html").replace("@NAV@", links)
         html = html.replace("@TITLE@", escape(title)).replace("@QUESTION@", escape(question))
