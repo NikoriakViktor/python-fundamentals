@@ -5625,12 +5625,10 @@
 <h1 id="dataclass-namedtuple-python"><code>dataclass</code> чи <code>NamedTuple</code> у Python: у чому різниця<a class="anchor-link headerlink" href="#dataclass-namedtuple-python">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
-<p><strong>Коротко.</strong> Для простого незмінного запису <code>NamedTuple</code> і <code>@dataclass(frozen=True)</code> практично однакові: обидва дають <code>__init__</code>, <code>repr</code>, <code>==</code>, хеш і заборону змінювати поля. Різниця в тому, що <code>NamedTuple</code> — це <strong>кортеж</strong>: він розпаковується, але й дорівнює будь-якому кортежу з тими самими числами, а <code>+</code> його склеює. Датаклас — окремий тип, який може змінюватися й перевіряти значення.</p>
-<p>— Я ж це вже маю! — Анна показує Максимові <a href="https://nikoriak.dev/python-fundamentals/02_basics/08_lists_tuples_sets/">чек кафе</a>, <code>class Order(NamedTuple)</code>. — Перелік полів із типами, друк, рівність. Це практично те саме, що <a href="https://nikoriak.dev/python-fundamentals/05_oop/07a_dataclass/"><code>@dataclass(frozen=True)</code></a>.</p>
-<p>— Практично, — погоджується Максим. — Спробуй знайти місце, де це «практично» закінчується.</p>
-<blockquote>
-<p><strong>Головне питання глави:</strong> коли неважливо, що обрати, а коли неправильний вибір тихо зіпсує звіт?</p>
-</blockquote>
+<p>За обідом Максим дістав із кишені складений чек «Смачно». На звороті лишився запис Анни про той вечір, коли вона вперше зчитала рядок з файлу в <code>NamedTuple</code>.</p>
+<p>— Ми ж уже вміли перелічити поля один раз. Дивись, ім’я, тип і готовий запис. Навіщо мені знову переписувати код?</p>
+<p>— Давай не переписувати, — запропонував Максим. — Знайдімо таку перевірку, на якій ці два способи дадуть різні відповіді.</p>
+<p>Почни з поїздки кур’єра. Запиши, які властивості обох записів виявилися однаковими.</p>
 </div>
 </div>
 </div>
@@ -5870,14 +5868,11 @@ TypeError: cannot unpack non-iterable TripData object
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>— До перерви ще двадцять, — каже Максим.</p>
-<p>— Гривень чи хвилин?</p>
-<p>— Хвилин, звісно.</p>
-<p>— А на папірці біля каси теж двадцять. Там уже гривні. Давай підпишемо, щоб не плутати.</p>
-<p>Анна створює два типи, <code>Hryvnia</code> й <code>Minutes</code>.</p>
-<p>— Тепер і Python їх відрізнить? — питає Максим.</p>
-<p>— Мав би. Хоча… Якщо він порівнює їх як кортежі, де в самому кортежі записано одиницю?</p>
-<p>Передбач результат <code>Hryvnia(20) == Minutes(20)</code>. А що дасть <code>Hryvnia(95) + Hryvnia(20)</code>?</p>
+<p>— До перерви ще двадцять, — сказав Максим.</p>
+<p>— Гривень чи хвилин? Я досі пам’ятаю, як у нас борщ дорожчав, поки його несли.</p>
+<p>Анна підписала дві картки <code>Hryvnia</code> й <code>Minutes</code>.</p>
+<p>— Цього разу я дала їм різні типи. Навіть якщо записати в обидві двадцять, у множині буде два елементи.</p>
+<p><strong>Твій прогноз.</strong> Що повернуть <code>Hryvnia(20) == Minutes(20)</code> і <code>len({Hryvnia(20), Minutes(20)})</code>? Чи дасть додавання двох сум 115?</p>
 </div>
 </div>
 </div>
@@ -5927,8 +5922,43 @@ True 1
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Третій варіант. <code>+</code> склеїв два кортежі в <code>(95, 20)</code>, а <code>* 2</code> повторив його двічі. Помилки немає. І ще гірше: 20 гривень <strong>дорівнюють</strong> 20 хвилинам, бо для кортежа важать лише значення. У множині вони злилися.</p>
-<p>Датаклас порівнює себе лише з об'єктами свого класу, а додавати не вміє, доки не навчиш:</p>
+<p>— Один? Я можу надрукувати назви класів, і вони різні. А знак рівності наче цих назв не бачить. Де тоді в моєму записі зберігається різниця між двадцятьма хвилинами і двадцятьма гривнями?</p>
+<p><strong>Пауза.</strong> Спробуй порівняти обидва записи зі звичайним <code>(20,)</code>. Якого результату тепер чекаєш?</p>
+<details>
+<summary>Підказка Максима</summary>
+<p>Він затулив пальцями заголовки на картках. На обох лишилося по одному числу. Перевір <code>tuple(Hryvnia(20))</code> і <code>tuple(Minutes(20))</code>.</p>
+</details>
+<p>— Різниця є в типах, але кортеж звіряє елементи за позиціями. Тому <code>+</code> склеїв записи в <code>(95, 20)</code>, а <code>* 2</code> повторив кортеж. Мені треба, щоб при порівнянні важив і тип.</p>
+<p>— Це <strong>рівність за елементами кортежу</strong>. Згенерований <code>__eq__</code> датакласу враховує ще й точний клас. Спробуй тепер ті ж два числа.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a68455b021005e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">assert</span> <span class="n">Hryvnia</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">20</span><span class="p">,)</span> <span class="o">==</span> <span class="n">Minutes</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">Hryvnia</span><span class="p">(</span><span class="mi">20</span><span class="p">)),</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">Minutes</span><span class="p">(</span><span class="mi">20</span><span class="p">)))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>(20,) (20,)
+</pre>
+</div>
 </div>
 </div>
 </div>
@@ -5938,7 +5968,7 @@ True 1
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -5981,9 +6011,59 @@ TypeError: unsupported operand type(s) for +: 'Hryvnia' and 'Hryvnia'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>TypeError</code> тут — добра новина: програма зупинилася, а не порахувала дурницю. У <code>NamedTuple</code> теж можна написати <code>__add__</code>, але рівність із чужими записами однаково лишиться.</p>
+<p>Тепер рівність дає <code>False</code>. Для додавання ще потрібен власний <code>__add__</code>.</p>
+<p><strong>Анна перевіряє інший екран.</strong> Кур’єр забирає пакунок зі столика 7 і везе до квартири 7. Вибери типи так, щоб програма зберегла обидві позначки. Перед переглядом розв’язку напиши власну перевірку.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6aec2666a2b7c6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Table</span><span class="p">:</span>
+    <span class="n">number</span><span class="p">:</span> <span class="nb">int</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Flat</span><span class="p">:</span>
+    <span class="n">number</span><span class="p">:</span> <span class="nb">int</span>
+
+
+<span class="k">assert</span> <span class="n">Table</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span> <span class="o">==</span> <span class="n">Table</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">({</span><span class="n">Table</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span> <span class="n">Flat</span><span class="p">(</span><span class="mi">7</span><span class="p">)})</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Table</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span> <span class="n">Flat</span><span class="p">(</span><span class="mi">7</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Table(number=7) Flat(number=7)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c01e2340f250dd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="3">3. Нове поле<a class="anchor-link headerlink" href="#3">¶</a></h2>
-<p>Через місяць поїздці додають поле <code>courier</code>. Що станеться зі старим кодом?</p>
+<p>Уяви, що через місяць до поїздки додадуть поле <code>courier</code>. Що станеться зі старим кодом?</p>
 </div>
 </div>
 </div>
@@ -5993,7 +6073,7 @@ TypeError: unsupported operand type(s) for +: 'Hryvnia' and 'Hryvnia'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TripTuple</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
@@ -6051,7 +6131,7 @@ ValueError: too many values to unpack (expected 2)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">CheckedTuple</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
@@ -6111,7 +6191,7 @@ AttributeError: Cannot overwrite NamedTuple attribute __new__
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>NamedTuple</code> просто не викликав <code>__post_init__</code>: для нього це звичайний метод, про який ніхто не знає. А замінити <code>__new__</code> він не дозволяє. Якщо запис має правило, потрібен датаклас.</p>
+<p><code>NamedTuple</code> просто не викликав <code>__post_init__</code>: для нього це звичайний метод, про який ніхто не знає. А замінити <code>__new__</code> він не дозволяє. Для цієї перевірки зручно використати датаклас.</p>
 <h2 id="5">5. Список за замовчуванням<a class="anchor-link headerlink" href="#5">¶</a></h2>
 <p>Датаклас відмовився створювати клас із <code>dishes: list = []</code>. А <code>NamedTuple</code>?</p>
 </div>
@@ -6123,7 +6203,7 @@ AttributeError: Cannot overwrite NamedTuple attribute __new__
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[11]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">OrderTuple</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
@@ -6170,7 +6250,7 @@ AttributeError: Cannot overwrite NamedTuple attribute __new__
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[12]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TaxiTuple</span><span class="p">(</span><span class="n">TripTuple</span><span class="p">):</span>
@@ -6224,7 +6304,7 @@ TypeError: TripTuple.__new__() got an unexpected keyword argument 'fare'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[11]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[13]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">timeit</span>
@@ -6271,21 +6351,9 @@ TypeError: TripTuple.__new__() got an unexpected keyword argument 'fare'
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>PlainTuple   128 байт   створення  134 нс
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>FrozenData   144 байт   створення  200 нс
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SlotsData    112 байт   створення  190 нс
+<pre>PlainTuple   128 байт   створення  220 нс
+FrozenData   144 байт   створення  408 нс
+SlotsData    112 байт   створення  411 нс
 </pre>
 </div>
 </div>
@@ -6297,7 +6365,7 @@ TypeError: TripTuple.__new__() got an unexpected keyword argument 'fare'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Числа часу на твоєму комп'ютері будуть інші, але порядок зрозумілий: створити <code>NamedTuple</code> швидше, а найменше пам'яті бере датаклас зі <code>slots=True</code>. Різниця — десятки байтів і мільярдні частки секунди. Для чеків кафе це не причина обирати; для мільйонів записів варто виміряти на своїх даних.</p>
+<p>Порівняй час і пам’ять саме у своєму запуску. Ці виміри залежать від версії Python і середовища. Для двох карток Анна спершу перевіряє, що означає рівність. Для мільйонів рядків варто окремо виміряти витрати на справжніх даних.</p>
 <h2 id="8">8. Що обрати<a class="anchor-link headerlink" href="#8">¶</a></h2>
 <table>
 <thead>
@@ -6399,7 +6467,9 @@ TypeError: TripTuple.__new__() got an unexpected keyword argument 'fare'
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_3">Далі<a class="anchor-link headerlink" href="#_3">¶</a></h2>
-<p><strong>Точка росту.</strong> Гроші, відстань і адреса рівні, коли рівні їхні поля. А замовлення? Двоє гостей узяли по борщу, поля збігаються, але це два різні замовлення, і оплатити треба обидва. Рівність за полями тут зашкодить. Коли об'єкт — це його поля, а коли він сам по собі: <a href="https://nikoriak.dev/python-fundamentals/05_oop/07a_dataclass_value_entity/">«Приклад <code>@dataclass</code> у Python: кошик, гроші, замовлення»</a>.</p>
+<p>Телефон Максима завібрував. «Смачно» повідомляло, що замовлення прийнято. За мить прийшло ще одне сповіщення з тим самим текстом.</p>
+<p>— Анно, а скільки разів я зараз замовив вечерю?</p>
+<p><a href="https://nikoriak.dev/python-fundamentals/05_oop/07a_dataclass_value_entity/">Два однакові талони</a></p>
 </div>
 </div>
 </div>

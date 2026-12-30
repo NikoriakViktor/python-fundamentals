@@ -8606,7 +8606,7 @@
   </nav>
 
               
-              <article class="md-content__inner md-typeset">
+              <article class="md-content__inner md-typeset"><p id="edition-link"><a href="https://nikoriak.dev/python-fundamentals/05_oop/07a_dataclass_namedtuple/" lang="uk">Українська</a></p>
                 <a id="__skip" tabindex="-1"></a>
                 
                   
@@ -9114,12 +9114,10 @@
 <h1 id="python-dataclass-vs-namedtuple-what-is-the-difference">Python <code>dataclass</code> vs <code>NamedTuple</code>: what is the difference?<a class="anchor-link headerlink" href="#python-dataclass-vs-namedtuple-what-is-the-difference">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> For a simple immutable record <code>NamedTuple</code> and <code>@dataclass(frozen=True)</code> are practically the same: both give you <code>__init__</code>, <code>repr</code>, <code>==</code>, a hash and a ban on changing the fields. The difference is that a <code>NamedTuple</code> is a <strong>tuple</strong>: you can unpack it, but it is also equal to any tuple with the same numbers, and <code>+</code> glues it together. A dataclass is a separate type that can change and can check its values.</p>
-<p>"But I already have this!" Anna shows Maksym <a href="https://nikoriak.dev/python-fundamentals/en/02_basics/08_lists_tuples_sets/">the café receipt</a>, <code>class Order(NamedTuple)</code>. "A list of fields with types, printing, equality. It is practically the same as <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/07a_dataclass/"><code>@dataclass(frozen=True)</code></a>."</p>
-<p>"Practically," agrees Maksym. "Try to find the place where this 'practically' ends."</p>
-<blockquote>
-<p><strong>The main question of this chapter:</strong> when does it not matter which one you choose, and when does the wrong choice quietly spoil a report?</p>
-</blockquote>
+<p>Over lunch Maksym pulled a folded Smachno receipt from his pocket. On the back were Anna’s notes from the evening she first read a row from a file into a <code>NamedTuple</code>.</p>
+<p>“We already knew how to list the fields once. Look, a name, a type and the record is ready. Why rewrite it?”</p>
+<p>“Let’s leave it alone for now,” Maksym suggested. “Can we find a test that makes the two versions answer differently?”</p>
+<p>Start with a courier trip. Write down what the two records have in common.</p>
 </div>
 </div>
 </div>
@@ -9359,14 +9357,11 @@ TypeError: cannot unpack non-iterable TripData object
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>"Twenty till the break," says Maksym.</p>
-<p>"Hryvnias or minutes?"</p>
-<p>"Minutes, obviously."</p>
-<p>"There's a twenty on the slip by the till too. That one's money. Let's label them."</p>
-<p>Anna defines two types, <code>Hryvnia</code> and <code>Minutes</code>.</p>
-<p>"Can Python tell them apart now?" asks Maksym.</p>
-<p>"It should. Though if it compares them as tuples, where in the tuple did we put the unit?"</p>
-<p>Predict the result of <code>Hryvnia(20) == Minutes(20)</code>. What about <code>Hryvnia(95) + Hryvnia(20)</code>?</p>
+<p>“Twenty until the break,” Maksym said.</p>
+<p>“Hryvnias or minutes? I still remember the soup getting more expensive while we waited.”</p>
+<p>Anna labelled two cards <code>Hryvnia</code> and <code>Minutes</code>.</p>
+<p>“This time I’ve given them different types. Even if I write twenty on both, the set will contain two items.”</p>
+<p><strong>Your prediction.</strong> What do <code>Hryvnia(20) == Minutes(20)</code> and <code>len({Hryvnia(20), Minutes(20)})</code> return? Will the two amounts add up to 115?</p>
 </div>
 </div>
 </div>
@@ -9416,8 +9411,43 @@ True 1
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Option 3. <code>+</code> glued two tuples into <code>(95, 20)</code>, and <code>* 2</code> repeated the tuple twice. There is no error. And it gets worse: 20 hryvnias <strong>are equal</strong> to 20 minutes, because only the values matter to a tuple. In the set they merged.</p>
-<p>A dataclass compares itself only with objects of its own class, and it cannot add until you teach it:</p>
+<p>“One? I can print the class names and they’re different. But the equality check seems blind to them. Where does my record keep the difference between twenty minutes and twenty hryvnias?”</p>
+<p><strong>Pause.</strong> Compare both records with an ordinary <code>(20,)</code>. What do you expect now?</p>
+<details>
+<summary>Maksym’s hint</summary>
+<p>He covered the headings on both cards with his fingers. One number remained on each. Try <code>tuple(Hryvnia(20))</code> and <code>tuple(Minutes(20))</code>.</p>
+</details>
+<p>“The types differ, but the tuple compares elements by position. That explains why <code>+</code> joined the records into <code>(95, 20)</code> and <code>* 2</code> repeated the tuple. I need the comparison to take the type into account too.”</p>
+<p>“That’s <strong>tuple equality by element</strong>. A dataclass’s generated <code>__eq__</code> also checks for the exact same class. Try the two numbers again.”</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a68455b021005e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">assert</span> <span class="n">Hryvnia</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">20</span><span class="p">,)</span> <span class="o">==</span> <span class="n">Minutes</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">Hryvnia</span><span class="p">(</span><span class="mi">20</span><span class="p">)),</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">Minutes</span><span class="p">(</span><span class="mi">20</span><span class="p">)))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>(20,) (20,)
+</pre>
+</div>
 </div>
 </div>
 </div>
@@ -9427,7 +9457,7 @@ True 1
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -9470,9 +9500,59 @@ TypeError: unsupported operand type(s) for +: 'Hryvnia' and 'Hryvnia'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Here <code>TypeError</code> is good news: the program stopped instead of calculating nonsense. You can write <code>__add__</code> in a <code>NamedTuple</code> too, but the equality with other records will still be there.</p>
+<p>Equality now returns <code>False</code>. Addition still needs its own <code>__add__</code>.</p>
+<p><strong>Anna tries another screen.</strong> The courier picks up a bag at table 7 for delivery to flat 7. Choose types that keep both labels. Write your own check before reading her solution.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6aec2666a2b7c6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Table</span><span class="p">:</span>
+    <span class="n">number</span><span class="p">:</span> <span class="nb">int</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Flat</span><span class="p">:</span>
+    <span class="n">number</span><span class="p">:</span> <span class="nb">int</span>
+
+
+<span class="k">assert</span> <span class="n">Table</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span> <span class="o">==</span> <span class="n">Table</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">({</span><span class="n">Table</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span> <span class="n">Flat</span><span class="p">(</span><span class="mi">7</span><span class="p">)})</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Table</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span> <span class="n">Flat</span><span class="p">(</span><span class="mi">7</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Table(number=7) Flat(number=7)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=049294bcb14ded">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="3-a-new-field">3. A new field<a class="anchor-link headerlink" href="#3-a-new-field">¶</a></h2>
-<p>A month later the trip gets the field <code>courier</code>. What will happen to the old code?</p>
+<p>Imagine the trip gets a new field a month later, <code>courier</code>. What will happen to the old code?</p>
 </div>
 </div>
 </div>
@@ -9482,7 +9562,7 @@ TypeError: unsupported operand type(s) for +: 'Hryvnia' and 'Hryvnia'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TripTuple</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
@@ -9540,7 +9620,7 @@ ValueError: too many values to unpack (expected 2)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">CheckedTuple</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
@@ -9612,7 +9692,7 @@ AttributeError: Cannot overwrite NamedTuple attribute __new__
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[11]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">OrderTuple</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
@@ -9659,7 +9739,7 @@ AttributeError: Cannot overwrite NamedTuple attribute __new__
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[12]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TaxiTuple</span><span class="p">(</span><span class="n">TripTuple</span><span class="p">):</span>
@@ -9713,7 +9793,7 @@ TypeError: TripTuple.__new__() got an unexpected keyword argument 'fare'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[11]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[13]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">timeit</span>
@@ -9760,21 +9840,9 @@ TypeError: TripTuple.__new__() got an unexpected keyword argument 'fare'
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>PlainTuple   128 bytes   creation  145 ns
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>FrozenData   144 bytes   creation  188 ns
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>SlotsData    112 bytes   creation  179 ns
+<pre>PlainTuple   128 bytes   creation  275 ns
+FrozenData   144 bytes   creation  295 ns
+SlotsData    112 bytes   creation  340 ns
 </pre>
 </div>
 </div>
@@ -9786,7 +9854,7 @@ TypeError: TripTuple.__new__() got an unexpected keyword argument 'fare'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The times on your computer will be different, but the picture is clear: a <code>NamedTuple</code> is faster to create, and a dataclass with <code>slots=True</code> takes the least memory. The difference is tens of bytes and billionths of a second. For café receipts this is no reason to choose; for millions of records it is worth measuring on your own data.</p>
+<p>Compare time and memory in your own run. They depend on the Python version and environment. For two cards Anna checks what equality means first. For millions of rows measure the costs on actual data.</p>
 <h2 id="8-which-one-to-choose">8. Which one to choose<a class="anchor-link headerlink" href="#8-which-one-to-choose">¶</a></h2>
 <table>
 <thead>
@@ -9888,8 +9956,9 @@ TypeError: TripTuple.__new__() got an unexpected keyword argument 'fare'
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="next">Next<a class="anchor-link headerlink" href="#next">¶</a></h2>
-<p><strong>Growth point.</strong> Money, a distance and an address are equal when their fields are equal. And an order? Two guests each ordered borscht, the fields match, but these are two different orders, and both must be paid for. Equality by fields will do harm here. When is an object its fields, and when is it something of its own: <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/07a_dataclass_value_entity/">Python <code>dataclass</code> example: a shopping cart with money</a>.</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/07a_dataclass_value_entity/">Next — Python <code>dataclass</code> example: a shopping cart with money</a> · <a href="https://nikoriak.dev/python-fundamentals/05_oop/07a_dataclass_namedtuple/">Українська</a></p>
+<p>Maksym’s phone buzzed. Smachno had accepted his order. A moment later another notification arrived with the same text.</p>
+<p>“Anna, how many times did I just order dinner?”</p>
+<p><a href="https://nikoriak.dev/python-fundamentals/en/05_oop/07a_dataclass_value_entity/">Two identical tickets</a></p>
 </div>
 </div>
 </div>
