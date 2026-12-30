@@ -18,7 +18,7 @@ def traces():
             topics[key] = (title, question, lesson, scenarios)
         else:
             label, *steps = line.split("|")
-            scenarios.append((label, [step.split("~") for step in steps]))
+            scenarios.append((label, [step.replace("\\n", "\n").split("~") for step in steps]))
     return topics
 
 
