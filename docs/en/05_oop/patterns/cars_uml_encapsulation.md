@@ -5,7 +5,58 @@ description: "Encapsulation in Python: keep the fuel rate and its formula in one
 
 # Car measurements and encapsulation
 
-The café gets two delivery cars. The planner must choose the cheaper one for a trip. Anna writes the formula in the planner. Then the garage sends data in other units. “Who should know how a car counts its fuel?” asks Maksym.
+## Two keys on table seven
+
+An hour until Friday’s film. Iryna needs to return one key. Anna backs the blue car. It saves two litres every hundred kilometres.
+
+Maksym unfolds the rental agreement. Blue costs an extra 100 UAH for the evening. Petrol is 50 UAH per litre for both.
+
+“Now I have two winners,” Anna says. “One at the pump, one at the rental desk. I don’t even know where to draw the line.”
+
+**Predict first.** How far must the courier drive to recover the entire extra fee in fuel savings?
+
+<details markdown="1">
+<summary>A hint on the ticket envelope</summary>
+
+Maksym writes `100 / 50`.
+
+“How many litres can you buy with the difference in hire fees?”
+
+</details>
+
+“Two. Exactly what blue saves in a hundred kilometres! And if the rental desk changes its prices, I can keep the same car in the program. I’ll replace the offer.”
+
+“An `Offer` holds a car as part of the offer. That’s **composition**. It **delegates** the fuel calculation to the car.”
+
+[Change the distance and petrol price](../../interactive/cars_uml_encapsulation.html). Anna tried 80 km at 60 UAH per litre. Will the savings cover the fee?
+
+```mermaid
+classDiagram
+    class Offer {
+        +fee
+        +total(km, price)
+    }
+    class Car {
+        -rate
+        +litres_for(km)
+    }
+    Offer --> Car : litres_for(km)
+```
+
+<details markdown="1">
+<summary>Anna’s check</summary>
+
+```python
+blue = 300 + 6 * 80 / 100 * 60
+white = 200 + 8 * 80 / 100 * 60
+assert (blue, white) == (588, 584)
+```
+
+White saves 4 UAH. [Run the scene in Python](../06_cars_lab.ipynb).
+
+</details>
+
+For the next exercise the hire fees and petrol prices are identical. We can now compare litres alone. Anna writes the formula in the planner. Then the garage sends data in other units. “Who should know how a car counts its fuel?” asks Maksym.
 
 **In short.** **Encapsulation** means that data and the rules for it live together, and others use a method instead of the raw number. In Python an underscore marks what is internal.
 
