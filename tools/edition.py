@@ -14,7 +14,7 @@ CHAPTERS = (
 # The chapters of these folders that belong to the earlier of their two parts, as in STORY of gen_mkdocs.py.
 EARLY_PART = {
     "03_functions": {"01_functions", "02_functions_abstraction", "02a_args_kwargs", "02a_unpacking", "02a_parameter_kinds", "02a_call_errors", "02a_mutable_default", "02b_four_patterns", "03_namespaces_legb"},
-    "04_program": {"01_modules_stdlib", "02_modules_summary", "03_exceptions", "04_exceptions_summary",
+    "04_program": {"01_modules_stdlib", "01a_command_line", "02_modules_summary", "03_exceptions", "04_exceptions_summary",
                    "05_files_json", "06_files_json_summary"},
 }
 # One entry per numbered lesson. The values are workbook numbers, not nav positions.

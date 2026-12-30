@@ -1,11 +1,11 @@
 ---
 title: "Python exercises for beginners with solutions"
-description: "Ten notebooks with 40 exercises cover the basics of Python: variables, strings, conditions, lists, dictionaries, loops, exceptions and files."
+description: "Ten notebooks with 43 exercises cover the basics of Python: variables, strings, conditions, lists, dictionaries, loops, exceptions and files."
 ---
 
 # Python exercises for beginners with solutions
 
-**In short.** Ten notebooks with 40 exercises cover the basics of Python: variables, strings, conditions, lists, dictionaries, loops, exceptions and files. Every exercise checks itself and has a hidden solution. There are three small projects too.
+**In short.** Ten notebooks with 43 exercises cover the basics of Python: variables, strings, conditions, lists, dictionaries, loops, exceptions and files. Every exercise checks itself and has a hidden solution. There are three small projects too.
 
 Anna has a working till. Can she trust its totals? Try each problem before opening the solution. Each exercise has its own setup, so you can restart a notebook and try just one question.
 
@@ -25,6 +25,7 @@ Anna has a working till. Can she trust its totals? Try each problem before openi
 - [Python dictionaries: `get`, `setdefault`, `defaultdict`, `Counter`](https://nikoriak.dev/python-fundamentals/en/02_basics/10_dicts_and_comprehensions/) · [Practice](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/07_dicts_comprehensions/)
 - [Python read and write files: `with open`, modes, line by line](https://nikoriak.dev/python-fundamentals/en/02_basics/10a_files_basics/) · [Practice](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/10_files_formats/)
 - [Python JSON and CSV: read, write and NDJSON](https://nikoriak.dev/python-fundamentals/en/02_basics/10b_data_formats/)
+- [Python `match` and the shape of data: list and dictionary patterns](https://nikoriak.dev/python-fundamentals/en/02_basics/10c_match_shapes/) · [Practice](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/07_dicts_comprehensions/)
 - [Python cheat sheet: loops, `enumerate`, dicts, comprehensions](https://nikoriak.dev/python-fundamentals/en/02_basics/11_loops_dicts_comprehensions_summary/)
 
 ## Projects
