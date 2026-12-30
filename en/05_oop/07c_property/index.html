@@ -5471,22 +5471,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-calculated-attributes-and-checks" class="md-nav__link">
+  <a href="#1-what-survived-removal" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        1. Calculated attributes and checks
+        1. What survived removal?
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="1. Calculated attributes and checks">
+    <nav class="md-nav" aria-label="1. What survived removal?">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#example-11-the-cart-total-as-a-property" class="md-nav__link">
+  <a href="#example-11-a-total-stored-separately" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Example 1.1. The cart total as a property
+        Example 1.1. A total stored separately
       </span>
     </span>
   </a>
@@ -5494,10 +5494,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#example-12-a-stored-field-goes-out-of-date" class="md-nav__link">
+  <a href="#example-12-recalculate-on-read" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Example 1.2. A stored field goes out of date
+        Example 1.2. Recalculate on read
       </span>
     </span>
   </a>
@@ -8225,22 +8225,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-calculated-attributes-and-checks" class="md-nav__link">
+  <a href="#1-what-survived-removal" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        1. Calculated attributes and checks
+        1. What survived removal?
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="1. Calculated attributes and checks">
+    <nav class="md-nav" aria-label="1. What survived removal?">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#example-11-the-cart-total-as-a-property" class="md-nav__link">
+  <a href="#example-11-a-total-stored-separately" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Example 1.1. The cart total as a property
+        Example 1.1. A total stored separately
       </span>
     </span>
   </a>
@@ -8248,10 +8248,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#example-12-a-stored-field-goes-out-of-date" class="md-nav__link">
+  <a href="#example-12-recalculate-on-read" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Example 1.2. A stored field goes out of date
+        Example 1.2. Recalculate on read
       </span>
     </span>
   </a>
@@ -9170,33 +9170,102 @@
 <h1 id="python-property-computed-attributes-and-cached_property">Python <code>property</code>: computed attributes and <code>cached_property</code><a class="anchor-link headerlink" href="#python-property-computed-attributes-and-cached_property">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> A computed attribute is calculated on every read, so it never becomes stale: <code>order.total</code> always matches the data. <code>functools.cached_property</code> calculates once and remembers. In a setter write to <code>self._x</code>, because <code>self.x = ...</code> calls it again without end.</p>
-<p>The app shows the total of a cart. A guest removed the borscht, but the total stayed the same: Anna stored it in a field and forgot to recalculate it in one of the methods.</p>
-<p>In the chapter on <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/05a_property_scope/"><code>@property</code> and scope</a> it protected writing. Now let us look at it from the other side.</p>
-<blockquote>
-<p><strong>The main question of this chapter:</strong> how do we make sure that the total never differs from the dishes, a rating never becomes zero stars, and a long calculation is not repeated for nothing?</p>
-</blockquote>
-<table>
-<thead>
-<tr>
-<th>Section</th>
-<th>What is inside</th>
-<th>Examples</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td><strong><code>@property</code></strong>: calculated attributes, recursion in a setter, <code>property()</code> without the decorator, <code>cached_property</code></td>
-<td>1.1–1.8</td>
-</tr>
-<tr>
-<td>2</td>
-<td>when <code>@property</code> repeats itself: a bridge to the chapter <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/07a_descriptors/">Descriptors</a></td>
-<td>—</td>
-</tr>
-</tbody>
-</table>
+<p>On Thursday Iryna sent Anna a screenshot from Smachno. One uzvar in the basket. Amount due, 230 hryvnias.</p>
+<p>“Next time we share an uzvar, it’s on me,” Maksym wrote. “Just tell me how much it costs today first.”</p>
+<p>“Forty. I entered the price myself. The screenshot probably cut off the rest of the order.”</p>
+<p>Anna opened the test basket. This version stores <code>total</code> separately to save the till from adding up prices on every read.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-145">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="1-what-survived-removal">1. What survived removal?<a class="anchor-link headerlink" href="#1-what-survived-removal">¶</a></h2>
+<h3 id="example-11-a-total-stored-separately">Example 1.1. A total stored separately<a class="anchor-link headerlink" href="#example-11-a-total-stored-separately">¶</a></h3>
+<p>Anna added two bowls of borscht and an uzvar, then removed both bowls. <strong>Predict two results separately.</strong> What remains in the dictionary? What number will the till read from <code>total</code>?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=cell-154">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[1]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">PRICES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Borscht"</span><span class="p">:</span> <span class="mi">95</span><span class="p">,</span> <span class="s2">"Varenyky"</span><span class="p">:</span> <span class="mi">110</span><span class="p">,</span> <span class="s2">"Uzvar"</span><span class="p">:</span> <span class="mi">40</span><span class="p">}</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">StoredCart</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_items</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dish</span><span class="p">,</span> <span class="n">qty</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="p">[</span><span class="n">dish</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">dish</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">qty</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">total</span> <span class="o">+=</span> <span class="n">PRICES</span><span class="p">[</span><span class="n">dish</span><span class="p">]</span> <span class="o">*</span> <span class="n">qty</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dish</span><span class="p">):</span>
+        <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="p">[</span><span class="n">dish</span><span class="p">]</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-157">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[2]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">stored</span> <span class="o">=</span> <span class="n">StoredCart</span><span class="p">()</span>
+<span class="n">stored</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Borscht"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">stored</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Uzvar"</span><span class="p">)</span>
+<span class="n">stored</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">"Borscht"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stored</span><span class="o">.</span><span class="n">total</span><span class="p">,</span> <span class="n">stored</span><span class="o">.</span><span class="n">_items</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>230 {'Uzvar': 1}
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-146">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>“There really is only uzvar in the dictionary. I can point to the line that removed the soup. Why is it still on the bill? Which number can I trust when the guest taps Pay?”</p>
+<p><strong>Pause.</strong> Cover <code>total</code> and reconstruct the amount. Now cover the list of dishes. Can the old amount tell you what survived the edit?</p>
+<details>
+<summary>Maksym’s hint</summary>
+<p>“I crossed out the soup on a paper bill. If I wrote 230 in ink at the bottom, what does it say now? What if I add up just the lines I didn’t cross out?”</p>
+<p>One such line costs <code>PRICES[dish] * qty</code>.</p>
+</details>
+<p>“That’s how the total fell behind. I kept two records and corrected one. Prices are fixed during this draft, so I can add up the remaining items whenever the till asks. I want it to keep writing <code>cart.total</code>.”</p>
+<p>“That’s a <strong>computed property</strong>. Use the <code>@property</code> you already know. For a paid receipt we’d keep the prices at the time of sale separately.”</p>
+<p>Anna added dumplings to her next test. Predict the new total after removing the soup.</p>
+<h3 id="example-12-recalculate-on-read">Example 1.2. Recalculate on read<a class="anchor-link headerlink" href="#example-12-recalculate-on-read">¶</a></h3>
 </div>
 </div>
 </div>
@@ -9216,7 +9285,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[3]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Cart</span><span class="p">:</span>
@@ -9246,40 +9315,15 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-145">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="1-calculated-attributes-and-checks">1. Calculated attributes and checks<a class="anchor-link headerlink" href="#1-calculated-attributes-and-checks">¶</a></h2>
-<p>In the chapter <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/05a_property_scope/"><code>@property</code> and scope</a> <code>@property</code> protected writing. Its second purpose is <strong>calculated attributes</strong>: the value is not stored but calculated every time somebody reads it.</p>
-<h3 id="example-11-the-cart-total-as-a-property">Example 1.1. The cart total as a property<a class="anchor-link headerlink" href="#example-11-the-cart-total-as-a-property">¶</a></h3>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-146">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Do you need to store the cart total in a separate field if it depends on the dishes and their quantities?</p>
-</div>
-</div>
-</div>
-</div>
 <div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=cell-147">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[39]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[4]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">PRICES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Borscht"</span><span class="p">:</span> <span class="mi">95</span><span class="p">,</span> <span class="s2">"Varenyky"</span><span class="p">:</span> <span class="mi">110</span><span class="p">,</span> <span class="s2">"Uzvar"</span><span class="p">:</span> <span class="mi">40</span><span class="p">}</span>
-
-
-<span class="k">class</span><span class="w"> </span><span class="nc">Cart</span><span class="p">(</span><span class="n">Cart</span><span class="p">):</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Cart</span><span class="p">(</span><span class="n">Cart</span><span class="p">):</span>
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">PRICES</span><span class="p">[</span><span class="n">dish</span><span class="p">]</span> <span class="o">*</span> <span class="n">qty</span> <span class="k">for</span> <span class="n">dish</span><span class="p">,</span> <span class="n">qty</span> <span class="ow">in</span> <span class="bp">self</span><span class="p">)</span>
@@ -9292,32 +9336,12 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-148">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> The property <code>total</code> calculates the value from the current items, and <code>remove</code> changes the collection. There is no separate copy of the total.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-149">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> How does <code>total</code> change after you add varenyky and remove the borscht?</p>
-</div>
-</div>
-</div>
-</div>
 <div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-150">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[40]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[5]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">cart</span> <span class="o">=</span> <span class="n">Cart</span><span class="p">()</span>
@@ -9328,6 +9352,7 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">cart</span><span class="o">.</span><span class="n">total</span><span class="p">)</span>
 <span class="n">cart</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">"Borscht"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">cart</span><span class="o">.</span><span class="n">total</span><span class="p">,</span> <span class="n">cart</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">cart</span><span class="o">.</span><span class="n">total</span> <span class="o">==</span> <span class="mi">150</span>
 </code></pre></div>
 </div>
 </div>
@@ -9365,115 +9390,6 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>You read <code>cart.total</code> like a field, but it is calculated from <code>_items</code> every time: 230 → 340 → 150 after the borscht is removed. <code>total</code> loops over <code>self</code>, so it uses our own <code>__iter__</code> from chapter <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/07_property_dunder/">Python dunder methods: <code>__len__</code>, <code>__eq__</code>, <code>__hash__</code>, <code>__call__</code></a>.</p>
-<h3 id="example-12-a-stored-field-goes-out-of-date">Example 1.2. A stored field goes out of date<a class="anchor-link headerlink" href="#example-12-a-stored-field-goes-out-of-date">¶</a></h3>
-<p>What if we <strong>stored</strong> the total in a field and updated it in <code>add</code>, without a property?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-153">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> What do you risk if you increase <code>self.total</code> in <code>add</code> but forget about it in <code>remove</code>?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=cell-154">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[41]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">StoredCart</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_items</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dish</span><span class="p">,</span> <span class="n">qty</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="p">[</span><span class="n">dish</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">dish</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">qty</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">total</span> <span class="o">+=</span> <span class="n">PRICES</span><span class="p">[</span><span class="n">dish</span><span class="p">]</span> <span class="o">*</span> <span class="n">qty</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">remove</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dish</span><span class="p">):</span>
-        <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="p">[</span><span class="n">dish</span><span class="p">]</span>            <span class="c1"># forgot to update total</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-155">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> <code>StoredCart</code> keeps a second copy of something it could calculate. Every change would have to update the total as well.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-156">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> After the two portions of borscht are removed, what total should be left, and what does <code>StoredCart</code> print?</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cell-157">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[42]</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">stored</span> <span class="o">=</span> <span class="n">StoredCart</span><span class="p">()</span>
-<span class="n">stored</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Borscht"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">stored</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Uzvar"</span><span class="p">)</span>
-<span class="n">stored</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">"Borscht"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">stored</span><span class="o">.</span><span class="n">total</span><span class="p">,</span> <span class="n">stored</span><span class="o">.</span><span class="n">_items</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>230 {'Uzvar': 1}
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-158">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> One uzvar for 40 is left, but <code>total</code> is 230. Now I understand the problem of an outdated field.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-159">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>There is only an uzvar in the cart (40 UAH), but <code>total</code> says 230: the new method <code>remove</code> forgot to update the field. A calculated property <strong>cannot go out of date</strong>, because it has one source of truth, <code>_items</code>.</p>
 <h3 id="example-13-a-trap-a-setter-that-calls-itself">Example 1.3. A trap: a setter that calls itself<a class="anchor-link headerlink" href="#example-13-a-trap-a-setter-that-calls-itself">¶</a></h3>
 <p>🔮 <strong>Predict:</strong> what will happen when we create a <code>Courier</code>?</p>
 </div>
@@ -9495,7 +9411,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[43]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Courier</span><span class="p">:</span>
@@ -9543,7 +9459,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[44]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
@@ -9609,7 +9525,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[45]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Courier</span><span class="p">:</span>
@@ -9657,7 +9573,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[46]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">oleh</span> <span class="o">=</span> <span class="n">Courier</span><span class="p">(</span><span class="s2">"Oleh"</span><span class="p">,</span> <span class="mf">4.8</span><span class="p">)</span>
@@ -9727,7 +9643,7 @@ the rating must be from 1 to 5, got 0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[47]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Courier</span><span class="p">(</span><span class="n">Courier</span><span class="p">):</span>
@@ -9765,7 +9681,7 @@ the rating must be from 1 to 5, got 0
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[48]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[11]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">oleh</span> <span class="o">=</span> <span class="n">Courier</span><span class="p">(</span><span class="s2">"Oleh"</span><span class="p">,</span> <span class="mf">4.8</span><span class="p">)</span>
@@ -9834,7 +9750,7 @@ AttributeError
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[49]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[12]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Tip</span><span class="p">:</span>
@@ -9881,7 +9797,7 @@ AttributeError
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[50]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[13]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">tip</span> <span class="o">=</span> <span class="n">Tip</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
@@ -9948,7 +9864,7 @@ the tip must be from 0 to 30%, got 50
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[51]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[14]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_property</span>
@@ -9993,7 +9909,7 @@ the tip must be from 0 to 30%, got 50
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[52]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[15]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_route</span> <span class="o">=</span> <span class="n">Route</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">])</span>   <span class="c1"># the courier's stops, km</span>
@@ -10052,16 +9968,9 @@ the tip must be from 0 to 30%, got 50
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Anna sketches a route along a single road. From zero to kilometre four, back to one, then out to seven.</p>
-<p>"Thirteen," says Maksym, writing the number in the corner.</p>
-<p>Anna rubs out the route and draws a straight line from zero to ten.</p>
-<p>"What does the corner say now?"</p>
-<p>"Still thirteen. I used a pen."</p>
-<p>"What does our <code>length</code> property write with?"</p>
-<p>"A pen too, apparently. When I read it again I get the old number. Who should erase it?"</p>
-<p>"Who knew first that the route had changed?"</p>
-<p>"Whoever changed the stops. We could clear the cache there, or start a fresh sheet for a new route."</p>
-<p>Predict the three values of <code>length</code>. How many times will the calculation message appear? Why would even a setter for <code>stops</code> miss a change made with <code>delivery_route.stops.append(12)</code>?</p>
+<p>Anna drew a route on the programme. From zero to kilometre four, back to one, then on to seven. Maksym wrote 13 in the corner. Anna erased the pencil line and drew a straight one from zero to ten.</p>
+<p>“I know <code>total</code> reads the basket again. So <code>length</code> should now give ten too. We read both through a dot.”</p>
+<p><strong>Test the guess.</strong> Which number will you get after replacing the stops?</p>
 </div>
 </div>
 </div>
@@ -10071,15 +9980,13 @@ the tip must be from 0 to 30%, got 50
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[53]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[16]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">delivery_route</span> <span class="o">=</span> <span class="n">Route</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
 <span class="n">delivery_route</span><span class="o">.</span><span class="n">stops</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>               <span class="c1"># the courier went straight to kilometer 10</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"after the change:"</span><span class="p">,</span> <span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
-<span class="k">del</span> <span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span>                    <span class="c1"># remove the cached value from the instance</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"after del:"</span><span class="p">,</span> <span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10095,20 +10002,61 @@ the tip must be from 0 to 30%, got 50
 <pre>calculating the route…
 13
 after the change: 13
-calculating the route…
-after del: 10
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-197">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8e3c03d3974138">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> After the change we still get the old 13. <code>del delivery_route.length</code> clears the cache, and the next read gives 10. With a cache you have to decide when it must be cleared.</p>
+<p>“New stops, old answer. I never wrote <code>self.length = 13</code>. Who stored it for me?”</p>
+<p>Maksym pointed to the corner of the programme. The pencil line was gone. The ink remained.</p>
+<p>“Look in <code>vars(delivery_route)</code>. Which entry can you erase without losing the stops?”</p>
+<p>“<code>length</code>. I’ll delete just that one. If it prints ‘calculating’ again, I’ve erased the stored result.”</p>
+<p>Clearing a stored result like this is called <strong>cache invalidation</strong>. For the next route change Anna tried a different approach. Each version got a new object and a tuple of stops.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b4262f0e850f6d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[17]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="nb">vars</span><span class="p">(</span><span class="n">delivery_route</span><span class="p">))</span>
+<span class="k">del</span> <span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span>                    <span class="c1"># remove the cached value from the instance</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"after del:"</span><span class="p">,</span> <span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">delivery_route</span><span class="o">.</span><span class="n">length</span> <span class="o">==</span> <span class="mi">10</span>
+<span class="n">revised</span> <span class="o">=</span> <span class="n">Route</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">revised</span><span class="o">.</span><span class="n">length</span> <span class="o">==</span> <span class="mi">10</span>
+<span class="n">detour</span> <span class="o">=</span> <span class="n">Route</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">detour</span><span class="o">.</span><span class="n">length</span> <span class="o">==</span> <span class="mi">11</span> <span class="ow">and</span> <span class="n">revised</span><span class="o">.</span><span class="n">length</span> <span class="o">==</span> <span class="mi">10</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{'stops': [0, 10], 'length': 13}
+calculating the route…
+after del: 10
+calculating the route…
+calculating the route…
+</pre>
+</div>
 </div>
 </div>
 </div>
@@ -10118,8 +10066,7 @@ after del: 10
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>After <code>stops</code> changed, the length stayed the same: 13, not 10. Only <code>del delivery_route.length</code> removed the stored value, and the next read calculated it again.</p>
-<p><strong>Rule:</strong> <code>property</code> calculates every time and never goes out of date. <code>cached_property</code> calculates once, so use it only for data that does not change.</p>
+<p>While the instance holds a cached value, <code>cached_property</code> returns it. After <code>del</code> the next read computes the length again. When stops change frequently and the calculation is cheap, a regular <code>property</code> is simpler.</p>
 </div>
 </div>
 </div>
