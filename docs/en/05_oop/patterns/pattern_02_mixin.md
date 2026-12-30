@@ -5,9 +5,9 @@ description: "What a mixin is in Python: add a night surcharge to several classe
 
 # Mixin — trace a night surcharge
 
-After ten in the evening every delivery costs 15 hryvnias more, by courier and by taxi. Anna starts writing `NightCourier` and `NightTaxi`, with the same formula in both. “If two classes implement `cost`, which one will Python call first?” asks Maksym.
+In [the night fare lesson](../03c_mro.ipynb), Anna added 30%. Here Iryna wants to try a flat 15 UAH instead. Maksym writes out a three-kilometre courier trip. At 8 UAH per kilometre the trip costs 24, so the total should be 39. Try the taxi next. Which part of that calculation stays the same?
 
-**In short.** A **mixin** is a small class that adds one ability to other classes. It is not used alone. It calls `super()`, and Python passes the call to the next class in line. In the list of parents the mixin goes **first**.
+A **mixin** adds a behaviour that several classes can share. Here it needs to find the original fare, so Anna puts it before the class that supplies the price.
 
 ## The naive attempt: a copy in each class
 
@@ -79,7 +79,7 @@ print(NightCourier().cost(3), NightTaxi().cost(3))
 
 ## The method resolution order
 
-`super()` does not mean “my parent”. It means “the next class in the line of this object”. The line is called the **MRO**:
+Inside `NightMixin`, `super().cost(km)` searches for the first implementation of `cost` after `NightMixin` in the actual object’s **method resolution order** (MRO). Read both lists below.
 
 ```python
 print([c.__name__ for c in NightCourier.__mro__])
