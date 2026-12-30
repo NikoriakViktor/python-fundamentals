@@ -126,6 +126,19 @@ def test_same_code_as_lesson_notebook():
         assert inspect.getsource(func).strip() in code, func.__name__
 
 
+def test_dispatcher_decisions():
+    assert taxi_core.linear_search(["Marta", "Sofia"], "Sofia") == (1, 2)
+    assert taxi_core.linear_search(["Marta", "Bohdan"], "Sofia") == (-1, 2)
+    schedule = sorted([(1120, 845), (425, 612), (930, 930), (612, 510)])
+    pos, _ = binary_search([minute for minute, _ in schedule], 1120)
+    assert pos >= 0 and schedule[pos][1] == 845
+    assert pair_with_sum([120, 380, 410], 500)[0] == (120, 380)
+    assert pair_with_sum([250], 500)[0] is None
+    assert pair_with_sum([250, 250], 500)[0] == (250, 250)
+    assert busiest_window([9, 1, 8, 7], 3)[0] == (0, 18)
+    assert busiest_window([4, 2, 4], 2)[0] == (0, 6)
+
+
 if __name__ == "__main__":
     for name, func in list(globals().items()):
         if name.startswith("test_"):

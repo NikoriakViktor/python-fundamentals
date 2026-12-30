@@ -15,6 +15,7 @@ taxi_core.py — логіка лабораторії «Таксі: хеш-таб
 (і geopandas — лише для карти); без файлу NYC вона працює на згенерованих поїздках.
 """
 import random
+import re
 import sys
 import time
 import tracemalloc
@@ -648,8 +649,10 @@ def explain(con, sql):
 
 
 def hash_operators(plan_text):
-    names = ("HASH_GROUP_BY", "PERFECT_HASH_GROUP_BY", "HASH_JOIN")
-    return sorted({name for name in names if name in plan_text})
+    """Accept both HASH_JOIN and Hash Join in DuckDB's text plans."""
+    pattern = r"\b(?:PERFECT[ _]HASH[ _]GROUP[ _]BY|HASH[ _]GROUP[ _]BY|HASH[ _]JOIN)\b"
+    matches = re.findall(pattern, plan_text.upper())
+    return sorted({name.replace(" ", "_") for name in matches})
 
 
 def duplicate_keys(con):

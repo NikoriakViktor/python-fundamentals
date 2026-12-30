@@ -10,6 +10,37 @@ description: "Binary search drops half of the sorted data at each step. A hash t
 These diagrams go with the chapters [Searching a dispatch log in Python](../03_search_dispatcher.ipynb), [Python dictionaries, composite keys and taxi receipts](../04_hashing_dispatcher.ipynb) and [Python search algorithms: linear, binary search, hash table](../08_search_hashing.ipynb). Here you can see the three ways in which Anna looked for a trip in the log: checking every record, dividing in half, and a hash that computes the place of the key at once.
 
 
+## Can we stop yet?
+
+On their walk after the shift Anna told Maksym how she found the scarf. At the bus stop he asked her to replay one step.
+
+“Six names in the log. I’ve read five. Can we go?”
+
+“I nearly did. I still needed one more card. Yet I skipped half the timetable. **What did I know the second time?**”
+
+[Try five dispatch decisions](../../interactive/flow_06_dispatch_lookup.html). Decide what you can discard before checking your reasoning.
+
+<details markdown="1">
+<summary>Maksym points at the departure board</summary>
+
+If departures are sorted by time and the middle says 15:30, could 18:40 appear above it? Try asking the same question about passenger names.
+
+</details>
+
+“One time tells me about the entries around it. Names in call order give me no such guarantee.”
+
+“That’s how you choose between linear and binary search.”
+
+Anna tested her idea on three more problems.
+
+| Problem | What can go | What must stay |
+|---|---|---|
+| Voucher worth 500 | 410, since even 120 + 410 is too much | 120, which could work with 380 |
+| Three hours from `[9, 1, 8, 7]` | Subtract 9 as you move | Keep 1 and 8, then add 7 |
+| Looking for 1136 in eight buckets | The other seven buckets | Full IDs 1120 and 1128 to check in bucket 0 |
+
+**Try it.** If the rows are shuffled, will a dictionary mapping IDs to trip objects still work? What must change if it stores row positions instead?
+
 ---
 
 ## 1. Two basic search strategies

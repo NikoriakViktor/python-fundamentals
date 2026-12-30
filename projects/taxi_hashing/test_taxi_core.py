@@ -18,6 +18,8 @@ def test_chaining_matches_notebook_buckets():
         table.add(key)
     assert table.slots[0] == [1120, 1128]
     assert table.contains(1128) == (True, 2)
+    assert table.contains(1136) == (False, 2)
+    assert table.contains(1139) == (False, 0)
     assert table.contains(845) == (True, 1)
     assert table.contains(999)[0] is False
 
@@ -93,6 +95,16 @@ def test_human_units():
     assert human_bytes(2048) == "2.0 КБ"
 
 
+def test_plan_formats():
+    from taxi_core import hash_operators
+
+    assert hash_operators("Hash Join\nHash Group By") == ["HASH_GROUP_BY", "HASH_JOIN"]
+    assert hash_operators("HASH_JOIN\nHASH_JOIN") == ["HASH_JOIN"]
+    assert hash_operators("Perfect Hash Group By") == ["PERFECT_HASH_GROUP_BY"]
+    assert hash_operators("PERFECT_HASH_GROUP_BY") == ["PERFECT_HASH_GROUP_BY"]
+    assert hash_operators("Seq Scan") == []
+
+
 def test_python_and_sql_agree():
     try:
         import duckdb  # noqa: F401
@@ -101,13 +113,13 @@ def test_python_and_sql_agree():
         return
     from taxi_core import (
         compare_python_sql, connect, duplicate_keys, explain, hash_operators, join_inflation, take_sample,
-        SQL_TOP_PICKUP_ZONES,
+        SQL_TOP_PICKUP_ZONES, parquet_ready,
     )
     for use_nyc in (False, True):
-        try:
-            con = connect(use_nyc=use_nyc, synthetic_rows=50_000)
-        except Exception:
-            continue                                   # немає parquet — пропускаємо справжні дані
+        if use_nyc and not parquet_ready():
+            print("  (NYC parquet unavailable)")
+            continue
+        con = connect(use_nyc=use_nyc, synthetic_rows=50_000)
         rows, _ = take_sample(con, 20_000)
         assert len(rows) == 20_000
         results = compare_python_sql(con, rows)
