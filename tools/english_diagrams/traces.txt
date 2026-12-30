@@ -31,12 +31,12 @@ flow_04_program_with|The life of a with block|Which failures reach the exit meth
 Success|Enter~__enter__()~Acquire the resource.|Bind~as source~Use the value returned by entry.|Leave~__exit__(None, None, None)~Release the resource after normal completion.
 Body fails|Enter~__enter__()~Entry completes.|Parse~int('bad')~The body raises ValueError.|Clean up~__exit__(kind, error, traceback)~Release the resource and return False.|Propagate~except ValueError~The caller receives the original failure.
 Entry fails|Acquire~open(path)~The source is missing.|Fail~FileNotFoundError~No successful entry occurred.|Unwind~No exit call~Any previously entered outer manager still receives the error.
-flow_05_oop_attribute_lookup|How attribute lookup works|Anna sees two different values for the same field. Which wins?|05_oop/getattribute
+flow_05_oop_attribute_lookup|How attribute lookup works|The price list says UAH. One receipt says EUR. Follow Anna as she checks which value the cashier sees.|05_oop/getattribute
 Property|Read~order.total~The type defines a property with a getter.|Check~vars(order)['total'] = 1~A data descriptor takes precedence over this dictionary entry.|Return~90~The property computes the current total.
-Plain attribute|Read~order.currency~The class default is UAH.|Inspect~order.__dict__~This instance defines EUR.|Return~'EUR'~An ordinary class value can be shadowed by an instance.
+Plain attribute|Read~order.currency~The sign on the wall says UAH. Every order can use that default.|Inspect~order.__dict__~Anna wrote EUR on this receipt alone. The sign still says UAH.|Return~'EUR'~This receipt says EUR. Remove its own currency field and the cashier will see UAH again.
 Missing|Look up~order.label~The usual search fails.|Fallback~__getattr__('label')~The optional fallback can compute a label.|Reject~raise AttributeError(name)~Unknown names must still be reported.
-flow_05_oop_order_lifecycle|An order from creation to collection|Which actions are legal after a payment?|05_oop/05_encapsulation
-Collect|Create~Order.from_line('tea,2')~The class method parses and validates the input.|Open~open~The order can be paid or cancelled.|Pay~paid~Collection becomes possible.|Collect~collected~This is a terminal state.
+flow_05_oop_order_lifecycle|An order from creation to collection|A customer has paid for tea. Anna can hand over the cups. What happens if someone tries to cancel the same order?|05_oop/05_encapsulation
+Collect|Create~Order.from_line('tea,2')~The till sends tea and the quantity 2 as text. The class method builds one order for two cups.|Open~open~The order can be paid or cancelled.|Pay~paid~Collection becomes possible.|Collect~collected~This is a terminal state.
 Reject cancellation|Start~paid~The customer already paid.|Request~move('cancelled')~The transition table rejects this change.|Preserve~paid~Raise ValueError before updating the history.
 flow_06_dispatch_lookup|Find an order in the dispatch log|Two restaurants issue order 17. What should the key contain?|06_algorithms/04_hashing_dispatcher
 Linear search|Start~Market · 17~Check the first restaurant and number.|Compare~Kitchen · 17~A number alone gives a false match.|Return~Kitchen · 17 · 70~Use both fields to identify the receipt.

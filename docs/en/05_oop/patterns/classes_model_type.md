@@ -7,7 +7,11 @@ description: "Where TypeError: object is not callable comes from, what type and 
 
 **In short.** The error `TypeError: 'X' object is not callable` means that you put parentheses after an object whose class has no method `__call__`. A class can be called because it is itself an object of the class `type`, and `type` does have `__call__`. `type` is a metaclass: a class that creates classes.
 
-Anna calls `Dog('Rex')` and gets a dog. She calls `rex()` and gets a `TypeError`. The parentheses are the same. "And whom do you ask for permission to call?" says Maksym.
+“Try `list()`,” Maksym suggested. “It gives you an empty list. Save it as `nums = list()`. Now `nums.append(7)` adds seven. But `nums()` asks the list itself to perform a call. A list has no such operation, so you get a `TypeError`.”
+
+“I see my mistake. I wrote `rex = Dog("Rex")` and then `rex()`. First I called the class. Then I tried to call the dog.”
+
+Test Anna’s prediction with `callable(Dog)` and `callable(rex)`. Later she can add `__call__` to the class and compare the results.
 
 > **The main question of this chapter:** if everything in Python is an object, whose object is the class itself?
 

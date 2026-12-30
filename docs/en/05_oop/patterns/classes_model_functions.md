@@ -7,7 +7,15 @@ description: "Function vs method in Python: what def, lambda and closures create
 
 **In short.** A function in Python is an ordinary object of the class `function`. A method is a function that lies in a class, and a bound method is a pair "function + object" that fills in `self` for you. `@classmethod` receives the class (`cls`) first, and `@staticmethod` receives nothing.
 
-In the previous chapter `front.close` without parentheses turned out to be a separate object. Anna saves it in a variable: `bark = rex.speak`. There are no parentheses, and there is no error either. Ten lines later she writes `bark()`, and the method knows whose it is.
+Anna saved `finish = front.close`. The till stayed open.
+
+“But I wrote `close`.”
+
+“You saved a phone number,” Maksym explained. “Adding parentheses places the call. The bound method already knows both the action and the recipient. Try `finish.__self__ is front`. You’ll get `True`.”
+
+“So even if I walk into the kitchen and call `finish()`, the front till closes.”
+
+Anna tries the same experiment with `bark = rex.speak`. Whose voice will she hear when she calls `bark()`?
 
 > **The main question of this chapter:** what exactly does `def` create, and where does a method remember its object?
 
