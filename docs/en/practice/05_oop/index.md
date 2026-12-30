@@ -5,6 +5,8 @@ description: "Eight notebooks with 36 exercises: classes, attributes, inheritanc
 
 # Python OOP exercises with solutions
 
+**[Try a story warm-up](https://nikoriak.dev/python-fundamentals/en/practice/05_oop/02_class_attributes/)** A courier added a stop. Why did the other van see it? Maksym asked where the list was created.
+
 **In short.** Eight notebooks with 36 exercises: classes, attributes, inheritance, encapsulation, dunder methods, dataclasses, `@property`, descriptors and design patterns. Every exercise checks itself and has a hidden solution.
 
 Try 36 exercises in eight workbooks. Each cell starts from a clean example. Replace the placeholder and predict the checks before opening the solution.

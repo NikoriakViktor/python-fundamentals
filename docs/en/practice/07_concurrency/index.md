@@ -5,6 +5,8 @@ description: "Five notebooks with 20 exercises: waiting and computing, threads a
 
 # Python concurrency exercises: threads, processes, asyncio
 
+**[Try a story warm-up](https://nikoriak.dev/python-fundamentals/en/practice/07_concurrency/02_threads/)** Two tills read the same count. Both added one sale, yet the report gained one. Maksym suggested replaying both reads before either write.
+
 **In short.** Five notebooks with 20 exercises: waiting and computing, threads and `Lock`, a scraper without the network, processes and `asyncio`. Every exercise checks itself and has a hidden solution.
 
 Solve 20 exercises in five notebooks. Replace each placeholder, run the check and test one failure case before opening the solution. Use a notebook with top-level await for the final workbook.
