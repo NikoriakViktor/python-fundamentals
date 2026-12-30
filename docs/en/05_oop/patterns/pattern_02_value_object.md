@@ -5,7 +5,47 @@ description: "Make a value object in Python with @dataclass(frozen=True): compar
 
 # Value object — compare money by meaning
 
-The developer of the café’s app added 95 hryvnias to 20 minutes. The program answered 115. “Why did nothing complain?” asks Anna. “What did you tell it about these numbers?” replies Maksym.
+## One bowl or two?
+
+Two identical messages arrived in Smachno. Both showed borscht for 95 UAH.
+
+“I’ll delete the second one,” Anna said. “I don’t want a lost connection to make us cook an extra portion.”
+
+“What if I ordered the same thing?” Maksym turned his phone towards her.
+
+Anna stopped.
+
+“The dish, the price, even the time can’t tell me whether it’s your order or another attempt to send mine. What am I actually comparing?”
+
+[Open the kitchen screen](../../interactive/pattern_02_value_object.html). Predict what a resend will do, then confirm a fresh order with identical contents.
+
+<details markdown="1">
+<summary>Maksym’s hint</summary>
+
+Two photos of one cinema ticket or two tickets for adjacent seats? What will they check at the door?
+
+</details>
+
+“I can replace an amount with an equal amount. But I’ll find a ticket by its number even after the kitchen marks it ready.”
+
+“We call the price a **value object** and the order an **entity**. A price needs an amount and a currency. An order needs a stable identifier.”
+
+**Try a different screen.** Iryna sold two gift vouchers worth 500 UAH each. One guest forwarded their voucher twice. How many vouchers can be redeemed and what is their total value?
+
+<details markdown="1">
+<summary>Anna’s check</summary>
+
+```python
+vouchers = {"A": 500, "B": 500}
+received = ["A", "A", "B"]
+codes = set(received)
+assert len(codes) == 2
+assert sum(vouchers[code] for code in codes) == 1000
+```
+
+</details>
+
+[Back to orders and baskets](../07a_dataclass_value_entity.ipynb).
 
 **In short.** A **value object** is a small immutable object that is equal to another one when their contents are equal. In Python the shortest way to write it is `@dataclass(frozen=True)`.
 

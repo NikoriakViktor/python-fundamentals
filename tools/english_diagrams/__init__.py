@@ -94,6 +94,8 @@ def build(site, book):
             extra += '<div id="rental"></div><script src="../../assets/rental.js"></script>'
         if key == "pattern_05_container":
             extra += '<div id="smachno"></div><script src="../../assets/smachno.js"></script>'
+        if key == "pattern_02_value_object":
+            extra += '<div id="repeat-order"></div><script src="../../assets/repeat-order.js"></script>'
         panels = "".join(panel(label, steps, i) for i, (label, steps) in enumerate(scenarios))
         html = template.replace("@URL@", base + key + ".html").replace("@NAV@", links)
         html = html.replace("@TITLE@", escape(title)).replace("@QUESTION@", escape(question))
