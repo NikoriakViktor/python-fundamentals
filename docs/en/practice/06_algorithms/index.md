@@ -5,6 +5,8 @@ description: "Nine notebooks with 36 problems: Big O, search, hashing, linked li
 
 # Python data structures and algorithms: practice problems
 
+**[Try a story warm-up](https://nikoriak.dev/python-fundamentals/en/practice/06_algorithms/08_graphs/)** “Direct is faster.” The courier going via the square arrived first. Maksym suggested marking each edge in minutes.
+
 **In short.** Nine notebooks with 36 problems: Big O, search, hashing, linked lists, stacks and queues, sorting, trees, graphs and dynamic programming. Every problem checks itself and has a hidden solution.
 
 Use nine workbooks to practise 36 problems. Predict an output, replace the placeholder and run the checks. Each exercise is independent. Add a boundary test before reading the solution.

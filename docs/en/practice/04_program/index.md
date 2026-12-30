@@ -5,6 +5,8 @@ description: "Seven notebooks with 32 exercises: the standard library, exception
 
 # Python practice problems: modules, exceptions, files, pytest
 
+**[Try a story warm-up](https://nikoriak.dev/python-fundamentals/en/practice/04_program/01_modules_stdlib/)** “The average tip is forty.” The waiter looked puzzled. Maksym asked Anna to order the three amounts.
+
 **In short.** Seven notebooks with 32 exercises: the standard library, exceptions, JSON, context managers, regular expressions, `pytest` and type hints with `mypy`. Every exercise checks itself and has a hidden solution.
 
 Work through 32 exercises. The first three notebooks belong to the part Programs, the other four to Reliable Programs. Replace each placeholder, run the checks and add one boundary case before opening the solution. Each exercise is independent. The pytest workbook requires pytest, and the last one installs mypy if it is missing.

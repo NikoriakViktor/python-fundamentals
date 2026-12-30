@@ -5,6 +5,8 @@ description: "Eight notebooks with 36 exercises: arguments, scope, lambda, decor
 
 # Python function exercises with solutions
 
+**[Try a story warm-up](https://nikoriak.dev/python-fundamentals/en/practice/03_functions/01_functions_args/)** The till displayed 130. Anna passed the result to the report and got None. “Who saw the number and who received it?”
+
 **In short.** Eight notebooks with 36 exercises: arguments, scope, `lambda`, decorators, generators, streaming and recursion. Every exercise checks itself and has a hidden solution, and a final project joins them together.
 
 Work through 36 exercises in eight notebooks. The first three belong to the part Functions, the other five to Functional Python. Predict the result first. Replace each placeholder, run the check and add an edge case before opening the suggested solution. Each exercise runs independently.
