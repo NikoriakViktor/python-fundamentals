@@ -5,7 +5,17 @@ description: "Read a UML class diagram next to Python code: a manifest that hold
 
 # Passenger objects and a manifest
 
-Anna loads a passenger list from two files. One passenger is in both. The program counts two people. “Which object could have noticed?” asks Maksym.
+Maksym handed Anna a card marked “7, Anna”.
+
+“Have I given you this number twice?”
+
+“How would I know? You’re holding the other cards.”
+
+He slid the pile across the table. She found another seven.
+
+“Now I can tell. Give me the whole list and I’ll check each new number before I add it.”
+
+In [the Titanic lab](../02_survival.ipynb), Anna needed the whole list to calculate a rate. Here she needs it to spot duplicates. We’ve made up the numbers for this exercise. The book’s CSV has no passenger ID column.
 
 **In short.** An object should check what it can see. A passenger sees one person. Only the **manifest** sees all the numbers, so the rule “no duplicates” belongs there. A UML class diagram shows this division before you read the code.
 
