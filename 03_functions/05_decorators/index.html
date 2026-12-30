@@ -3955,16 +3955,15 @@
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
 <p><strong>Коротко.</strong> Декоратор — це функція, яка приймає іншу функцію й повертає її обгорнуту версію з додатковою дією до або після виклику. Запис <code>@check</code> над <code>def f</code> означає те саме, що <code>f = check(f)</code>. <code>functools.wraps</code> зберігає ім'я й опис початкової функції.</p>
-<p>У доставки «Смачно + Таксі» є сайт, і Ірина хоче на ньому блог: новини кафе, нові страви, акції. У блогу три ролі користувачів — <code>guest</code>, <code>user</code>, <code>admin</code>: читати може будь-хто, писати — зареєстровані клієнти, а публікувати й видаляти — лише сама Ірина. Кожна дія (переглянути пост, створити, редагувати, опублікувати, видалити, архівувати) повинна перевіряти, чи має користувач право її виконати. Анна починає з найпростішого рішення — і зараз побачимо, чому воно не витримує реального життя.</p>
+<p>Приклад глави — блог на сайті кафе з доставкою «Смачно + Таксі»: новини, нові страви, акції. У блогу три ролі користувачів: <code>guest</code>, <code>user</code> і <code>admin</code>. Читати може будь-хто, писати — зареєстровані клієнти, а публікувати й видаляти — лише адміністратор. У прикладах на сайт заходять Олена, гостя без акаунта (<code>guest</code>), та Ірина, власниця кафе (<code>admin</code>). Кожна дія (переглянути пост, створити, редагувати, опублікувати, видалити, архівувати) повинна перевіряти, чи має користувач право її виконати.</p>
 <blockquote>
-<p><strong>Головне питання розділу:</strong> як додати перевірку прав до шести (а згодом шістдесяти) функцій так, щоб правило доступу жило в одному місці а тіло кожної дії більше не містило повторної перевірки?</p>
+<p><strong>Головне питання розділу:</strong> як додати перевірку прав до шести (а згодом шістдесяти) функцій так, щоб правило доступу жило в одному місці, а тіло кожної дії більше не містило повторної перевірки?</p>
 </blockquote>
 <blockquote>
 <p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_decorator_call.html">Що відбувається, коли викликаєш задекоровану функцію</a> — клікни блоки «require_role("admin")», «decorator(func)», «Ім'я функції»; сценарії: ① Ірина видаляє пост, ② і ③ — гість і порядок <code>@log_call</code> та <code>@require_role</code>, ④ — маршрутизатор <code>@get</code>.</p>
 </blockquote>
-<p><strong>Ірина:</strong> «Олена без акаунта повинна лише читати оголошення. Зареєстровані клієнти можуть писати. А видалення — лише моє право. Як зробити, щоб ми не забули про перевірку, коли додаватимемо нові дії?»</p>
-<p><strong>Анна:</strong> «У главі <a href="https://nikoriak.dev/python-fundamentals/03_functions/04_function_objects/">про функції як об'єкти першого класу</a> я відділяла передане правило від спільного обходу даних. Може, тут той самий повтор? Але в чеку ми змінювали результат, а тут маємо зупинити дію ще до виконання».</p>
-<p><strong>Максим:</strong> «Ти не зобов'язана зараз знати слово «декоратор». Спочатку побудуй робочу наївну версію, спробуй її змінити й зверни увагу, де виникне повтор. Перед кожним експериментом сформулюй гіпотезу; після нього поясни, що саме змінилося».</p>
+<p>У главі <a href="https://nikoriak.dev/python-fundamentals/03_functions/04_function_objects/">про функції як об'єкти першого класу</a> ми відокремили правило від спільного обходу даних. Тут повтор схожий, але є різниця: там передана функція змінювала результат, а тут перевірка має зупинити дію ще до її виконання.</p>
+<p>Спочатку напишемо просту робочу версію, спробуємо її змінити й побачимо, де виникає повтор. Потім приберемо його обгорткою. Перед кожною клітинкою спробуй передбачити результат, а після запуску поясни, що саме змінилося.</p>
 </div>
 </div>
 </div>
@@ -3975,13 +3974,13 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_1">🔁 Пригадай (без підглядання)<a class="anchor-link headerlink" href="#_1">¶</a></h2>
-<p>У попередньому розділі Анна вже клала функції у змінні й словники, передавала їх у <code>sorted(key=...)</code> і створювала замикання для знижок та лічильників. Тепер розберемо, що саме робить цей <code>@</code>. Спершу — короткі питання (глава <a href="https://nikoriak.dev/python-fundamentals/03_functions/01_functions/">«Функції в Python: <code>def</code>, параметри, <code>return</code>»</a>):</p>
+<p>У попередній главі ми клали функції у змінні й словники, передавали їх у <code>sorted(key=...)</code> і створювали замикання для знижок та лічильників. Тепер розберемо, що саме робить знак <code>@</code>. Спершу — короткі питання (глава <a href="https://nikoriak.dev/python-fundamentals/03_functions/01_functions/">«Функції в Python: <code>def</code>, параметри, <code>return</code>»</a>):</p>
 <ul>
 <li>Як оголосити функцію з параметром і повернути значення через <code>return</code>?</li>
 <li>Що станеться, якщо функцію викликати без обов'язкового аргументу?</li>
 <li><code>print(len)</code> — це коректний Python-код? Що він виведе?</li>
 </ul>
-<p>Остання підказка важлива: ім'я функції без дужок — це те саме, що ім'я змінної. <code>len</code> тут — <strong>значення</strong>, яке можна надрукувати, передати далі, покласти в список. Дужки <code>()</code> — це те, що <strong>викликає</strong> функцію; без них ми просто тримаємо її як об'єкт. Саме на цьому спостереженні побудована уся ця глава.</p>
+<p>Останнє питання важливе. Ім'я функції без дужок — це те саме, що ім'я змінної. <code>len</code> тут — <strong>значення</strong>, яке можна надрукувати, передати далі, покласти в список. Дужки <code>()</code> — це те, що <strong>викликає</strong> функцію; без них ми просто тримаємо її як об'єкт. На цьому побудована вся глава.</p>
 </div>
 </div>
 </div>
@@ -3992,8 +3991,8 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_2">Функції — це теж об'єкти<a class="anchor-link headerlink" href="#_2">¶</a></h2>
-<p>Перш ніж говорити про декоратори, Максим пропонує перевірити три речі про функції, які здаються дивними, поки не побачиш їх на власні очі. Анна перевіряє їх на дрібницях із сайту «Смачно + Таксі»: банер з акцією, привітання клієнтові, лічильник замовлень.</p>
-<p><strong>Максим:</strong> Пригадай конвеєр таксі: правила ми передавали без дужок. Тепер сайт так само отримує дію для банера. Хто визначить, коли вона виконається? І в якому порядку з'являться три повідомлення?</p>
+<p>Для декоратора потрібні три властивості функцій. Перевіримо їх на дрібницях із сайту: банер з акцією, привітання клієнтові, лічильник замовлень.</p>
+<p>Почнемо з банера. Передамо функцію <code>show_promo_banner</code> без дужок у <code>run_site_action</code>. Хто визначить, коли банер з'явиться? І в якому порядку надрукуються три повідомлення?</p>
 </div>
 </div>
 </div>
@@ -4043,7 +4042,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Визначає <code>run_site_action</code>. Вона отримала саму функцію й викликала її між двома своїми повідомленнями, тому банер надрукувався посередині. Це знайомий callback, тільки тепер він запускає дію сайту.</p>
+<p>Банер надрукувався між двома повідомленнями сайту. Момент визначила <code>run_site_action</code>: вона отримала саму функцію й викликала її там, де стоїть <code>action()</code>. Функція, яку передають для виклику в потрібний момент, називається callback.</p>
 </div>
 </div>
 </div>
@@ -4053,8 +4052,8 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>run_site_action</code> отримала <code>show_promo_banner</code> як звичайний аргумент — так само, як могла б отримати число чи рядок. Функція викликається лише там, де стоїть <code>action()</code>, тобто всередині <code>run_site_action</code>. Це і є перша властивість: <strong>функцію можна передати як аргумент</strong>.</p>
-<p><strong>Максим:</strong> А якщо привітання для двох клієнтів треба підготувати заздалегідь? Що тоді має повернути фабрика: надрукований текст чи функцію, яка знає ім'я клієнта?</p>
+<p>Функція була звичайним аргументом, як число чи рядок. Це перша властивість: <strong>функцію можна передати як аргумент</strong>.</p>
+<p>Тепер треба заздалегідь підготувати привітання для двох клієнтів. Що має повернути <code>create_greeter</code>: готовий текст чи функцію, яка знає ім'я клієнта?</p>
 </div>
 </div>
 </div>
@@ -4105,7 +4104,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Функцію, це видно з <code>&lt;class 'function'&gt;</code>. Сама фабрика нікого не привітала. Вона створила дві функції <code>greet</code>, і кожна пам'ятає своє ім'я у власному замиканні. Як і з тарифами, налаштування я зберегла окремо від виклику.</p>
+<p>Повернулася функція, це видно з <code>&lt;class 'function'&gt;</code>. Сам виклик <code>create_greeter("Олена")</code> нічого не надрукував. Привітання з'явилося, коли ми викликали <code>greet_olena()</code>.</p>
 </div>
 </div>
 </div>
@@ -4115,7 +4114,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>create_greeter</code> не друкує нічого сама — вона <strong>будує й повертає нову функцію</strong> <code>greet</code>, яка "пам'ятає" своє <code>name</code>. <code>greet_olena</code> і <code>greet_bohdan</code> — це дві різні функції з різною "пам'яттю". Це друга властивість: <strong>функція може повернути іншу функцію</strong>. Те, що внутрішня функція запам'ятовує змінну із зовнішньої, називається <strong>замиканням (closure)</strong> — повернемось до цього за хвилину.</p>
+<p>Друга властивість: <strong>функція може повернути іншу функцію</strong>. <code>greet_olena</code> і <code>greet_bohdan</code> — дві різні функції, і кожна пам'ятає своє <code>name</code>. Внутрішня функція, яка запам'ятовує змінну із зовнішньої, називається <strong>замиканням (closure)</strong>. Завдяки йому налаштування зберігається окремо від виклику.</p>
 </div>
 </div>
 </div>
@@ -4133,8 +4132,8 @@
         → функція, що приймає функцію і повертає функцію
         → це і є декоратор
 </pre></div>
-<p>Ми скоро застосуємо ці дві властивості разом, щоб побудувати декоратор-обгортку. У загальному випадку декоратор може й повернути той самий об'єкт, наприклад після реєстрації.</p>
-<p><strong>Максим:</strong> Двом кухням потрібні незалежні номери. Поділ зробить три виклики, а тоді черга Оболоні. Який номер вона отримає? І що лишиться в пам'яті, коли фабрика завершить роботу?</p>
+<p>Скоро ми застосуємо їх разом і побудуємо декоратор-обгортку. У загальному випадку декоратор може повернути й той самий об'єкт, наприклад після реєстрації.</p>
+<p>Третя властивість — пам'ять замикання зберігається між викликами. Двом кухням потрібні незалежні номери замовлень. Поділ зробить три виклики, а тоді прийде черга Оболоні. Який номер вона отримає?</p>
 </div>
 </div>
 </div>
@@ -4200,7 +4199,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Перший. Кожен виклик <code>make_counter</code> створює окрему <code>count</code>, тому далі Поділ отримав 4 і 5, а Оболонь 2. Ця змінна лишається в замиканні й після завершення фабрики, а <code>nonlocal</code> дозволяє її змінювати. Для незалежного стану замикання поки вистачає, а до класів повернемося у фінальному проєкті.</p>
+<p>Оболонь отримала номер 1. Кожен виклик <code>make_counter</code> створює окрему <code>count</code>, тому далі Поділ отримав 4 і 5, а Оболонь 2. В останньому рядку третій лічильник створено, але не викликано, і <code>print</code> показав саму функцію <code>increment</code>.</p>
 </div>
 </div>
 </div>
@@ -4210,10 +4209,8 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>increment</code> звертається до <code>count</code> — змінної з <strong>навколишньої</strong> функції <code>make_counter</code>, а не до своєї власної. Це і є замикання: внутрішня функція "замикає" в собі змінні зовнішньої, навіть коли зовнішня функція вже завершила роботу.</p>
-<p><code>nonlocal count</code> каже Python: "не створюй нову локальну <code>count</code> всередині <code>increment</code>, використовуй ту, що в <code>make_counter</code>". Без цього рядка <code>count += 1</code> впаде з <code>UnboundLocalError</code> — Python побачить присвоєння <code>count = ...</code> і вирішить, що це нова локальна змінна, а не та, що ззовні.</p>
-<p><code>podil_orders</code> і <code>obolon_orders</code> — два незалежні виклики <code>make_counter()</code>, тому в кожного своя окрема <code>count</code>: замовлення Подолу не змішуються з замовленнями Оболоні. Саме ця "пам'ять між викликами" знадобиться нам за мить у <code>wrapper</code>-і декоратора.</p>
-<p><strong>Максим:</strong> Прибери <code>nonlocal</code>. Чи здогадається Python, що йдеться про той самий лічильник? І коли з'явиться помилка: під час визначення чи під час виклику?</p>
+<p><code>increment</code> звертається до <code>count</code> — змінної з <strong>навколишньої</strong> функції <code>make_counter</code>. Ця змінна лишається в замиканні й тоді, коли <code>make_counter</code> уже завершила роботу. Рядок <code>nonlocal count</code> каже Python: не створюй нову локальну <code>count</code> всередині <code>increment</code>, використовуй ту, що в <code>make_counter</code>. Така сама пам'ять скоро знадобиться в <code>wrapper</code>-і декоратора. Для незалежного стану замикання поки вистачає, а до класів повернемося у фінальному проєкті.</p>
+<p>Приберемо <code>nonlocal</code>. Чи здогадається Python, що йдеться про той самий лічильник? І коли з'явиться помилка: під час визначення функції чи під час виклику?</p>
 </div>
 </div>
 </div>
@@ -4265,7 +4262,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Не здогадається. Через <code>count += 1</code> ім'я стало локальним, а прочитати його ще неможливо, звідси <code>UnboundLocalError</code>. Визначення пройшло без помилок, упало аж на <code>orders_today()</code>. Отже, створити дію і виконати її тіло — різні моменти.</p>
+<p>Не здогадається. Визначення пройшло без помилок, а <code>UnboundLocalError</code> з'явилася на рядку <code>orders_today()</code>. Створити функцію й виконати її тіло — це різні моменти.</p>
 </div>
 </div>
 </div>
@@ -4275,7 +4272,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Навмисна помилка: без <code>nonlocal</code> рядок <code>count += 1</code> еквівалентний <code>count = count + 1</code> — а це присвоєння всередині функції автоматично робить <code>count</code> <strong>локальною</strong> змінною для всього тіла <code>increment</code>, включно з правою частиною виразу. Python намагається прочитати ще не створену локальну <code>count</code> і падає. Це одна з найчастіших пасток при першому знайомстві з замиканнями — тепер ви бачили її "наосліп", а не лише в описі.</p>
+<p>Рядок <code>count += 1</code> еквівалентний <code>count = count + 1</code>. Присвоєння всередині функції автоматично робить <code>count</code> <strong>локальною</strong> змінною для всього тіла <code>increment</code>, включно з правою частиною виразу. Python намагається прочитати локальну <code>count</code>, яка ще не має значення, і піднімає помилку. Це одна з найчастіших пасток при першому знайомстві із замиканнями.</p>
 </div>
 </div>
 </div>
@@ -4287,8 +4284,8 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_4">Як працює декоратор: від болю до рішення<a class="anchor-link headerlink" href="#_4">¶</a></h2>
 <h3 id="1">Етап 1. Наївна реалізація<a class="anchor-link headerlink" href="#1">¶</a></h3>
-<p>Три ролі: <code>guest</code> (тільки читає), <code>user</code> (звичайний користувач), <code>admin</code> (може все). Перша версія Анни: шість дій блогу, і кожна перевіряє роль "в лоб", через <code>if</code>. Перевіряти Анна буде на двох людях: гості Олені й самій Ірині.</p>
-<p><strong>Максим:</strong> Ірина хоче різні права для гостя, клієнта й адміністратора. Що треба знати, щоб вирішити, чи дозволити дію? І де тримати роль: поруч із заголовком поста чи окремо?</p>
+<p>Повернімося до блогу. Ролей три: <code>guest</code> (тільки читає), <code>user</code> (звичайний користувач), <code>admin</code> (може все). У першій версії шість дій, і кожна сама перевіряє роль через <code>if</code>.</p>
+<p>Щоб дозволити дію, треба знати, хто її виконує. Де зберігати роль: поруч із заголовком поста чи окремо?</p>
 </div>
 </div>
 </div>
@@ -4314,7 +4311,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Окремо: роль належить тому, хто зараз на сайті, а не посту. Порожній <code>current_user</code> — лише заготівка для наших прикладів. У вебзастосунку ці дані мають надходити з перевіреної сесії або токена, і то для кожного запиту.</p>
+<p>Окремо: роль належить тому, хто зараз на сайті, а не посту. Порожній <code>current_user</code> — лише заготівка для наших прикладів. У вебзастосунку ці дані мають надходити з перевіреної сесії або токена, і то для кожного запиту.</p>
 </div>
 </div>
 </div>
@@ -4324,7 +4321,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> Напиши шість дій так, як умієш зараз, без декораторів. Познач у кожній, де перевірка права, а де сама дія. Що повториться і в майбутніх діях?</p>
+<p>Напишемо шість дій без декораторів. У кожній знайди перевірку права і саму дію. Що повториться і в майбутніх діях?</p>
 </div>
 </div>
 </div>
@@ -4390,7 +4387,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Перевірка: прочитати роль і, якщо дія не дозволена, зупинитися. Вона є в усіх шести функціях. Різні в них тільки списки дозволених ролей і останній рядок, тобто сама дія. Це робоча версія, і від неї вже можна починати рефакторинг.</p>
+<p>Перевірка є в усіх шести функціях: прочитати роль і, якщо дія не дозволена, зупинитися. Різні в них тільки списки дозволених ролей і останній рядок, тобто сама дія. Це робоча версія, і від неї можна починати рефакторинг.</p>
 </div>
 </div>
 </div>
@@ -4400,7 +4397,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> Перед запуском склади таблицю: які з трьох дій виконає гостя Олена, а які адміністраторка Ірина? Зверни увагу, чи змінюються між їхніми викликами самі функції.</p>
+<p>Перед запуском склади таблицю: які з трьох дій виконає гостя Олена, а які адміністраторка Ірина? Чи змінюються між їхніми викликами самі функції?</p>
 </div>
 </div>
 </div>
@@ -4453,7 +4450,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Олена тільки переглянула пост: створити й видалити їй не дозволено. Ірина виконала всі три дії. Функції ті самі, змінився лише <code>current_user</code>. А правила, як і раніше, записані в тілі кожної з шести функцій.</p>
+<p>Олена тільки переглянула пост: створити й видалити їй не дозволено. Ірина виконала всі три дії. Функції ті самі, змінився лише <code>current_user</code>. Правила, як і раніше, записані в тілі кожної з шести функцій.</p>
 </div>
 </div>
 </div>
@@ -4464,13 +4461,13 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="2">Етап 2. Де тут біль<a class="anchor-link headerlink" href="#2">¶</a></h3>
-<p>Максим просить порахувати, скільки разів у коді вище повторюється:</p>
+<p>Порахуй, скільки разів у коді вище повторюється цей фрагмент:</p>
 <div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">current_user</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="o">...</span><span class="p">]:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"❌ Доступ заборонено!"</span><span class="p">)</span>
     <span class="k">return</span>
 </pre></div>
-<p>Порахуй самостійно, скільки місць доведеться оновити, якщо зміниться саме механізм перевірки. А тепер уяви: що якщо функцій не 6, а 60? Що якщо потрібно змінити текст повідомлення про помилку — доведеться лізти в кожну з них.</p>
-<p><strong>Максим:</strong> Ірина доручає Марії вести блог: читати, редагувати й публікувати, але не видаляти. Що доведеться шукати в старому коді? І чим ризикуємо, якщо одну перевірку забудемо?</p>
+<p>Шість. Стільки місць доведеться оновити, якщо зміниться механізм перевірки або хоча б текст відмови. А якщо функцій буде 60?</p>
+<p>Тепер зміна, яка справді трапляється. Блог вестиме офіціантка Марія: вона може читати, редагувати й публікувати, але не видаляти. Для цього потрібна нова роль <code>moderator</code>. Що доведеться шукати в старому коді? І чим ми ризикуємо, якщо одну перевірку забудемо?</p>
 </div>
 </div>
 </div>
@@ -4524,7 +4521,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Кожну функцію, у якій змінилися права. Я дописала <code>moderator</code> у редагування й публікацію, а ще треба дозволити читання. Перевірка повторюється скрізь, тому правок буде тим більше, чим більше дій. А якщо одну пропущу, потрібне може виявитися забороненим або зайве дозволеним.</p>
+<p>Довелося відкрити функції, права яких змінилися: <code>moderator</code> дописано в редагування й публікацію, а ще треба дозволити читання. Правок буде тим більше, чим більше дій. Одна пропущена правка може заборонити потрібне або лишити дозволеним зайве.</p>
 </div>
 </div>
 </div>
@@ -4535,7 +4532,7 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Логіка доступу <strong>розкидана</strong> по шести місцях замість того, щоб жити в одному. Кожна зміна бізнес-правила — це похід по всьому файлу. Це не масштабується.</p>
-<p><strong>Максим:</strong> «Подивись на шість функцій ще раз. Що в них різне?» Лише останній рядок — сама дія. «А що однакове?» Перевірка <strong>перед</strong> дією. «Якщо однакове можна винести з тіла функції, то куди — і хто тоді викличе саму дію?»</p>
+<p>Подивись на шість функцій ще раз. Різне в них дві речі: список дозволених ролей і останній рядок, тобто сама дія. Однакова — перевірка <strong>перед</strong> дією. Якщо винести її з тіла функції, хто тоді викличе саму дію?</p>
 </div>
 </div>
 </div>
@@ -4546,7 +4543,7 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="3">Етап 3. Ідея рішення<a class="anchor-link headerlink" href="#3">¶</a></h3>
-<p>Що якщо "загорнути" будь-яку функцію в перевірку доступу — написати одну функцію-обгортку, яка сама вирішує, викликати оригінал чи ні? Саме для цього щойно знадобились дві властивості функцій з розділу «Функції — це теж об'єкти»: передати функцію як аргумент і повернути нову функцію.</p>
+<p>Дію можна «загорнути» в перевірку доступу: написати одну функцію-обгортку, яка сама вирішує, викликати оригінал чи ні. Саме для цього потрібні властивості з розділу «Функції — це теж об'єкти»: передати функцію як аргумент і повернути нову функцію.</p>
 </div>
 </div>
 </div>
@@ -4618,10 +4615,9 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> «Я винесла перевірку доступу в одну функцію, і через callback вона може запустити будь-яку безаргументну дію. У тесті видно не лише текст відмови: для гостя нічого не додалося до списку».</p>
-<p><strong>Максим:</strong> «Але тепер кожний викликач повинен писати <code>run_if_admin(user, record_delete)</code>. Якщо хтось помилково викличе <code>record_delete()</code> напряму, перевірки не буде. Як підготувати захищений виклик один раз, щоб звичайний інтерфейс дії уже включав перевірку? Пригадай фабрику <code>create_greeter</code>: вона повертала функцію, яка пам'ятала ім'я. Нехай тепер повернена функція пам'ятає дію».</p>
-<p>Далі Анна спробує поєднати два знайомі механізми: прийняти функцію і повернути нову функцію, яка викликає її лише за умовою. Це не нова парадигма, а композиція вже відомих інструментів.</p>
-<p><strong>Максим:</strong> Поєднай <code>run_site_action</code> і фабрику привітання. Потрібна функція, яка пам'ятає оригінальну дію, але сама вирішує, чи запускати її. Що для цього має повернути зовнішня функція?</p>
+<p>Перевірка доступу тепер в одній функції, і через callback вона може запустити будь-яку дію без аргументів. Тест перевіряє не текст відмови, а наслідок: для гостя до списку нічого не додалося.</p>
+<p>Але тепер про <code>run_if_admin(user, record_delete)</code> мусить пам'ятати кожен, хто викликає дію. Прямий виклик <code>record_delete()</code> обійде перевірку. Краще підготувати захищений виклик один раз.</p>
+<p>Для цього поєднаємо два знайомі механізми. <code>run_site_action</code> приймала дію. <code>create_greeter</code> повертала функцію, яка пам'ятала ім'я. Нова функція прийме дію й поверне функцію, яка пам'ятає цю дію та викликає її лише за умовою. Що саме має повернути <code>require_admin</code>: результат дії чи обгортку?</p>
 </div>
 </div>
 </div>
@@ -4682,7 +4678,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Обгортку, але не викликану. <code>require_admin</code> отримав <code>delete_everything</code>, створив <code>wrapper</code> і повернув його, а сама дія ще не виконувалася. Коли <code>safe_delete()</code> викликала Олена, вона побачила відмову, а в Ірини пости видалено. Тепер перевірка окремо, а бізнес-дія окремо.</p>
+<p><code>require_admin</code> отримала <code>delete_everything</code>, створила <code>wrapper</code> і повернула його. На цьому кроці дія ще не виконувалася. Коли <code>safe_delete()</code> викликала Олена, обгортка надрукувала відмову, а для Ірини викликала оригінал.</p>
 </div>
 </div>
 </div>
@@ -4692,7 +4688,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Логіка перевірки доступу тепер <strong>в одному місці</strong> — всередині <code>require_admin</code>. <code>delete_everything</code> про роль нічого не знає — вона просто видаляє пости. <code>safe_delete</code> — нова функція, яка спершу перевіряє, а потім (якщо можна) викликає оригінал. Це і є декоратор, ще без спеціального синтаксису.</p>
+<p>Логіка перевірки доступу тепер <strong>в одному місці</strong> — всередині <code>require_admin</code>. Це і є декоратор, ще без спеціального синтаксису.</p>
 </div>
 </div>
 </div>
@@ -4702,7 +4698,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> «Тепер покажи мені, де живе оригінальна дія. <code>safe_delete</code> і <code>delete_everything</code> — один об'єкт чи два? Що зберегло замикання? Чи треба запускати видалення, щоб це побачити?»</p>
+<p>Де тепер живе початкова дія? Перевіримо, чи <code>safe_delete</code> і <code>delete_everything</code> — один об'єкт, а потім заглянемо в замикання. Запускати видалення для цього не треба.</p>
 </div>
 </div>
 </div>
@@ -4749,7 +4745,28 @@ wrapper пам'ятає: delete_everything
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> «Дві різні функції. У замиканні обгортки лежить саме посилання на оригінальну дію. Обгортка не копіює її код. Тепер я розумію, чому можна зберегти результат декорування під старим іменем: звичайні виклики потраплять у перевірку».</p>
+<p>Анна пояснює цей код Максимові:</p>
+<div class="highlight"><pre><span></span><span class="n">current_user</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Олена"</span><span class="p">,</span> <span class="s2">"role"</span><span class="p">:</span> <span class="s2">"guest"</span><span class="p">}</span>
+<span class="n">safe_delete</span> <span class="o">=</span> <span class="n">require_admin</span><span class="p">(</span><span class="n">delete_everything</span><span class="p">)</span>
+<span class="n">safe_delete</span><span class="p">()</span>  <span class="c1"># ❌ Доступ заборонено! Потрібна роль: admin</span>
+</pre></div>
+<p>— Що зробила <code>require_admin</code>? — питає Максим.</p>
+<p>— Навчила <code>delete_everything</code> перевіряти роль, — каже Анна. — Тепер Олена нічого не видалить.</p>
+<p>— Виклич від імені Олени саму <code>delete_everything</code>.</p>
+<p>— «Видалено всі пости»... Отже, нічого вона не навчилася. Яка була, така й лишилася.</p>
+<p>— Звідки ж узялася перевірка?</p>
+<p>— Вона зовні. Це як подарунок, який поклали в коробку із замком. Подарунок той самий, а коробка питає, хто її відкриває. <code>safe_delete</code> — це вже коробка.</p>
+<p>— Що стається, коли її викликає Ірина?</p>
+<p>— Замок бачить роль <code>admin</code>, відчиняється, і дія виконується. Для Олени коробка лишається зачиненою, до подарунка справа не доходить.</p>
+<p>— У коробці лежить копія дії?</p>
+<p>— Ні, та сама <code>delete_everything</code>, клітинка вище це показала. Виходить, щоб додати функції нову поведінку, її саму чіпати не треба. Досить покласти її всередину іншої функції.</p>
+<p>— Але сама <code>delete_everything</code> досі лежить на столі без коробки. Як зробити, щоб і під цим ім'ям усі отримували захищену?</p>
+<details>
+<summary>Відповідь</summary>
+<p>Зберегти обгортку під старим іменем: <code>delete_everything = require_admin(delete_everything)</code>. Тоді звичайні виклики потрапляють у перевірку.</p>
+</details>
+<img alt="Функція delete_everything намальована як подарунок. Декоратор require_admin кладе його в коробку із замком, це wrapper. Виклик від guest зупиняється біля замка, виклик від admin доходить до подарунка. Подарунок усередині не змінився" src="https://nikoriak.dev/python-fundamentals/assets/img/decorator-box-uk.webp" width="620"/>
+<p>Подарунок — це оригінал, який у коді зветься <code>func</code>, а коробка — <code>wrapper</code>. Це два різні об'єкти, тому <code>is</code> дає <code>False</code>. Обгортка не копіює код оригіналу: у її замиканні лежить посилання на нього. <code>delete_everything</code> нічого не знає про ролі, вона просто видаляє пости.</p>
 <p>Це межа інтерфейсу, а не захист від довільного Python-коду з доступом до об'єктів у тому самому процесі. У реальному сервісі права потрібно примусово перевіряти на серверних межах, які клієнт не може обійти.</p>
 </div>
 </div>
@@ -4769,7 +4786,7 @@ wrapper пам'ятає: delete_everything
 <span class="k">def</span><span class="w"> </span><span class="nf">delete_everything</span><span class="p">():</span>
     <span class="o">...</span>
 </pre></div>
-<p>Це <strong>рівно те саме</strong> — <code>@</code> лише скорочує запис "визнач функцію, а потім одразу оберни її в декоратор".</p>
+<p>Результат той самий, що й у рядка <code>delete_everything = require_admin(delete_everything)</code> одразу після визначення. Знак <code>@</code> лише скорочує запис «визнач функцію, а потім одразу оберни її в декоратор». Від першого прикладу відрізняється тільки ім'я: обгортка тепер зберігається під старим іменем функції.</p>
 </div>
 </div>
 </div>
@@ -4785,8 +4802,7 @@ wrapper пам'ятає: delete_everything
 <li>впаде з <code>TypeError</code>;</li>
 <li>перевірка ролі мовчки пропуститься, а функція виконається.</li>
 </ol>
-<p>Клітинка нижче падає навмисно, тому виклик загорнуто в <code>try</code>.</p>
-<p><strong>Максим:</strong> Досі ти обгортала дію без аргументів. А тут клієнт передає номер поста й новий заголовок. Простеж, куди вони потраплять найперше: у перевірку ролі, у саму <code>rename_post</code> чи ще кудись?</p>
+<p>Простеж, куди номер поста й новий заголовок потраплять найперше: у перевірку ролі, у саму <code>rename_post</code> чи ще кудись? Клітинка нижче падає навмисно, тому виклик загорнуто в <code>try</code>.</p>
 </div>
 </div>
 </div>
@@ -4833,7 +4849,7 @@ wrapper пам'ятає: delete_everything
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> У <code>wrapper()</code>, бо ім'я <code>rename_post</code> вказує вже на нього. Він не приймає жодного аргументу, а отримав два, тому <code>TypeError</code> виник ще на вході. До перевірки ролі не дійшло. Обгортка має приймати те саме, що й оригінал.</p>
+<p>Правильний варіант — другий. Ім'я <code>rename_post</code> вказує вже на <code>wrapper()</code>, а його оголошено <strong>без параметрів</strong>. Python відхилив два аргументи ще на вході в обгортку, і до перевірки ролі не дійшло.</p>
 </div>
 </div>
 </div>
@@ -4843,8 +4859,8 @@ wrapper пам'ятає: delete_everything
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Навмисна помилка: <code>wrapper()</code> у <code>require_admin</code> оголошено <strong>без параметрів</strong>, тому Python відхиляє два аргументи ще до входу в обгортку. Навіть якби вона прийняла їх, виклик <code>func()</code> без передачі аргументів теж був би помилкою. <code>require_admin</code> підходив лише для функцій без параметрів. Потрібен універсальний спосіб "передати все, що прийшло, далі".</p>
-<p><strong>Максим:</strong> Параметри в дій різні. Як обгортці прийняти їх, якщо сигнатури вона не знає? І хто поверне викликачеві результат, коли оригінал його має?</p>
+<p>Навіть якби обгортка прийняла аргументи, виклик <code>func()</code> без їх передачі теж був би помилкою. <code>require_admin</code> підходив лише для функцій без параметрів.</p>
+<p>Параметри в дій різні, і наперед обгортка їх не знає. Тому вона має прийняти все, що прийшло, і передати далі. А якщо оригінал повертає результат, хто віддасть його викликачеві?</p>
 </div>
 </div>
 </div>
@@ -4897,7 +4913,7 @@ wrapper пам'ятає: delete_everything
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Обгортка збирає все в <code>*args</code> і <code>**kwargs</code> і передає далі, а результат віддає через <code>return func(*args, **kwargs)</code>. Перейменування поста #1 спрацювало. Тепер та сама перевірка доступу підходить функціям із різними параметрами.</p>
+<p>Перейменування поста #1 спрацювало. Обгортка прийняла номер і заголовок, перевірила роль і передала їх у <code>rename_post</code>. Тепер та сама перевірка підходить функціям із різними параметрами.</p>
 </div>
 </div>
 </div>
@@ -4907,7 +4923,35 @@ wrapper пам'ятає: delete_everything
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>*args</code> збирає всі позиційні аргументи в кортеж, <code>**kwargs</code> — всі іменовані в словник. <code>func(*args, **kwargs)</code> розпаковує їх назад при виклику оригіналу. Тепер <code>wrapper</code> підходить для функції з <strong>будь-якою</strong> сигнатурою — нуль, один чи п'ять аргументів.</p>
+<p><code>*args</code> збирає всі позиційні аргументи в кортеж, <code>**kwargs</code> — всі іменовані в словник. <code>func(*args, **kwargs)</code> розпаковує їх назад при виклику оригіналу. Тому <code>wrapper</code> підходить для функції з <strong>будь-якою</strong> сигнатурою: нуль, один чи п'ять аргументів.</p>
+<p>Дії блогу лише друкують, тому на них легко не помітити, що в <code>wrapper</code> важливе ще й слово <code>return</code>. У функції, яка рахує чек, його нестача одразу помітна:</p>
+<div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">total</span><span class="p">(</span><span class="n">prices</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">logged</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Рахуємо чек"</span><span class="p">)</span>
+        <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">total</span><span class="p">([</span><span class="mi">45</span><span class="p">,</span> <span class="mi">50</span><span class="p">]))</span>          <span class="c1"># 95</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">logged</span><span class="p">(</span><span class="n">total</span><span class="p">)([</span><span class="mi">45</span><span class="p">,</span> <span class="mi">50</span><span class="p">]))</span>  <span class="c1"># Рахуємо чек, а потім None</span>
+</pre></div>
+<p>— Куди поділися 95 гривень? — питає Максим.</p>
+<p>— Мабуть, загорнута <code>total</code> не запустилася, — каже Анна.</p>
+<p>— Як це перевірити?</p>
+<p>— Додам <code>print</code> у саму <code>total</code>... Запустилася, і сума там правильна, 95.</p>
+<p>— Кому вона віддала цю суму?</p>
+<p>— Тому, хто її викликав. А викликала її обгортка, не я.</p>
+<p>— І що з сумою зробила обгортка?</p>
+<p>— Нічого. Наче я послала помічника в бухгалтерію спитати суму. Йому сказали «95», а він повернувся й мовчить.</p>
+<p>— Чому тоді надруковано саме <code>None</code>?</p>
+<p>— Бо <code>None</code> повертає кожна функція, яка дійшла до кінця без <code>return</code>. То обгортка — посередник в обидва боки: туди несе аргументи, назад має принести відповідь.</p>
+<p>— Виправ <code>logged</code> одним словом.</p>
+<details>
+<summary>Відповідь</summary>
+<p><code>return func(*args, **kwargs)</code>. Тепер другий <code>print</code> теж показує 95.</p>
+</details>
 </div>
 </div>
 </div>
@@ -4929,7 +4973,7 @@ wrapper пам'ятає: delete_everything
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>🤔 <strong>Як думаєш:</strong> після <code>@simple_decorator</code> що надрукує <code>delivery_cost.__name__</code> — <code>delivery_cost</code> чи щось інше? А <code>delivery_cost.__doc__</code>?</p>
-<p><strong>Максим:</strong> Я шукатиму <code>delivery_cost</code> у журналі за іменем. До якого об'єкта звернеться <code>delivery_cost.__name__</code> після декорування? І чий опис ми прочитаємо?</p>
+<p>Від цього залежить, під яким ім'ям функція потрапить, наприклад, у журнал.</p>
 </div>
 </div>
 </div>
@@ -4988,7 +5032,28 @@ Docstring обгортки, а не оригіналу.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> До обгортки. Тому в журналі стоятиме <code>wrapper</code>, і docstring теж її. Оригінал зберігся в замиканні, і обгортка викликає саме його. Отже, арифметика ціла, а зіпсована інтроспекція: Python розповідає не про ту функцію.</p>
+<p>Обидва рядки розповіли про обгортку. Перевіримо ще й роботу самої функції:</p>
+<div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">delivery_cost</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>  <span class="c1"># wrapper</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_cost</span><span class="p">(</span><span class="mf">4.5</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>  <span class="c1"># 54.0</span>
+</pre></div>
+<p>— Чому функція каже, що її звуть <code>wrapper</code>? — питає Максим.</p>
+<p>— Декоратор її зіпсував, — каже Анна.</p>
+<p>— А вартість доставки правильна?</p>
+<p>— 4,5 км по 12 гривень, це 54. Правильна. Отже, функція ціла.</p>
+<p>— Кого ж ти тоді питала про ім'я?</p>
+<p>— Коробку! Подарунок усередині й далі зветься <code>delivery_cost</code>, а наліпка на коробці своя: <code>wrapper</code>. І опис на ній теж від коробки.</p>
+<p>— Кому це заважає?</p>
+<p>— Тому, хто шукає за наліпками. Якщо я загорну десять функцій, у журналі буде десять однакових <code>wrapper</code>.</p>
+<p>— Що зробити з коробкою?</p>
+<p>— Переписати на неї ім'я й опис із подарунка. Обгортка має називатися так, як те, що в ній лежить.</p>
+<p>— Спробуй зробити це вручну: які два рядки додати в декоратор перед <code>return wrapper</code>?</p>
+<details>
+<summary>Відповідь</summary>
+<div class="highlight"><pre><span></span><span class="n">wrapper</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="vm">__name__</span>
+<span class="n">wrapper</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="vm">__doc__</span>
+</pre></div>
+</details>
+<p>Ім'я, опис та інші відомості функції про себе називають <strong>метаданими</strong>, а можливість їх прочитати — <strong>інтроспекцією</strong>. Декоратор не зачепив обчислень, він зіпсував інтроспекцію: <code>__name__</code> і <code>__doc__</code> належать тому об'єкту, який декоратор повернув.</p>
 </div>
 </div>
 </div>
@@ -4998,7 +5063,7 @@ Docstring обгортки, а не оригіналу.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> А в чужих функцій є документація чи тільки в тих, що написала ти? Прочитай <code>print.__doc__</code>, але сам <code>print</code> не викликай.</p>
+<p>Чи є документація в готових функцій, чи тільки в тих, що ми написали самі? Прочитаємо <code>print.__doc__</code>, а сам <code>print</code> не викликатимемо.</p>
 </div>
 </div>
 </div>
@@ -5035,7 +5100,7 @@ Docstring обгортки, а не оригіналу.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Є і в чужих. Це рядок документації вбудованої функції, а Jupyter показав його, бо це останній вираз клітинки. Виходить, метадані мають і вбудовані функції. Потрібні вони не лише людині, а й інструментам.</p>
+<p>Є. Це рядок документації вбудованої функції, а Jupyter показав його, бо це останній вираз клітинки. Метадані потрібні не лише людині, а й інструментам.</p>
 </div>
 </div>
 </div>
@@ -5045,8 +5110,8 @@ Docstring обгортки, а не оригіналу.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Ззовні <code>delivery_cost</code> тепер виглядає як функція на ім'я <code>"wrapper"</code> з docstring обгортки, а не оригіналу — Python не бачить різниці між <code>wrapper</code> і будь-якою іншою функцією, тому <code>__name__</code>/<code>__doc__</code> беруться від того, що реально повернув декоратор. Це ламає дебаг, автогенеровану документацію, і будь-який код, що покладається на <code>func.__name__</code> (наприклад, логування).</p>
-<p><strong>Максим:</strong> Поверни <code>delivery_cost</code> її ім'я та опис. Декораторів у нас буде багато, тож копіювати вручну не варто. Як це зробити і що тоді покажуть <code>__name__</code> і <code>__doc__</code>?</p>
+<p>Коли метадані чужі, важче шукати помилки, псується автогенерована документація і будь-який код, що покладається на <code>func.__name__</code> (наприклад, логування).</p>
+<p>Копіювати їх вручну в кожному декораторі не варто. Для цього є <code>functools.wraps</code>. Що тепер покажуть <code>__name__</code> і <code>__doc__</code>?</p>
 </div>
 </div>
 </div>
@@ -5104,7 +5169,7 @@ Docstring обгортки, а не оригіналу.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Метадані переносить <code>functools.wraps</code>, тому знову видно ім'я <code>delivery_cost</code> і справжній опис. Ще він додає <code>__wrapped__</code>, через який засоби інтроспекції дістаються оригіналу. Обгортка лишається окремим об'єктом, а вартість, 54.0 грн, рахується як раніше.</p>
+<p>Знову видно ім'я <code>delivery_cost</code> і справжній опис, а вартість, 54.0 грн, рахується як раніше. Обгортка лишається окремим об'єктом. <code>functools.wraps</code> додає їй ще й атрибут <code>__wrapped__</code>, через який засоби інтроспекції дістаються оригіналу.</p>
 </div>
 </div>
 </div>
@@ -5114,7 +5179,7 @@ Docstring обгортки, а не оригіналу.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>@functools.wraps(func)</code> — теж декоратор, застосований до самого <code>wrapper</code>: він копіює метадані (<code>__name__</code>, <code>__doc__</code>, <code>__module__</code> тощо) з оригінальної функції на обгортку. Правило на майбутнє: <strong>для звичайного прозорого декоратора-обгортки використовуй <code>@functools.wraps(func)</code></strong> на <code>wrapper</code>-і — саме так ми напишемо <code>require_role</code> нижче.</p>
+<p><code>@functools.wraps(func)</code> — теж декоратор, застосований до самого <code>wrapper</code>: він копіює метадані (<code>__name__</code>, <code>__doc__</code>, <code>__module__</code> тощо) з оригінальної функції на обгортку. Правило на майбутнє: <strong>для звичайного прозорого декоратора-обгортки використовуй <code>@functools.wraps(func)</code></strong> на <code>wrapper</code>-і. Саме так ми напишемо <code>require_role</code> нижче.</p>
 </div>
 </div>
 </div>
@@ -5125,8 +5190,8 @@ Docstring обгортки, а не оригіналу.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="5-">Етап 5. Декоратор-фабрика: одна логіка, будь-яка роль<a class="anchor-link headerlink" href="#5-">¶</a></h3>
-<p><code>require_admin_v2</code> жорстко перевіряє саме <code>"admin"</code>. А Ірина вже хоче модератора, який редагуватиме пости, але не видалятиме їх. Потрібен універсальний варіант, що приймає список дозволених ролей.</p>
-<p><strong>Максим:</strong> У кожної дії свої дозволені ролі. Передай ролі фабриці, функцію декоратору, а номер поста обгортці. Скільки вийде етапів? І на якому з них читати поточного користувача?</p>
+<p><code>require_admin_v2</code> жорстко перевіряє саме <code>"admin"</code>. Але в блогу вже є модератор, який редагує пости й не видаляє їх, і в кожної дії свої дозволені ролі. Потрібен універсальний варіант, що приймає список ролей.</p>
+<p>Ролі передамо фабриці, функцію — декоратору, а номер поста — обгортці. На якому з цих етапів треба читати поточного користувача?</p>
 </div>
 </div>
 </div>
@@ -5162,7 +5227,35 @@ Docstring обгортки, а не оригіналу.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Три, а користувача читаю на останньому, під час виклику. Фабрика запам'ятовує дозволені ролі, декоратор — функцію, яку захищаємо, а <code>wrapper</code> щоразу перевіряє <code>current_user</code>. Тут два вкладені замикання, а механізм перевірки спільний для всіх дій.</p>
+<p>Клітинка лише визначила фабрику. Застосуємо її до чернетки. Зверни увагу, хто на сайті, коли функцію визначають, і хто, коли її викликають:</p>
+<div class="highlight"><pre><span></span><span class="n">current_user</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Олена"</span><span class="p">,</span> <span class="s2">"role"</span><span class="p">:</span> <span class="s2">"guest"</span><span class="p">}</span>
+
+<span class="nd">@require_role</span><span class="p">(</span><span class="s2">"admin"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">delete_draft</span><span class="p">(</span><span class="n">post_id</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Чернетку #</span><span class="si">{</span><span class="n">post_id</span><span class="si">}</span><span class="s2"> видалено"</span><span class="p">)</span>
+
+<span class="n">current_user</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Ірина"</span><span class="p">,</span> <span class="s2">"role"</span><span class="p">:</span> <span class="s2">"admin"</span><span class="p">}</span>
+<span class="n">delete_draft</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="c1"># 📞 виклик delete_draft</span>
+<span class="c1"># Чернетку #7 видалено</span>
+</pre></div>
+<p>— Що робить рядок <code>@require_role("admin")</code>? — питає Максим.</p>
+<p>— Перевіряє, чи зараз на сайті адміністратор, — каже Анна.</p>
+<p>— Хто на сайті, коли Python виконує цей рядок?</p>
+<p>— Олена, гостя... Але відмови не було. Отже, роль у ту мить ніхто не перевіряв.</p>
+<p>— Що тоді відбулося?</p>
+<p>— Я замовила в майстра коробку із замком і сказала, для кого він має відчинятися: для <code>"admin"</code>. Майстер запам'ятав умову. Подарунка в нього ще немає.</p>
+<p>— Коли він отримає подарунок?</p>
+<p>— Одразу після цього. Python віддає йому <code>delete_draft</code>, і майстер повертає її вже в коробці.</p>
+<p>— А коли замок уперше подивиться на роль?</p>
+<p>— Коли коробку відкриватимуть, на виклику <code>delete_draft(7)</code>. Тоді на сайті вже Ірина. Прийде знову Олена, і замок їй відмовить.</p>
+<p>— Скільки разів відбувається кожен крок?</p>
+<p>— Умову задають один раз, у коробку кладуть один раз, а відкривають скільки завгодно. Ось навіщо три функції одна в одній: кожна чекає на своє. Одна на ролі, друга на дію, третя на виклик.</p>
+<p>— Скільки разів надрукується «📞 виклик delete_draft», якщо функцію визначити й жодного разу не викликати?</p>
+<details>
+<summary>Відповідь</summary>
+<p>Жодного. Цей рядок друкує <code>wrapper</code>, а він працює лише під час виклику.</p>
+</details>
 </div>
 </div>
 </div>
@@ -5172,7 +5265,7 @@ Docstring обгортки, а не оригіналу.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Три рівні функцій, кожен зі своєю роботою:</p>
+<p>Те саме термінами: три рівні функцій, кожен зі своєю роботою.</p>
 <table>
 <thead>
 <tr>
@@ -5195,9 +5288,9 @@ Docstring обгортки, а не оригіналу.
 </tr>
 </tbody>
 </table>
-<p><code>require_role("admin", "moderator")</code> спочатку повертає <code>decorator</code> (запам'ятавши ролі через замикання), і лише потім <code>decorator</code> застосовується до конкретної функції — саме тому це і фабрика декораторів, а не сам декоратор.</p>
+<p><code>require_role("admin", "moderator")</code> спочатку повертає <code>decorator</code>, який пам'ятає ролі через замикання. Лише потім <code>decorator</code> застосовується до конкретної функції, і її пам'ятає друге, вкладене замикання. Тому <code>require_role</code> — це фабрика декораторів, а не сам декоратор.</p>
 <p>Що з цього виконується один раз у момент <code>def</code>, а що — при кожному виклику, покроково показує <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_decorator_call.html#admin">сценарій ① «Ірина видаляє пост»</a> інтерактивної схеми.</p>
-<p><strong>Максим:</strong> Перепиши шість дій так, щоб у тілі лишилося тільки те, що робить блог. А тоді спробуй сказати, кому що дозволено, не читаючи цих тіл.</p>
+<p>Перепишемо шість дій так, щоб у тілі лишилося тільки те, що робить блог. Спробуй сказати, кому що дозволено, не читаючи цих тіл.</p>
 </div>
 </div>
 </div>
@@ -5268,7 +5361,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Можу: дозволені ролі стоять над кожним <code>def</code>. Перевірку для всіх шести дій робить одна фабрика, а списки ролей лишилися поруч із діями. Але самих прав декоратор за мене не придумає, їх усе одно треба визначити.</p>
+<p>Дозволені ролі стоять над кожним <code>def</code>, тіла читати не треба. Перевірку для всіх шести дій робить одна фабрика, а списки ролей лишилися поруч із діями. Самих прав декоратор не придумає, їх усе одно треба визначити.</p>
 </div>
 </div>
 </div>
@@ -5278,7 +5371,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> Перший контрольний сценарій: гостя Олена. Скажи заздалегідь, яка дія виконається, а де буде відмова. І чи запуститься тіло функції, якщо доступу немає?</p>
+<p>Перевіримо три сценарії. Перший: гостя Олена. Яка дія виконається, а де буде відмова? Чи запуститься тіло функції, якщо доступу немає?</p>
 </div>
 </div>
 </div>
@@ -5326,7 +5419,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Не запуститься. Олена прочитала пост #42, а на створенні й видаленні обгортка надрукувала відмову і зробила <code>return</code> раніше, ніж викликала оригінал. Тому про нові чи видалені пости у виводі нічого немає.</p>
+<p>Не запуститься. Олена прочитала пост #42, а на створенні й видаленні обгортка надрукувала відмову і зробила <code>return</code> раніше, ніж викликала оригінал. Тому про створений чи видалений пост у виводі нічого немає.</p>
 </div>
 </div>
 </div>
@@ -5336,7 +5429,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> Другий сценарій: Марія, модераторка. Чи дає їй сама назва «модератор» усі права адміністраторки?</p>
+<p>Другий сценарій: Марія, модераторка. Чи дає їй сама назва «модератор» усі права адміністраторки?</p>
 </div>
 </div>
 </div>
@@ -5387,7 +5480,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Ні. <code>view_post</code>, <code>edit_post</code> і <code>publish_post</code> виконалися, а на <code>delete_post</code> потрібна роль <code>admin</code>. Фабрика дивиться лише, чи є роль у переліку цієї дії. Ієрархії ролей у коді немає, і вигадувати її не варто.</p>
+<p>Ні. <code>view_post</code>, <code>edit_post</code> і <code>publish_post</code> виконалися, а на <code>delete_post</code> потрібна роль <code>admin</code>. Фабрика дивиться лише, чи є роль у переліку цієї дії. Ієрархії ролей у коді немає.</p>
 </div>
 </div>
 </div>
@@ -5397,7 +5490,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> Третій сценарій: Ірина, адміністраторка, викликає всі шість дій. Чи довелося міняти декоратор під кожну? І чим нові правила відрізняються від старих?</p>
+<p>Третій сценарій: адміністраторка Ірина викликає всі шість дій. Чи доведеться міняти декоратор під кожну? І чим нові правила відрізняються від старих?</p>
 </div>
 </div>
 </div>
@@ -5454,7 +5547,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Ні, усі шість виконалися з тим самим <code>require_role</code>. Списки ролей ті, що були, тільки в трьох додався <code>moderator</code>. Три сценарії показали мені, хто що може, а не просто гарний запис з <code>@</code>. Задумані права збереглися, а перевірка тепер написана в одному місці.</p>
+<p>Декоратор не змінювався: усі шість дій виконалися з тим самим <code>require_role</code>. Списки ролей ті, що були, тільки в трьох додався <code>moderator</code>. Задумані права збереглися, а перевірка тепер написана в одному місці.</p>
 </div>
 </div>
 </div>
@@ -5464,7 +5557,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Що дає фабрика на практиці: Ірина просить роль <code>superuser</code> з правами <code>admin</code> на видалення й архівування — і це нове значення в дозволених ролях відповідних дій <code>@require_role("admin", "superuser")</code>. Порівняйте з Етапом 2, де нова роль означала лізти в тіло кожної функції. Тут тіла функцій не змінюються.</p>
+<p>Що дає фабрика на практиці? Нехай знадобиться роль <code>superuser</code>, яка може видаляти й архівувати, як <code>admin</code>. Це одне нове значення над відповідними діями: <code>@require_role("admin", "superuser")</code>. На етапі 2 нова роль означала правку в тілі кожної функції, права якої змінилися. Тут тіла функцій не змінюються.</p>
 </div>
 </div>
 </div>
@@ -5475,8 +5568,8 @@ view_post.__name__ = view_post
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="_5">Експеримент: чи справді режим доступу правильний?<a class="anchor-link headerlink" href="#_5">¶</a></h3>
-<p><strong>Максим:</strong> «Ми виділили фабрику, але чи достатньо цього, щоб сказати, що доступ працює правильно? Уяви, що в блозі 60 дій. Що саме повинно пройти перевірку — синтаксис @ чи поведінка кожної ролі?»</p>
-<p>Анна складає незалежну матрицю прав за вимогами Ірини. Перед запуском напиши свою таблицю для чотирьох ролей. Потім порівняй її з цією: <code>True</code> — дія має виконатися, <code>False</code> — не має. У цьому прикладі модератор читає, редагує та публікує, але не створює, не видаляє й не архівує.</p>
+<p>Фабрика працює, але чи достатньо цього, щоб сказати, що доступ налаштовано правильно? Уяви, що в блозі 60 дій. Перевіряти треба не синтаксис <code>@</code>, а поведінку кожної ролі.</p>
+<p>Складемо незалежну матрицю прав за вимогами до блогу. Перед запуском напиши свою таблицю для чотирьох ролей і порівняй її з цією: <code>True</code> — дія має виконатися, <code>False</code> — не має. У цьому прикладі модератор читає, редагує та публікує, але не створює, не видаляє й не архівує.</p>
 </div>
 </div>
 </div>
@@ -5536,7 +5629,7 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> «Таблиця — це вимога, а не результат роботи програми. Як перевірити, що справжні декоровані функції виконують саме ці вимоги? У нашому навчальному блозі тіло функції тільки друкує повідомлення; скористайся цим як спостережуваним результатом».</p>
+<p>Ця таблиця — вимога, а не результат роботи програми. Тепер перевіримо, що справжні декоровані функції виконують саме її. Тіло кожної дії друкує повідомлення, і за ним видно, чи дія відбулася.</p>
 <p>У наступній клітинці <code>redirect_stdout</code> тимчасово перенаправляє друк у пам'ять. Це інструмент перевірки, а не частина авторизації.</p>
 </div>
 </div>
@@ -5593,8 +5686,8 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> «Тепер не просто вірю декоратору: перевірила 24 комбінації. Але в усіх наших функцій результат — <code>None</code>, бо вони лише друкують. Що, якщо сайт потребує однозначної відповіді про успіх або відмову?»</p>
-<p><strong>Максим:</strong> «Спробуй свою фабрику з дією, яка нічого не повертає, але має спостережуваний ефект. Як різнитимуться результати виклику для гостя й адміністратора?»</p>
+<p>Поведінку перевірено на 24 комбінаціях, а не на одному вдалому прикладі.</p>
+<p>Лишилася одна незручність. Усі наші дії тільки друкують і повертають <code>None</code>. Що, якщо сайт потребує однозначної відповіді про успіх або відмову? Візьмемо дію, яка нічого не повертає, але має спостережуваний ефект: додає номер поста до списку. Як різнитимуться результати виклику для гостя й адміністратора?</p>
 </div>
 </div>
 </div>
@@ -5654,8 +5747,8 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Ніяк: обидва виклики повернули <code>None</code>, хоча стан змінив тільки один, і 42 потрапило в <code>audit_events</code> лише після виклику Ірини. Значить, інтерфейс треба визначити точніше. Людині в консолі вистачить надрукованої відмови, але інша частина програми не повинна розбирати цей текст, щоб зрозуміти результат.</p>
-<p>У наступній главі Анна перейде до <code>PermissionError</code> та окремої перевірки політики. А зараз треба вирішити ще одне питання Ірини: якщо відмовлено, чи має спроба потрапити в журнал?</p>
+<p>Ніяк: обидва виклики повернули <code>None</code>. Стан змінив тільки один, 42 потрапило в <code>audit_events</code> лише після виклику Ірини. Значить, інтерфейс треба визначити точніше. Людині в консолі вистачить надрукованої відмови, але інша частина програми не повинна розбирати цей текст, щоб зрозуміти результат.</p>
+<p>У наступній главі для цього з'являться <code>PermissionError</code> та окрема перевірка політики. А зараз ще одне питання: якщо відмовлено, чи має спроба потрапити в журнал?</p>
 </div>
 </div>
 </div>
@@ -5760,7 +5853,14 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Не завжди. Першою входить зовнішня обгортка, тому <code>log_call</code> надрукував і спробу Олени, і «завершено», хоча <code>require_role</code> просто відмовив і повернув <code>None</code>. Коментар #2 ніхто не модерував. Порядок обгорток і спосіб повідомити про відмову — це архітектурні рішення, а для аудиту успіх і відмову треба розрізняти.</p>
+<p>Подивимося на останній виклик, <code>moderate_comment_a(2)</code> від імені Олени. Тут <code>@log_call</code> стоїть над <code>@require_role("admin")</code>, тобто черговий сидить перед турнікетом:</p>
+<div class="highlight"><pre><span></span>📞 виклик moderate_comment_a(2,)
+📞 виклик moderate_comment_a
+❌ Доступ заборонено! Потрібна роль: admin
+↩️  moderate_comment_a завершено
+</pre></div>
+<p>Рядка «Модеровано коментар #2» немає. Слово «завершено» друкує <code>log_call</code>: черговий побачив, що Олена пішла. У самому архіві вона не була.</p>
+<p>А що надрукує <code>moderate_comment_b(2)</code>, де черговий сидить за турнікетом? Запиши свою відповідь, перевіримо її у клітинці трохи нижче.</p>
 </div>
 </div>
 </div>
@@ -5770,7 +5870,10 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>@log_call</code> над <code>@require_role("admin")</code> читається знизу вгору при визначенні (<code>log_call(require_role("admin")(func))</code>), але <strong>входить у шари згори вниз</strong> при виклику, а результат повертається назовні: спочатку спрацьовує <code>log_call.wrapper</code>, і лише потім, зсередини нього, — <code>require_role.wrapper</code>. Рядок <code>📞 виклик …</code> без аргументів друкує сам <code>require_role</code>, тому він є завжди; дивися на рядок з аргументами. У <code>moderate_comment_a</code> лог друкується навіть тоді, коли доступ зрештою заборонено (гість) — <code>log_call</code> встиг спрацювати ДО перевірки ролі. У <code>moderate_comment_b</code> порядок обернений: спершу перевіряється роль, і лише якщо доступ дозволено, спрацьовує лог. Це аналогія з middleware у вебфреймворках: шари теж можуть перехоплювати запит і вирішувати, чи передавати його далі, хоча middleware не обов'язково реалізовано декораторами.</p>
+<p>Коли функцію визначають, декоратори застосовуються знизу вгору: <code>log_call(require_role("admin")(func))</code>. Під час виклику виконання <strong>входить у шари згори вниз</strong>, а результат повертається назовні.</p>
+<img alt="Два порядки декораторів. Угорі черговий log_call сидить перед турнікетом require_role і записує кожну спробу. Внизу черговий сидить за турнікетом і записує лише тих, кого пропустили" src="https://nikoriak.dev/python-fundamentals/assets/img/decorator-order-uk.webp" width="620"/>
+<p>У <code>moderate_comment_a</code> першою працює обгортка <code>log_call</code>, і лише зсередини неї викликається обгортка <code>require_role</code>. Відмовлений <code>require_role</code> просто повертає <code>None</code>, тому <code>log_call</code> друкує «завершено» і тоді, коли дія не виконувалася. У <code>moderate_comment_b</code> порядок обернений: спершу перевіряється роль. Рядок <code>📞 виклик …</code> без аргументів друкує сам <code>require_role</code>, тому він є завжди; дивися на рядок з аргументами.</p>
+<p>Порядок обгорток і спосіб повідомити про відмову — це архітектурні рішення. Схоже влаштовано middleware у вебфреймворках: шари теж можуть перехоплювати запит і вирішувати, чи передавати його далі, хоча middleware не обов'язково реалізовано декораторами.</p>
 <p>Крок за кроком: <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_decorator_call.html#guestA">сценарій ② «@log_call зверху»</a> і <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_decorator_call.html#guestB">сценарій ③ «@require_role зверху»</a> на інтерактивній схемі.</p>
 </div>
 </div>
@@ -5781,7 +5884,7 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Максим:</strong> «Ми перевірили заборону з логером зовні. А тепер навмисно виклич другу композицію як та сама гостя. Який саме шар встигне надрукувати повідомлення? Чи буде рядок від <code>log_call</code>, який тепер стоїть усередині?»</p>
+<p>Тепер та сама гостя викликає другу функцію, у якій <code>require_role</code> стоїть зовні. Порівняй вивід зі своєю відповіддю.</p>
 </div>
 </div>
 </div>
@@ -5823,7 +5926,7 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> «Сам <code>require_role</code> друкує перевірку, але внутрішній <code>log_call</code> не виконується. Отже, важливо не стільки те, що в консолі є якийсь рядок, скільки який шар мав можливість працювати. Зовнішній журнал може зареєструвати відмовлену спробу; для коректного аудиту ще треба явно розрізняти її результат».</p>
+<p><code>require_role</code> надрукував свій рядок і відмову, а внутрішній <code>log_call</code> не виконувався. Зовнішній журнал може зареєструвати відмовлену спробу, внутрішній — ні. Для коректного аудиту цього замало: журнал ще має явно розрізняти успіх і відмову.</p>
 </div>
 </div>
 </div>
@@ -5834,9 +5937,9 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="functoolslru_cache"><code>functools.lru_cache</code>: готовий декоратор зі стандартної бібліотеки<a class="anchor-link headerlink" href="#functoolslru_cache">¶</a></h2>
-<p>Не кожен декоратор потрібно писати самому. <code>functools.lru_cache</code> кешує результати функції — не рахує двічі те, що вже рахував. Максим показує його на класичному прикладі — рекурсивних числах Фібоначчі: там повторних обчислень так багато, що різницю видно одразу, а Анна заміряє її сама.</p>
+<p>Не кожен декоратор потрібно писати самому. <code>functools.lru_cache</code> кешує результати функції: зберігає їх і не рахує двічі те, що вже рахував. Класичний приклад — рекурсивні числа Фібоначчі. Повторних обчислень там так багато, що різницю видно одразу.</p>
 <p>🤔 <strong>Як думаєш:</strong> у скільки разів один рядок <code>@functools.lru_cache</code> прискорить рекурсивний <code>fib(30)</code>: удвічі, у сто разів чи більше ніж у тисячу?</p>
-<p><strong>Максим:</strong> Формулу Фібоначчі не переписуй, але однакові обчислення прибери. Чи схоже це на нашу обгортку доступу? І що має пам'ятати обгортка кешу?</p>
+<p>Формула в обох функціях однакова, відрізняється лише рядок над <code>def</code>. Що має пам'ятати така обгортка?</p>
 </div>
 </div>
 </div>
@@ -5906,7 +6009,7 @@ CacheInfo(hits=28, misses=31, maxsize=None, currsize=31)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Схоже: <code>lru_cache</code> теж огортає функцію, тільки пам'ятає результати за хешованими аргументами. Відповідь та сама, 832040, а 28 повторних підзадач узято з кешу. Це підходить для чистих стабільних обчислень. А права доступу за самим номером поста так кешувати не можна: вони змінюються.</p>
+<p>Відповідь та сама, 832040, а час скоротився більш ніж у тисячу разів. <code>lru_cache</code> теж огортає функцію, тільки пам'ятає результати за хешованими аргументами. <code>hits=28</code> означає, що 28 разів готову відповідь узято з кешу, <code>misses=31</code> — що 31 раз її довелося рахувати.</p>
 </div>
 </div>
 </div>
@@ -5916,8 +6019,7 @@ CacheInfo(hits=28, misses=31, maxsize=None, currsize=31)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Звідки таке прискорення? Порахуймо виклики: додамо лічильник у ту саму рекурсію.</p>
-<p><strong>Максим:</strong> А раптом це просто вдалий запуск? Доведи, що час зекономили саме повторні підзадачі.</p>
+<p>Чи не був це просто вдалий запуск? Час від запуску до запуску різний, тому порахуємо виклики: додамо лічильник у ту саму рекурсію.</p>
 </div>
 </div>
 </div>
@@ -5969,7 +6071,7 @@ fib_fast(30): справжніх обчислень — 31, решта — з к
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Час тут узагалі не потрібен, я порахувала виклики. Для <code>n=30</code> наївна функція зробила їх 2 692 537, а з кешем був 31 промах, тобто 31 справжнє обчислення. Роботи стало менше, і точність таймера на цей висновок не впливає.</p>
+<p>Для <code>n=30</code> наївна функція зробила 2 692 537 викликів, а з кешем було 31 справжнє обчислення. Роботи стало менше, і точність таймера на цей висновок не впливає.</p>
 </div>
 </div>
 </div>
@@ -5979,8 +6081,35 @@ fib_fast(30): справжніх обчислень — 31, решта — з к
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Понад два з половиною мільйони викликів проти 31 обчислення — і все це дав один рядок над функцією, без жодної зміни в її тілі. <code>fib_slow</code> рахує однакові підвипадки мільйони разів заново — рекурсивне дерево росте експоненційно. <code>@functools.lru_cache(maxsize=None)</code> запам'ятовує результат кожного унікального аргументу: другий виклик <code>fib_fast(10)</code> бере готову відповідь з кеша, а не рахує наново. Реальне прискорення видно у виводі вище — і воно росте ще сильніше з більшим <code>n</code>.</p>
-<p><strong>Важливо:</strong> <code>lru_cache</code> найкраще підходить для <strong>стабільних чистих обчислень</strong> з хешованими аргументами — коли однаковий вхід завжди дає однаковий вихід і функція не має побічних ефектів. Якщо результат залежить від чогось окрім аргументів (наприклад, від <code>current_user</code>, як у наших декораторах вище) — кешування може повернути застарілу або неправильну відповідь (чи навіть перенести дані між користувачами).</p>
+<p><code>fib_slow</code> рахує однакові підвипадки мільйони разів заново, її рекурсивне дерево росте експоненційно. Тому з більшим <code>n</code> прискорення ще більше. Тіла функції ми не змінювали.</p>
+<p>Як саме працює ця пам'ять, видно на простішому прикладі. Функція каже, коли справді виконується:</p>
+<div class="highlight"><pre><span></span><span class="n">menu</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"борщ"</span><span class="p">:</span> <span class="mi">95</span><span class="p">,</span> <span class="s2">"чай"</span><span class="p">:</span> <span class="mi">40</span><span class="p">}</span>
+
+<span class="nd">@functools</span><span class="o">.</span><span class="n">lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">price_of</span><span class="p">(</span><span class="n">dish</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Йду на кухню:"</span><span class="p">,</span> <span class="n">dish</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">menu</span><span class="p">[</span><span class="n">dish</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">price_of</span><span class="p">(</span><span class="s2">"борщ"</span><span class="p">))</span>  <span class="c1"># Йду на кухню: борщ, потім 95</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">price_of</span><span class="p">(</span><span class="s2">"борщ"</span><span class="p">))</span>  <span class="c1"># 95</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">price_of</span><span class="p">(</span><span class="s2">"чай"</span><span class="p">))</span>   <span class="c1"># Йду на кухню: чай, потім 40</span>
+</pre></div>
+<p>— Про борщ спитали двічі. Чому на кухню ходили один раз? — питає Максим.</p>
+<p>— Бо офіціант має блокнот, — каже Анна. — Уперше він пішов на кухню, відповів і записав: борщ, 95. Удруге просто прочитав свій запис.</p>
+<p>— А з чаєм?</p>
+<p>— Запису про чай не було, довелося йти. У Фібоначчі так само: кожне число рахують раз, а далі беруть із блокнота.</p>
+<p>— Що ще ти записала б у блокнот?</p>
+<p>— Та все, про що питають. Так швидше.</p>
+<p>— Увечері борщ подорожчав: <code>menu["борщ"] = 110</code>. Що відповість офіціант?</p>
+<p>— 110... Ні, перевірила: 95. На кухню він навіть не пішов, адже запис є. А запис застарів.</p>
+<p>— Для яких питань тоді годиться блокнот?</p>
+<p>— Для тих, де відповідь завжди однакова. Десяте число Фібоначчі не зміниться ніколи, а ціна зміниться. Тож перш ніж кешувати, треба спитати, чи залежить відповідь від чогось, крім самого питання.</p>
+<p>— Чи можна поставити <code>lru_cache</code> на функцію <code>can_delete(post_id)</code>, яка дивиться на <code>current_user</code>?</p>
+<details>
+<summary>Відповідь</summary>
+<p>Ні. У блокноті буде записано лише номер поста, без користувача. Якщо першою спитала Ірина, відповідь «так» дістанеться й Олені.</p>
+</details>
+<p><strong>Важливо:</strong> <code>lru_cache</code> найкраще підходить для <strong>стабільних чистих обчислень</strong> з хешованими аргументами — коли однаковий вхід завжди дає однаковий вихід і функція не має побічних ефектів. Якщо результат залежить від чогось окрім аргументів, наприклад від <code>current_user</code>, кешування може повернути застарілу або неправильну відповідь і навіть перенести дані між користувачами.</p>
 </div>
 </div>
 </div>
@@ -5991,9 +6120,8 @@ fib_fast(30): справжніх обчислень — 31, решта — з к
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="timer">Не лише доступ: декоратор <code>@timer</code><a class="anchor-link headerlink" href="#timer">¶</a></h2>
-<p>Декоратор — загальна ідея: будь-яку поведінку «до» або «після» виклику можна винести з функції. Ось декоратор, що вимірює час виконання будь-якої функції.</p>
-<p>Анна хоче поставити <code>@timer</code> на функції звітів доставки, але спершу перевіряє його на швидкому експерименті з Максимом: дві функції, які рахують одне й те саме: суму чисел від 0 до n−1. Перша проходить усі числа — <code>O(n)</code>, друга рахує формулою Гауса — <code>O(1)</code> (глава <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/01_big_o/">«Big O і базові задачі»</a>).</p>
-<p><strong>Максим:</strong> Ірина хоче порівняти два способи сумування. Чи доведеться вставляти таймер у кожну функцію? І як перевіриш, що обгортка не змінила ні відповідей, ні імен?</p>
+<p>Декоратор — загальна ідея: будь-яку поведінку «до» або «після» виклику можна винести з функції. Напишемо декоратор, що вимірює час виконання будь-якої функції.</p>
+<p>Перевіримо його на двох функціях, які рахують одне й те саме: суму чисел від 0 до n−1. Перша проходить усі числа — <code>O(n)</code>, друга рахує формулою Гауса — <code>O(1)</code> (глава <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/01_big_o/">«Big O і базові задачі»</a>). Як переконатися, що обгортка не змінила ні відповідей, ні імен?</p>
 </div>
 </div>
 </div>
@@ -6066,7 +6194,7 @@ fib_fast(30): справжніх обчислень — 31, решта — з к
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Анна:</strong> Ні, досить одного рядка над <code>def</code>: <code>timer</code> міряє час навколо виклику й повертає результат. Цикл працював 13.596 мс, формула 0.002, а сума однакова, 499999500000. Ім'я <code>sum_by_loop</code> теж збереглося. Ідея та сама, що й у перевірці прав: повторювану поведінку винесено в обгортку.</p>
+<p>Вставляти таймер у кожну функцію не довелося, досить одного рядка над <code>def</code>. <code>timer</code> міряє час навколо виклику й повертає результат. Цикл працював 13.596 мс, формула 0.002, а сума однакова, 499999500000. Ім'я <code>sum_by_loop</code> теж збереглося, це перевіряє останній <code>assert</code>.</p>
 </div>
 </div>
 </div>
@@ -6076,7 +6204,7 @@ fib_fast(30): справжніх обчислень — 31, решта — з к
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Точні мілісекунди на кожному комп'ютері свої, але для великого n формула зазвичай значно швидша: цикл по мільйону чисел проти однієї формули. Зверни увагу: <code>timer</code> нічого не знає про те, що саме рахує функція. Він працює з будь-якою — як <code>require_role</code> працює з будь-якою функцією блогу.</p>
+<p>Точні мілісекунди на кожному комп'ютері свої, але для великого n формула зазвичай значно швидша: цикл по мільйону чисел проти однієї формули. Зверни увагу: <code>timer</code> нічого не знає про те, що саме рахує функція. Він працює з будь-якою, як <code>require_role</code> працює з будь-якою функцією блогу.</p>
 </div>
 </div>
 </div>
@@ -6137,7 +6265,7 @@ fib_fast(30): справжніх обчислень — 31, решта — з к
 <details><summary>Відповідь</summary>Після декорування ім'я <code>delete_post</code> вказує на об'єкт <code>wrapper</code>, а в нього власні <code>__name__</code> і <code>__doc__</code>. <code>functools.wraps</code> копіює ці метадані з оригіналу на обгортку.</details>
 <p><strong>4.</strong> Чому декоратору-фабриці <code>require_role(*roles)</code> потрібен третій рівень вкладеності, а <code>require_admin(func)</code> обходиться двома?</p>
 <details><summary>Відповідь</summary><code>require_admin</code> одразу отримує функцію і повертає <code>wrapper</code>. Фабрика спершу отримує <b>параметри</b> (ролі) і повертає <code>decorator(func)</code>, який вже повертає <code>wrapper</code>. Зайвий рівень потрібен, щоб «запам'ятати» ролі в замиканні до того, як прийде функція.</details>
-<p><strong>5.</strong> Максим питає: логіку перевірки ролі можна викликати звичайною функцією на початку кожного <code>def</code>. Чому декоратор кращий — і коли він зайвий?</p>
+<p><strong>5.</strong> Логіку перевірки ролі можна викликати звичайною функцією на початку кожного <code>def</code>. Чому декоратор кращий — і коли він зайвий?</p>
 <details><summary>Відповідь</summary>Коли та сама поведінка «до» або «після» виклику потрібна багатьом функціям (доступ, журнал, час, кеш — наскрізна функціональність), декоратор тримає її в одному місці, а тіла функцій лишаються чистими. Для одноразової перевірки в одній функції звичайний виклик усередині тіла простіший.</details>
 </div>
 </div>
@@ -6155,7 +6283,7 @@ fib_fast(30): справжніх обчислень — 31, решта — з к
 <li><a href="https://nikoriak.dev/data-science-visualization/dashboards/streamlit/">Streamlit: практичний дашборд</a> — застосуй кешування та інтерактивний аналіз у проєкті.</li>
 <li><a href="https://nikoriak.dev/data-science-visualization/dashboards/dash/">Dash: інтерактивний аналітичний застосунок</a> — як декоратор callback реєструє функцію, що реагує на зміну вводу.</li>
 </ul>
-<p>Питання від Максима: яка функція передається декоратору, коли він виконується і що він додає до поведінки застосунку?</p>
+<p>Для кожного прикладу дай відповідь: яка функція передається декоратору, коли він виконується і що він додає до поведінки застосунку?</p>
 </div>
 </div>
 </div>
@@ -6195,7 +6323,7 @@ fib_fast(30): справжніх обчислень — 31, решта — з к
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Зміни одну умову.</strong> Анна закрила редагування для гостя. «Як переконаєшся, що заборонена дія взагалі не почалася?» Перевір стан запису до й після виклику та простеж шлях дозволеної ролі.</p>
+<p><strong>Зміни одну умову.</strong> Редагування закрили для гостя. Як переконатися, що заборонена дія взагалі не почалася? Перевір стан запису до й після виклику та простеж шлях дозволеної ролі.</p>
 </div>
 </div>
 </div>
@@ -6206,7 +6334,7 @@ fib_fast(30): справжніх обчислень — 31, решта — з к
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_9">Далі<a class="anchor-link headerlink" href="#_9">¶</a></h2>
-<p><strong>Точка росту.</strong> Блог працює: механізм перевірки доступу спільний, конкретні дозволені ролі задані біля кожної дії, 24 контрольні сценарії пройшли. Анна виявила й наступну проблему: друк відмови та None не дають однозначного програмного сигналу. Тим часом доставка почала приймати оплату карткою, і платіжних функцій у сервісі Анни стає дедалі більше. Кожна має писати журнал, перевіряти права й суму. Максим питає: «Як FastAPI чи pytest додають усе це одним рядком над <code>def</code>? Чи зможеш ти збудувати такий механізм сам?» — це розділ <a href="https://nikoriak.dev/python-fundamentals/03_functions/06_decorators_architecture/">«Декоратори з аргументами в Python і кілька декораторів разом»</a>.</p>
+<p><strong>Точка росту.</strong> Блог працює: механізм перевірки доступу спільний, конкретні дозволені ролі задані біля кожної дії, 24 контрольні сценарії пройшли. Лишилася проблема: надрукована відмова та <code>None</code> не дають програмі однозначного сигналу. А коли доставка почне приймати оплату карткою, з'являться платіжні функції, і кожна має писати журнал, перевіряти права й суму. Як FastAPI чи pytest додають усе це одним рядком над <code>def</code>? І чи можна побудувати такий механізм самостійно? Про це розділ <a href="https://nikoriak.dev/python-fundamentals/03_functions/06_decorators_architecture/">«Декоратори з аргументами в Python і кілька декораторів разом»</a>.</p>
 <p>Пізніше в книзі глава <a href="https://nikoriak.dev/python-fundamentals/03_functions/07_iterators_generators/">«Ітератори та генератори Python: як працює <code>yield</code>»</a> навчить функції віддавати результати по одному, не тримаючи всі дані в пам'яті. Наприкінці частини об'єднаємо всі ці інструменти, а потім поглибимо тему власних класів у розділах <a href="https://nikoriak.dev/python-fundamentals/03_functions/04_first_class_functions/">«Функціональний дизайн у Python»</a> і <a href="https://nikoriak.dev/python-fundamentals/05_oop/07b_class_decorators/">«Декоратори класів у Python: реєстр і <code>total_ordering</code>»</a>.</p>
 </div>
 </div>

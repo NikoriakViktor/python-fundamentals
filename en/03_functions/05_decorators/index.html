@@ -8002,16 +8002,15 @@
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
 <p><strong>In short.</strong> A decorator is a function that takes another function and returns its wrapped version with an extra action before or after the call. The line <code>@check</code> above <code>def f</code> means the same as <code>f = check(f)</code>. <code>functools.wraps</code> keeps the name and the description of the original function.</p>
-<p>The "Smachno + Taxi" delivery service has a website, and Iryna wants a blog on it: café news, new dishes, special offers. The blog has three user roles: <code>guest</code>, <code>user</code> and <code>admin</code>. Anyone may read, registered customers may write, and only Iryna herself may publish and delete. Every action (view a post, create, edit, publish, delete, archive) must check whether the user has the right to do it. Anna starts with the simplest solution, and you will soon see why it does not survive in real life.</p>
+<p>The example in this chapter is a blog on the website of a café with delivery, "Smachno + Taxi": news, new dishes, special offers. The blog has three user roles: <code>guest</code>, <code>user</code> and <code>admin</code>. Anyone may read, registered customers may write, and only an administrator may publish and delete. Two people visit the website in the examples: Olena, a guest without an account (<code>guest</code>), and Iryna, the owner of the café (<code>admin</code>). Every action (view a post, create, edit, publish, delete, archive) must check whether the user has the right to do it.</p>
 <blockquote>
 <p><strong>The main question of this chapter:</strong> how do you add a permission check to six functions (and later to sixty) so that the access rule lives in one place and the body of each action no longer repeats the check?</p>
 </blockquote>
 <blockquote>
 <p>🧭 <strong>Interactive diagram:</strong> <a href="https://nikoriak.dev/python-fundamentals/en/interactive/flow_03_decorator_call.html">Inside a decorated call</a>. Choose "Allowed" or "Denied" and go through the steps: a factory gets the role, the decorator wraps the function, the wrapper checks the role, and the call either reaches the original function or stops.</p>
 </blockquote>
-<p><strong>Iryna:</strong> "Olena has no account, so she should only read the announcements. Registered customers may write. But deleting is my right alone. How do we make sure that we do not forget the check when we add new actions?"</p>
-<p><strong>Anna:</strong> "In the chapter <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/04_function_objects/">Functions as first-class objects</a> I separated the rule that we pass in from the loop over the data. Maybe this is the same kind of repetition? But with the receipt we changed the result, and here we have to stop the action before it runs."</p>
-<p><strong>Maksym:</strong> "You do not have to know the word 'decorator' yet. First build a simple version that works, try to change it, and notice where the repetition appears. Before each experiment, say what you expect. After it, explain what exactly changed."</p>
+<p>In the chapter <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/04_function_objects/">Functions as first-class objects</a> we separated the rule that we pass in from the code that uses it. The repetition here is similar, but there is a difference: there the function we passed in changed the result, and here the check has to stop the action before it runs.</p>
+<p>First we will build a simple version that works, try to change it, and see where the repetition appears. Then we will remove it with a wrapper. Before each cell, try to predict the result. After you run it, explain what exactly changed.</p>
 </div>
 </div>
 </div>
@@ -8022,7 +8021,7 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="remember-without-looking">🔁 Remember (without looking)<a class="anchor-link headerlink" href="#remember-without-looking">¶</a></h2>
-<p>In the previous chapter Anna put functions into variables and dictionaries, passed them to <code>sorted(key=...)</code> and created closures for discounts and counters. Now we will find out what the <code>@</code> sign really does. First, a few short questions (see the chapter <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/01_functions/">Python functions: <code>def</code>, parameters and <code>return</code></a>):</p>
+<p>In the previous chapter we put functions into variables and dictionaries, passed them to <code>sorted(key=...)</code> and created closures for vouchers and counters. Now we will find out what the <code>@</code> sign really does. First, a few short questions (see the chapter <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/01_functions/">Python functions: <code>def</code>, parameters and <code>return</code></a>):</p>
 <ul>
 <li>How do you define a function with a parameter and give a value back with <code>return</code>?</li>
 <li>What happens if you call a function without a required argument?</li>
@@ -8039,8 +8038,8 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="functions-are-objects-too">Functions are objects too<a class="anchor-link headerlink" href="#functions-are-objects-too">¶</a></h2>
-<p>Before we talk about decorators, Maksym suggests checking three facts about functions. They seem strange until you see them with your own eyes. Anna tries them on small things from the "Smachno + Taxi" website: a banner with a special offer, a greeting for a customer, an order counter.</p>
-<p><strong>Maksym:</strong> Anna, remember the taxi pipeline: there we passed rules without parentheses. If the website passes an action for the banner, who decides when it runs? In what order will the three messages appear?</p>
+<p>A decorator needs three properties of functions. Let's check them on small things from the website: a banner with a special offer, a greeting for a customer, an order counter.</p>
+<p>We start with the banner and pass the function <code>show_promo_banner</code> without parentheses to <code>run_site_action</code>. Who decides when the banner appears? In what order will the three messages be printed?</p>
 </div>
 </div>
 </div>
@@ -8090,7 +8089,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> The banner ran between the two messages of the website. <code>run_site_action</code> received a function object and decided for itself when to call it. This is the familiar callback, now used for an action on the website.</p>
+<p>The banner was printed between the two messages of the website. <code>run_site_action</code> chose the moment: it received the function itself and called it where <code>action()</code> stands. A function that you pass in, to be called at the right moment, is a callback.</p>
 </div>
 </div>
 </div>
@@ -8100,8 +8099,8 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>run_site_action</code> received <code>show_promo_banner</code> as an ordinary argument, just as it could receive a number or a string. The function is called only where <code>action()</code> stands, that is, inside <code>run_site_action</code>. This is the first property: <strong>you can pass a function as an argument</strong>.</p>
-<p><strong>Maksym:</strong> And what if we need to prepare greetings for two customers in advance? What should the factory return: text that has already been printed, or a function that holds the name of one customer?</p>
+<p>The function was an ordinary argument, like a number or a string. This is the first property: <strong>you can pass a function as an argument</strong>.</p>
+<p>Now we need to prepare greetings for two customers in advance. What should <code>create_greeter</code> return: a finished text, or a function that knows the name of the customer?</p>
 </div>
 </div>
 </div>
@@ -8152,7 +8151,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> The two <code>greet</code> functions have their own closures. The factory does not say hello; it creates an action that remembers the name. As with the taxi tariffs, you can store the settings separately from the call.</p>
+<p>It returned a function: you can see that from <code>&lt;class 'function'&gt;</code>. The call <code>create_greeter("Olena")</code> printed nothing itself. The greeting appeared when we called <code>greet_olena()</code>.</p>
 </div>
 </div>
 </div>
@@ -8162,7 +8161,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>create_greeter</code> prints nothing itself. It <strong>builds and returns a new function</strong>, <code>greet</code>, which "remembers" its own <code>name</code>. <code>greet_olena</code> and <code>greet_bohdan</code> are two different functions with different "memories". This is the second property: <strong>a function can return another function</strong>. When an inner function remembers a variable of the outer one, this is called a <strong>closure</strong>. We will come back to it in a moment.</p>
+<p>This is the second property: <strong>a function can return another function</strong>. <code>greet_olena</code> and <code>greet_bohdan</code> are two different functions, and each of them remembers its own <code>name</code>. When an inner function remembers a variable of the outer one, this is called a <strong>closure</strong>. It lets you store the settings separately from the call.</p>
 </div>
 </div>
 </div>
@@ -8180,8 +8179,8 @@ Hello, Bohdan! Your order is on its way 🚕
          → a function that takes a function and returns a function
          → this is a decorator
 </pre></div>
-<p>Soon we will use both properties together to build a wrapping decorator. In general, a decorator may also return the same object that it received, for example after registering it somewhere.</p>
-<p><strong>Maksym:</strong> Two kitchens need independent order numbers. After three calls for Podil, why should Obolon not get number 4? What stays in memory after the factory has finished?</p>
+<p>Soon we will use both together to build a wrapping decorator. In general, a decorator may also return the same object that it received, for example after registering it somewhere.</p>
+<p>The third property: the memory of a closure is kept between calls. Two kitchens need independent order numbers. Podil makes three calls, and then it is Obolon's turn. Which number will Obolon get?</p>
 </div>
 </div>
 </div>
@@ -8247,7 +8246,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> Every call of <code>make_counter</code> creates a separate <code>count</code> cell, so the sequences are independent. <code>nonlocal</code> is needed to change that cell. For now a closure is enough to keep independent state. We will return to classes in the final project.</p>
+<p>Obolon got number 1. Every call of <code>make_counter</code> creates a separate <code>count</code>, so later Podil got 4 and 5, and Obolon got 2. In the last line a third counter was created but not called, and <code>print</code> showed the function <code>increment</code> itself.</p>
 </div>
 </div>
 </div>
@@ -8257,10 +8256,8 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><code>increment</code> uses <code>count</code>, a variable of the <strong>enclosing</strong> function <code>make_counter</code>, not its own. This is a closure: the inner function keeps the variables of the outer one, even after the outer function has finished.</p>
-<p><code>nonlocal count</code> tells Python: "do not create a new local <code>count</code> inside <code>increment</code>, use the one in <code>make_counter</code>". Without this line <code>count += 1</code> fails with <code>UnboundLocalError</code>: Python sees the assignment <code>count = ...</code> and decides that this is a new local variable, not the one outside.</p>
-<p><code>podil_orders</code> and <code>obolon_orders</code> come from two independent calls of <code>make_counter()</code>, so each has its own <code>count</code>: orders from Podil do not mix with orders from Obolon. We will soon need this "memory between calls" in the <code>wrapper</code> of a decorator.</p>
-<p><strong>Maksym:</strong> If you remove <code>nonlocal</code>, can Python guess that you mean the old counter? At what stage will the error appear?</p>
+<p><code>increment</code> uses <code>count</code>, a variable of the <strong>enclosing</strong> function <code>make_counter</code>. This variable stays in the closure even after <code>make_counter</code> has finished. The line <code>nonlocal count</code> tells Python: do not create a new local <code>count</code> inside <code>increment</code>, use the one in <code>make_counter</code>. We will soon need the same kind of memory in the <code>wrapper</code> of a decorator. For now a closure is enough to keep independent state. We will return to classes in the final project.</p>
+<p>Let's remove <code>nonlocal</code>. Can Python guess that you mean the same counter? And when will the error appear: when the function is defined or when it is called?</p>
 </div>
 </div>
 </div>
@@ -8312,7 +8309,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> <code>count += 1</code> makes the name local in the inner function, and there is no value to read yet. The definition passed; the error came with the call. Anna now separates creating an action from running its body.</p>
+<p>It cannot guess. The definition passed without an error, and <code>UnboundLocalError</code> came with the line <code>orders_today()</code>. Creating a function and running its body are two different moments.</p>
 </div>
 </div>
 </div>
@@ -8322,7 +8319,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>This error is deliberate. Without <code>nonlocal</code>, the line <code>count += 1</code> means <code>count = count + 1</code>, and an assignment inside a function automatically makes <code>count</code> a <strong>local</strong> variable for the whole body of <code>increment</code>, including the right-hand side of the expression. Python tries to read a local <code>count</code> that does not have a value yet, and fails. This is one of the most common traps when you first meet closures. Now you have seen it happen, not only read about it.</p>
+<p>The line <code>count += 1</code> means <code>count = count + 1</code>. An assignment inside a function automatically makes <code>count</code> a <strong>local</strong> variable for the whole body of <code>increment</code>, including the right-hand side of the expression. Python tries to read a local <code>count</code> that does not have a value yet, and raises an error. This is one of the most common traps when you first meet closures.</p>
 </div>
 </div>
 </div>
@@ -8334,8 +8331,8 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="how-a-decorator-works-from-the-pain-to-the-solution">How a decorator works: from the pain to the solution<a class="anchor-link headerlink" href="#how-a-decorator-works-from-the-pain-to-the-solution">¶</a></h2>
 <h3 id="stage-1-the-simple-version">Stage 1. The simple version<a class="anchor-link headerlink" href="#stage-1-the-simple-version">¶</a></h3>
-<p>There are three roles: <code>guest</code> (only reads), <code>user</code> (a registered customer) and <code>admin</code> (may do everything). Anna's first version has six blog actions, and each of them checks the role directly with an <code>if</code>. Anna will test it on two people: Olena, a guest, and Iryna herself.</p>
-<p><strong>Maksym:</strong> Iryna wants different rights for a guest, a customer and an administrator. What data do you need for the decision? Should the role be stored next to the title of a post?</p>
+<p>Back to the blog. There are three roles: <code>guest</code> (only reads), <code>user</code> (a registered customer) and <code>admin</code> (may do everything). The first version has six actions, and each of them checks the role itself with an <code>if</code>.</p>
+<p>To allow an action, you need to know who is doing it. Where should the role be stored: next to the title of the post or separately?</p>
 </div>
 </div>
 </div>
@@ -8361,7 +8358,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> The current user is separate context, not part of the post. The empty dictionary is only a placeholder for this example. In a web application the context must come from a verified session or token, for every request.</p>
+<p>Separately: the role belongs to the person who is on the website now, not to a post. The empty <code>current_user</code> is only a placeholder for our examples. In a web application this data must come from a verified session or token, for every request.</p>
 </div>
 </div>
 </div>
@@ -8371,7 +8368,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> How would you write the six actions without knowing about decorators? In each one, mark the permission check and the business action. What will be common even to future actions?</p>
+<p>Let's write the six actions without decorators. In each one, find the permission check and the action itself. What will be repeated in future actions too?</p>
 </div>
 </div>
 </div>
@@ -8437,7 +8434,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> All six functions repeat the same mechanism: "read the role → if it is not allowed, stop". Only the allowed roles and the action itself differ. This is a first working version, and we can refactor from here.</p>
+<p>All six functions have the same check: read the role and stop if the action is not allowed. Only the lists of allowed roles and the last line, the action itself, are different. This version works, and we can refactor from here.</p>
 </div>
 </div>
 </div>
@@ -8447,7 +8444,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Before you run the cell, make a small table: which of the three actions should work for Olena, a guest, and which for Iryna, the administrator? Will the functions themselves change between the calls?</p>
+<p>Before you run the cell, make a small table: which of the three actions will work for Olena, a guest, and which for Iryna, the administrator? Will the functions themselves change between the calls?</p>
 </div>
 </div>
 </div>
@@ -8500,7 +8497,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> The guest can view a post but cannot create or delete one; the administrator can do everything. Only the current context changes, while the rules stay inside the bodies of the six functions.</p>
+<p>Olena could only view the post: she may not create or delete one. Iryna did all three actions. The functions are the same, only <code>current_user</code> changed. The rules are still written in the body of each of the six functions.</p>
 </div>
 </div>
 </div>
@@ -8511,13 +8508,13 @@ Hello, Bohdan! Your order is on its way 🚕
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="stage-2-where-it-hurts">Stage 2. Where it hurts<a class="anchor-link headerlink" href="#stage-2-where-it-hurts">¶</a></h3>
-<p>Maksym asks Anna to count how many times this fragment is repeated in the code above:</p>
+<p>Count how many times this fragment is repeated in the code above:</p>
 <div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">current_user</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="o">...</span><span class="p">]:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"❌ Access denied!"</span><span class="p">)</span>
     <span class="k">return</span>
 </pre></div>
-<p>Count for yourself how many places you would have to update if the checking mechanism itself changed. Now imagine 60 functions instead of 6. And what if you want to change the text of the error message? You would have to open every one of them.</p>
-<p><strong>Maksym:</strong> Iryna asks Maria to run the blog: to read, edit and publish, but not to delete. What will you have to find in the old code? What is the risk if we forget one check?</p>
+<p>Six. That is how many places you have to update if the checking mechanism changes, or even just the text of the refusal. And what if there are 60 functions?</p>
+<p>Now a change that really happens. Maria, a waitress, will run the blog: she may read, edit and publish, but not delete. This needs a new role, <code>moderator</code>. What will you have to find in the old code? What is the risk if we forget one check?</p>
 </div>
 </div>
 </div>
@@ -8571,7 +8568,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> She changes the lists of roles in the functions for editing and publishing, and the moderator still needs permission to read. The checking principle itself is repeated everywhere. The number of edits grows with the number of actions, and one missed place can block an operation that is needed or allow one that is not.</p>
+<p>We had to open the functions whose rights changed: <code>moderator</code> was added to editing and publishing, and we still have to allow reading. The more actions there are, the more edits you make. One missed edit can block something that is needed, or leave something allowed that should not be.</p>
 </div>
 </div>
 </div>
@@ -8582,7 +8579,7 @@ Hello, Bohdan! Your order is on its way 🚕
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>The access logic is <strong>scattered</strong> over six places instead of living in one. Every change of a business rule is a walk through the whole file. This does not scale.</p>
-<p><strong>Maksym:</strong> "Look at the six functions again. What is different in them?" Only the last line, the action itself. "And what is the same?" The check <strong>before</strong> the action. "If you can move the common part out of the function body, where does it go, and who will then call the action?"</p>
+<p>Look at the six functions again. Two things are different in them: the list of allowed roles and the last line, the action itself. One thing is the same: the check <strong>before</strong> the action. If you move the check out of the function body, who will then call the action?</p>
 </div>
 </div>
 </div>
@@ -8593,7 +8590,7 @@ Hello, Bohdan! Your order is on its way 🚕
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="stage-3-the-idea-of-the-solution">Stage 3. The idea of the solution<a class="anchor-link headerlink" href="#stage-3-the-idea-of-the-solution">¶</a></h3>
-<p>What if we "wrap" any function in an access check: write one wrapping function that decides whether to call the original? This is exactly why we needed the two properties from the section "Functions are objects too": pass a function as an argument, and return a new function.</p>
+<p>You can "wrap" an action in an access check: write one wrapping function that decides whether to call the original. This is exactly why we needed the properties from the section "Functions are objects too": pass a function as an argument, and return a new function.</p>
 </div>
 </div>
 </div>
@@ -8665,10 +8662,9 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> "I moved the access check into one function, and with a callback it can start any action without arguments. The test shows more than the text of a refusal: for a guest, nothing was added to the list."</p>
-<p><strong>Maksym:</strong> "But now every caller has to write <code>run_if_admin(user, record_delete)</code>. If somebody calls <code>record_delete()</code> directly by mistake, there is no check. How can you prepare a protected call once, so that the normal way to use the action already includes the check? Remember the factory <code>create_greeter</code>: it returned a function that remembered a name. Now let the returned function remember an action."</p>
-<p>Next Anna will try to combine two familiar mechanisms: take a function, and return a new function that calls it only on a condition. This is not a new way of programming. It is a combination of tools that you already know.</p>
-<p><strong>Maksym:</strong> Remember <code>run_site_action</code> and the greeting factory. Can you create a function that remembers the original action but decides for itself whether to start it? What should the outer function return?</p>
+<p>The access check is now in one function, and with a callback it can start any action without arguments. The test looks at the effect and not at the text of a refusal: for a guest, nothing was added to the list.</p>
+<p>But now everybody who calls the action has to remember <code>run_if_admin(user, record_delete)</code>. A direct call <code>record_delete()</code> goes past the check. It is better to prepare a protected call once.</p>
+<p>For this we combine two familiar mechanisms. <code>run_site_action</code> took an action. <code>create_greeter</code> returned a function that remembered a name. The new function takes an action and returns a function that remembers this action and calls it only on a condition. What exactly should <code>require_admin</code> return: the result of the action or the wrapper?</p>
 </div>
 </div>
 </div>
@@ -8729,7 +8725,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> <code>require_admin</code> receives <code>delete_everything</code>, creates a wrapper and returns it without calling it. For the guest the action does not run; for the administrator it does. Anna has separated the check from the business action.</p>
+<p><code>require_admin</code> received <code>delete_everything</code>, created <code>wrapper</code> and returned it. The action did not run at that step. When Olena called <code>safe_delete()</code>, the wrapper printed a refusal. For Iryna it called the original.</p>
 </div>
 </div>
 </div>
@@ -8739,7 +8735,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The access logic is now <strong>in one place</strong>, inside <code>require_admin</code>. <code>delete_everything</code> knows nothing about roles; it simply deletes the posts. <code>safe_delete</code> is a new function that first checks and then, if it may, calls the original. This is a decorator, just without the special syntax yet.</p>
+<p>The access logic is now <strong>in one place</strong>, inside <code>require_admin</code>. This is a decorator, just without the special syntax yet.</p>
 </div>
 </div>
 </div>
@@ -8749,7 +8745,7 @@ Hello, Bohdan! Your order is on its way 🚕
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> "Now show me where the original action lives. Are <code>safe_delete</code> and <code>delete_everything</code> one object or two? What did the closure keep? Do you have to run the deletion to see it?"</p>
+<p>Where does the original action live now? Let's check whether <code>safe_delete</code> and <code>delete_everything</code> are one object, and then look into the closure. You do not have to run the deletion for that.</p>
 </div>
 </div>
 </div>
@@ -8796,7 +8792,28 @@ wrapper remembers: delete_everything
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> "They are two different functions. The closure of the wrapper holds a reference to the original action. The wrapper does not copy its code. Now I understand why you can save the result of decorating under the old name: ordinary calls will then go through the check."</p>
+<p>Anna explains this code to Maksym:</p>
+<div class="highlight"><pre><span></span><span class="n">current_user</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Olena"</span><span class="p">,</span> <span class="s2">"role"</span><span class="p">:</span> <span class="s2">"guest"</span><span class="p">}</span>
+<span class="n">safe_delete</span> <span class="o">=</span> <span class="n">require_admin</span><span class="p">(</span><span class="n">delete_everything</span><span class="p">)</span>
+<span class="n">safe_delete</span><span class="p">()</span>  <span class="c1"># ❌ Access denied! Role required: admin</span>
+</pre></div>
+<p>"What did <code>require_admin</code> do?" asks Maksym.</p>
+<p>"It taught <code>delete_everything</code> to check the role," says Anna. "Now Olena can't delete anything."</p>
+<p>"Call <code>delete_everything</code> itself while Olena is on the website."</p>
+<p>"'All posts are deleted'... So it didn't learn anything. It's the same as before."</p>
+<p>"Then where does the check come from?"</p>
+<p>"It's on the outside. It's like a gift that somebody put in a box with a lock. The gift is the same, but the box asks who is opening it. <code>safe_delete</code> is the box."</p>
+<p>"What happens when Iryna calls it?"</p>
+<p>"The lock sees the role <code>admin</code> and opens, and the action runs. For Olena the box stays closed, and nobody gets as far as the gift."</p>
+<p>"Is there a copy of the action in the box?"</p>
+<p>"No, it's the same <code>delete_everything</code>. The cell above showed that. So I don't need to touch a function to give it new behavior. I can put it inside another function."</p>
+<p>"But <code>delete_everything</code> itself is still lying on the table without a box. How can you make sure that everybody gets the protected one under this name too?"</p>
+<details markdown="1">
+<summary>Answer</summary>
+<p>Save the wrapper under the old name: <code>delete_everything = require_admin(delete_everything)</code>. Then ordinary calls go through the check.</p>
+</details>
+<img alt="The function delete_everything is drawn as a gift. The decorator require_admin puts it in a box with a lock, which is the wrapper. A call from a guest stops at the lock, and a call from an admin reaches the gift. The gift inside has not changed" src="https://nikoriak.dev/python-fundamentals/assets/img/decorator-box-en.webp" width="620"/>
+<p>The gift is the original, called <code>func</code> in the code, and the box is <code>wrapper</code>. They are two different objects, so <code>is</code> gives <code>False</code>. The wrapper does not copy the code of the original: its closure holds a reference to it. <code>delete_everything</code> knows nothing about roles; it simply deletes the posts.</p>
 <p>This is a boundary of the interface. It does not protect you from arbitrary Python code that can reach the objects in the same process. In a real service, permissions must be enforced at server boundaries that the client cannot bypass.</p>
 </div>
 </div>
@@ -8832,8 +8849,7 @@ wrapper remembers: delete_everything
 <li>it will fail with a <code>TypeError</code>;</li>
 <li>the role check will be skipped silently, and the function will run.</li>
 </ol>
-<p>The cell below fails on purpose, so the call is inside <code>try</code>.</p>
-<p><strong>Maksym:</strong> You have learned to wrap an action without arguments. What exactly will reach <code>wrapper</code> if the client passes a post number and a new title? Where will the error appear: in the role check or before it runs?</p>
+<p>Follow the post number and the new title. Where do they arrive first: in the role check, in <code>rename_post</code> itself or somewhere else? The cell below fails on purpose, so the call is inside <code>try</code>.</p>
 </div>
 </div>
 </div>
@@ -8880,7 +8896,7 @@ wrapper remembers: delete_everything
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> The name <code>rename_post</code> now refers to <code>wrapper()</code>. Python rejects the two arguments at the entrance to the wrapper, so the check has no time to run. Anna has to keep the contract of the original function.</p>
+<p>The second answer is correct. The name <code>rename_post</code> now refers to <code>wrapper()</code>, which is defined <strong>without parameters</strong>. Python rejected the two arguments at the entrance to the wrapper, before the role check.</p>
 </div>
 </div>
 </div>
@@ -8890,8 +8906,8 @@ wrapper remembers: delete_everything
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>This error is deliberate. In <code>require_admin</code>, <code>wrapper()</code> is defined <strong>without parameters</strong>, so Python rejects the two arguments before it enters the wrapper. Even if the wrapper accepted them, calling <code>func()</code> without passing the arguments on would also be an error. <code>require_admin</code> was suitable only for functions without parameters. We need a universal way to "pass on everything that came in".</p>
-<p><strong>Maksym:</strong> Actions do not all have the same parameters. How do you accept them without knowing the exact signature? And if the original function returns a result, who must hand it to the caller?</p>
+<p>Even if the wrapper accepted the arguments, calling <code>func()</code> without passing them on would also be an error. <code>require_admin</code> was suitable only for functions without parameters.</p>
+<p>Actions have different parameters, and the wrapper does not know them in advance. So it has to accept everything that comes in and pass it on. And if the original function returns a result, who hands it to the caller?</p>
 </div>
 </div>
 </div>
@@ -8944,7 +8960,7 @@ wrapper remembers: delete_everything
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> <code>*args</code> and <code>**kwargs</code> collect the arguments and pass them on; <code>return func(...)</code> hands back the result. The same wrapper now lets through the correct arguments of different functions and checks access.</p>
+<p>Post #1 was renamed. The wrapper accepted the number and the title, checked the role and passed them to <code>rename_post</code>. The same check now suits functions with different parameters.</p>
 </div>
 </div>
 </div>
@@ -8965,7 +8981,7 @@ wrapper remembers: delete_everything
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="the-missing-receipt-what-if-the-wrapper-forgets-return">The missing receipt: what if the wrapper forgets <code>return</code>?<a class="anchor-link headerlink" href="#the-missing-receipt-what-if-the-wrapper-forgets-return">¶</a></h3>
-<p>The blog actions only print, so a lost result is easy to miss. Receipts are different. Anna adds a log message to every receipt. The terminal reports the call, but Iryna sees <code>None</code> where the total should be. Maksym asks Anna to follow the number 95 through both calls. Where does it disappear?</p>
+<p>The blog actions only print, so a lost result is easy to miss. Receipts are different. Here a wrapper adds a log message to a function that calculates a total. The terminal reports the call. Will it also show 95?</p>
 </div>
 </div>
 </div>
@@ -9013,7 +9029,18 @@ None
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The original function returns 95 to <code>wrapper</code>. Then <code>wrapper</code> reaches its last line without a <code>return</code>, so its caller gets <code>None</code>. Restore the missing <code>return</code>, and pass on both positional and keyword arguments:</p>
+<p>"The two prices make 95. Where did the money go?" asks Maksym.</p>
+<p>"Maybe the wrapped <code>total</code> never ran," says Anna.</p>
+<p>"How can you check that?"</p>
+<p>"I'll put a <code>print</code> inside <code>total</code>... It ran, and the sum in there is correct, 95."</p>
+<p>"Who did it give the sum to?"</p>
+<p>"To the one who called it. And that was the wrapper, not me."</p>
+<p>"What did the wrapper do with the sum?"</p>
+<p>"Nothing. It's as if I sent an assistant to the accounting office to ask for the total. They said '95', and the assistant came back and kept quiet."</p>
+<p>"Then why does the program print <code>None</code>?"</p>
+<p>"Because a function that reaches its end without <code>return</code> gives <code>None</code>. So the wrapper is a messenger in both directions: it carries the arguments there, and it has to bring the answer back."</p>
+<p>"Fix <code>logged</code> with one word."</p>
+<p>You will find the answer in the next cell. There the wrapper also passes on both positional and keyword arguments.</p>
 </div>
 </div>
 </div>
@@ -9066,7 +9093,7 @@ Calling bill
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="functoolswraps-a-decorator-hides-the-real-name-of-a-function"><code>functools.wraps</code>: a decorator hides the real name of a function<a class="anchor-link headerlink" href="#functoolswraps-a-decorator-hides-the-real-name-of-a-function">¶</a></h2>
-<p>One more detail before we return to the blog.</p>
+<p>One more detail before we return to the blog. In the output above, <code>fn.__name__</code> gave the name of the original function. What will the wrapped function say about itself?</p>
 </div>
 </div>
 </div>
@@ -9077,7 +9104,7 @@ Calling bill
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>🤔 <strong>What do you think:</strong> after <code>@simple_decorator</code>, what will <code>delivery_cost.__name__</code> print: <code>delivery_cost</code> or something else? And <code>delivery_cost.__doc__</code>?</p>
-<p><strong>Maksym:</strong> In the log Anna suddenly sees the name <code>wrapper</code> instead of <code>delivery_cost</code>. Why? Which object does <code>delivery_cost.__name__</code> ask after decoration?</p>
+<p>The answer decides, for example, which name you will see in a log.</p>
 </div>
 </div>
 </div>
@@ -9136,7 +9163,28 @@ The docstring of the wrapper, not of the original.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> The name is bound to a new function, so the function's name and docstring belong to the wrapper. The original is kept in the closure. The arithmetic is fine; what suffers is introspection, the ability to ask an object about itself.</p>
+<p>Both lines described the wrapper. Let's also check the work of the function itself:</p>
+<div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">delivery_cost</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>  <span class="c1"># wrapper</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delivery_cost</span><span class="p">(</span><span class="mf">4.5</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>  <span class="c1"># 54.0</span>
+</pre></div>
+<p>"Why does the function say that its name is <code>wrapper</code>?" asks Maksym.</p>
+<p>"The decorator broke it," says Anna.</p>
+<p>"Is the delivery cost correct?"</p>
+<p>"4.5 km at 12 hryvnias is 54. It's correct. So the function isn't broken."</p>
+<p>"Then who did you ask about the name?"</p>
+<p>"The box! The gift inside is still called <code>delivery_cost</code>, but the box has its own label, and it says <code>wrapper</code>. The description on it belongs to the box too."</p>
+<p>"Who has a problem with that?"</p>
+<p>"Anyone who searches by the labels. If I wrap ten functions, the log will show <code>wrapper</code> ten times."</p>
+<p>"What should you do with the box?"</p>
+<p>"Copy the name and the description from the gift onto it. A wrapper should be called the same as the thing inside it."</p>
+<p>"Try to do it by hand: which two lines do you add to the decorator before <code>return wrapper</code>?"</p>
+<details markdown="1">
+<summary>Answer</summary>
+<div class="highlight"><pre><span></span><span class="n">wrapper</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="vm">__name__</span>
+<span class="n">wrapper</span><span class="o">.</span><span class="vm">__doc__</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="vm">__doc__</span>
+</pre></div>
+</details>
+<p>The name, the description and other facts that a function keeps about itself are called <strong>metadata</strong>, and the ability to ask an object about itself is <strong>introspection</strong>. The decorator did not touch the arithmetic, but introspection suffered: <code>__name__</code> and <code>__doc__</code> belong to the object that the decorator returned.</p>
 </div>
 </div>
 </div>
@@ -9146,7 +9194,7 @@ The docstring of the wrapper, not of the original.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> Do only the functions that Anna wrote have documentation? What will you see if you read <code>print.__doc__</code> in Jupyter without calling <code>print</code>?</p>
+<p>Do ready-made functions have documentation, or only the ones that we wrote? Let's read <code>print.__doc__</code> without calling <code>print</code>.</p>
 </div>
 </div>
 </div>
@@ -9183,7 +9231,7 @@ The docstring of the wrapper, not of the original.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> This is the documentation string of a built-in function, and Jupyter shows it as the result of the last expression. Functions have metadata, and both people and tools need it.</p>
+<p>They do. This is the documentation string of a built-in function, and Jupyter shows it as the result of the last expression. Both people and tools need metadata.</p>
 </div>
 </div>
 </div>
@@ -9193,8 +9241,8 @@ The docstring of the wrapper, not of the original.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>From outside, <code>delivery_cost</code> now looks like a function called <code>"wrapper"</code> with the docstring of the wrapper, not of the original. For Python <code>wrapper</code> is a function like any other, so <code>__name__</code> and <code>__doc__</code> come from the object that the decorator really returned. This makes debugging harder and breaks generated documentation and any code that relies on <code>func.__name__</code> (logging, for example).</p>
-<p><strong>Maksym:</strong> How can you keep the metadata of the original without copying it by hand in every decorator? What should <code>__name__</code> and <code>__doc__</code> show after the change?</p>
+<p>Wrong metadata makes debugging harder and breaks generated documentation and any code that relies on <code>func.__name__</code> (logging, for example).</p>
+<p>You do not want to copy it by hand in every decorator. This is what <code>functools.wraps</code> is for. What will <code>__name__</code> and <code>__doc__</code> show now?</p>
 </div>
 </div>
 </div>
@@ -9252,7 +9300,7 @@ Calculate the delivery cost by distance.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> <code>functools.wraps</code> copies the metadata and adds <code>__wrapped__</code>. The wrapper is still a separate object, but introspection tools can reach the original.</p>
+<p>You see the name <code>delivery_cost</code> and the real description again, and the cost, 54.0 UAH, is calculated as before. The wrapper is still a separate object. <code>functools.wraps</code> also gives it the attribute <code>__wrapped__</code>, which lets introspection tools reach the original.</p>
 </div>
 </div>
 </div>
@@ -9273,8 +9321,8 @@ Calculate the delivery cost by distance.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="stage-5-a-decorator-factory-one-logic-any-role">Stage 5. A decorator factory: one logic, any role<a class="anchor-link headerlink" href="#stage-5-a-decorator-factory-one-logic-any-role">¶</a></h3>
-<p><code>require_admin_v2</code> checks only for <code>"admin"</code>. But Iryna already wants a moderator who will edit posts but not delete them. We need a universal version that takes a list of allowed roles.</p>
-<p><strong>Maksym:</strong> The blog actions have different allowed roles. If you pass the roles to a factory, the function to a decorator and the post number to a wrapper, how many stages are there? At which of them should you read the current user?</p>
+<p><code>require_admin_v2</code> checks only for <code>"admin"</code>. But the blog already has a moderator who edits posts and does not delete them, and every action has its own allowed roles. We need a universal version that takes a list of roles.</p>
+<p>We will pass the roles to a factory, the function to a decorator and the post number to a wrapper. At which of these stages should you read the current user?</p>
 </div>
 </div>
 </div>
@@ -9310,7 +9358,35 @@ Calculate the delivery cost by distance.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> The factory fixes the allowed roles, the decorator fixes the protected function, and the wrapper reads the role at the moment of the call. Anna recognizes two nested closures and one shared checking mechanism.</p>
+<p>The cell only defined the factory. Let's use it on a draft. Notice who is on the website when the function is defined, and who is there when it is called:</p>
+<div class="highlight"><pre><span></span><span class="n">current_user</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Olena"</span><span class="p">,</span> <span class="s2">"role"</span><span class="p">:</span> <span class="s2">"guest"</span><span class="p">}</span>
+
+<span class="nd">@require_role</span><span class="p">(</span><span class="s2">"admin"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">delete_draft</span><span class="p">(</span><span class="n">post_id</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Draft #</span><span class="si">{</span><span class="n">post_id</span><span class="si">}</span><span class="s2"> deleted"</span><span class="p">)</span>
+
+<span class="n">current_user</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Iryna"</span><span class="p">,</span> <span class="s2">"role"</span><span class="p">:</span> <span class="s2">"admin"</span><span class="p">}</span>
+<span class="n">delete_draft</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="c1"># 📞 call delete_draft</span>
+<span class="c1"># Draft #7 deleted</span>
+</pre></div>
+<p>"What does the line <code>@require_role("admin")</code> do?" asks Maksym.</p>
+<p>"It checks whether an administrator is on the website," says Anna.</p>
+<p>"Who is on the website when Python runs this line?"</p>
+<p>"Olena, a guest... But there was no refusal. So nobody checked the role at that moment."</p>
+<p>"Then what happened?"</p>
+<p>"I ordered a box with a lock from a box maker and said who it should open for: <code>"admin"</code>. The box maker remembered that. There's no gift yet."</p>
+<p>"When does the gift arrive?"</p>
+<p>"Right after that. Python hands over <code>delete_draft</code>, and the box maker returns it already in the box."</p>
+<p>"And when does the lock look at the role for the first time?"</p>
+<p>"When somebody opens the box, at the call <code>delete_draft(7)</code>. By then it's Iryna. If Olena comes back, the lock will refuse."</p>
+<p>"How many times does each step happen?"</p>
+<p>"I choose the role once, the gift goes into the box once, and people can open it as often as they like. That's why there are three functions inside each other. Each one waits for something different: the first for the roles, the second for the action, the third for a call."</p>
+<p>"How many times is '📞 call delete_draft' printed if you define the function and never call it?"</p>
+<details markdown="1">
+<summary>Answer</summary>
+<p>Not once. <code>wrapper</code> prints this line, and <code>wrapper</code> runs only at a call.</p>
+</details>
 </div>
 </div>
 </div>
@@ -9320,7 +9396,7 @@ Calculate the delivery cost by distance.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>There are three levels of functions, and each has its own job:</p>
+<p>The same in technical terms: there are three levels of functions, and each has its own job.</p>
 <table>
 <thead>
 <tr>
@@ -9343,9 +9419,9 @@ Calculate the delivery cost by distance.
 </tr>
 </tbody>
 </table>
-<p><code>require_role("admin", "moderator")</code> first returns <code>decorator</code> (which remembers the roles in its closure), and only then is <code>decorator</code> applied to a particular function. That is why this is a factory of decorators and not a decorator itself.</p>
+<p><code>require_role("admin", "moderator")</code> first returns <code>decorator</code>, which remembers the roles in its closure. Only then is <code>decorator</code> applied to a particular function, and a second, nested closure remembers that function. That is why <code>require_role</code> is a factory of decorators and not a decorator itself.</p>
 <p>What runs once, at the moment of <code>def</code>, and what runs at every call? The steps "Configure" and "Wrap" of the <a href="https://nikoriak.dev/python-fundamentals/en/interactive/flow_03_decorator_call.html">interactive diagram</a> belong to the definition, "Check" and "Return" to each call.</p>
-<p><strong>Maksym:</strong> Now rewrite the six actions so that their bodies contain only what the blog does. Can you read the policy of each action without opening its body?</p>
+<p>Now we rewrite the six actions so that their bodies contain only what the blog does. Try to say who may do what without reading the bodies.</p>
 </div>
 </div>
 </div>
@@ -9416,7 +9492,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> The allowed roles are set above <code>def</code>, and one factory protects all the actions. The checking mechanism has moved out, while the list of allowed roles stays next to the action. A decorator does not free you from deciding what the rights should be.</p>
+<p>The allowed roles are above each <code>def</code>, so you do not have to read the bodies. One factory does the check for all six actions, and the lists of roles stay next to the actions. A decorator does not decide what the rights should be. You still have to define them.</p>
 </div>
 </div>
 </div>
@@ -9426,7 +9502,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> The first test scenario: Olena is a guest. Predict which business messages and which refusals you will see. What happens to the function after a refusal?</p>
+<p>Let's test three scenarios. The first: Olena is a guest. Which action will run, and where will you see a refusal? Does the body of the function start if access is denied?</p>
 </div>
 </div>
 </div>
@@ -9474,7 +9550,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> The guest can read, but creating and deleting are blocked by the early <code>return</code> in the wrapper. The body of the protected action does not start.</p>
+<p>It does not start. Olena read post #42. For creating and deleting, the wrapper printed a refusal and reached its <code>return</code> before it called the original. That is why the output says nothing about a created or deleted post.</p>
 </div>
 </div>
 </div>
@@ -9484,7 +9560,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> The second scenario: Maria is a moderator. Should she get all the rights of an administrator just because the word "moderator" sounds familiar?</p>
+<p>The second scenario: Maria is a moderator. Does the word "moderator" alone give her all the rights of an administrator?</p>
 </div>
 </div>
 </div>
@@ -9535,7 +9611,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> No. <code>view_post</code>, <code>edit_post</code> and <code>publish_post</code> are allowed, <code>delete_post</code> is not. The factory checks whether the role is in a given list; it does not know about any imagined hierarchy.</p>
+<p>No. <code>view_post</code>, <code>edit_post</code> and <code>publish_post</code> ran, and <code>delete_post</code> needs the role <code>admin</code>. The factory only checks whether the role is in the list of this action. The code has no hierarchy of roles.</p>
 </div>
 </div>
 </div>
@@ -9545,7 +9621,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> The third scenario: Iryna is the administrator. Did you have to change the decorator for six different actions? How can you compare the new rules with the old ones?</p>
+<p>The third scenario: Iryna, the administrator, calls all six actions. Do you have to change the decorator for each one? How are the new rules different from the old ones?</p>
 </div>
 </div>
 </div>
@@ -9602,7 +9678,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> All six actions are allowed. Anna is testing the table of rights, not just a nice line with <code>@</code>. She kept the policy as planned and put the check in one place.</p>
+<p>The decorator did not change: all six actions ran with the same <code>require_role</code>. The lists of roles are the same as before, only <code>moderator</code> was added to three of them. The rights are as planned, and the check is now written in one place.</p>
 </div>
 </div>
 </div>
@@ -9612,7 +9688,7 @@ view_post.__name__ = view_post
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>What does the factory give you in practice? Suppose Iryna asks for a role <code>superuser</code> with the rights of <code>admin</code> to delete and archive. That is one new value in the allowed roles of those actions: <code>@require_role("admin", "superuser")</code>. Compare this with Stage 2, where a new role meant going into the body of every affected function. Here the bodies do not change.</p>
+<p>What does the factory give you in practice? Suppose you need a role <code>superuser</code> that may delete and archive like <code>admin</code>. That is one new value above those actions: <code>@require_role("admin", "superuser")</code>. In Stage 2 a new role meant an edit in the body of every function whose rights changed. Here the bodies do not change.</p>
 </div>
 </div>
 </div>
@@ -9623,8 +9699,8 @@ view_post.__name__ = view_post
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="experiment-are-the-access-rules-really-correct">Experiment: are the access rules really correct?<a class="anchor-link headerlink" href="#experiment-are-the-access-rules-really-correct">¶</a></h3>
-<p><strong>Maksym:</strong> "We have built a factory, but is that enough to say that access works correctly? Imagine that the blog has 60 actions. What exactly has to be tested: the <code>@</code> syntax or the behavior of each role?"</p>
-<p>Anna writes an independent table of rights from Iryna's requirements. Before you run the cell, write your own table for the four roles. Then compare it with this one: <code>True</code> means that the action must run, <code>False</code> that it must not. In this example a moderator reads, edits and publishes, but does not create, delete or archive.</p>
+<p>The factory works, but is that enough to say that access is set up correctly? Imagine that the blog has 60 actions. You have to test the behavior of each role, not the <code>@</code> syntax.</p>
+<p>Let's write an independent table of rights from the requirements for the blog. Before you run the cell, write your own table for the four roles and compare it with this one: <code>True</code> means that the action must run, <code>False</code> that it must not. In this example a moderator reads, edits and publishes, but does not create, delete or archive.</p>
 </div>
 </div>
 </div>
@@ -9684,7 +9760,7 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> "The table is a requirement, not a result of the program. How can you check that the real decorated functions meet exactly these requirements? In our small blog the body of a function only prints a message, so use that message as the result you can observe."</p>
+<p>This table is a requirement, not a result of the program. Now we check that the real decorated functions meet exactly these requirements. The body of each action prints a message, and this message shows whether the action ran.</p>
 <p>In the next cell <code>redirect_stdout</code> temporarily sends the printed text to memory. It is a testing tool, not a part of the access control.</p>
 </div>
 </div>
@@ -9741,8 +9817,8 @@ admin        ✓  ✓  ✓  ✓  ✓  ✓
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> "Now I do not simply trust the decorator: I have checked 24 combinations. But all our functions return <code>None</code>, because they only print. What if the website needs a clear answer about success or refusal?"</p>
-<p><strong>Maksym:</strong> "Try your factory on an action that returns nothing but has an effect you can observe. How will the result of the call differ for a guest and for an administrator?"</p>
+<p>The behavior is now checked in 24 combinations, not in one lucky example.</p>
+<p>One thing is still inconvenient. All our actions only print, and they return <code>None</code>. What if the website needs a clear answer about success or refusal? Let's take an action that returns nothing but has an effect you can observe: it adds the number of the post to a list. How will the result of the call differ for a guest and for an administrator?</p>
 </div>
 </div>
 </div>
@@ -9802,8 +9878,8 @@ Refused: None Success: None
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> Both calls returned <code>None</code>, although only one of them changed the state. So the interface has to be defined more precisely. You can print a refusal in the console, but another part of the program should not have to read console text to understand the result.</p>
-<p>In the next chapter Anna will move on to <code>PermissionError</code> and a separate policy check. Now there is one more of Iryna's questions to answer: if access is denied, should the attempt go into the log?</p>
+<p>It does not differ: both calls returned <code>None</code>. Only one of them changed the state: 42 got into <code>audit_events</code> only after Iryna's call. So the interface has to be defined more precisely. A printed refusal is enough for a person at the console, but another part of the program should not have to read this text to understand the result.</p>
+<p>The next chapter uses <code>PermissionError</code> and a separate policy check for this. Now there is one more question: if access is denied, should the attempt go into the log?</p>
 </div>
 </div>
 </div>
@@ -9908,7 +9984,14 @@ Refused: None Success: None
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> The outer wrapper is entered first. When access is denied, <code>require_role</code> returns <code>None</code>, so the outer logger can print "finished" even though the business action never ran. The order and the way errors are reported are design decisions, and an audit log has to tell success from refusal.</p>
+<p>Look at the last call, <code>moderate_comment_a(2)</code>, made while Olena is on the website. Here <code>@log_call</code> stands above <code>@require_role("admin")</code>, so the reception desk is in front of the turnstile:</p>
+<div class="highlight"><pre><span></span>📞 call moderate_comment_a(2,)
+📞 call moderate_comment_a
+❌ Access denied! Role required: admin
+↩️  moderate_comment_a finished
+</pre></div>
+<p>There is no line "Comment #2 moderated". The word "finished" comes from <code>log_call</code>: the receptionist saw Olena leave. She was never in the records office.</p>
+<p>What will <code>moderate_comment_b(2)</code> print, where the desk is behind the turnstile? Write down your answer. You will check it in the next few cells.</p>
 </div>
 </div>
 </div>
@@ -9918,7 +10001,10 @@ Refused: None Success: None
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>When the function is defined, <code>@log_call</code> above <code>@require_role("admin")</code> is applied from bottom to top: <code>log_call(require_role("admin")(func))</code>. But a call <strong>enters the layers from top to bottom</strong>, and the result travels back out: first the wrapper of <code>log_call</code> runs, and only then, from inside it, the wrapper of <code>require_role</code>. That is why in <code>moderate_comment_a</code> the log is printed even when access is finally denied (the guest): <code>log_call</code> had time to run BEFORE the role check. In <code>moderate_comment_b</code> the order is the opposite: the role is checked first, and <code>log_call</code> runs only if access is allowed. This is similar to middleware in web frameworks: there too a layer can catch a request and decide whether to pass it on, although middleware is not necessarily built with decorators.</p>
+<p>When the function is defined, the decorators are applied from bottom to top: <code>log_call(require_role("admin")(func))</code>. But a call <strong>enters the layers from top to bottom</strong>, and the result travels back out.</p>
+<img alt="Two orders of decorators. At the top, the reception desk log_call stands in front of the turnstile require_role and records every attempt. At the bottom, the desk stands behind the turnstile and records only those who were let through" src="https://nikoriak.dev/python-fundamentals/assets/img/decorator-order-en.webp" width="620"/>
+<p>In <code>moderate_comment_a</code> the wrapper of <code>log_call</code> runs first, and only from inside it is the wrapper of <code>require_role</code> called. When access is denied, <code>require_role</code> simply returns <code>None</code>, so <code>log_call</code> prints "finished" even though the action never ran. In <code>moderate_comment_b</code> the order is the opposite: the role is checked first. <code>require_role</code> prints its own line <code>📞 call …</code> without the arguments, so that line is always there. Look at the line with the arguments.</p>
+<p>The order of the wrappers and the way a refusal is reported are design decisions. Middleware in web frameworks works in a similar way: there too a layer can catch a request and decide whether to pass it on, although middleware is not necessarily built with decorators.</p>
 <p>Step by step, for a guest:</p>
 <div class="highlight"><pre><span></span>@log_call on top                         @require_role on top
 moderate_comment_a(2)                    moderate_comment_b(2)
@@ -9936,7 +10022,7 @@ moderate_comment_a(2)                    moderate_comment_b(2)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Maksym:</strong> "We have tested a refusal with the logger outside. Now call the second combination as the same guest, on purpose. Which layer will have time to print a message? Will there be a line from the inner <code>log_call</code>?"</p>
+<p>Now the same guest calls the second function, where <code>require_role</code> is on the outside. Compare the output with your answer.</p>
 </div>
 </div>
 </div>
@@ -9978,7 +10064,7 @@ moderate_comment_a(2)                    moderate_comment_b(2)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Anna:</strong> "<code>require_role</code> prints its own line about the call, without the arguments, but the inner <code>log_call</code> does not run. So the question is not whether there is some line in the console, but which layer had a chance to work. An outer log can record a denied attempt; for a correct audit you still have to state the result of the attempt clearly."</p>
+<p><code>require_role</code> printed its own line and the refusal, but the inner <code>log_call</code> did not run. An outer log can record a denied attempt, an inner one cannot. For a correct audit this is not enough: the log also has to tell success from refusal clearly.</p>
 </div>
 </div>
 </div>
@@ -9989,9 +10075,9 @@ moderate_comment_a(2)                    moderate_comment_b(2)
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="functoolslru_cache-a-ready-decorator-from-the-standard-library"><code>functools.lru_cache</code>: a ready decorator from the standard library<a class="anchor-link headerlink" href="#functoolslru_cache-a-ready-decorator-from-the-standard-library">¶</a></h2>
-<p>You do not have to write every decorator yourself. <code>functools.lru_cache</code> caches the results of a function: it does not calculate again what it has already calculated. Maksym shows it on a classic example, recursive Fibonacci numbers. There are so many repeated calculations there that you see the difference at once, and Anna measures it herself.</p>
+<p>You do not have to write every decorator yourself. <code>functools.lru_cache</code> caches the results of a function: it stores them and does not calculate again what it has already calculated. A classic example is recursive Fibonacci numbers. There are so many repeated calculations there that you see the difference at once.</p>
 <p>🤔 <strong>What do you think:</strong> how many times faster will the single line <code>@functools.lru_cache</code> make the recursive <code>fib(30)</code>: two times, a hundred times or more than a thousand times?</p>
-<p><strong>Maksym:</strong> You want fewer repeated calculations, but you do not want to rewrite the formula. Does this remind you of our access wrapper? What memory must a caching wrapper have?</p>
+<p>The formula is the same in both functions, only the line above <code>def</code> is different. What does such a wrapper have to remember?</p>
 </div>
 </div>
 </div>
@@ -10061,7 +10147,7 @@ CacheInfo(hits=28, misses=31, maxsize=None, currsize=31)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> <code>lru_cache</code> wraps the function and stores results by their hashable arguments. In the recursion, repeated subproblems become cache hits. Pure, stable calculations are a natural candidate. Access rights change, so you must not cache them by the post number alone.</p>
+<p>The answer is the same, 832040, and the time is more than a thousand times shorter. <code>lru_cache</code> wraps the function too, but it remembers the results by their hashable arguments. <code>hits=28</code> means that a ready answer came from the cache 28 times, and <code>misses=31</code> means that it had to be calculated 31 times.</p>
 </div>
 </div>
 </div>
@@ -10071,8 +10157,7 @@ CacheInfo(hits=28, misses=31, maxsize=None, currsize=31)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Where does this speedup come from? Let's count the calls: we add a counter to the same recursion.</p>
-<p><strong>Maksym:</strong> How can you prove that the speedup really comes from reusing subproblems and not from a lucky run?</p>
+<p>Was it just a lucky run? The time changes from run to run, so let's count the calls instead: we add a counter to the same recursion.</p>
 </div>
 </div>
 </div>
@@ -10130,7 +10215,7 @@ fib_fast(30): real calculations: 31, the rest came from the cache
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> For <code>n=30</code> the counter shows more than 2.5 million calls in the simple algorithm against 31 cache misses. This proves that there is less work, and the proof does not depend on the precision of a timer.</p>
+<p>For <code>n=30</code> the simple function made 2,692,537 calls, and with the cache there were 31 real calculations. There is less work, and this conclusion does not depend on the precision of a timer.</p>
 </div>
 </div>
 </div>
@@ -10140,8 +10225,35 @@ fib_fast(30): real calculations: 31, the rest came from the cache
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>More than two and a half million calls against 31 calculations, and all of this came from one line above the function, without any change in its body. <code>fib_slow</code> calculates the same subproblems again and again, and its tree of recursive calls grows exponentially. <code>@functools.lru_cache(maxsize=None)</code> remembers the result for each unique argument: a second call of <code>fib_fast(10)</code> takes the ready answer from the cache instead of calculating it again. You can see the real speedup in the output above, and it grows even more with a larger <code>n</code>.</p>
-<p><strong>Important:</strong> <code>lru_cache</code> is best for <strong>stable, pure calculations</strong> with hashable arguments, when the same input always gives the same output and the function has no side effects. If the result depends on something other than the arguments (for example on <code>current_user</code>, as in our decorators above), caching can return an old or wrong answer, or even carry data from one user to another.</p>
+<p><code>fib_slow</code> calculates the same subproblems again and again, and its tree of recursive calls grows exponentially. That is why the speedup is even bigger with a larger <code>n</code>. The body of the function did not change.</p>
+<p>A simpler example shows how this memory works. The function tells you when it really runs:</p>
+<div class="highlight"><pre><span></span><span class="n">menu</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"borscht"</span><span class="p">:</span> <span class="mi">95</span><span class="p">,</span> <span class="s2">"tea"</span><span class="p">:</span> <span class="mi">40</span><span class="p">}</span>
+
+<span class="nd">@functools</span><span class="o">.</span><span class="n">lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">price_of</span><span class="p">(</span><span class="n">dish</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Going to the kitchen:"</span><span class="p">,</span> <span class="n">dish</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">menu</span><span class="p">[</span><span class="n">dish</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">price_of</span><span class="p">(</span><span class="s2">"borscht"</span><span class="p">))</span>  <span class="c1"># Going to the kitchen: borscht, then 95</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">price_of</span><span class="p">(</span><span class="s2">"borscht"</span><span class="p">))</span>  <span class="c1"># 95</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">price_of</span><span class="p">(</span><span class="s2">"tea"</span><span class="p">))</span>      <span class="c1"># Going to the kitchen: tea, then 40</span>
+</pre></div>
+<p>"You asked about the borscht twice. Why was there only one walk to the kitchen?" asks Maksym.</p>
+<p>"Because the waiter has a notebook," says Anna. "The first time, the waiter walked to the kitchen, answered and wrote it down: borscht, 95. The second time it was enough to read the note."</p>
+<p>"And the tea?"</p>
+<p>"There was no note about tea, so the waiter had to walk. Fibonacci works in the same way: each number is calculated once, and after that it comes from the notebook."</p>
+<p>"What else would you write in the notebook?"</p>
+<p>"Everything that people ask about. It's faster."</p>
+<p>"In the evening the borscht gets more expensive: <code>menu["borscht"] = 110</code>. What will the waiter say?"</p>
+<p>"110... No, I've checked: 95. The waiter didn't even go to the kitchen, because there's a note. And the note is out of date."</p>
+<p>"So which questions is the notebook good for?"</p>
+<p>"The ones where the answer is always the same. The tenth Fibonacci number will never change, but a price will. Before I cache something, I should ask if the answer depends on anything besides the question."</p>
+<p>"Can you put <code>lru_cache</code> on a function <code>can_delete(post_id)</code> that looks at <code>current_user</code>?"</p>
+<details markdown="1">
+<summary>Answer</summary>
+<p>No. The notebook would hold only the number of the post, without the user. If Iryna asks first, Olena will get the same answer, "yes".</p>
+</details>
+<p><strong>Important:</strong> <code>lru_cache</code> is best for <strong>stable, pure calculations</strong> with hashable arguments, when the same input always gives the same output and the function has no side effects. If the result depends on something other than the arguments, for example on <code>current_user</code>, caching can return an old or wrong answer, or even carry data from one user to another.</p>
 </div>
 </div>
 </div>
@@ -10206,9 +10318,8 @@ fib_fast(30): real calculations: 31, the rest came from the cache
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="not-only-access-the-timer-decorator">Not only access: the <code>@timer</code> decorator<a class="anchor-link headerlink" href="#not-only-access-the-timer-decorator">¶</a></h2>
-<p>A decorator is a general idea: you can move any behavior "before" or "after" a call out of the function. Here is a decorator that measures the running time of any function.</p>
-<p>Anna wants to put <code>@timer</code> on the functions of the delivery reports, but first she and Maksym check it in a quick experiment. Two functions calculate the same thing: the sum of the numbers from 0 to n−1. The first goes through all the numbers, <code>O(n)</code>; the second uses Gauss's formula, <code>O(1)</code> (see the chapter <a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/01_big_o/">Python Big O notation explained with examples</a>).</p>
-<p><strong>Maksym:</strong> Iryna wants to compare two ways of adding numbers. Do you have to put a timer inside every business function? How can you check that the wrapper has not changed their answers and names?</p>
+<p>A decorator is a general idea: you can move any behavior "before" or "after" a call out of the function. Let's write a decorator that measures the running time of any function.</p>
+<p>We test it on two functions that calculate the same thing: the sum of the numbers from 0 to n−1. The first goes through all the numbers, <code>O(n)</code>; the second uses Gauss's formula, <code>O(1)</code> (see the chapter <a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/01_big_o/">Python Big O notation explained with examples</a>). How can you check that the wrapper has not changed their answers and names?</p>
 </div>
 </div>
 </div>
@@ -10281,7 +10392,7 @@ fib_fast(30): real calculations: 31, the rest came from the cache
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What Anna sees:</strong> The timer measures the time around the call and passes the result on. The checks show that the sums are equal and the metadata is kept. It is the same idea as in the permission check: repeated behavior has moved into a wrapper.</p>
+<p>You do not have to put a timer inside every function. One line above <code>def</code> is enough: <code>timer</code> measures the time around the call and passes the result on. The loop took 7.272 ms and the formula 0.001 ms, and the sum is the same, 499999500000. The name <code>sum_by_loop</code> is kept too, and the last <code>assert</code> checks that.</p>
 </div>
 </div>
 </div>
@@ -10352,7 +10463,7 @@ fib_fast(30): real calculations: 31, the rest came from the cache
 <details><summary>Answer</summary>After decoration the name <code>delete_post</code> refers to the object <code>wrapper</code>, which has its own <code>__name__</code> and <code>__doc__</code>. <code>functools.wraps</code> copies this metadata from the original to the wrapper.</details>
 <p><strong>4.</strong> Why does the decorator factory <code>require_role(*roles)</code> need a third level of nesting, while two are enough for <code>require_admin(func)</code>?</p>
 <details><summary>Answer</summary><code>require_admin</code> receives the function at once and returns <code>wrapper</code>. The factory first receives <b>parameters</b> (the roles) and returns <code>decorator(func)</code>, which then returns <code>wrapper</code>. The extra level is needed to "remember" the roles in a closure before the function arrives.</details>
-<p><strong>5.</strong> Maksym asks: you could call an ordinary function that checks the role at the beginning of every <code>def</code>. Why is a decorator better, and when is it unnecessary?</p>
+<p><strong>5.</strong> You could call an ordinary function that checks the role at the beginning of every <code>def</code>. Why is a decorator better, and when is it unnecessary?</p>
 <details><summary>Answer</summary>When many functions need the same behavior "before" or "after" a call (access, logging, timing, caching: so-called cross-cutting concerns), a decorator keeps it in one place, and the bodies of the functions stay clean. For a single check in one function, an ordinary call inside the body is simpler.</details>
 </div>
 </div>
@@ -10370,7 +10481,7 @@ fib_fast(30): real calculations: 31, the rest came from the cache
 <li><a href="https://nikoriak.dev/data-science-visualization/dashboards/streamlit/">Streamlit: a practical dashboard</a>: use caching and interactive analysis in a project.</li>
 <li><a href="https://nikoriak.dev/data-science-visualization/dashboards/dash/">Dash: an interactive analytical application</a>: how the callback decorator registers a function that reacts to a change of input.</li>
 </ul>
-<p>A question from Maksym: which function is passed to the decorator, when does the decorator run, and what does it add to the behavior of the application?</p>
+<p>Answer for each example: which function is passed to the decorator, when does the decorator run, and what does it add to the behavior of the application?</p>
 </div>
 </div>
 </div>
@@ -10410,7 +10521,7 @@ fib_fast(30): real calculations: 31, the rest came from the cache
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Change one condition.</strong> Anna has closed editing for guests. "How will you make sure that the denied action did not even start?" Check the state of the post before and after the call, and follow the path of an allowed role.</p>
+<p><strong>Change one condition.</strong> Editing is now closed for guests. How can you make sure that the denied action did not even start? Check the state of the post before and after the call, and follow the path of an allowed role.</p>
 </div>
 </div>
 </div>
@@ -10421,7 +10532,7 @@ fib_fast(30): real calculations: 31, the rest came from the cache
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="next">Next<a class="anchor-link headerlink" href="#next">¶</a></h2>
-<p><strong>Growth point.</strong> The blog works: the access check is shared, the allowed roles are set next to each action, and 24 test scenarios have passed. Anna has also found the next problem: a printed refusal and <code>None</code> do not give the program a clear signal. Meanwhile the delivery service has started to accept card payments, and Anna's service has more and more payment functions. Each of them must write to the log and check the permissions and the amount. Maksym asks: "How do FastAPI or pytest add all this with one line above <code>def</code>? Could you build such a mechanism yourself?" Decorator order and design are the subject of the chapter <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/06_decorators_architecture/">Python decorators with arguments and stacked decorators</a>.</p>
+<p><strong>Growth point.</strong> The blog works: the access check is shared, the allowed roles are set next to each action, and 24 test scenarios have passed. One problem is left: a printed refusal and <code>None</code> do not give the program a clear signal. And when the delivery service starts to accept card payments, there will be payment functions, and each of them must write to the log and check the permissions and the amount. How do FastAPI or pytest add all this with one line above <code>def</code>? Could you build such a mechanism yourself? Decorator order and design are the subject of the chapter <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/06_decorators_architecture/">Python decorators with arguments and stacked decorators</a>.</p>
 <p>Later in the book, the chapter <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/07_iterators_generators/">Python generators and iterators: how <code>yield</code> works</a> will teach functions to give out results one at a time, without keeping all the data in memory. At the end of this part we will bring all these tools together, and then go deeper into your own classes in <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/04_first_class_functions/">Functional programming in Python: a taxi service project</a> and <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/07b_class_decorators/">Python class decorators: a registry and <code>total_ordering</code></a>.</p>
 <p><a href="https://nikoriak.dev/python-fundamentals/en/03_functions/06_decorators_architecture/">Next — Python decorators with arguments and stacked decorators</a> · <a href="https://nikoriak.dev/python-fundamentals/en/practice/03_functions/">Python function exercises with solutions</a> · <a href="https://nikoriak.dev/python-fundamentals/03_functions/05_decorators/">Українська</a></p>
 </div>

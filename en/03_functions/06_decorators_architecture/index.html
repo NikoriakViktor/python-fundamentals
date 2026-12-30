@@ -8472,24 +8472,22 @@
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
 <p><strong>In short.</strong> A decorator factory takes configuration and returns a decorator. When you stack decorators, Python applies them from the bottom up. On a request, the outer wrapper gets the first chance to act.</p>
-<p>“I asked for the price three times,” Iryna says. “Why did the log record only one request?”</p>
-<p>Anna checks the till. Three identical amounts. The courier tablet agrees. Somewhere between a button and a calculation, two lines have gone missing.</p>
-<p>“Show me the function,” says Maksym.</p>
-<p>“Which one?” Anna turns her laptop around. There are four lines beginning with <code>@</code> above a function that does one multiplication.</p>
-<p>That is a good question. By the time a client calls a decorated function, its public name may refer to a wrapper, a cache or even the original function recorded in a table for later use. To predict what happens, we need to know <strong>which object a name refers to and which calls can reach the next layer</strong>.</p>
-<p>The café has started taking card payments for deliveries. New requests arrive every week. Iryna wants a log of attempts, a permission check before staff can change prices and a clear error when a till sends an amount as text. Anna wants the formula for the delivery fee to remain easy to test.</p>
-<p>We will reconstruct the missing log entries, build a small payment simulation and write a route registry. All the examples run locally using Python’s standard library. They print fictional messages and change in-memory data. They never contact a customer, charge a card or delete a real order.</p>
+<p>A café takes orders for delivery. The till asked for the price of the same delivery three times, but the log has only one line. There are four lines beginning with <code>@</code> above the function, and the function itself does one multiplication. Where did the other two lines go?</p>
+<p>By the time a client calls a decorated function, its public name may refer to a wrapper, a cache or even the original function recorded in a table for later use. To predict what happens, we need to know <strong>which object a name refers to and which calls can reach the next layer</strong>.</p>
+<p>The café has also started taking card payments for deliveries. It needs a log of attempts, a permission check before staff can change prices and a clear error when a till sends an amount as text. At the same time, the formula for the delivery fee must remain easy to test.</p>
+<p>We will explain the missing log lines, build a small payment simulation and write a route registry. All the examples run locally using Python's standard library. They print fictional messages and change in-memory data. They never contact a customer, charge a card or delete a real order.</p>
+<p>There are six conversations in this chapter. Anna is learning Python and writes this program, and Maksym, an experienced developer, asks her questions. Try to answer before Anna does.</p>
 <h2 id="before-you-run-the-first-cell">Before you run the first cell<a class="anchor-link headerlink" href="#before-you-run-the-first-cell">¶</a></h2>
-<p>In <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/05_decorators/">the introduction to decorators</a> Anna put a check around one operation. Here she will combine several. If passing a function as an argument still feels strange, revisit <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/04_first_class_functions/">functions as values</a>. You only need three ideas to start.</p>
+<p><a href="https://nikoriak.dev/python-fundamentals/en/03_functions/05_decorators/">The introduction to decorators</a> puts a check around one operation. Here we will combine several. If passing a function as an argument still feels strange, revisit <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/04_first_class_functions/">functions as values</a>. You only need three ideas to start.</p>
 <ul>
 <li>A name can refer to a function, just as it can refer to a number.</li>
 <li>A function can receive another function and return a callable.</li>
 <li>An inner function can keep a reference to something defined in an enclosing call. That retained environment is part of its closure.</li>
 </ul>
 <p>Try a prediction without looking at the next cell. Suppose a function prints a message and returns nothing explicitly. What value does the caller get? Now suppose another function returns the first function <strong>without</strong> parentheses. What does its caller get?</p>
-<p>The difference between those two answers accounts for several bugs we are about to meet.</p>
+<p>The caller gets <code>None</code> in the first case and the function itself in the second. This difference explains several bugs in this chapter.</p>
 <h2 id="1-follow-a-name-through-an-assignment">1. Follow a name through an assignment<a class="anchor-link headerlink" href="#1-follow-a-name-through-an-assignment">¶</a></h2>
-<p>Taras wants a message to appear just before the courier is notified and another just after. The notification already works. Anna writes a function that takes the existing operation and returns a new one.</p>
+<p>We want one message to appear just before the courier is notified and another just after. The notification already works. We write a function that takes the existing operation and returns a new one.</p>
 <p>Read the cell once without running it. Find the line that creates the wrapper. Find the line that returns it. Finally, point to the line that actually sends the fictional notification. They execute at different times.</p>
 </div>
 </div>
@@ -8544,10 +8542,10 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Maksym covers the last line. “How many notifications have gone out now?”</p>
+<p>Cover the last line of the cell. How many notifications have gone out at that point?</p>
 <p>None. Passing <code>notify_courier</code> into <code>my_decorator</code> creates a wrapper that knows which function to call. The assignment gives the old name to the new function. The expression <code>notify_courier()</code> finally enters the wrapper.</p>
 <h3 id="did-the-original-disappear">Did the original disappear?<a class="anchor-link headerlink" href="#did-the-original-disappear">¶</a></h3>
-<p>A name can change its binding while the earlier object remains alive. Keep both references for one experiment. We can also observe the order of events without relying on a human to read the screen.</p>
+<p>A name can change its binding while the earlier object remains alive. Keep both references for one experiment. We also record the order of events in a list, so that a check can read it, not only a person looking at the screen.</p>
 </div>
 </div>
 </div>
@@ -8610,7 +8608,7 @@ After a direct call ['decorate', 'before', 'notice', 'after', 'notice']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The old reference still calls the original directly. The new reference takes the longer route. That distinction will matter when we register a handler in a dictionary. A registry also keeps a reference, and a later assignment to a local name does not update the dictionary for us.</p>
+<p>The old reference still calls the original directly. The new reference takes the longer route. This will matter when we register a handler in a dictionary. A registry also keeps a reference, and a later assignment to a local name does not update the dictionary for us.</p>
 <p>Look at the body of <code>wrapped</code>. There is no local assignment to <code>fn</code>. Where does that name come from after <code>observe</code> has returned? We can ask Python which nonlocal names the wrapper uses.</p>
 </div>
 </div>
@@ -8655,8 +8653,8 @@ Original retained? True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The wrapper retains the callable passed to this particular invocation of <code>observe</code>. The global list of events is a different matter. The wrapper looks up the global name when it runs. Replacing that list would change where the messages go. Changing a global function name would not replace the object already bound to the closure’s <code>fn</code>.</p>
-<p><strong>Try two wrappers.</strong> If Anna wraps a kitchen notice and a courier notice using the same decorator, will the second call replace the first closure’s target? Write down the two names you expect to see.</p>
+<p>The wrapper retains the callable passed to this particular invocation of <code>observe</code>. The global list of events is a different matter. The wrapper looks up the global name when it runs. Replacing that list would change where the messages go. Changing a global function name would not replace the object already bound to the closure's <code>fn</code>.</p>
+<p><strong>Try two wrappers.</strong> If we wrap a kitchen notice and a courier notice using the same decorator, will the second call replace the first closure's target? Write down the two names you expect to see.</p>
 </div>
 </div>
 </div>
@@ -8706,7 +8704,7 @@ Original retained? True
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Each execution of the decorator has its own parameter binding. The wrapper functions can share the same source code while retaining different targets. This is how a single definition can add behavior to dozens of unrelated operations.</p>
 <h2 id="2-read-the-at-sign-as-a-binding-operation">2. Read the at sign as a binding operation<a class="anchor-link headerlink" href="#2-read-the-at-sign-as-a-binding-operation">¶</a></h2>
-<p>The kitchen also needs a pair of messages. Anna uses the explicit assignment for one function and decorator syntax for another. Compare the call sites at the bottom of each example. Is there anything special about calling the second function?</p>
+<p>The kitchen also needs a pair of messages. The next cell uses the explicit assignment for one function and decorator syntax for another. Compare the call sites at the bottom of each example. Is there anything special about calling the second function?</p>
 </div>
 </div>
 </div>
@@ -8762,7 +8760,7 @@ Thank you for your order! Enjoy your meal 🥟
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The two forms express the same transformation for our purposes. For a definition with <code>@my_decorator</code>, Python creates the function object, passes it to the decorator and binds the public name to the result. The decorated definition does not first expose an intermediate undecorated function under that public name.</p>
+<p>No, both calls look the same. The two forms express the same transformation for our purposes. For a definition with <code>@my_decorator</code>, Python creates the function object, passes it to the decorator and binds the public name to the result. The decorated definition does not first expose an intermediate undecorated function under that public name.</p>
 <p>There are two different moments to track.</p>
 <table>
 <thead>
@@ -8780,17 +8778,15 @@ Thank you for your order! Enjoy your meal 🥟
 </tr>
 <tr>
 <td>Calling the public name later</td>
-<td>The object returned by decoration and the caller’s arguments</td>
+<td>The object returned by decoration and the caller's arguments</td>
 <td>Check input, run the target, transform a result or stop early</td>
 </tr>
 </tbody>
 </table>
+<p>So the decorator function can already have run while its returned wrapper is still waiting for a first order.</p>
 <p>A module normally executes its top-level definitions when it is first imported. A notebook executes a definition when you run its cell. Running the cell again creates another function and applies the decorator again. If a decorator appends an entry to a list, rerunning a definition can leave several entries in the list. If it assigns a dictionary key, a later definition can replace an earlier registration.</p>
-<p>“Can a decorator run without anybody placing an order?” Anna asks.</p>
-<p>“Yes. Which part of it are you asking about?”</p>
-<p>Keep the distinction in mind. The decorator function can already have run while its returned wrapper is still waiting for a first order.</p>
 <h2 id="3-the-call-has-two-directions">3. The call has two directions<a class="anchor-link headerlink" href="#3-the-call-has-two-directions">¶</a></h2>
-<p>An SMS should contain the customer’s name. Anna adds a decorator that converts the returned text to uppercase. Before you run it, find two parameter lists. Which one sees the customer’s name first?</p>
+<p>An SMS should contain the customer's name. We add a decorator that converts the returned text to uppercase. Before you run it, find two parameter lists. Which one sees the customer's name first?</p>
 <h3 id="failure-a-the-argument-never-reaches-the-original">Failure A. The argument never reaches the original<a class="anchor-link headerlink" href="#failure-a-the-argument-never-reaches-the-original">¶</a></h3>
 <p>The following error is deliberate. Read the function named in the exception. If you changed the body of <code>sms_text</code>, could that repair this particular call?</p>
 </div>
@@ -8843,7 +8839,7 @@ Thank you for your order! Enjoy your meal 🥟
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The original function can accept a name. The function now bound to <code>sms_text</code> accepts no arguments. Python rejects the call while binding the wrapper’s parameters. It has not executed the uppercase operation, or even entered the wrapper body.</p>
+<p>It could not. The original function can accept a name, but the function now bound to <code>sms_text</code> accepts no arguments. Python rejects the call while binding the wrapper's parameters. It has not executed the uppercase operation, or even entered the wrapper body.</p>
 <p>A common first repair is to give the wrapper a parameter named <code>name</code>. That works for this one function. It couples the wrapper to one spelling and one calling convention. What if the next function accepts a name, an order number and a keyword-only delivery time?</p>
 <h3 id="failure-b-the-wrapper-exists-but-nobody-gets-it">Failure B. The wrapper exists but nobody gets it<a class="anchor-link headerlink" href="#failure-b-the-wrapper-exists-but-nobody-gets-it">¶</a></h3>
 <p>The next draft accepts arbitrary arguments and even returns the result of the target. It still fails. Notice the indentation of the last return statement. Which invocation owns that return?</p>
@@ -8899,10 +8895,10 @@ TypeError: 'NoneType' object is not callable
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The body of <code>timer_decorator</code> defines a nested function and then reaches the end. Falling off the end returns <code>None</code>. The decorated name now refers to that result. There is no wrapper to call.</p>
+<p>The return belongs to <code>wrapper</code>. The body of <code>timer_decorator</code> defines a nested function and then reaches the end. Falling off the end returns <code>None</code>. The decorated name now refers to that result. There is no wrapper to call.</p>
 <p>This diagnostic is worth remembering. When a definition appears to work and the <strong>first call</strong> says a NoneType object is not callable, inspect what the decorator returned when the definition ran. A simple <code>print(callable(build_daily_report))</code> tests that hypothesis without running the report.</p>
 <h3 id="failure-c-the-work-happens-but-the-answer-vanishes">Failure C. The work happens but the answer vanishes<a class="anchor-link headerlink" href="#failure-c-the-work-happens-but-the-answer-vanishes">¶</a></h3>
-<p>Maksym fixes the outer return and removes the inner one. The screen shows a convincing-looking number. What does a second function receive if it wants to add a delivery fee to that number?</p>
+<p>This time the outer return is in place, but the inner one is missing. The screen shows a convincing-looking number. What does a second function receive if it wants to add a delivery fee to that number?</p>
 </div>
 </div>
 </div>
@@ -8953,7 +8949,7 @@ Value received by caller None
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>There are two separate promises in a typical wrapper.</p>
+<p>It receives <code>None</code>. There are two separate promises in a typical wrapper.</p>
 <table>
 <thead>
 <tr>
@@ -9028,7 +9024,7 @@ BOHDAN, YOUR ORDER IS ON ITS WAY
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Argument forwarding preserves the way the caller addressed the target. It does not establish that the result supports every operation. This decorator assumes that the returned value has an upper method. Try applying it to a numeric function.</p>
+<p>It does not: <code>**kwargs</code> passes any keyword on. Argument forwarding preserves the way the caller addressed the target. It does not establish that the result supports every operation. This decorator assumes that the returned value has an upper method. Let's apply it to a function that returns a number.</p>
 </div>
 </div>
 </div>
@@ -9075,8 +9071,8 @@ BOHDAN, YOUR ORDER IS ON ITS WAY
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>“That error got farther,” Anna says. “The function ran. The problem was on the way out.”</p>
-<p>Exactly. Think of a wrapper as a place to make decisions about incoming arguments, outgoing results and exceptions. It can be generic in one direction and deliberately specific in the other.</p>
+<p>This error got farther than the first one. The function ran, and the problem appeared on the way out.</p>
+<p>A wrapper is a place to make decisions about incoming arguments, outgoing results and exceptions. It can be generic in one direction and deliberately specific in the other.</p>
 <h3 id="test-forwarding-with-an-awkward-signature">Test forwarding with an awkward signature<a class="anchor-link headerlink" href="#test-forwarding-with-an-awkward-signature">¶</a></h3>
 <p>The courier app accepts an order number positionally and requires the district by keyword. The punctuation in the definition lets us test whether the wrapper forwards both channels correctly. A default value should remain a decision of the original function.</p>
 </div>
@@ -9127,7 +9123,7 @@ BOHDAN, YOUR ORDER IS ON ITS WAY
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>The wrapper accepted the positional values. The target rejected the second one. Forwarding transfers the arguments, including any mistakes, to the function that understands their meaning.</p>
 <h2 id="4-a-shared-log-for-unrelated-operations">4. A shared log for unrelated operations<a class="anchor-link headerlink" href="#4-a-shared-log-for-unrelated-operations">¶</a></h2>
-<p>Iryna wants to know when the café quotes a delivery and when it generates a greeting. The two operations have different inputs and outputs. The common part is a sequence of actions. Record the call, invoke the operation and record what came back.</p>
+<p>The café wants to know when it quotes a delivery and when it generates a greeting. The two operations have different inputs and outputs. The common part is a sequence of actions. Record the call, invoke the operation and record what came back.</p>
 <p>This is sometimes called a <strong>cross-cutting concern</strong>. It cuts across several business operations. Writing it once makes it easier to change the format consistently. The demonstration uses fictional data so we can see how positional and named arguments arrive. A real log should be designed around the specific information its reader needs.</p>
 <p>Read the next wrapper and locate the line that performs the actual business operation. What would happen if that line were accidentally duplicated?</p>
 </div>
@@ -9196,9 +9192,10 @@ BOHDAN, YOUR ORDER IS ON ITS WAY
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The first call passes two positional numbers. The second passes one positional string and one named option. Notice which details are absent from the recorded keyword dictionary when the caller relies on a default. The log shows how the caller wrote the request, which can differ from the complete set of values the function ultimately uses.</p>
+<p>The business operation is the line <code>result = func(*args, **kwargs)</code>. If it were duplicated, every operation would run twice.</p>
+<p>The first call passes two positional numbers. The second passes one positional string and one named option. If the caller relies on a default, that value is absent from the recorded keyword dictionary. The log shows how the caller wrote the request, which can differ from the complete set of values the function ultimately uses.</p>
 <h3 id="a-failed-operation-has-no-normal-result">A failed operation has no normal result<a class="anchor-link headerlink" href="#a-failed-operation-has-no-normal-result">¶</a></h3>
-<p>Maksym wants to know whether an attempt failed or simply never completed. The first logger prints the result only after the target returns. If the target raises, the second print is skipped. We can make this behavior visible with an event list and one deliberately failing function.</p>
+<p>The log should also tell us whether an attempt failed or simply never completed. The first logger prints the result only after the target returns. If the target raises, the second print is skipped. We can make this behavior visible with an event list and one deliberately failing function.</p>
 </div>
 </div>
 </div>
@@ -9270,12 +9267,10 @@ BOHDAN, YOUR ORDER IS ON ITS WAY
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>There are two exits from the protected call. A successful result enters else and is returned. An exception enters the handler, is recorded and is raised again. The finally clause runs on either exit. It is a good place to finish a measurement. Putting an unconditional return in finally would risk replacing a result or hiding the exception.</p>
-<p>“Why have both returned and finished?” asks Anna.</p>
-<p>“Because the till operator needs to know whether the division worked. The person timing the operation needs to know when it stopped.”</p>
-<p>A useful event has a precise meaning. The difference between an attempt and a completed calculation is already beginning to explain Iryna’s missing log entries.</p>
+<p>The events <code>returned</code> and <code>finished</code> answer different questions. The till operator needs to know whether the division worked. The person timing the operation needs to know when it stopped. A useful event has a precise meaning, and an attempt is not the same as a completed calculation. Keep this in mind for the missing log lines.</p>
 <h3 id="attach-an-elapsed-time">Attach an elapsed time<a class="anchor-link headerlink" href="#attach-an-elapsed-time">¶</a></h3>
 <p>The next decorator records an interval with <code>time.perf_counter</code>. The sum uses a repeated list so that the work is measurable. The list is constructed before the decorated call. Does the timing include allocating that list? Does it include printing the final timing line?</p>
-<p>We will look more closely at <code>functools.wraps</code> shortly. For now it keeps the original function’s identifying information available through the wrapper.</p>
+<p>We will look more closely at <code>functools.wraps</code> shortly. For now it keeps the original function's identifying information available through the wrapper.</p>
 </div>
 </div>
 </div>
@@ -9337,7 +9332,7 @@ BOHDAN, YOUR ORDER IS ON ITS WAY
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The clock starts inside the wrapper and stops after the sum returns. Constructing the argument happened before entry. Printing the timing occurs after the second clock reading. The number says how long that part of this particular call took on this machine. It cannot tell us how long downloading the receipts would take.</p>
+<p>Neither of them. The clock starts inside the wrapper and stops after the sum returns. Constructing the argument happened before entry. Printing the timing occurs after the second clock reading. The number says how long that part of this particular call took on this machine. It cannot tell us how long downloading the receipts would take.</p>
 <p>A quick check independent of the timing is to multiply the sum of the four sample amounts by the number of repetitions. We can then release the large list. Later examples have no need to retain a million references.</p>
 </div>
 </div>
@@ -9382,8 +9377,8 @@ Expected total 196250000
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>The current timer has the same failure behavior as the first logger. No measurement is printed if the target raises. As a small exercise, combine it with the finally pattern above and verify that the result and exception still reach their caller.</p>
 <h2 id="5-a-wrapper-can-decide-to-stop">5. A wrapper can decide to stop<a class="anchor-link headerlink" href="#5-a-wrapper-can-decide-to-stop">¶</a></h2>
-<p>The café’s owner can inspect a revenue report. A guest should not run the simulated administrative action. A decorator can make that decision before calling the function. It can also decline to call the function at all.</p>
-<p>The next cell uses a dictionary to simulate the user currently at a single terminal. It is a classroom model of control flow. It does not identify a real user or isolate simultaneous web requests. The function with a dramatic name only prints a message.</p>
+<p>The café's owner can inspect a revenue report. A guest should not run the simulated administrative action. A decorator can make that decision before calling the function. It can also decline to call the function at all.</p>
+<p>The next cell uses a dictionary to simulate the user currently at a single terminal. It is a simple model of control flow. It does not identify a real user or isolate simultaneous web requests. The function with a dramatic name only prints a message.</p>
 <p>Read the two calls to the administrative action. They refer to the same decorated function. What changes between them? At what moment must the wrapper inspect the role for the second request to succeed?</p>
 </div>
 </div>
@@ -9455,10 +9450,30 @@ Expected total 196250000
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The wrapper reads the dictionary on every invocation. Moving the role lookup into the enclosing decorator would capture a value while the function was being defined. In the example that would preserve the initial guest role even after the simulated user changed.</p>
+<p>Only the role in the dictionary changes, and the wrapper reads the dictionary on every invocation.</p>
+<p>That matters. Here is a version that moves the role lookup from the wrapper to the decorator itself:</p>
+<div class="highlight"><pre><span></span><span class="n">session</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"guest"</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">requires_admin</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
+    <span class="n">role</span> <span class="o">=</span> <span class="n">session</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">role</span> <span class="o">!=</span> <span class="s2">"admin"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">PermissionError</span><span class="p">(</span><span class="s2">"Access denied"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">func</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+
+<span class="nd">@requires_admin</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">report</span><span class="p">():</span>
+    <span class="k">return</span> <span class="s2">"Revenue: 785 UAH"</span>
+
+<span class="n">session</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"admin"</span>
+<span class="n">report</span><span class="p">()</span>  <span class="c1"># PermissionError: Access denied</span>
+</pre></div>
+<p>The administrator is signed in, but the report stays closed. The dictionary already says <code>admin</code>. The check looks at the variable <code>role</code>, which got the value <code>guest</code> when the decorator ran.</p>
+<p>Python runs the lines in the body of a decorator while the function is being defined. It runs the lines in the wrapper on every call. So anything that can change has to be read in the wrapper.</p>
 <h3 id="one-policy-per-operation">One policy per operation<a class="anchor-link headerlink" href="#one-policy-per-operation">¶</a></h3>
-<p>Maria moderates feedback. Iryna edits delivery rates. Anna could duplicate the decorator and replace one string. Instead she turns the required role into a parameter of a function that <strong>returns a decorator</strong>.</p>
-<p>There are now three calls to understand. The outer function receives a role. Its result receives the function being decorated. The returned wrapper receives the caller’s arguments. Only the last step needs to know who is sitting at the terminal today.</p>
+<p>A moderator reviews feedback. An administrator edits delivery rates. We could duplicate the decorator and replace one string. Instead, we turn the required role into a parameter of a function that <strong>returns a decorator</strong>.</p>
+<p>There are now three calls to understand. The outer function receives a role. Its result receives the function being decorated. The returned wrapper receives the caller's arguments. Only the last step needs to know who is sitting at the terminal today.</p>
 </div>
 </div>
 </div>
@@ -9530,7 +9545,7 @@ Expected total 196250000
 <p>"And what does <code>real_decorator</code> receive?"</p>
 <p>"The function itself. That's when we choose which door gets the sign."</p>
 <h3 id="watch-the-three-calls-happen">Watch the three calls happen<a class="anchor-link headerlink" href="#watch-the-three-calls-happen">¶</a></h3>
-<p>Maksym asks Anna to write a trace that will convince someone who has never seen the factory syntax. The trace should show which calls happen before the first request and which are repeated for every request.</p>
+<p>A trace makes the three calls visible. It shows which of them happen before the first request and which are repeated for every request.</p>
 </div>
 </div>
 </div>
@@ -9593,8 +9608,23 @@ After requests [('configure', 'Kitchen'), ('decorate', 'ticket'), ('call', 17), 
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The factory expression <code>label_with("Kitchen")</code> executes once for this definition. It returns a decorator configured with one section. The decorator receives the new ticket function and returns a wrapper. The wrapper sees a different order number on every invocation.</p>
-<p>If you prefer ordinary assignments, write out each step. The extra names make it possible to reuse a configured decorator for two functions.</p>
+<p>The trace has four records: one <code>configure</code>, one <code>decorate</code> and two <code>call</code>.</p>
+<p>"Where does the word 'Kitchen' on both tickets come from?" asks Maksym.</p>
+<p>"From the line <code>@label_with("Kitchen")</code>," says Anna. "It runs every time I call <code>ticket</code>."</p>
+<p>"How many <code>configure</code> records are there after two calls?"</p>
+<p>"One... So it doesn't run every time. It ran once, before the first ticket."</p>
+<p>"What did it return, if it hadn't seen the function <code>ticket</code> yet?"</p>
+<p>"Something that is set up but still empty. It's like a coffee grinder: I turn the dial to 'coarse', and there are no beans in it yet."</p>
+<p>"When do the beans go in?"</p>
+<p>"In the second step. Python takes what <code>label_with</code> returned and hands it the function <code>ticket</code>. That's the <code>decorate</code> record. The grinder is loaded, but it's still silent."</p>
+<p>"And the two <code>call</code> records?"</p>
+<p>"I pressed the button twice. Each press gives a new portion, and every portion is coarse, because nobody has touched the dial."</p>
+<p>"Which step knows the order number?"</p>
+<p>"Only the last one. So the parentheses in <code>@label_with("Kitchen")</code> are a separate call, and it happens before any wrapping. First the setting, then the function, then as many calls as you like."</p>
+<p>"You want the same setting for two more functions. How many times do you turn the dial?"</p>
+<img alt="A coffee grinder in three steps. Step 1, set the dial to coarse: label_with('Kitchen'). Step 2, put in the beans: decorate(ticket). Both steps happen once, together with the def. Step 3, press the button: ticket(17), on every call" src="https://nikoriak.dev/python-fundamentals/assets/img/decorator-factory-en.webp" width="620"/>
+<p><code>label_with</code> is the factory, <code>decorate</code> is the decorator, and <code>wrapper</code> runs on every invocation and sees a different order number each time.</p>
+<p>If you prefer ordinary assignments, write out each step. The extra names make it possible to reuse a configured decorator for two functions. The next cell does this and answers Maksym's question.</p>
 </div>
 </div>
 </div>
@@ -9644,9 +9674,9 @@ After requests [('configure', 'Kitchen'), ('decorate', 'ticket'), ('call', 17), 
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The same configured decorator can create several wrappers. Each wrapper retains its own target. If you put a mutable counter in the outer factory, both wrappers can also share that counter. We will use that observation to decide what we want to count.</p>
+<p>One setting is enough. The same configured decorator can create several wrappers. Here Python differs from a real grinder: new beans don't replace the old ones, because each wrapper retains its own target. If you put a mutable counter in the outer factory, both wrappers can also share that counter. We will use that observation to decide what we want to count.</p>
 <h3 id="separate-the-decision-from-the-source-of-the-user">Separate the decision from the source of the user<a class="anchor-link headerlink" href="#separate-the-decision-from-the-source-of-the-user">¶</a></h3>
-<p>Anna can test the role comparison without building a wrapper or changing a global variable. The next function accepts a user dictionary and a collection of permitted role names. It answers a yes-or-no question.</p>
+<p>We can test the role comparison without building a wrapper or changing a global variable. The next function accepts a user dictionary and a collection of permitted role names. It answers a yes-or-no question.</p>
 <p>Predict what happens for an absent key, an unknown role and a moderator on a list containing two roles. What should an empty collection mean?</p>
 </div>
 </div>
@@ -9693,6 +9723,7 @@ After requests [('configure', 'Kitchen'), ('decorate', 'ticket'), ('call', 17), 
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>An absent key and an unknown role are both refused, and the moderator is accepted. With an empty collection nobody is allowed.</p>
 <p>Use a tuple or set of complete role names. Passing a single string would change the meaning of the membership operation to a substring test. In the next factory the starred parameter collects the permitted role arguments into a tuple automatically.</p>
 <p>The first parameter is itself a function. It has no arguments and returns the current user when asked. The wrapper knows when it needs that information. The caller who configures the decorator knows where to obtain it. This is a small example of dependency injection.</p>
 </div>
@@ -9730,7 +9761,7 @@ After requests [('configure', 'Kitchen'), ('decorate', 'ticket'), ('call', 17), 
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Read <code>get_user</code> and <code>get_user()</code> aloud as different expressions. One denotes a callable that can provide a user later. The other asks for the user immediately. Passing the latter as configuration would give the wrapper a dictionary in a place where it expects a callable.</p>
+<p><code>get_user</code> and <code>get_user()</code> are different expressions. One denotes a callable that can provide a user later. The other asks for the user immediately. Passing the latter as configuration would give the wrapper a dictionary in a place where it expects a callable.</p>
 <h3 id="prove-that-a-refused-operation-did-no-work">Prove that a refused operation did no work<a class="anchor-link headerlink" href="#prove-that-a-refused-operation-did-no-work">¶</a></h3>
 <p>Use two independent sources. The owner and the guest both point to the same underlying review function. If a denied call gets as far as that function, it leaves a record in history. The test checks the history as well as the raised exception.</p>
 <p>Watch the else branches on the try statements. If a call unexpectedly succeeds, the test must fail even when no exception was caught.</p>
@@ -9864,10 +9895,10 @@ Provider calls ['guest', 'moderator', 'guest']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>This example has one source lookup per call. The policy makes a decision. The wrapper enforces that decision. The operation changes the review history. A defect in any of those jobs now has a short, targeted test.</p>
+<p>It can. This example has one source lookup per call. The policy makes a decision. The wrapper enforces that decision. The operation changes the review history. A defect in any of those jobs now has a short, targeted test.</p>
 <h2 id="6-a-stack-is-a-nested-call">6. A stack is a nested call<a class="anchor-link headerlink" href="#6-a-stack-is-a-nested-call">¶</a></h2>
-<p>On the menu page, Anna wants the daily special in bold italics. The result is a string of markup that lets us see which layer surrounds which. These examples use fixed dish names. They are string transformations, not a template engine.</p>
-<p>Read the decorators immediately above <code>format_dish</code> from the bottom up when building the function. First apply italic to the original, then bold to the result. For the three-layer version, decide which opening tag appears first and which closing tag appears last.</p>
+<p>On the menu page, the daily special should be in bold italics. The result is a string of markup that lets us see which layer surrounds which. These examples use fixed dish names. They are string transformations, not a template engine.</p>
+<p>Look at the decorators above <code>format_dish</code>. Which one does Python apply first? For the three-layer version, decide which opening tag appears first and which closing tag appears last.</p>
 </div>
 </div>
 </div>
@@ -9937,7 +9968,26 @@ Provider calls ['guest', 'moderator', 'guest']
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The outer wrapper enters first. It needs the result of the inner call before it can finish its own string. The innermost function supplies the dish. Its result travels back through the waiting wrappers.</p>
+<p>There are two lines above <code>format_dish</code>, <code>@bold</code> and <code>@italic</code>, and the program printed <code>&lt;b&gt;&lt;i&gt;Borscht&lt;/i&gt;&lt;/b&gt;</code>.</p>
+<p>"Which decorator did Python apply first?" asks Maksym.</p>
+<p>"<code>@bold</code>, because it's written first," says Anna. "First bold, then italic."</p>
+<p>"Which tag in the result is closer to the word 'Borscht'?"</p>
+<p>"<code>&lt;i&gt;</code>... Then italic was added earlier, and bold went on top of it. I was wrong. I have to read from the bottom."</p>
+<p>"How would you explain it without code?"</p>
+<p>"It's like getting dressed in winter: a sweater over the shirt, then a jacket over the sweater. The shirt is the function itself. The line closest to it, <code>@italic</code>, is the sweater, and <code>@bold</code> is the jacket."</p>
+<p>"Now somebody calls the function. What does the call reach first?"</p>
+<p>"The jacket, because the call comes from outside. Then the sweater, then the shirt. It's like getting undressed: the last thing I put on comes off first."</p>
+<p>"And when do the tags appear?"</p>
+<p>"On the way back. The shirt returns 'Borscht', the sweater adds <code>&lt;i&gt;</code>, and the jacket adds <code>&lt;b&gt;</code>."</p>
+<p>"How do you write the same thing without <code>@</code>?"</p>
+<p>"<code>bold(italic(format_dish))</code>. So there are two orders. Wrapping goes from the bottom up, and a call goes from the top down."</p>
+<p>"In the dish of the day, move <code>@underline</code> to the very top. What will the program print?"</p>
+<details>
+<summary>Answer</summary>
+<p><code>&lt;u&gt;&lt;b&gt;&lt;i&gt;Cherry dumplings&lt;/i&gt;&lt;/b&gt;&lt;/u&gt;</code>. Now <code>underline</code> is the outermost layer, so its tag is at both ends.</p>
+</details>
+<img alt="Three layers of winter clothes next to the code: the jacket is @bold, the sweater is @italic, the shirt is def format_dish. An arrow up: we wrap from the bottom up, first the sweater, then the jacket. An arrow down: a call goes from the top down, jacket, sweater, shirt. The result has the b tag outside, the i tag inside and Borscht in the center" src="https://nikoriak.dev/python-fundamentals/assets/img/decorator-layers-en.webp" width="620"/>
+<p>Unlike clothes, the wrappers don't disappear during a call. While the inner call runs, the outer wrapper waits for its result, and the next call goes through the same layers.</p>
 <h3 id="three-different-orders">Three different orders<a class="anchor-link headerlink" href="#three-different-orders">¶</a></h3>
 <p>A stack of factories involves an extra subtlety. The expressions that produce the decorators are evaluated from top to bottom. The decorators they produce are applied from the bottom up. At call time the outermost wrapper receives the request first. A printed final result rarely reveals all three orders. Record them explicitly.</p>
 </div>
@@ -10007,7 +10057,7 @@ Invocation ['enter outer', 'enter inner', 'cook', 'leave inner', 'leave outer']
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Imagine an incoming request that must pass a log and a permission check before reaching a handler. A middleware chain can have this same nested shape. A layer can inspect the request, delegate to the next layer and inspect what comes back. A layer can also stop early. That ability to stop is why order affects behavior.</p>
 <h3 id="an-audit-question-with-two-correct-designs">An audit question with two correct designs<a class="anchor-link headerlink" href="#an-audit-question-with-two-correct-designs">¶</a></h3>
-<p>Iryna wants every attempt to open the report in an audit trail. The accountant wants a count of authorized calls. They have been looking at the same counter and expecting different things.</p>
+<p>The owner of the café wants every attempt to open the report in an audit trail. The accountant wants a count of authorized calls. If both look at the same counter, one of them will see the wrong number.</p>
 <p>Place the same two decorators in opposite orders. For each public function, predict whether a guest reaches the recorder. The actual report body is identical. Keep the user fixed while you compare the two paths.</p>
 </div>
 </div>
@@ -10065,7 +10115,22 @@ admitted only []
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>An outer recorder sees the attempt and the refusal. An inner recorder cannot see a call that stops before it arrives. If the check permits access but the calculation later fails, an inner recorder still sees that failure. Counting admissions and counting successful calculations are also different jobs.</p>
+<p>The guest made two attempts. <code>attempts</code> recorded three events, and <code>admitted</code> recorded nothing.</p>
+<p>"The second recorder is broken, isn't it?" says Anna. "The guest tried to open the report, and the list is empty."</p>
+<p>"What stands in front of the recorder in <code>gate(record_outcome(read_totals))</code>?" asks Maksym.</p>
+<p>"The gate, the permission check. The guest was stopped there and never got to the recorder. So it isn't broken."</p>
+<p>"Where have you seen this outside a program?"</p>
+<p>"In a cinema. There's a visitor counter over the front door, and further in somebody checks the tickets. A person without a ticket is already on the counter, but never gets into the hall."</p>
+<p>"And if the counter hangs behind the ticket check?"</p>
+<p>"Then it shows only the people who got in."</p>
+<p>"Does moving the counter let more people into the hall?"</p>
+<p>"No, the ticket check hasn't gone anywhere. Only the number on the counter changes. So a layer knows only about the calls that reach it, and I have to decide first what I'm counting: attempts or admissions."</p>
+<p>"Which of the two does the owner need, and which one does the accountant need?"</p>
+<details>
+<summary>Answer</summary>
+<p>The owner needs <code>attempts</code>, with the recorder outside the check. The accountant needs <code>admitted</code>, with the recorder behind it.</p>
+</details>
+<p>If the check permits access but the calculation later fails, an inner recorder still sees that failure. Counting admissions and counting successful calculations are also different jobs.</p>
 <p>Change the user to an administrator and run both paths again. What changed in the return values? What changed in the event lists?</p>
 </div>
 </div>
@@ -10110,10 +10175,10 @@ admitted only []
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>If you tested only the successful case you might conclude the stacks were interchangeable. A rejected call is the smallest input that distinguishes them. Keep one such case in a test suite whenever two layers can stop or repeat the work.</p>
+<p>Now both paths return 785 and record the same three events. If you tested only the successful case you might conclude the stacks were interchangeable. A rejected call is the smallest input that distinguishes them. Keep one such case in a test suite whenever two layers can stop or repeat the work.</p>
 <h2 id="7-configure-a-decorator-with-arguments">7. Configure a decorator with arguments<a class="anchor-link headerlink" href="#7-configure-a-decorator-with-arguments">¶</a></h2>
-<p>The kitchen bell is easy to miss at lunch. Iryna wants three rings when an order is ready and two reminders on the courier display. The functions have different parameters. The rule about repetition is the same.</p>
-<p>The number of repetitions is known when we define each operation. The courier’s name arrives much later. Which of the three nested functions should receive each piece of information?</p>
+<p>The kitchen bell is easy to miss at lunch. The café needs three rings when an order is ready and two reminders on the courier display. The functions have different parameters. The rule about repetition is the same.</p>
+<p>The number of repetitions is known when we define each operation. The courier's name arrives much later. Which of the three nested functions should receive each piece of information?</p>
 </div>
 </div>
 </div>
@@ -10177,6 +10242,8 @@ Ostap, collect order #17!
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><code>repeat</code> receives the number, <code>real_decorator</code> receives the function, and <code>wrapper</code> receives the courier's name. These are the same three steps as in section 5: the setting, the function, the call.</p>
+<p>Don't forget the parentheses. With a plain <code>@repeat</code> above <code>ring_bell</code>, the function arrives in place of the number, and the name <code>ring_bell</code> refers to <code>real_decorator</code>. The definition works, and the error appears only on the call: <code>TypeError: repeat.&lt;locals&gt;.real_decorator() missing 1 required positional argument: 'func'</code>.</p>
 <p>The wrapper returns the last result. Both of the demonstration functions print a message and return None. To find out which result survives, try a function that produces a different number on each call.</p>
 </div>
 </div>
@@ -10337,7 +10404,7 @@ Ostap, collect order #17!
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>If the requirement is a snapshot, make a tuple of the terms inside the outer factory. If the requirement is a live policy, provide an explicit function to retrieve the latest terms, as we did for a user. Sharing a mutable object accidentally makes changes hard to locate.</p>
+<p>The new word takes effect at once, because the closure and the program share one list. If the requirement is a snapshot, make a tuple of the terms inside the outer factory. If the requirement is a live policy, provide an explicit function to retrieve the latest terms, as we did for a user. Sharing a mutable object accidentally makes changes hard to locate.</p>
 <h3 id="a-capacity-rule-for-the-kitchen">A capacity rule for the kitchen<a class="anchor-link headerlink" href="#a-capacity-rule-for-the-kitchen">¶</a></h3>
 <p>The café packs up to six lunches per order. The bakery can handle twelve. Read the three groups of parentheses in the example below. The factory knows the limit, the decorator knows the operation and the wrapper finally sees a quantity.</p>
 </div>
@@ -10448,8 +10515,8 @@ Ostap, collect order #17!
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>The wrapper assumes an integer input. Testing only a numeric range still admits a fractional quantity such as 2.5. A user interface can convert a text field to an integer. The operation should also decide which types it accepts when called by another Python function. Think about whether an empty order, a Boolean and a fractional quantity should receive the same explanation.</p>
 <h2 id="8-keep-a-function-recognizable">8. Keep a function recognizable<a class="anchor-link headerlink" href="#8-keep-a-function-recognizable">¶</a></h2>
-<p>Anna opens an automatic report of slow operations. Almost every line says wrapper. The totals are correct, but nobody can identify the functions behind them.</p>
-<p>The name on the left of an assignment and the name stored on the function object are separate things. Assigning a wrapper to <code>delivery_cost</code> does not automatically change the wrapper’s own name. Read the two docstrings before you look at the output.</p>
+<p>Imagine an automatic report of slow operations in which almost every line says wrapper. The totals are correct, but nobody can identify the functions behind them.</p>
+<p>The name on the left of an assignment and the name stored on the function object are separate things. Assigning a wrapper to <code>delivery_cost</code> does not automatically change the wrapper's own name. Read the two docstrings before you look at the output.</p>
 </div>
 </div>
 </div>
@@ -10605,7 +10672,7 @@ Original function delivery_cost
 <p>The wrapper still collects positional and named arguments. The inspection result follows a link by default. Preserving the original metadata does not change what the wrapper body does. A wrapper that drops the return value will still drop it even if its docstring promises a number.</p>
 <p>A framework that examines parameter names and annotations needs a useful description of the operation it is wiring into the application. This is one reason a metadata-preserving decorator is valuable. If a wrapper intentionally changes the public interface, documenting that new interface becomes part of the design.</p>
 <h2 id="9-a-cache-can-answer-without-calling-the-function">9. A cache can answer without calling the function<a class="anchor-link headerlink" href="#9-a-cache-can-answer-without-calling-the-function">¶</a></h2>
-<p>“I found your missing lines,” says Anna. “The till asked me three times. I had to work out the answer only once.”</p>
+<p>Now we can look for the missing log lines. The till asked three times, but maybe the answer was calculated only once.</p>
 <p>Before returning to the till, look at a calculation where repeated work is easy to spot. In the recursive Fibonacci example, calculating the value for five asks for four and three. Calculating four asks for three again. The same smaller questions appear repeatedly.</p>
 <p>The cached version remembers an answer for each argument it has already encountered. For input 35, the distinct nonnegative arguments range from zero to thirty-five. Predict the number of misses on an empty cache before looking at the clock.</p>
 <p>The uncached call may take a moment. The timer on each side measures one run. Compare the numerical answers and cache statistics before making any claim about speed.</p>
@@ -10777,7 +10844,7 @@ After CacheInfo(hits=34, misses=36, maxsize=None, currsize=36)
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>After the third distinct key arrives, the two-entry cache cannot keep every earlier answer. The final request for the first pair is a miss. An eviction is a normal part of a bounded cache.</p>
 <h3 id="count-requests-or-count-calculations">Count requests or count calculations?<a class="anchor-link headerlink" href="#count-requests-or-count-calculations">¶</a></h3>
-<p>Return to the original puzzle. The following two versions receive three identical requests. One records a trace before consulting the cache. The other records it only when a cache miss reaches the inner calculation. Predict the two event lists.</p>
+<p>Return to the question from the beginning: three requests and one line in the log. The following two versions receive three identical requests. One records a trace before consulting the cache. The other records it only when a cache miss reaches the inner calculation. Predict the two event lists.</p>
 </div>
 </div>
 </div>
@@ -10899,10 +10966,11 @@ Calculations cache CacheInfo(hits=2, misses=1, maxsize=8, currsize=1)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Both caches saw two hits and a miss. The counters observed different parts of the same journey. To give Iryna a report of demand, record the call outside the cache. To measure work avoided, use the cache statistics or count the calls reaching the underlying calculation.</p>
+<p>This explains the missing lines. The log of the till was inside the cache, so it recorded one calculation and never saw the other two requests. It is the same rule as with the permission check: a layer sees only the calls that reach it.</p>
+<p>Both caches saw two hits and a miss. The counters observed different parts of the same journey. To report demand, record the call outside the cache. To measure work avoided, use the cache statistics or count the calls reaching the underlying calculation.</p>
 <p>Would you cache a function that rings the bell? A cache hit would replay the return value while omitting the ring. The same argument applies to a function whose job is to record a new event. Before adding a cache, ask whether returning an earlier answer is an acceptable substitute for running the operation again.</p>
 <h2 id="10-a-small-payment-simulation">10. A small payment simulation<a class="anchor-link headerlink" href="#10-a-small-payment-simulation">¶</a></h2>
-<p>It is Friday afternoon. Anna has a formula for a two-percent fee. Iryna wants every attempt recorded, only administrators admitted and a text amount rejected before the formula runs. Three decorators are enough to make the order explicit.</p>
+<p>The formula is a two-percent fee. Every attempt must be recorded, only administrators are admitted, and a text amount must be rejected before the formula runs. Three decorators are enough to make the order explicit.</p>
 <p>Read the stack starting at the exposed name. For a guest submitting a string, should the type checker run? For an administrator submitting a number, which layer sees the returned dictionary first?</p>
 <table>
 <thead>
@@ -11045,6 +11113,7 @@ Calculations cache CacheInfo(hits=2, misses=1, maxsize=8, currsize=1)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The returned dictionary reaches the type checker first, because that is the innermost layer, then the permission check and finally the log.</p>
 <p>The permission check surrounds the type check. For the fourth case the role check should end the call first. Test it and then send a valid amount by keyword. The wrapper that inspects the first argument names it <code>amount</code> so the keyword spelling used by the original function still works.</p>
 </div>
 </div>
@@ -11097,6 +11166,7 @@ The outer decision won 🚫 Access denied for role 'guest'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>The type did not matter for the guest: the role check stopped the call first.</p>
 <h3 id="type-is-only-one-part-of-a-contract">Type is only one part of a contract<a class="anchor-link headerlink" href="#type-is-only-one-part-of-a-contract">¶</a></h3>
 <p>What about minus five, zero, infinity or a missing floating-point reading? They can all arrive as floats. The original validator asks a question about type. It never asks whether the value is meaningful for this particular operation.</p>
 <p>Add a separate rule for a positive finite amount. Wrap a small, observable function first. Test the new layer by checking whether the inner operation actually ran.</p>
@@ -11171,7 +11241,7 @@ nan ValueError
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The recorded list proves that a rejected call did not reach the inner operation. Notice that an integer such as 10 would also fail this exact float contract. That is a deliberate choice for the lesson. If the application should accept several numeric representations, decide how to normalize them and test that boundary separately.</p>
+<p>The recorded list proves that a rejected call did not reach the inner operation. Notice that an integer such as 10 would also fail this exact float contract. That is a deliberate choice for this example. If the application should accept several numeric representations, decide how to normalize them and test that boundary separately.</p>
 <h3 id="reconstruct-the-layers-from-a-decorated-name">Reconstruct the layers from a decorated name<a class="anchor-link headerlink" href="#reconstruct-the-layers-from-a-decorated-name">¶</a></h3>
 <p>A chain of wrappers can be difficult to debug when every layer has the same preserved name. Follow the links and inspect the code object as well as the public name. The code object tells us where the wrapper was defined.</p>
 </div>
@@ -11226,7 +11296,7 @@ process_payment -&gt; process_payment
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>A direct call to the innermost formula would skip all the wrappers. The links are useful for understanding and testing a calculation in isolation. The application still needs a clear public entry point through which the required checks are performed.</p>
 <h2 id="11-a-decorator-can-register-a-function">11. A decorator can register a function<a class="anchor-link headerlink" href="#11-a-decorator-can-register-a-function">¶</a></h2>
-<p>Anna has been assuming every decorator returns a new wrapper. Maksym asks her to write a tiny program in which <code>@get("/payments")</code> means “remember which function answers this path.”</p>
+<p>The next program is tiny. In it, <code>@get("/payments")</code> means "remember which function answers this path."</p>
 <p>Two objects are enough. A dictionary associates a path with a handler. A factory returns a decorator that inserts one entry and returns the original handler unchanged. Look for a function call inside the registration step. Is it calling the handler or storing it?</p>
 </div>
 </div>
@@ -11282,7 +11352,18 @@ process_payment -&gt; process_payment
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The keys exist as soon as the definitions execute. No request has yet arrived. We can check the exact identity of the stored object and the public name.</p>
+<p>"Find the wrapper in this code," says Maksym.</p>
+<p>"It must be in <code>register</code>," says Anna. "Wait, there's no <code>wrapper</code> here. The function goes into the dictionary and comes back exactly as it was."</p>
+<p>"What is that like?"</p>
+<p>"Like a library catalog. A new book arrives, and the librarian fills in a card: the title and where to find it. The book itself doesn't change."</p>
+<p>"Nobody has sent a request yet. Why are there already two paths in <code>ROUTES</code>?"</p>
+<p>"Because the card is filled in when the book arrives, not when somebody asks for it. The line <code>@get("/payments")</code> ran together with the <code>def</code>."</p>
+<p>"Did <code>list_payments</code> run too?"</p>
+<p>"No. The function itself went into the dictionary, without parentheses. The book is in the catalog, but nobody has opened it."</p>
+<p>"Remove the line <code>return func</code> from <code>register</code>. What changes?"</p>
+<p>"The card stays in the catalog, but the name <code>list_payments</code> gets <code>None</code>. So a decorator doesn't have to wrap anything. It has to return whatever should stay under the function's name."</p>
+<p>"How would you check that the card leads to the same book you brought in?"</p>
+<p>So the keys exist as soon as the definitions execute. In Python, the check compares the identity of the stored object and the public name with <code>is</code>. The next cell does it.</p>
 </div>
 </div>
 </div>
@@ -11371,7 +11452,7 @@ process_payment -&gt; process_payment
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>The example models registration and lookup only. A web framework also has to handle methods, parameters, requests, responses and errors. When reading an expression such as <code>@app.get("/orders/{id}")</code>, start by separating the configuration of a route from the later arrival of a request.</p>
 <h3 id="which-function-did-the-registry-keep">Which function did the registry keep?<a class="anchor-link headerlink" href="#which-function-did-the-registry-keep">¶</a></h3>
-<p>Imagine the menu team adds a formatting decorator to a dish. The public function looks right when called directly, but the page still shows plain text. Switch the order of the registration and formatting lines and predict the outputs.</p>
+<p>Suppose we add a formatting decorator to a dish. The public function looks right when called directly, but the page still shows plain text. Switch the order of the registration and formatting lines and predict the outputs.</p>
 </div>
 </div>
 </div>
@@ -11535,7 +11616,7 @@ Podil delivery area: 78.54 km²
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>The same punctuation supports several transformations. The routing decorator stored a reference. The dataclass decorator prepared a class. The property decorator changed how an attribute is read. A wrapper is one common implementation of decoration, and the wider idea is that the result becomes the binding used by later code.</p>
 <h2 id="12-review-a-stack-before-adding-a-layer">12. Review a stack before adding a layer<a class="anchor-link headerlink" href="#12-review-a-stack-before-adding-a-layer">¶</a></h2>
-<p>Iryna gets two lines on her report. The first counts price requests. The second counts actual calculations. Anna gives each counter a label that describes exactly where it sits.</p>
+<p>The café's report can now have two lines: one counts price requests, the other counts actual calculations. Each counter needs a label that describes exactly where it sits.</p>
 <table>
 <thead>
 <tr>
@@ -11576,7 +11657,7 @@ Podil delivery area: 78.54 km²
 <li>What does wraps preserve, and what could still go wrong after using it?</li>
 </ol>
 <details>
-<summary>Compare your explanation with Anna’s</summary>
+<summary>Compare your answers</summary>
 <ol>
 <li>Both arrange for the decorator to receive the new function and for the public name to receive the result. The decorated definition binds the final result directly.</li>
 <li>A missing outer return loses the callable. A missing inner return loses the value from a call that may already have performed its work.</li>
@@ -11597,7 +11678,7 @@ Podil delivery area: 78.54 km²
 <p>For the original interactive walkthrough, the <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_decorator_call.html#guestA">guest request</a> and <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_03_decorator_call.html#router">route registration</a> diagrams have Ukrainian labels. The executable traces above cover both paths in English.</p>
 <h2 id="python-references-and-the-next-question">Python references and the next question<a class="anchor-link headerlink" href="#python-references-and-the-next-question">¶</a></h2>
 <p>The <a href="https://docs.python.org/3/glossary.html#term-decorator">decorator glossary entry</a> explains binding. The <a href="https://docs.python.org/3/library/functools.html">functools reference</a> covers wraps and lru_cache. The <a href="https://docs.python.org/3/library/inspect.html">inspect reference</a> explains signatures and unwrapping.</p>
-<p>Iryna now asks for a summary of two years of orders. Anna can attach a timer to the calculation, but the till struggles to load every receipt into a list. Can it give the next receipt to the calculation only when the calculation asks? Continue with <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/07_iterators_generators/">generators and iterators</a> or revisit the <a href="https://nikoriak.dev/python-fundamentals/en/practice/03_functions/">function exercises</a>.</p>
+<p>The next task is a summary of two years of orders. We can attach a timer to the calculation, but the till struggles to load every receipt into a list. Can it give the next receipt to the calculation only when the calculation asks? Continue with <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/07_iterators_generators/">generators and iterators</a> or revisit the <a href="https://nikoriak.dev/python-fundamentals/en/practice/03_functions/">function exercises</a>.</p>
 </div>
 </div>
 </div>
