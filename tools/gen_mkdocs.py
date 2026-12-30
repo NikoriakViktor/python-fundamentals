@@ -72,7 +72,7 @@ STORY = {
     "functions": ("03_functions", ["01_functions.ipynb", "02_functions_abstraction.ipynb", "02a_args_kwargs.ipynb", "02a_unpacking.ipynb", "02a_parameter_kinds.ipynb", "02a_call_errors.ipynb", "02a_mutable_default.ipynb",
                                    "02b_four_patterns.ipynb", "03_namespaces_legb.ipynb"],
                   ["index.md", "01_functions_args.ipynb", "01a_args_kwargs.ipynb", "02_namespaces_legb.ipynb"]),
-    "program": ("04_program", ["01_modules_stdlib.ipynb", "03_exceptions.ipynb", "05_files_json.ipynb",
+    "program": ("04_program", ["01_modules_stdlib.ipynb", "01a_command_line.ipynb", "03_exceptions.ipynb", "05_files_json.ipynb",
                                ("Шпаргалки", "Field guides", ["02_modules_summary.ipynb", "04_exceptions_summary.ipynb",
                                                               "06_files_json_summary.ipynb"])],
                 ["index.md", "01_modules_stdlib.ipynb", "02_exceptions.ipynb", "03_files_json.ipynb"]),
