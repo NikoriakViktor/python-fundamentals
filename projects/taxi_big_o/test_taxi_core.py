@@ -68,6 +68,29 @@ def test_lab_notebook_uses_the_same_code():
             assert inspect.getsource(obj).strip() in code, name
 
 
+def test_dispatch_alert():
+    from itertools import product
+
+    assert taxi_core.first_repeat([425, 611, 611, 425]) == (611, 2, 3)
+    assert taxi_core.first_repeat(iter([0, 0])) == (0, 1, 2)
+    for size in range(7):
+        for ids in product(range(3), repeat=size):
+            expected = next(
+                ((ids[j], i + 1, j + 1)
+                 for j in range(size) for i in range(j) if ids[i] == ids[j]),
+                None,
+            )
+            assert taxi_core.first_repeat(iter(ids)) == expected
+
+
+def test_alert_matches_both_labs():
+    for language in ("", "en"):
+        path = Path(__file__).parents[2] / "docs" / language / "06_algorithms/02_big_o_taxi_lab.ipynb"
+        cells = json.loads(path.read_text(encoding="utf-8"))["cells"]
+        code = ["".join(c["source"]) for c in cells if c["cell_type"] == "code"]
+        assert any(inspect.getsource(taxi_core.first_repeat).strip() in block for block in code)
+
+
 if __name__ == "__main__":
     for name, func in list(globals().items()):
         if name.startswith("test_"):

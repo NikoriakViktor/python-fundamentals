@@ -300,3 +300,13 @@ def human_time(total_seconds):
         if total_seconds >= size:
             return f"{total_seconds / size:.1f} {name}"
     return f"{total_seconds:.1f} с"
+
+
+def first_repeat(ids):
+    """Return (ID, first row, repeated row) at the first repeat in arrival order."""
+    first_row = {}
+    for row, trip_id in enumerate(ids, start=1):
+        if trip_id in first_row:
+            return trip_id, first_row[trip_id], row
+        first_row[trip_id] = row
+    return None

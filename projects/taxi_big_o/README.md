@@ -51,3 +51,15 @@ streamlit run app.py
 - `test_taxi_core.py` — перевірки: `python test_taxi_core.py`.
 
 Кроки рахуються так: одне порівняння двох значень або одна перевірка / запис у множині чи словнику — один крок. Цикл, який у повільних рішеннях замінює `in` для списку, показує роботу, що зазвичай прихована всередині `in`.
+
+## №425 · Перший сигнал / First alert
+
+Відкрий у застосунку вправу **№425**. Передбач номер, який повториться першим, і відкривай записи по одному. Перемкни журнал і зміни порядок тих самих чотирьох номерів. Чи вистачило б Ірині відповіді `True`, щоб зупинити конкретного водія?
+
+Open **#425** in the app and select **English** in that exercise. Predict which ID repeats first, then reveal one row at a time. Switch logs to reorder the same four IDs. Could Iryna act on a bare `True`?
+
+[Лабораторна](../../docs/06_algorithms/02_big_o_taxi_lab.ipynb) · [English lab](../../docs/en/06_algorithms/02_big_o_taxi_lab.ipynb)
+
+```bash
+python test_taxi_core.py
+```
