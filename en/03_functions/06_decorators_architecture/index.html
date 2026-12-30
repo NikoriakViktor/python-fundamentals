@@ -8472,11 +8472,14 @@
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
 <p><strong>In short.</strong> A decorator factory takes configuration and returns a decorator. When you stack decorators, Python applies them from the bottom up. On a request, the outer wrapper gets the first chance to act.</p>
-<p>A café takes orders for delivery. The till asked for the price of the same delivery three times, but the log has only one line. There are four lines beginning with <code>@</code> above the function, and the function itself does one multiplication. Where did the other two lines go?</p>
-<p>By the time a client calls a decorated function, its public name may refer to a wrapper, a cache or even the original function recorded in a table for later use. To predict what happens, we need to know <strong>which object a name refers to and which calls can reach the next layer</strong>.</p>
+<p>"I asked for the price three times," Iryna says. "Why did the log record only one request?"</p>
+<p>Anna checks the till. Three identical amounts. The courier tablet agrees. Somewhere between a button and a calculation, two lines have gone missing.</p>
+<p>"Show me the function," says Maksym.</p>
+<p>"Which one?" Anna turns her laptop around. There are four lines beginning with <code>@</code> above a function that does one multiplication.</p>
+<p>That is a good question. By the time a client calls a decorated function, its public name may refer to a wrapper, a cache or even the original function recorded in a table for later use. To predict what happens, we need to know <strong>which object a name refers to and which calls can reach the next layer</strong>.</p>
 <p>The café has also started taking card payments for deliveries. It needs a log of attempts, a permission check before staff can change prices and a clear error when a till sends an amount as text. At the same time, the formula for the delivery fee must remain easy to test.</p>
 <p>We will explain the missing log lines, build a small payment simulation and write a route registry. All the examples run locally using Python's standard library. They print fictional messages and change in-memory data. They never contact a customer, charge a card or delete a real order.</p>
-<p>There are six conversations in this chapter. Anna is learning Python and writes this program, and Maksym, an experienced developer, asks her questions. Try to answer before Anna does.</p>
+<p>Anna is learning Python and writes this program. Maksym, an experienced developer, asks her questions. Try to answer before Anna does.</p>
 <h2 id="before-you-run-the-first-cell">Before you run the first cell<a class="anchor-link headerlink" href="#before-you-run-the-first-cell">¶</a></h2>
 <p><a href="https://nikoriak.dev/python-fundamentals/en/03_functions/05_decorators/">The introduction to decorators</a> puts a check around one operation. Here we will combine several. If passing a function as an argument still feels strange, revisit <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/04_first_class_functions/">functions as values</a>. You only need three ideas to start.</p>
 <ul>
@@ -8542,7 +8545,7 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Cover the last line of the cell. How many notifications have gone out at that point?</p>
+<p>Maksym covers the last line. "How many notifications have gone out now?"</p>
 <p>None. Passing <code>notify_courier</code> into <code>my_decorator</code> creates a wrapper that knows which function to call. The assignment gives the old name to the new function. The expression <code>notify_courier()</code> finally enters the wrapper.</p>
 <h3 id="did-the-original-disappear">Did the original disappear?<a class="anchor-link headerlink" href="#did-the-original-disappear">¶</a></h3>
 <p>A name can change its binding while the earlier object remains alive. Keep both references for one experiment. We also record the order of events in a list, so that a check can read it, not only a person looking at the screen.</p>
@@ -8783,8 +8786,10 @@ Thank you for your order! Enjoy your meal 🥟
 </tr>
 </tbody>
 </table>
-<p>So the decorator function can already have run while its returned wrapper is still waiting for a first order.</p>
 <p>A module normally executes its top-level definitions when it is first imported. A notebook executes a definition when you run its cell. Running the cell again creates another function and applies the decorator again. If a decorator appends an entry to a list, rerunning a definition can leave several entries in the list. If it assigns a dictionary key, a later definition can replace an earlier registration.</p>
+<p>"Can a decorator run without anybody placing an order?" Anna asks.</p>
+<p>"Yes. Which part of it are you asking about?"</p>
+<p>Keep the distinction in mind. The decorator function can already have run while its returned wrapper is still waiting for a first order.</p>
 <h2 id="3-the-call-has-two-directions">3. The call has two directions<a class="anchor-link headerlink" href="#3-the-call-has-two-directions">¶</a></h2>
 <p>An SMS should contain the customer's name. We add a decorator that converts the returned text to uppercase. Before you run it, find two parameter lists. Which one sees the customer's name first?</p>
 <h3 id="failure-a-the-argument-never-reaches-the-original">Failure A. The argument never reaches the original<a class="anchor-link headerlink" href="#failure-a-the-argument-never-reaches-the-original">¶</a></h3>
@@ -9071,8 +9076,8 @@ BOHDAN, YOUR ORDER IS ON ITS WAY
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>This error got farther than the first one. The function ran, and the problem appeared on the way out.</p>
-<p>A wrapper is a place to make decisions about incoming arguments, outgoing results and exceptions. It can be generic in one direction and deliberately specific in the other.</p>
+<p>"That error got farther," Anna says. "The function ran. The problem was on the way out."</p>
+<p>Exactly. Think of a wrapper as a place to make decisions about incoming arguments, outgoing results and exceptions. It can be generic in one direction and deliberately specific in the other.</p>
 <h3 id="test-forwarding-with-an-awkward-signature">Test forwarding with an awkward signature<a class="anchor-link headerlink" href="#test-forwarding-with-an-awkward-signature">¶</a></h3>
 <p>The courier app accepts an order number positionally and requires the district by keyword. The punctuation in the definition lets us test whether the wrapper forwards both channels correctly. A default value should remain a decision of the original function.</p>
 </div>
@@ -9267,7 +9272,9 @@ BOHDAN, YOUR ORDER IS ON ITS WAY
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>There are two exits from the protected call. A successful result enters else and is returned. An exception enters the handler, is recorded and is raised again. The finally clause runs on either exit. It is a good place to finish a measurement. Putting an unconditional return in finally would risk replacing a result or hiding the exception.</p>
-<p>The events <code>returned</code> and <code>finished</code> answer different questions. The till operator needs to know whether the division worked. The person timing the operation needs to know when it stopped. A useful event has a precise meaning, and an attempt is not the same as a completed calculation. Keep this in mind for the missing log lines.</p>
+<p>"Why have both returned and finished?" asks Anna.</p>
+<p>"Because the till operator needs to know whether the division worked. The person timing the operation needs to know when it stopped."</p>
+<p>A useful event has a precise meaning, and an attempt is not the same as a completed calculation. Keep this in mind for the missing log lines.</p>
 <h3 id="attach-an-elapsed-time">Attach an elapsed time<a class="anchor-link headerlink" href="#attach-an-elapsed-time">¶</a></h3>
 <p>The next decorator records an interval with <code>time.perf_counter</code>. The sum uses a repeated list so that the work is measurable. The list is constructed before the decorated call. Does the timing include allocating that list? Does it include printing the final timing line?</p>
 <p>We will look more closely at <code>functools.wraps</code> shortly. For now it keeps the original function's identifying information available through the wrapper.</p>
@@ -10672,7 +10679,7 @@ Original function delivery_cost
 <p>The wrapper still collects positional and named arguments. The inspection result follows a link by default. Preserving the original metadata does not change what the wrapper body does. A wrapper that drops the return value will still drop it even if its docstring promises a number.</p>
 <p>A framework that examines parameter names and annotations needs a useful description of the operation it is wiring into the application. This is one reason a metadata-preserving decorator is valuable. If a wrapper intentionally changes the public interface, documenting that new interface becomes part of the design.</p>
 <h2 id="9-a-cache-can-answer-without-calling-the-function">9. A cache can answer without calling the function<a class="anchor-link headerlink" href="#9-a-cache-can-answer-without-calling-the-function">¶</a></h2>
-<p>Now we can look for the missing log lines. The till asked three times, but maybe the answer was calculated only once.</p>
+<p>"I found your missing lines," says Anna. "The till asked me three times. I had to work out the answer only once."</p>
 <p>Before returning to the till, look at a calculation where repeated work is easy to spot. In the recursive Fibonacci example, calculating the value for five asks for four and three. Calculating four asks for three again. The same smaller questions appear repeatedly.</p>
 <p>The cached version remembers an answer for each argument it has already encountered. For input 35, the distinct nonnegative arguments range from zero to thirty-five. Predict the number of misses on an empty cache before looking at the clock.</p>
 <p>The uncached call may take a moment. The timer on each side measures one run. Compare the numerical answers and cache statistics before making any claim about speed.</p>
