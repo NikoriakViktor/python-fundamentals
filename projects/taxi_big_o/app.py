@@ -14,7 +14,7 @@ import time
 import plotly.graph_objects as go
 import streamlit as st
 
-from taxi_core import EXPERIMENTS, human_time
+from taxi_core import EXPERIMENTS, first_repeat, human_time
 
 SLOW_COLOR = "#eb6834"
 FAST_COLOR = "#2a78d6"
@@ -22,8 +22,8 @@ FAST_COLOR = "#2a78d6"
 WHY = {
     "ids": (
         "Повільне рішення порівнює **кожну пару** номерів: для n поїздок це n·(n−1)/2 порівнянь. "
-        "Подвоїли n — пар стало вчетверо більше. Швидке рішення дивиться на кожен номер один раз, "
-        "а перевірка «чи бачили вже» в множині (`set`) — один крок."
+        "Для великих n подвоєння дає приблизно вчетверо більше пар. Швидке рішення дивиться на кожен номер один раз, "
+        "рахуємо один запит до множини (`set`) на номер."
     ),
     "drivers": (
         "`driver in tuesday` для **списку** виглядає як один крок, але всередині це цикл по всьому "
@@ -552,6 +552,37 @@ def growth_chart(rows):
 st.set_page_config(page_title="Таксі: Big O", page_icon="🚕", layout="wide")
 inject_styles()
 show_city_intro()
+
+with st.expander("№425 · Кого зупинити першим? / Who gets the first alert?"):
+    english = st.checkbox("English", key="alert-language")
+
+    def label(uk, en):
+        return en if english else uk
+
+    st.write(label(
+        "Ірина читає журнал згори вниз. На якому рядку вона вже може зупинити повторну видачу?",
+        "Iryna reads in arrival order. At which row can she first stop a duplicate dispatch?",
+    ))
+    logs = [[425, 611, 611, 425], [425, 611, 425, 611], [425, 611, 930, 612]]
+    choice = st.selectbox(label("Журнал", "Log"), range(len(logs)),
+                          format_func=lambda i: " · ".join(map(str, logs[i])))
+    log = logs[choice]
+    limit = st.slider(label("Відкрити рядків", "Reveal rows"), 0, len(log), 0,
+                      key=f"alert-prefix-{choice}")
+    prefix = log[:limit]
+    st.code(str(prefix), language="python")
+    alert = first_repeat(prefix)
+    if alert is None:
+        st.info(label("У видимих рядках повтору немає.", "No repeat in the visible rows."))
+    else:
+        number, first, second = alert
+        st.success(label(f"№{number} · рядки {first} і {second}",
+                         f"#{number} · rows {first} and {second}"))
+    if limit == len(log):
+        st.write(label(
+            "Порівняй перші два журнали. Номери ті самі. Що змінило момент сигналу для кожного номера?",
+            "Compare the first two logs. The IDs are the same. What changed when each ID could trigger an alert?",
+        ))
 
 key = st.selectbox(
     "Оберіть місію від замовника", list(EXPERIMENTS),
