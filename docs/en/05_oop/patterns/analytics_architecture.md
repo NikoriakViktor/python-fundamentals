@@ -1,152 +1,117 @@
 ---
-title: "Separate checkout from reporting in Python: a small design"
-description: "A small architecture example in Python: checkout writes immutable sales, reports read them, and a ledger refuses the same order twice."
+title: "Python application design — Smachno checkout and reports"
+description: "Anna separates paid receipts from reporting, handles retries and applies the same design to a ShopHub sales analytics project."
 ---
 
-# ShopHub — separate checkout from reporting
+# Smachno and ShopHub — from checkout to reporting
 
-Iryna wants a new sales chart by tomorrow. Anna opens the code and sees that the total is calculated inside the payment function. “So a chart can break the till?” asks Maksym.
+## When identical receipts mean different things
 
-**In short.** Checkout and reporting change for different reasons. Let checkout write down facts, and let reports read them. Between them there is only a list of completed sales.
+Anna could already recover the largest receipt from a list of sales. Then two identical entries for 100 hryvnias appeared on Iryna’s screen.
 
-## The naive attempt: payment also counts
+“I’ll keep the first. The connection dropped and the till sent it again.”
 
-```python
-stats = {"revenue": 0}
+“What if two guests each had coffee and pie?” Iryna set two trays side by side.
 
-def checkout(amount):
-    stats["revenue"] += amount
-    return f"Paid {amount} UAH"
+Anna took her hand off the mouse.
 
-checkout(100)
-checkout(250)
-print(stats)
-```
+“If I delete one row, I might lose a sale. If I keep both, I might add a hundred by mistake. **The amount can’t tell me how many orders there were.**”
 
-```text
-{'revenue': 350}
-```
+Which single column would you ask for? Explain what happens to it when the till retries.
 
-Now Iryna asks for the largest sale. The amounts are gone: only the total was kept. Every new question needs a change in `checkout`, and it can answer only about future sales.
+<details markdown="1">
+<summary>Maksym remembers Friday’s film</summary>
 
-## Follow the decision
+“You sent me a picture of my ticket, then another because the row was cut off. How many seats could I take?”
+
+“One. Both pictures show the same seat. I’ll assign an order ID before sending and keep it on retries. If two IDs have the same amount, I’ll record both.”
+
+“Then repeating the same operation leaves the ledger unchanged. That property is called **idempotence**.”
+
+</details>
+
+## Who gets to change the ledger?
+
+Follow receipt 7 from the till to the report. Checkout records a completed payment. Each report reads the same snapshot of the shift.
 
 ```mermaid
-flowchart LR
-    classDef step     fill:#eceff1,stroke:#546e7a,stroke-width:1px,color:#1a1a1a;
-    classDef decision fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#1a1a1a;
-    classDef success  fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1a1a1a;
-    classDef error    fill:#ffebee,stroke:#c62828,stroke-width:3px,color:#1a1a1a;
-    classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px,color:#1a1a1a;
-
-        Checkout["checkout()"] -->|writes| Ledger["ledger: list of Sale"]
-        Ledger -->|reads| Revenue["revenue()"]
-        Ledger -->|reads| Largest["largest()"]
-        class Checkout warning
-        class Ledger decision
-        class Revenue,Largest success
+flowchart TD
+    Sale["Sale(order_id, amount)"] --> Record["Shift.record()"]
+    Record --> Snapshot["Shift.snapshot()"]
+    Snapshot --> Revenue["revenue()"]
+    Snapshot --> Largest["largest()"]
+    Snapshot --> Mean["mean_receipt()"]
 ```
+
+### Anna’s experiment
+
+Apply the rule to mobile orders. Predict what happens if the ID matches but the amount changes. Is it safe to treat that as a retry?
+
+In the [Smachno project](https://github.com/NikoriakViktor/python-fundamentals/tree/main/projects/smachno_reports), put this example in `experiment.py` next to `shift.py`. Alternatively, run it in the [notebook](../09_analytics_engine_project.ipynb) after defining `Shift` and skip the import.
 
 ```python
-from dataclasses import dataclass
+from shift import Sale, Shift, revenue
 
-@dataclass(frozen=True)
-class Sale:
-    order_id: int
-    amount: int
+mobile = Shift()
+for order in (Sale(7, 100), Sale(7, 100), Sale(8, 100)):
+    print(mobile.record(order))
 
-def checkout(ledger, order_id, amount):
-    ledger.append(Sale(order_id, amount))
-
-def revenue(ledger):
-    return sum(sale.amount for sale in ledger)
-
-def largest(ledger):
-    return max(ledger, key=lambda sale: sale.amount)
-
-ledger = []
-checkout(ledger, 7, 100)
-checkout(ledger, 8, 250)
-print(revenue(ledger), largest(ledger))
+before = mobile.snapshot()
+assert revenue(before) == 200
+try:
+    mobile.record(Sale(7, 150))
+except ValueError as error:
+    print(error)
+else:
+    raise AssertionError("Expected a conflict")
+assert mobile.snapshot() == before
 ```
 
-```text
-350 Sale(order_id=8, amount=250)
-```
+Anna got `True, False, True`. A second ID with the same amount added a sale. A different amount under the old ID raised an error. Anna handed both versions of the receipt to Iryna to check.
 
-`largest` was written after the sales, and it still answers about them. `frozen=True` means that a report cannot change a sale by accident.
-
-🤔 **Predict first.** The network was slow, and the till sent order 7 twice. What is the revenue now?
-
-```python
-checkout(ledger, 7, 100)
-print(revenue(ledger))
-```
-
-```text
-450
-```
+**Try it yourself.** Add `Sale(9, 0)`. Revenue stays the same. What are the mean amounts in the previous snapshot and the new one?
 
 <details markdown="1">
-<summary>Check yourself</summary>
+<summary>Anna checks the results</summary>
 
-450, although only 350 was paid. A list accepts anything. The rule “one order, one sale” needs an owner.
+The old snapshot has two receipts averaging 100 hryvnias. The new one has three averaging 66.67. Dropping zeros would lose the guest whose voucher covered the whole bill.
 
 </details>
 
-## Give the rule an owner
+**Limits of the example.** IDs are unique within one shift. The in-memory ledger disappears on restart. Multiple tills would need shared persistent storage with a unique order key and atomic writes. Record a refund separately with a reference to the sale.
 
-```python
-class Ledger:
-    def __init__(self):
-        self._sales = {}
+## What Anna took to ShopHub
 
-    def add(self, sale):
-        if sale.order_id in self._sales:
-            raise ValueError(f"order {sale.order_id} is already recorded")
-        self._sales[sale.order_id] = sale
+The shop owner wanted sales on a screen and in his weekly report. Anna laid two printouts in front of him.
 
-    def __iter__(self):
-        return iter(self._sales.values())
+“If another order comes in between these two requests on Monday, what figures do you want to see?”
 
-book = Ledger()
-book.add(Sale(7, 100))
-book.add(Sale(8, 250))
-print(revenue(book))
-book.add(Sale(7, 100))
+“The same on both. Otherwise we’ll spend all morning looking for the difference.”
+
+Anna used one export for both reports. In the exercise each CSV row represents a purchase. The file has no order ID, so dropping duplicates by price or customer would be unsafe.
+
+| Request | Where Anna makes the change |
+|---|---|
+| Select a category in the catalogue | `apply_filters` in ShopHub’s `core/data_loader.py` |
+| Change the denominator for returns | The notebook’s `ReturnAnalyzer` |
+| Display the same figures differently | Use `engine.kpi_dict()` instead of parsing the text of `full_report()` |
+| Add another Smachno metric | A function that reads the result of `snapshot()` |
+
+## Running from the repository root
+
+The first experiment only needs Python.
+
+```bash
+python projects/smachno_reports/shift.py
+python -m unittest discover -s projects/smachno_reports
 ```
 
-```text
-350
-ValueError: order 7 is already recorded
+The separate [ShopHub app](https://github.com/NikoriakViktor/python-fundamentals/tree/main/projects/ecommerce_analytics) includes a catalogue and an analytics lab. `app.py` opens the home page, `pages/1_catalog.py` shows filtered data and `pages/2_analyzer.py` uses classes from `core/analyzer.py`. The first large CSV download needs an internet connection. Both notebooks default to locally generated data.
+
+```bash
+cd projects/ecommerce_analytics
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
 ```
 
-`revenue` did not change. It needs something it can loop over, and `Ledger` provides that.
-
-## What a real system adds
-
-This ledger lives in memory and disappears with the program. A real one is a database table. The rule becomes a unique constraint on `order_id`, because two tills may write at the same moment and a check in Python cannot see the other process.
-
-## When this is too much
-
-If a script runs once a day and prints one number, a function with a loop is enough. Separate the parts when they start to change at different times.
-
-## Check your understanding
-
-<details markdown="1">
-<summary>Why does the ledger store sales and not totals?</summary>
-
-You can calculate any total from the sales. You cannot get the sales back from a total.
-
-</details>
-
-<details markdown="1">
-<summary>Which part would you test without a payment system?</summary>
-
-The reports. They need only a list of `Sale` objects, which a test can write by hand.
-
-</details>
-
-**Change one requirement.** A guest returns an order. Will you delete the sale or add a new fact?
-
-[SOLID: review a change request](solid_principles.md) · [CQRS and events](https://nikoriak.dev/python-architecture-patterns/en/architecture/cqrs_and_events/) · [All patterns](index.md)
+[Template method for reports](pattern_template_method_analytics.md) · [SOLID](solid_principles.md) · [All patterns](index.md)
