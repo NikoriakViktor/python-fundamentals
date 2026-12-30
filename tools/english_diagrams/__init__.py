@@ -49,6 +49,10 @@ def pattern(key):
         ("Predict the result", body, "Which lines make the decision? Predict what the example will do."),
         ("Check your prediction", ("assert " + tests) if sep else code, challenge),
     ]
+    for extra in text.split("\n## Step: ")[1:]:
+        heading, example = extra.split("\n\n```python\n", 1)
+        snippet, note = example.split("\n```\n\n", 1)
+        steps.append((heading, snippet, note.split("\n\n", 1)[0].strip()))
     return title[2:], question, lesson, [("Design walkthrough", steps)]
 
 
