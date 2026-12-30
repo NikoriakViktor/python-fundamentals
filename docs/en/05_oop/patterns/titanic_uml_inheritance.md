@@ -128,6 +128,43 @@ It must be asked first to add its word, and then pass the question on. Classes t
 
 </details>
 
+
+## Two ticks on a napkin
+
+“I checked both boats,” Anna said. “Two people in each, just as we agreed.”
+
+Maksym turned the napkin towards her. The first boat listed 1 and 2. The second listed 2 and 4.
+
+“Where’s card 3?”
+
+“Four seats, four entries …” Her pencil brushed his hand and stopped. “I was about to tick both boxes and hand you this report. What did I actually check?”
+
+**Cover the boat on the right.** Can you spot the problem from the left boat alone? Uncover both. What would you check if the queue was 1, 2, 3, 4?
+
+<details>
+<summary>A hint from Maksym</summary>
+
+“Imagine they’re cinema tickets. I tear off the stub as you walk in. How many stubs from ticket 2 can I have?”
+
+</details>
+
+“One. Give me the whole queue. I’ll check how many times each card appears across both boats. If anyone’s still waiting, I’ll include that list too.”
+
+“You’ve just stated an **invariant**. It’s a condition that must hold after each boarding operation. A boat can check its own capacity. The coordinator can check all the lists.”
+
+```python
+from collections import Counter
+
+queue = [1, 2, 3, 4]
+left, right = [1, 2], [2, 4]
+print(Counter(queue) - Counter(left + right))  # Counter({3: 1})
+print(Counter(left + right) - Counter(queue))  # Counter({2: 1})
+```
+
+**Try it at the café.** One courier lists orders 11 and 12, the other lists 12 and 14. Order 13 is still at the till. What would you correct if each order from 11 to 14 must be with one courier or still at the till?
+
+[Check Anna’s two lists](../04c_manifest.ipynb) · [Who gets the last seats?](../04e_boarding_rules.ipynb)
+
 **Change one requirement.** Add a class `Third` with zone C and a training version of it. How many methods do you write?
 
 [Mixin: trace a night surcharge](pattern_02_mixin.md) · [Inheritance and polymorphism](../03_inheritance_polymorphism.ipynb) · [All patterns](index.md)
