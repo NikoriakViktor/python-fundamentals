@@ -132,3 +132,78 @@ No. The callers would take the number and write the formula again. Offer the ans
 **Change one requirement.** Decide who rejects a negative distance: the car or the planner. Write a test for your choice.
 
 [Where a descriptor stores car readings](cars_uml_descriptors.md) · [Encapsulation, the chapter](../05_encapsulation.ipynb) · [All patterns](index.md)
+
+## Who changed the mileage in the log?
+
+“Remember [the kitchen log](../05a_property_scope.ipynb)?” Anna showed Maksym the service records. “I’m returning a tuple again. We can hand it to the mechanic.”
+
+“Can I correct one number in my copy?”
+
+**Before running this**, decide whether Anna will see 12000, 12 or an error.
+
+```python
+class ServiceLog:
+    def __init__(self):
+        self._visits = [{"km": 12000}]
+
+    @property
+    def visits(self):
+        return tuple(self._visits)
+
+
+log = ServiceLog()
+copy = log.visits
+copy[0]["km"] = 12
+print(log.visits)
+```
+
+“Twelve?! I can prove nobody replaced a tuple item. And I can see the mileage has changed. What exactly did I copy?”
+
+**Test your guess.** Will `copy is log.visits` and `copy[0] is log.visits[0]` give the same answer?
+
+<details markdown="1">
+<summary>Maksym’s napkin</summary>
+
+Maksym unfolded the napkin with their names on it and laid it between two menus.
+
+“We each have a menu. How many napkins do we have?”
+
+</details>
+
+“Two tuples, one dictionary! In the kitchen we had strings. Here I can change the number in the dictionary while the dictionary stays right where it was.”
+
+“That’s how a **shallow copy** works. When we build a tuple from a list, the new container holds references to the same items.”
+
+Iryna asked for mileage readings for a chart. Anna picked what to expose herself. **Try writing the `readings` getter first.**
+
+<details markdown="1">
+<summary>Anna’s test</summary>
+
+```python
+class ChartLog:
+    def __init__(self):
+        self._visits = []
+
+    def record(self, km):
+        if type(km) is not int or km < 0:
+            raise ValueError(km)
+        self._visits.append({"km": km})
+
+    @property
+    def readings(self):
+        return tuple(visit["km"] for visit in self._visits)
+
+
+chart = ChartLog()
+chart.record(12000)
+first = chart.readings
+chart.record(13500)
+assert first == (12000,)
+assert chart.readings == (12000, 13500)
+```
+
+“The chart only needs numbers.” Anna closed the menus. “And I’m keeping the napkin.”
+
+“I was starting to worry you’d send it back with the bill.”
+
+</details>
