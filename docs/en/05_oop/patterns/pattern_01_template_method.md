@@ -5,7 +5,7 @@ description: "The template method pattern in Python: a base class fixes the orde
 
 # Template method — share the order of operations
 
-A courier costs 8 hryvnias per kilometre, a pickup costs nothing. Anna has two classes, and only one of them checks for a negative distance. “How can every delivery option reject it?” asks Maksym.
+Maksym enters −2 km on two slips. The courier rejects the distance. Pickup accepts it and prints a zero fee. “I checked the fare,” Anna says. “I forgot that both slips have to go through the same distance check.” In [the delivery report](../03b_polymorphism.ipynb), each delivery supplied a price. Here Anna tries putting the check before that step.
 
 **In short.** In the **template method** pattern the base class writes the sequence of steps and leaves one or more of them empty. Subclasses fill in the empty steps and do not touch the sequence.
 

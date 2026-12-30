@@ -7,7 +7,7 @@ description: "Method resolution order in Python explained with a UML class diagr
 
 Anna prints cabin labels. For a training exercise every label must start with TEST. She adds a second base class, and it works. She swaps two names in the brackets, and TEST disappears. “Which class did Python ask first?” says Maksym.
 
-**In short.** With several base classes Python puts all of them in one line, the **method resolution order** (MRO). It takes a method from the first class in the line that has it. `super()` means “the next one in the line”.
+In [the four-card experiment](../04_mro.ipynb), each class supplied its own method. Here one card has no `label` method. Cross it out for this lookup and see where the search continues.
 
 ## The naive attempt: copy the method
 
@@ -71,7 +71,7 @@ TEST B
 ['TrainingSecond', 'Training', 'Second', 'Passenger', 'object']
 ```
 
-`Training` has no parent with `label`. Its `super()` still works, because the next class in the line is `Second`. The line depends on the object, not on the class where `super()` is written.
+Start just after `Training` in the printed order. `Second` defines the zone but has no `label` of its own. The search reaches `Passenger.label`, which reads `self.zone` on the very same object. That gives us B. Back in `Training`, Anna adds TEST.
 
 🤔 **Predict first.** Swap the bases: `class Swapped(Second, Training)`. Which label do you get?
 

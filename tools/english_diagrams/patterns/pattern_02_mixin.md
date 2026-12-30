@@ -1,6 +1,6 @@
 # Mixin — trace a night surcharge
 
-If two classes implement cost, which one will Python call first?
+A three-kilometre courier trip costs 24 UAH. A flat night fee adds 15. Which class supplies the 24 and which turns it into 39?
 
 ## Follow the decision
 

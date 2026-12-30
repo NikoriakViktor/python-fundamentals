@@ -1,6 +1,6 @@
 # Passenger inheritance and lookup order
 
-Which label wins when two base classes supply behaviour?
+Training adds TEST to the label. Second supplies the zone B. Trace the search past Second to find the method that reads the zone.
 
 ## Follow the decision
 
