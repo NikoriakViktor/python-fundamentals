@@ -124,7 +124,7 @@ I’m learning Python to help Smachno Café
 
 Close and reopen the editor. Use **File → Open** to find `cafe` and open `hello.py`. In Notepad you may need to select All files. If your name is still there, you know how to resume tomorrow.
 
-**You can stop here.** Continue to [the next lesson about your project folder](environment_setup.md). The rest of this page covers versions, [which Python the terminal found](#which-python) and common problems.
+**You can stop here.** Continue to the next lesson, [your first program](01_first_program.ipynb). The rest of this page covers versions, [which Python the terminal found](#which-python) and common problems.
 
 ---
 
@@ -235,7 +235,7 @@ Python can answer the same question from the inside:
 python3 -c "import sys; print(sys.executable)"
 ```
 
-On Windows, start the line with `py` instead of `python3`. The answer is the full path of the interpreter that ran the code. Keep it for the next chapter.
+On Windows, start the line with `py` instead of `python3`. The answer is the full path of the interpreter that ran the code. You will need it in the chapter on [how Python runs your code](python_mental_model.md).
 
 Three rules follow from this:
 
@@ -298,6 +298,6 @@ Nothing. They stay side by side, each in its own place, with its own libraries.
 
 ## Next
 
-`hello.py` works. The next question is where to put the libraries for the café project: [create a virtual environment](environment_setup.md).
+`hello.py` works. Anna saves another file next to it, with one line, `55 + 70`. She runs it and sees nothing. Find out why in [Your first Python program](01_first_program.ipynb). After that comes the question of where to put libraries for the café project: [create a virtual environment](environment_setup.md).
 
 **Python documentation:** [Windows](https://docs.python.org/3/using/windows.html) · [macOS](https://docs.python.org/3/using/mac.html) · [Linux and Unix](https://docs.python.org/3/using/unix.html) · [Using the interpreter](https://docs.python.org/3/tutorial/interpreter.html)

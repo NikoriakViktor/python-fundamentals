@@ -106,8 +106,8 @@ def entries(folder: Path, indent: int):
     out = []; pad = " " * indent
     idx = folder / "index.md"
     if idx.exists() and folder != docs: out.append(f'{pad}- {folder.relative_to(docs).as_posix()}/index.md')  # the root index is «Про книгу» already
-    ORDER = {"01_start": ["install_python.md", "environment_setup.md", "python_mental_model.md", "zen_of_python.md",
-                          "pycharm.md", "vscode.md", "jupyter.md", "colab.md", "01_first_program.ipynb", "troubleshooting.md"]}
+    ORDER = {"01_start": ["install_python.md", "01_first_program.ipynb", "environment_setup.md", "python_mental_model.md", "zen_of_python.md",
+                          "pycharm.md", "vscode.md", "jupyter.md", "colab.md", "troubleshooting.md"]}
     order = ORDER.get(folder.name, [])
     key = lambda p: (order.index(p.name) if p.name in order else len(order), p.name)
     section = folder.relative_to(docs).as_posix()
