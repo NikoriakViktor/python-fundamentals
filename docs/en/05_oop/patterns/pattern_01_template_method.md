@@ -172,4 +172,22 @@ This `quote` would print “free UAH”. Code that adds prices would fail. A sub
 
 **Change one requirement.** Add a maximum distance that is different for each option. Is it a new step or a class attribute?
 
+## Which buttons should Iryna see?
+
+“Each subclass works out its fare,” Anna says. “So how did I offer Iryna a drone when I can’t even create one?”
+
+Picture three cards at the till. A bike costs 25 hryvnias, a locker costs 15, and the drone still has an abstract method. Predict two counts for the screen, one for registered classes and one for available options.
+
+<details markdown="1">
+<summary>Maksym hands back last night’s report</summary>
+
+“When you count entries in a directory, how many constructors do you call?”
+
+“None. Three classes registered, two I can instantiate. Even if I teach the class itself to answer `len`, I have to decide which list it counts.”
+
+</details>
+
+Now add free pickup. Why would filtering for a nonzero price hide a valid choice? Check your answer in [abstract classes](../08a_abstract_classes.ipynb) and [metaclasses](../08b_metaclasses.ipynb).
+
+
 [Analytics template: a shared filter](pattern_template_method_analytics.md) · [Inheritance and polymorphism](../03_inheritance_polymorphism.ipynb) · [All patterns](index.md)
