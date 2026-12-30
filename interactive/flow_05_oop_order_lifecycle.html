@@ -395,6 +395,61 @@ const DATA = {
     {node: "err_move", edge: "move_err", title: "ValueError — скасування відхилено", text: `<p>Вивід прикладу 4.1:</p>`, code: `try:\n    order.cancel()\nexcept ValueError as error:\n    print(error)\nprint(order._status)\n<span class="out">замовлення №1: не можна on_the_way → cancelled\non_the_way</span>`, tip: `<code>raise</code> стоїть до присвоєнь — статус не змінився.`},
     {node: "status", edge: "move_status", title: "deliver() — і правдива історія", text: `<p>Водій довозить замовлення. В історії немає жодного недозволеного кроку.</p>`, code: `order.deliver()\nprint(order._history)\n<span class="out">['new', 'cooking', 'on_the_way', 'delivered']</span>`, tip: `<code>delivered</code> і <code>cancelled</code> — кінцеві стани: з них переходів немає.`},
   ]},
+  history: {
+    "button": "⑥ Журнал",
+    "name": "Хто дописав у журнал?",
+    "steps": [
+        {
+            "node": "prop",
+            "title": "Гетер журналу",
+            "text": "<p>Анна певна, що без сетера змінити журнал неможливо. Що буде, якщо кухня викличе append?</p>",
+            "code": "@property\ndef history(self):\n    return self._history",
+            "tip": ""
+        },
+        {
+            "node": "status",
+            "title": "Два свідчення",
+            "text": "<p>Журнал показує [«new», «delivered»], статус досі new. Хто викликав deliver()?</p>",
+            "code": "page = ticket.history\npage.append(\"delivered\")\nprint(ticket.history, ticket.status)",
+            "tip": ""
+        },
+        {
+            "node": "move",
+            "title": "Де відбувся запис?",
+            "text": "<p>«Ніхто. Я розумію, чому статус не змінився. Але писала я в page. Скільки тут списків?» Намалюй їх.</p>",
+            "code": "print(ticket.history)\nprint(page)",
+            "tip": ""
+        },
+        {
+            "node": "obj",
+            "title": "Два краї серветки",
+            "text": "<p>Максим тримає серветку за один край, Анна за другий. Якщо вона допише слово, хто його побачить? Передбач результат is.</p>",
+            "code": "print(page is ticket._history)",
+            "tip": ""
+        },
+        {
+            "node": "prop",
+            "title": "Знахідка Анни",
+            "text": "<p>«Один список! Присвоєння властивості не було. Я змінила сам список, який повернув гетер». Що можна віддати кухні?</p>",
+            "code": "True",
+            "tip": ""
+        },
+        {
+            "node": "safe",
+            "title": "Витік внутрішнього стану",
+            "text": "<p>Максим називає проблему. Зовнішній код міг змінити журнал в обхід правил. Анна повертає знімок із рядків.</p>",
+            "code": "@property\ndef history(self):\n    return tuple(self._history)",
+            "tip": ""
+        },
+        {
+            "node": "status",
+            "title": "Черга до столиків",
+            "text": "<p>Анна фотографує чергу перед посадкою гостей. Заміни tuple(tables) на tables. Яка перевірка впаде першою і чому?</p>",
+            "code": "tables = [7, 2]\nphoto = tuple(tables)\ntables.pop(0)\nassert photo == (7, 2)\nassert tables == [2]",
+            "tip": ""
+        }
+    ]
+},
   nosetter: {button: "④ order.bill = … ❌", tone: "err", name: "Запис у властивість без сеттера", steps: [
     {node: "script", title: "Старий скрипт знижок", text: `<p>Ось як Анна колись «давала знижку»: прямим присвоєнням. Зі звичайним атрибутом сума стала від'ємною, і ніхто не помітив, доки Ірина не відкрила звіт.</p>`, code: "@script", tip: `Перевірка в <code>__init__</code> захищає народження, але не таке присвоєння.`},
     {node: "safe", edge: "obj_safe", title: "SafeOrder і правильні двері", text: `<p><code>SafeOrder</code> збирає все разом: суму в <code>_bill</code>, автомат статусів і властивості лише для читання. Знижка — тільки методом <code>apply_discount</code>, і тільки для нового замовлення.</p>`, code: `order = SafeOrder(1, 540.0)\norder.apply_discount(10)\nprint(order.bill, order.status)\n<span class="out">486.0 new</span>`, tip: `540 − 10 % = 486.0.`},
