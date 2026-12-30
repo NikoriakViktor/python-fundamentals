@@ -9094,54 +9094,9 @@
 <h1 id="python-metaclass-explained-type-and-__init_subclass__">Python metaclass explained: <code>type</code> and <code>__init_subclass__</code><a class="anchor-link headerlink" href="#python-metaclass-explained-type-and-__init_subclass__">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> A metaclass is a class that creates classes. The usual metaclass is <code>type</code>: <code>type(5)</code> gives <code>int</code>, and <code>type(int)</code> gives <code>type</code>. You rarely need your own metaclass: it is easier to register subclasses with <code>__init_subclass__</code>.</p>
-<p>The till sends a word: <code>"pickup"</code>, <code>"taxi"</code>, <code>"bike"</code>. The program uses it to look up a class in a dictionary. Anna wrote <code>BikeDelivery</code> by all the rules of <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/08a_abstract_classes/">abstract classes</a>, but did not add it to the dictionary.</p>
-<p>"But somebody saw that a new class had appeared," she says. "Python read it!"</p>
-<p>"Then let's ask <strong>who exactly</strong> read it," answers Maksym.</p>
-<blockquote>
-<p><strong>The main question of this chapter:</strong> a class creates objects. Who creates the class, and can we ask them to do something at that moment?</p>
-</blockquote>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>What Anna tries</th>
-<th>What she finds out</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>ask a class itself for its <code>type</code></td>
-<td>a class is an object too, and it has its own class</td>
-</tr>
-<tr>
-<td>2</td>
-<td>create a class without the word <code>class</code></td>
-<td><code>class</code> is a call of <code>type(...)</code></td>
-</tr>
-<tr>
-<td>3</td>
-<td>a dictionary and a registering decorator</td>
-<td>both can be forgotten</td>
-</tr>
-<tr>
-<td>4</td>
-<td><code>__init_subclass__</code></td>
-<td>the parent learns about every subclass</td>
-</tr>
-<tr>
-<td>5</td>
-<td><code>len(Delivery)</code></td>
-<td>the methods of the class itself live in the metaclass</td>
-</tr>
-<tr>
-<td>6</td>
-<td>meet <code>ABCMeta</code></td>
-<td>who was watching <code>@abstractmethod</code></td>
-</tr>
-</tbody>
-</table>
+<p>The next morning Anna set two cups down in front of Maksym and opened last night’s report.</p>
+<p>“Fifty hryvnias. Even sixty-five in the locker test. But I tap Bike at the till and get <code>KeyError: 'bike'</code>. I can create a delivery if I know the class name. How can the till find it when all it gets is the word <code>bike</code>?”</p>
+<p>She wrote two moments on a napkin. When Python executes <code>class BikeDelivery</code>. When Iryna accepts the first order. Which would you choose for adding the button?</p>
 </div>
 </div>
 </div>
@@ -9541,18 +9496,54 @@ TypeError: object of type 'type' has no len()
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Anna read <code>object of type 'type'</code> aloud and stumbled over the second “type.”</p>
-<p>"Hand me whatever’s inside the parentheses of <code>len</code>," Maksym said. "How do you find out where to look for <code>__len__</code>?"</p>
-<p>"I take the type of whatever I handed you. Let me try."</p>
-<div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Shelf</span><span class="p">())</span> <span class="ow">is</span> <span class="n">Shelf</span><span class="p">)</span>  <span class="c1"># True</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Shelf</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">type</span><span class="p">)</span>     <span class="c1"># True</span>
-</pre></div>
-<p>"For <code>len(Shelf())</code> we found the method on <code>Shelf</code>. For <code>len(Shelf)</code> the search started on <code>type</code>. That explains the second call."</p>
-<p>"What if Iryna just wanted a count of the cards?"</p>
-<p>"I’d write <code>len(Delivery.kinds)</code> and go have breakfast."</p>
-<p>Maksym laughed and slid half his croissant across the table.</p>
-<p>"Just out of curiosity, what would you change to make <code>len(Delivery)</code> work?"</p>
-<p>"The type of <code>Delivery</code> itself. I’ll subclass <code>type</code> and put <code>__len__</code> there. Then the method will receive the class itself."</p>
+<p>“I was sure both would give me two. I can point right at <code>__len__</code> in <code>Shelf</code>. Why can’t Python find it? And where did <code>type</code> in the error come from?”</p>
+<p>Name the type of each argument before opening the hint.</p>
+<details markdown="1">
+<summary>Maksym turns the napkin over</summary>
+<p>“For <code>len(x)</code>, start looking for the special method on the type of <code>x</code>. I’ll substitute the first argument. What goes in the second line?”</p>
+<p><code>type(Shelf()) is Shelf</code></p>
+<p><code>type(Shelf) is ...</code></p>
+</details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=02b041b3b4c5a6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Shelf</span><span class="p">())</span> <span class="ow">is</span> <span class="n">Shelf</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">Shelf</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">type</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>True True
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f2821e30e33c63">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>“I kept looking in <code>Shelf</code>. The second time I should have looked in <code>type</code>! If I want <code>len</code> to work on the delivery class itself, I can put the method on the class that creates it.”</p>
+<p>“That class is called a <strong>metaclass</strong>. For the till, <code>len(Delivery.kinds)</code> will do. Split a croissant or try one more experiment?”</p>
+<p>“Split it. And I want to try looping over the keys with <code>for</code> too.”</p>
 </div>
 </div>
 </div>
@@ -9562,7 +9553,7 @@ TypeError: object of type 'type' has no len()
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DeliveryMeta</span><span class="p">(</span><span class="nb">type</span><span class="p">):</span>
@@ -9595,6 +9586,15 @@ TypeError: object of type 'type' has no len()
 
 <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">Delivery</span><span class="p">),</span> <span class="nb">type</span><span class="p">(</span><span class="n">BikeDelivery</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">Delivery</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="n">Delivery</span><span class="p">))</span>
+
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">Delivery</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Locker</span><span class="p">(</span><span class="n">Delivery</span><span class="p">,</span> <span class="n">word</span><span class="o">=</span><span class="s2">"locker"</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">Delivery</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">key</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">Delivery</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"pickup"</span><span class="p">,</span> <span class="s2">"bike"</span><span class="p">,</span> <span class="s2">"locker"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">Delivery</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
@@ -9609,6 +9609,7 @@ TypeError: object of type 'type' has no len()
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>&lt;class '__main__.DeliveryMeta'&gt; &lt;class '__main__.DeliveryMeta'&gt;
 2 ['pickup', 'bike']
+['pickup', 'bike', 'locker']
 </pre>
 </div>
 </div>
@@ -9636,7 +9637,7 @@ TypeError: object of type 'type' has no len()
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
@@ -9686,7 +9687,7 @@ TypeError: object of type 'type' has no len()
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">ABCMeta</span><span class="p">,</span> <span class="n">abstractmethod</span>
@@ -9734,7 +9735,7 @@ TypeError: metaclass conflict: the metaclass of a derived class must be a (non-s
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[10]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[11]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Delivery</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
@@ -9742,6 +9743,8 @@ TypeError: metaclass conflict: the metaclass of a derived class must be a (non-s
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__init_subclass__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">word</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__init_subclass__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">Delivery</span><span class="o">.</span><span class="n">kinds</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
         <span class="n">Delivery</span><span class="o">.</span><span class="n">kinds</span><span class="p">[</span><span class="n">word</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span>
 
     <span class="nd">@abstractmethod</span>
@@ -9782,12 +9785,78 @@ TypeError: Can't instantiate abstract class Drone without an implementation for 
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=309a76e6340d12">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>“I’ve got two buttons,” said Iryna. “If I tap Drone, who comes for the parcel?”</p>
+<p>Anna pushed her plate aside.</p>
+<p>“I counted classes. I thought I’d counted ways to ship a parcel. <code>Drone</code> is already in the dictionary even though I can’t create one.”</p>
+<p>“Think of the staff list and today’s shift,” Maksym suggested.</p>
+<p>“I’ll keep the full registry and build a separate menu. I’ll check the classes once they exist. Then I’ll add a locker to see if the menu updates.”</p>
+<p>“Use <code>inspect.isabstract</code> to check for abstract classes. Call it after class creation finishes. <code>__init_subclass__</code> runs while the class is still being built.”</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=20c875d56f5da5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[12]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">inspect</span><span class="w"> </span><span class="kn">import</span> <span class="n">isabstract</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">menu</span><span class="p">():</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="bp">cls</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="bp">cls</span> <span class="ow">in</span> <span class="n">Delivery</span><span class="o">.</span><span class="n">kinds</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">isabstract</span><span class="p">(</span><span class="bp">cls</span><span class="p">)}</span>
+
+<span class="k">assert</span> <span class="s2">"drone"</span> <span class="ow">in</span> <span class="n">Delivery</span><span class="o">.</span><span class="n">kinds</span> <span class="ow">and</span> <span class="nb">list</span><span class="p">(</span><span class="n">menu</span><span class="p">())</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"bike"</span><span class="p">]</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Locker</span><span class="p">(</span><span class="n">Delivery</span><span class="p">,</span> <span class="n">word</span><span class="o">=</span><span class="s2">"locker"</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fare</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">15</span>
+
+<span class="n">prices</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="bp">cls</span><span class="p">()</span><span class="o">.</span><span class="n">fare</span><span class="p">()</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="bp">cls</span> <span class="ow">in</span> <span class="n">menu</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">prices</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"bike"</span><span class="p">:</span> <span class="mi">25</span><span class="p">,</span> <span class="s2">"locker"</span><span class="p">:</span> <span class="mi">15</span><span class="p">}</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{'bike': 25, 'locker': 15}
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=15ab2afc07693a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>In this model every concrete class accepts a call without arguments. The filter excludes abstract classes. A separate test checks prices. Only the delivery service knows whether a locker is free.</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c25">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The registry fills itself, an unfinished class gives no object, and there is no metaclass of our own in the code. This is what stayed in the till of "Smachno".</p>
 <h2 id="7-metaclass-__init_subclass__-or-a-decorator-what-to-choose">7. Metaclass, <code>__init_subclass__</code> or a decorator: what to choose<a class="anchor-link headerlink" href="#7-metaclass-__init_subclass__-or-a-decorator-what-to-choose">¶</a></h2>
 <table>
 <thead>
@@ -9868,6 +9937,19 @@ TypeError: Can't instantiate abstract class Drone without an implementation for 
 <p><code>class Drone(Delivery): pass</code> immediately gives <code>TypeError: Drone: no name in kind</code>.</p>
 </details>
 <p>Next comes the notebook <a href="https://nikoriak.dev/python-fundamentals/en/practice/05_oop/07_patterns/">Patterns</a>, where the solutions of this part work together.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0f0710d4aaad1a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Maksym reached for the napkin. Anna held on to one corner. Under the two lines about <code>type</code> she’d written “Friday, 7:10 p.m.”</p>
+<p>“Is that when you need me to come check the till?”</p>
+<p>“I’ve checked it. This time I’m asking you out to the movies.”</p>
+<p>He folded the napkin into quarters and slipped it into his wallet beside the two tickets.</p>
 </div>
 </div>
 </div>

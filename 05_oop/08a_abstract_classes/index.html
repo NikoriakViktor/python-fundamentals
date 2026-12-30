@@ -3352,10 +3352,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1" class="md-nav__link">
+  <a href="#1-raise" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        1. Навіщо абстрактний клас: помилка, яка чекає вечора
+        1. О котрій годині виконається <code>raise</code>?
       </span>
     </span>
   </a>
@@ -4772,10 +4772,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1" class="md-nav__link">
+  <a href="#1-raise" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        1. Навіщо абстрактний клас: помилка, яка чекає вечора
+        1. О котрій годині виконається <code>raise</code>?
       </span>
     </span>
   </a>
@@ -5583,54 +5583,8 @@
 <h1 id="python-abc-abstractmethod-protocol">Абстрактні класи в Python: <code>ABC</code>, <code>abstractmethod</code>, <code>Protocol</code><a class="anchor-link headerlink" href="#python-abc-abstractmethod-protocol">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
-<p><strong>Коротко.</strong> Абстрактний клас описує методи, які мусить мати кожен нащадок: <code>class Delivery(ABC)</code> з <code>@abstractmethod</code>. Якщо нащадок пропустив метод, Python не дасть створити його об'єкт і покаже <code>TypeError</code>. <code>Protocol</code> перевіряє наявність методів без наслідування.</p>
-<p>Ірина купила для кафе велосипед. Анна додала клас <code>BikeDelivery</code> ще в обід: п'ять рядків, програма запустилася, замовлення пішли. О 23:00 Ірина натиснула «Звіт за день», і звіт упав.</p>
-<p>— Він же весь день працював, — каже Анна.</p>
-<p>— Він весь день <strong>не викликав</strong> того, чого бракує, — відповідає Максим.</p>
-<blockquote>
-<p><strong>Головне питання глави:</strong> як дізнатися, що клас недописаний, не ввечері від Ірини, а в ту мить, коли його вперше спробували використати?</p>
-</blockquote>
-<table>
-<thead>
-<tr>
-<th>Крок</th>
-<th>Що пробує Анна</th>
-<th>Що заважає</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td><code>raise NotImplementedError</code> у базовому класі</td>
-<td>помилка чекає на виклик</td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>ABC</code> і <code>@abstractmethod</code></td>
-<td>об'єкт недописаного класу не створиться</td>
-</tr>
-<tr>
-<td>3</td>
-<td>перевірити межі: ім'я, тип, підпис</td>
-<td>Python звіряє лише ім'я</td>
-</tr>
-<tr>
-<td>4</td>
-<td>готовий метод поверх абстрактних</td>
-<td>це вже користь, а не лише заборона</td>
-</tr>
-<tr>
-<td>5</td>
-<td>чужий клас, який не можна змінити</td>
-<td><code>Protocol</code></td>
-</tr>
-<tr>
-<td>6</td>
-<td>готові абстрактні класи з <code>collections.abc</code></td>
-<td>два методи замість семи</td>
-</tr>
-</tbody>
-</table>
+<p>О 23:00 Ірина надіслала знімок екрана «Смачно». Три замовлення. Самовивіз і дві поїздки велосипедом по 25 гривень. Замість суми — помилка.</p>
+<p>— Я ж передбачила це, — Анна відкрила код. — Якщо забути ціну, <code>raise</code> має зупинити вже першу поїздку. Як Ірина прийняла обидві?</p>
 </div>
 </div>
 </div>
@@ -5640,9 +5594,8 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="1">1. Навіщо абстрактний клас: помилка, яка чекає вечора<a class="anchor-link headerlink" href="#1">¶</a></h2>
-<p>Базовий клас з розділу <a href="https://nikoriak.dev/python-fundamentals/05_oop/03_inheritance_polymorphism/">Наслідування, поліморфізм</a> чесно каже нащадкам: «визнач <code>fare()</code>». Анна поспішала й написала <code>fair</code>.</p>
-<p>🤔 <strong>Як думаєш:</strong> у якому рядку програма впаде? Коли оголосимо клас, коли створимо доставку чи коли попросимо звіт?</p>
+<h2 id="1-raise">1. О котрій годині виконається <code>raise</code>?<a class="anchor-link headerlink" href="#1-raise">¶</a></h2>
+<p>Закрий рукою все від <code>try</code> до кінця. Чи встигне програма надрукувати кількість доставок? Перевір, а тоді знайди рядок, який уперше попросив ціну.</p>
 </div>
 </div>
 </div>
@@ -5670,7 +5623,7 @@
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">BikeDelivery</span><span class="p">(</span><span class="n">Delivery</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">fair</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>          <span class="c1"># описка: fair замість fare</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fair</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="mi">25</span>
 
 
@@ -5706,9 +5659,15 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Клас оголосили, два велосипеди виїхали, і жодної скарги. Помилка сиділа в класі з обіду, а показалася лише там, де метод нарешті викликали.</p>
-<p>— Базовий клас знає, що <code>fare</code> обов'язковий, — каже Анна. — Чому він мовчить, коли я створюю об'єкт?</p>
-<p>— Бо ти сказала йому це <strong>всередині</strong> методу. Поки метод не викликали, цього рядка ніхто не читав.</p>
+<p>— Бачу описку. Написала <code>fair</code> замість <code>fare</code>. Виправлю… Стривай. Тоді зникне помилка у звіті, а я так і не зрозумію, чому <strong>змогла створити обидві доставки</strong>. Де я попросила Python перевірити клас?</p>
+<p>Максим уже взявся за клавіатуру. Анна накрила його руку своєю.</p>
+<p>— Ще хвилинку. Залиш описку.</p>
+<details markdown="1">
+<summary>Максим показує, де шукати</summary>
+<p>— Я поклав записку «немає ціни» в конверт. Кур’єр забрав його опівдні. Ірина розпечатала о 23:00. Хто першим прочитав записку? А де ти поставила б позначку, яку видно ще до видачі?</p>
+</details>
+<p>— Усередині <code>fare</code> мою записку прочитає лише той, хто викличе метод. Я хочу позначити сам метод як обов’язковий. Тоді нехай Python відмовить мені, коли я спробую створити <code>BikeDelivery</code>.</p>
+<p>— Такий метод називають <strong>абстрактним</strong>, — сказав Максим. — Залишимо твоє <code>fair</code> і змінимо тільки базовий клас.</p>
 </div>
 </div>
 </div>
@@ -6042,6 +6001,54 @@ Taxi: Taxi.fare() missing 1 required positional argument: 'km'
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8056f5f87cca55">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>— А тепер я сама додам поштомат. Ірина хоче бачити його в тому самому звіті. Перевірю ціну окремо, бо навіть написане без помилки <code>fare</code> може повернути щось дивне.</p>
+<p>Спробуй спершу самостійно додати до трьох замовлень четверте за 15 грн. Яку суму чекаєш?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=07244041edf658">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Locker</span><span class="p">(</span><span class="n">Delivery</span><span class="p">):</span>
+    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"Поштомат"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">fare</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">15</span>
+
+<span class="n">fourth</span> <span class="o">=</span> <span class="n">Locker</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="s2">"Поділ"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">fourth</span><span class="o">.</span><span class="n">fare</span><span class="p">()</span> <span class="o">==</span> <span class="mi">15</span>
+<span class="k">assert</span> <span class="nb">sum</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">fare</span><span class="p">()</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="p">[</span><span class="o">*</span><span class="n">day</span><span class="p">,</span> <span class="n">fourth</span><span class="p">])</span> <span class="o">==</span> <span class="mi">65</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fourth</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Поштомат №4: Поділ, 15 грн
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c17">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -6059,7 +6066,7 @@ Taxi: Taxi.fare() missing 1 required positional argument: 'km'
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[7]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">runtime_checkable</span>
@@ -6145,7 +6152,7 @@ isinstance HasFare:  True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[9]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
