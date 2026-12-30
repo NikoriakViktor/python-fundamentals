@@ -5,7 +5,28 @@ description: "How a Python descriptor works: one validation rule for several fie
 
 # Descriptor — one rule for several tariff fields
 
-The delivery tariff has a starting fee, a rate and a minimum. All three must be positive. Anna has written three properties with the same `if`. “Can they use the same code without sharing a value?” asks Maksym.
+## Why did the day rate change at night?
+
+“I’ll set the night rate to eighteen,” Anna said. “Daytime will stay at twelve.”
+
+Iryna saw 18 on both cards in the Smachno test app.
+
+“I didn’t touch the day tariff. I even checked `day is night` and got `False`. How did one edit reach both?”
+
+**Reproduce the problem.** [Open the two tariffs](../../interactive/pattern_01_descriptor.html), select shared storage and save the night rate. Compare trips of 2 km and then 10 km. Why does the short trip hide the mistake?
+
+<details markdown="1">
+<summary>Maksym’s hint</summary>
+
+One cloakroom attendant took two coats and remembered only the last number. Where should each number go to keep the first one safe?
+
+</details>
+
+“One rule, but the number belongs on each tariff’s own card. I wrote to `self` in `__set__`. I needed `obj`.”
+
+“Here `self` is the **descriptor**, and `obj` is the tariff instance you’re editing.”
+
+**A new case.** Switch to separate storage and try saving zero. Which previous rate should survive? Check both tariffs against the diagram below.
 
 **In short.** A **descriptor** is an object with a `__get__` or `__set__` method, stored as a *class* attribute. When you read or assign that attribute on an instance, Python calls those methods. One class with a rule can then guard many fields.
 
