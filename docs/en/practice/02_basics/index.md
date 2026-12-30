@@ -5,6 +5,8 @@ description: "Ten notebooks with 43 exercises cover the basics of Python: variab
 
 # Python exercises for beginners with solutions
 
+**Story in code.** [Anna cancels the second receipt](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/08_loops_for_while/). Revenue is right, but the average is lower than either purchase. Which row slipped into the count?
+
 **In short.** Ten notebooks with 43 exercises cover the basics of Python: variables, strings, conditions, lists, dictionaries, loops, exceptions and files. Every exercise checks itself and has a hidden solution. There are three small projects too.
 
 Anna has a working till. Can she trust its totals? Try each problem before opening the solution. Each exercise has its own setup, so you can restart a notebook and try just one question.
