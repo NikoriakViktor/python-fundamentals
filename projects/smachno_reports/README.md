@@ -22,3 +22,9 @@ Run from the repository root with the Python 3.12 standard library. The example 
 python projects/smachno_reports/shift.py
 python -m unittest discover -s projects/smachno_reports -v
 ```
+
+## Повторний друк · Reprinting a receipt
+
+Вечерю оплачено. У принтері закінчився папір. Які дані потрібні, щоб видати копію? Розбери [сцену в книзі](../../docs/05_oop/patterns/solid_principles.md) й запусти тести вище. У [receipts.py](receipts.py) функція `issue_copy` отримує підтверджений продаж та отримувача тексту. Для принтера, що приймає байти, під’єднай `utf8_output`. Подивись, що станеться, якщо пристрій недоступний.
+
+Dinner was paid for, but the printer ran out of paper. What do you need to issue a copy? Read the [scene in the book](../../docs/en/05_oop/patterns/solid_principles.md) and run the tests above. In [receipts.py](receipts.py), `issue_copy` receives a confirmed sale and a text output. Connect `utf8_output` for a printer that accepts bytes. Check what happens when the device is offline.
