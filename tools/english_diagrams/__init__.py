@@ -92,6 +92,8 @@ def build(site, book):
                           for i, (label, _) in enumerate(scenarios)) if len(scenarios) > 1 else ""
         if key == "cars_uml_encapsulation":
             extra += '<div id="rental"></div><script src="../../assets/rental.js"></script>'
+        if key == "pattern_05_container":
+            extra += '<div id="smachno"></div><script src="../../assets/smachno.js"></script>'
         panels = "".join(panel(label, steps, i) for i, (label, steps) in enumerate(scenarios))
         html = template.replace("@URL@", base + key + ".html").replace("@NAV@", links)
         html = html.replace("@TITLE@", escape(title)).replace("@QUESTION@", escape(question))

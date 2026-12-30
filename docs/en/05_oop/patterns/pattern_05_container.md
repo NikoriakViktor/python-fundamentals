@@ -5,7 +5,34 @@ description: "Write a container class in Python: __iter__, __len__, __contains__
 
 # Container — browse a menu twice
 
-The kitchen reads the menu, and then the cashier reads it. The cashier sees an empty menu. “Did the kitchen eat it?” laughs Iryna.
+## Where did the second bowl go?
+
+“Iryna, dinner for two,” Anna said. “The badge says two. Looks good.”
+
+“Why does the kitchen see three portions then?”
+
+Anna looked at Maksym. He was pouring their shared uzvar into two glasses.
+
+“Two people, two lines, three portions. Now I don’t know what that two confirms. If I top up your glass, should it change?”
+
+**Predict first.** If they order one more uzvar, which numbers change?
+
+<details markdown="1">
+<summary>Maksym’s hint</summary>
+
+Run your finger down the dish names, then down the quantities. Which column changed?
+
+</details>
+
+“Still two names. Four portions now. I’ll put the sum of quantities on the badge and keep pairs of names and quantities for the kitchen.”
+
+“`__len__` supplies the length and `__iter__` lets you walk through the lines. Together with other special methods they let us use the object as a **container**.”
+
+[Change the basket at Smachno](../../interactive/pattern_05_container.html). Leave just five drinks. Predict `len(cart)` and `len(list(cart))` before checking. [Open the basket code](../07_property_dunder.ipynb).
+
+## What changes for the menu?
+
+Each dish has one price. Iryna wants the cheapest dish first. Anna checks that both the kitchen and the cashier can read the same menu.
 
 **In short.** A **container** is an object that holds items and answers simple questions: what is inside, how many, and is this one here. In Python these questions are special methods, so `for`, `len()` and `in` work with your class.
 
