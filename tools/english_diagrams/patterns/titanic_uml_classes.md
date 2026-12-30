@@ -1,6 +1,6 @@
 # Passenger objects and a manifest
 
-Which object can detect a duplicate passenger ID?
+Anna has one card numbered 7. Maksym hands her the rest of the pile and she finds another 7. Which object in the diagram can see both cards?
 
 ## Follow the decision
 
