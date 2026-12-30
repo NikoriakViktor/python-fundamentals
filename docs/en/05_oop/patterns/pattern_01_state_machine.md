@@ -5,7 +5,26 @@ description: "Build a simple state machine in Python: a table of allowed transit
 
 # State machine — prevent a second collection
 
-Iryna finds an order with the status “collected”. The kitchen has not started cooking it. “Which line of the program allowed that?” asks Maksym. Any line could: the status is an ordinary attribute.
+“I took Cancel off the screen once the customer pays,” Maksym said. “That should do it.”
+
+“What if I call the method from another program?” Anna asked.
+
+His finger hovered over the screen.
+
+“I know I can’t tap it here. I have no idea what the order itself would do.”
+
+**Predict the outcome.** Two tablets share one order. The first records payment. The second still shows Cancel. What state should remain after it tries to cancel?
+
+<details>
+<summary>Anna’s hint</summary>
+
+Cover the buttons. Look at the row for `paid` in the table below. Can you find `cancelled` among its destinations?
+
+</details>
+
+“The order has to check the request itself,” Maksym said. “The button just shows what’s available. After a refusal the order should still be paid.”
+
+This café counter uses a short pickup sequence. In [the delivery lesson](../05_states.ipynb) the cutoff is courier dispatch. Try both rules. What should happen when a second tablet tries to hand over an already collected bag?
 
 **In short.** A **state machine** has a list of states and a table of allowed moves between them. An object is always in exactly one state, and a move that is not in the table is refused.
 
