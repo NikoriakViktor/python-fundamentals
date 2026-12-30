@@ -1,6 +1,6 @@
 # Car measurements and encapsulation
 
-Who converts a distance into litres when a route planner compares vehicles?
+Anna and Maksym have an hour before the film. Try the rental calculator below. For the next example, assume both hire fees and fuel prices are identical.
 
 ## Follow the decision
 
