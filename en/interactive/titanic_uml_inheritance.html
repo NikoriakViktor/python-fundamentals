@@ -56,7 +56,7 @@ footer button:last-child{margin-left:auto}
 <h1>Passenger inheritance and lookup order</h1>
 <p>Training adds TEST to the label. Second supplies the zone B. Trace the search past Second to find the method that reads the zone.</p>
 <div id="choices"></div>
-<article><div class="steps"><button aria-pressed="true">1 · Trace the relationships</button><button aria-pressed="false">2 · Predict the result</button><button aria-pressed="false">3 · Check your prediction</button></div><div aria-live="polite"><section><small>STEP 1 OF 3</small><h2>Trace the relationships</h2><div class="map"><div><b>Second</b> → <b>inherits from</b> → <b>Passenger</b></div><div><b>TrainingSecond</b> → <b>inherits from</b> → <b>Second</b></div><div><b>TrainingSecond</b> → <b>inherits from</b> → <b>Training</b></div></div><p>Read each inheritance arrow towards the base. The method resolution order puts Training first here. Its super call continues through Second to Passenger.</p></section><section hidden><small>STEP 2 OF 3</small><h2>Predict the result</h2><pre><code>class Passenger:
+<article><div class="steps"><button aria-pressed="true">1 · Trace the relationships</button><button aria-pressed="false">2 · Predict the result</button><button aria-pressed="false">3 · Check your prediction</button><button aria-pressed="false">4 · Two boats, four entries</button><button aria-pressed="false">5 · A hint from Maksym</button><button aria-pressed="false">6 · Check the lists</button></div><div aria-live="polite"><section><small>STEP 1 OF 6</small><h2>Trace the relationships</h2><div class="map"><div><b>Second</b> → <b>inherits from</b> → <b>Passenger</b></div><div><b>TrainingSecond</b> → <b>inherits from</b> → <b>Second</b></div><div><b>TrainingSecond</b> → <b>inherits from</b> → <b>Training</b></div></div><p>Read each inheritance arrow towards the base. The method resolution order puts Training first here. Its super call continues through Second to Passenger.</p></section><section hidden><small>STEP 2 OF 6</small><h2>Predict the result</h2><pre><code>class Passenger:
     def label(self):
         return self.zone
 class Second(Passenger):
@@ -66,7 +66,12 @@ class Training:
         return &quot;TEST &quot; + super().label()
 class TrainingSecond(Training, Second):
     pass
-</code></pre><p>Which lines make the decision? Predict what the example will do.</p></section><section hidden><small>STEP 3 OF 3</small><h2>Check your prediction</h2><pre><code>assert TrainingSecond().label() == &quot;TEST B&quot;</code></pre><p>Reverse the two bases. Print the method resolution order before predicting the new label.</p></section></div><footer><button disabled>Previous</button><button>Next step</button><button>Restart</button></footer></article>
+</code></pre><p>Which lines make the decision? Predict what the example will do.</p></section><section hidden><small>STEP 3 OF 6</small><h2>Check your prediction</h2><pre><code>assert TrainingSecond().label() == &quot;TEST B&quot;</code></pre><p>Reverse the two bases. Print the method resolution order before predicting the new label.</p></section><section hidden><small>STEP 4 OF 6</small><h2>Two boats, four entries</h2><pre><code>queue = [1, 2, 3, 4]
+left, right = [1, 2], [2, 4]
+print(len(left) + len(right) == len(queue))</code></pre><p>“Both boats are full,” says Anna. “Then where is card 3?” asks Maksym. Anna checks both counts again. What did that True actually establish?</p></section><section hidden><small>STEP 5 OF 6</small><h2>A hint from Maksym</h2><pre><code>from collections import Counter
+aboard = Counter(left + right)
+expected = Counter(queue)</code></pre><p>Cross each number off the queue once. Which number do you try to cross off twice? Predict what remains if you subtract the counts in each direction.</p></section><section hidden><small>STEP 6 OF 6</small><h2>Check the lists</h2><pre><code>print(expected - aboard)  # Counter({3: 1})
+print(aboard - expected)  # Counter({2: 1})</code></pre><p>“Card 3 is missing. Card 2 appears twice. I need to check everyone across both boats.” That condition is an invariant. Now try orders 11 to 14. Two couriers list [11, 12] and [12, 14]. Order 13 is at the till. Which entry is extra?</p></section></div><footer><button disabled>Previous</button><button>Next step</button><button>Restart</button></footer></article>
 </main>
 <script>
 const panels = document.querySelectorAll('article')

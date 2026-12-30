@@ -19,7 +19,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 <meta name="robots" content="noindex, follow">
 </head><body><nav class="top"><a href="class_diagrams_patterns.html">📐 Зміст: UML і патерни</a><a href="classes_object_map.html">🧭 Карта класів</a><a href="classes_object_map.html#arch">🏗️ Архітектура</a><a href="../05_oop/patterns/titanic_uml_inheritance/">Markdown-версія</a></nav><main><h1 id="uml-лабораторної-титанік">UML лабораторної «Титанік»</h1>
 <blockquote>
-<p><strong>Розділ книги:</strong> <a href="https://nikoriak.dev/python-fundamentals/05_oop/04_mro/">Наслідування, поліморфізм</a><br>
+<p><strong>Розділ книги:</strong> <a href="https://nikoriak.dev/python-fundamentals/05_oop/04b_coordinator/">Два олівці й одна черга</a><br>
 <strong>Як читати UML і всі патерни:</strong> <a href="class_diagrams_patterns.html">зміст</a> · ментальна модель класів — <a href="classes_mental_model.html"><code>classes_mental_model.md</code></a><br>
 Усі приклади — для Python 3.12.</p>
 </blockquote>
@@ -91,6 +91,10 @@ saved, lost = rs.evacuate(people)
 ні: [Third#2(woman, p=2), Third#5(man, p=1)]
 [Lifeboat#1 [2/2], Lifeboat#2 [1/1]]
 </code></pre>
+<h2>Кого не вистачає?</h2>
+<p>Анна записала у двох шлюпках по два номери. Ліворуч 1 і 2, праворуч 2 і 4. У черзі стояли 1, 2, 3, 4. Обидві шлюпки заповнені. Чи кожен отримав місце?</p>
+<details><summary>Відкрити підказку Максима</summary><p>Викреслюй кожен номер у черзі тільки один раз. Що станеться, коли дійдеш до другої двійки?</p></details>
+<details><summary>Звірити з Анною</summary><p>№2 записано двічі, №3 пропущено. Шлюпка перевіряє місткість. Координатор звіряє кожну картку з усіма списками. <a href="https://nikoriak.dev/python-fundamentals/05_oop/04c_manifest/">Спробуй на 52 картках.</a></p></details>
 <p><strong>Що показав запуск.</strong> Чоловік з першого класу (пріоритет 3) потрапив у шлюпку, а жінка з третього (пріоритет 2) — ні. Правило «спершу жінки й діти» в такій формулі не виконується. Тому в лабораторній є <code>FairRescueSystem</code> — і завдяки поліморфізму її можна написати, <strong>не змінюючи</strong> жодного класу пасажира.</p>
 <p><strong>Композиція, а не успадкування.</strong> <code>RescueSystem</code> не є шлюпкою і не є пасажиром — вона <strong>має</strong> шлюпки. Перевірка «є чи має» з <a href="class_diagrams_patterns.html#як-читати-uml-діаграму-класу">пояснення UML</a> тут дає однозначну відповідь.</p>
 <p>У досліді з чотирма картками Анна отримала D, B, C, A, object. Уяви, що B перевіряє суму, C готує звіт, а A записує його. Виклик super().save() у B продовжить пошук після B і знайде C.save. Якщо прибрати цей виклик, порядок класів не зміниться, але до запису звіту справа не дійде.</p>
