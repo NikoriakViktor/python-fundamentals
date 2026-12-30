@@ -44,5 +44,5 @@ Start with a question from your own program. Predict the result, follow the arro
 - [Service and aggregate — dispatch a paid order](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_02_service_aggregate/)
 - [Facade — one request to the dispatcher](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_01_facade/)
 - [Analytics template — a shared filter](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/pattern_template_method_analytics/)
-- [ShopHub — separate checkout from reporting](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/analytics_architecture/)
+- [Smachno and ShopHub — from checkout to reporting](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/analytics_architecture/)
 - [SOLID — review a change request](https://nikoriak.dev/python-fundamentals/en/05_oop/patterns/solid_principles/)

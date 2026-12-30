@@ -59,6 +59,7 @@
 
 ### Поглиблення
 - [Контекстний менеджер](../../04_program/context_manager_pattern.md): `ListTransaction` відкочує зміни при помилці, `DataLoader` гарантовано закривається.
+- [«Смачно» і ShopHub — від каси до звіту](analytics_architecture.md)
 - [Шаблонний метод в аналітиці](pattern_template_method_analytics.md): `DatasetAnalyzer` — спільний «двигун» звітів для продажів і повернень.
 
 ### Принципи
