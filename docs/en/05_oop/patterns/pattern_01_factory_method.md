@@ -5,7 +5,15 @@ description: "Use @classmethod as an alternative constructor in Python: Order.fr
 
 # Factory method — construct an order from text
 
-The till exports orders as lines: `"tea,2"`. Anna splits the line wherever she needs an order. “The till will add a price next week,” says Maksym. “How many places will you correct?”
+Iryna brought two printouts. The kitchen had two cups of tea on its list. The driver had five.
+
+Maksym circled the fields in the new till record, `tea,5,2`.
+
+“Five is the price. Two is the quantity. You updated the kitchen report, but the driver’s report still reads the second field as the quantity.”
+
+“I’ll put the parsing in `Order.from_line`,” Anna said. “Both reports can read the quantity from the same order.”
+
+**Try it on paper.** Start with yesterday’s two fields, `tea,2`. If the till adds a price between them, where will you update the parser?
 
 **In short.** A class has one `__init__`, but it can have several ways in. An **alternative constructor** is a `@classmethod` that prepares the data and calls `cls(...)`. By convention its name starts with `from_`.
 

@@ -113,10 +113,18 @@ Check yourself in the same way at every step:
 
 ## 7. Classes and objects
 
+Iryna has closed the front till. The kitchen still takes payments. Maksym shows Anna two keys.
+
+“If I lock the front door, does that lock the kitchen door too?”
+
+“No. Now I see why each shift needs its own closed flag. I’ll check that the receipts are separate too.”
+
 - **What to learn:** classes and instances, `__init__` and `self`, inheritance and composition, encapsulation.
 - **Task:** create a class `Shift` (a working shift) with the methods `add(amount)`, `close()` and `total()`. A closed shift accepts no receipts: `add` raises a `ValueError`. Create two shifts. Add a receipt of 55 to the first one and close it. Then try to add a receipt of 70 to both.
 - **Check yourself:** the first shift rejects the second receipt, and its total stays 55. The total of the second shift is 70. If both totals are 125, the list of receipts was created in the class body, so all shifts share it. Create it in `__init__`.
 - **Chapters:** [Orders](05_oop/01_classes.ipynb) · [Receipts and drivers](05_oop/01_d_receipts.ipynb) · [Fees](05_oop/01_e_fees.ipynb) · [Carts](05_oop/01_f_carts.ipynb) · [Method lookup](05_oop/01_g_mro.ipynb) · [Inheritance](05_oop/03_inheritance_polymorphism.ipynb) · [Encapsulation](05_oop/05_encapsulation.ipynb) · [Practice](practice/05_oop/index.md)
+
+**Methods and state** · [Till records](05_oop/01a_class_rules.ipynb) · [Meal times](05_oop/01a_meal.ipynb) · [Kiosk](05_oop/01a_subclasses.ipynb) · [Two cafés](05_oop/01b_delivery_service.ipynb) · [Deliveries](05_oop/01b_orders.ipynb) · [Promo code](05_oop/01b_promo.ipynb)
 
 ## 8. Algorithms and data structures
 

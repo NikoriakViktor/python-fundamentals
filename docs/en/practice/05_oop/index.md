@@ -18,6 +18,16 @@ Try 36 exercises in eight workbooks. Each cell starts from a clean example. Repl
 - [Python `@property` and descriptor exercises with solutions](https://nikoriak.dev/python-fundamentals/en/practice/05_oop/06_property_descriptors/) — Compute derived values and validate assignments before storing them.
 - [Python design patterns exercises: strategy, injection](https://nikoriak.dev/python-fundamentals/en/practice/05_oop/07_patterns/) — Select a rule, compose a quote and isolate a notification in tests.
 
+## After the exercises
+
+“The till held 55 hryvnias at closing,” Maksym said. “Here’s another receipt for 10. If the program records it and only then reports an error, how much will Iryna find?”
+
+“Sixty-five. So checking for the error alone won’t do. I’ll check the balance afterwards too.”
+
+“Exactly. After a rejected receipt the till should still hold 55 hryvnias.”
+
+Create two shifts. Close one and try to record a receipt in each. Check both balances. Which shift needs to know it is closed? Could a function calculate a discount if it already has the price and the percentage?
+
 [Return to the analytics project](https://nikoriak.dev/python-fundamentals/en/05_oop/09_analytics_engine_project/)
 
 Next up — [Python Big O notation explained with examples](../../06_algorithms/01_big_o.ipynb)
