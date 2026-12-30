@@ -1,11 +1,11 @@
 ---
-title: "Функції Python: 48 задач з розв'язками"
-description: "Вісім зошитів і 48 задач: аргументи, *args і **kwargs, область видимості, lambda, декоратори, генератори, потокова обробка й рекурсія."
+title: "Функції Python: 49 задач з розв'язками"
+description: "Вісім зошитів і 49 задач: аргументи, *args і **kwargs, область видимості, lambda, декоратори, генератори, потокова обробка й рекурсія."
 ---
 
-# Функції Python: 48 задач з розв'язками
+# Функції Python: 49 задач з розв'язками
 
-**Коротко.** Вісім зошитів і 48 задач: аргументи, `*args` і `**kwargs`, область видимості, `lambda`, декоратори, генератори, потокова обробка й рекурсія. Кожну задачу перевіряє сам зошит, а розв'язок схований під кнопкою.
+**Коротко.** Вісім зошитів і 49 задач: аргументи, `*args` і `**kwargs`, область видимості, `lambda`, декоратори, генератори, потокова обробка й рекурсія. Кожну задачу перевіряє сам зошит, а розв'язок схований під кнопкою.
 
 Короткі зошити до частин [«Функції в Python: `def`, параметри, `return`»](../../03_functions/01_functions.ipynb) (перші три) і [«Функціональний Python»](../../03_functions/04_function_objects.ipynb) (решта п'ять): у кожному — нагадування, приклад і 5–8 завдань з автоматичною перевіркою та прихованим розв'язком. Відкривай у Colab або локально.
 
@@ -16,7 +16,7 @@ description: "Вісім зошитів і 48 задач: аргументи, *a
 - [Область видимості в Python: задачі на `global` і `nonlocal`](02_namespaces_legb.ipynb) — LEGB, `global`, `nonlocal`, затінення вбудованих імен, `eval` з власним простором імен. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/02_namespaces_legb.ipynb)
 - [`lambda`, `map` і `filter` у Python: задачі з розв'язками](03_first_class.ipynb) — `key=`, `lambda`, `map`/`filter`/`zip`/`any`/`all`, словник команд, фабрики й замикання, конвеєр функцій. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/03_first_class.ipynb)
 - [Декоратори Python: задачі з розв'язками](04_decorators.ipynb) — декоратори, `functools.wraps`, декоратори-фабрики, порядок у стеку, `lru_cache`, `retry`. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/04_decorators.ipynb)
-- [Генератори й ітератори Python: задачі на `yield`](05_iterators_generators.ipynb) — `yield`, генераторні фільтри й трансформери, `batched`, клас-ітератор з `peek`, ковзне середнє. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/05_iterators_generators.ipynb)
+- [Генератори й ітератори Python: задачі на `yield`](05_iterators_generators.ipynb) — `yield`, генераторні фільтри й трансформери, `batched`, клас-ітератор з `peek`, ковзне середнє, `iter()` з вартовим. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/05_iterators_generators.ipynb)
 - [Обробка великих файлів у Python: задачі на генератори](06_streaming.ipynb) — читання NDJSON потоком, конвеєр генераторів, агрегація в один прохід, `groupby`, `.send()`. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/06_streaming.ipynb)
 - [Рекурсія в Python: задачі з розв'язками](07_recursion.ipynb) — рекурсія по вкладеному меню, шлях до страви, `yield from`, бінарний пошук, перебір з поверненням. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/03_functions/07_recursion.ipynb)
 

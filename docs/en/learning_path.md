@@ -81,7 +81,7 @@ Check yourself in the same way at every step:
 - **What to learn:** variables and types, conditions, lists and dictionaries, loops, reading a text file.
 - **Task:** create a file `checks.txt` with three lines: 55, cancelled, 70. Read it and calculate the number of paid receipts, the revenue and the average receipt.
 - **Check yourself:** 2 receipts, 125 in total, 62.50 on average. If you got 41.67, the cancelled receipt was counted as zero. If Python raised a `TypeError`, the string `"55"` from the file wasn't converted to a number with `int()`.
-- **Chapters:** [Variables and types](02_basics/01_variables_and_types.ipynb) · [Conditions](02_basics/04_bool_and_conditions.ipynb) · [Lists](02_basics/08_lists_tuples_sets.ipynb) · [Dictionaries](02_basics/10_dicts_and_comprehensions.ipynb) · [Files](02_basics/10a_files_basics.ipynb) · [Loops](02_basics/12_loops_for_while.ipynb) · [Practice](practice/02_basics/index.md)
+- **Chapters:** [Variables and types](02_basics/01_variables_and_types.ipynb) · [Conditions](02_basics/04_bool_and_conditions.ipynb) · [Lists](02_basics/08_lists_tuples_sets.ipynb) · [Loops](02_basics/12_loops_for_while.ipynb) · [Dictionaries](02_basics/10_dicts_and_comprehensions.ipynb) · [Files](02_basics/10a_files_basics.ipynb) · [Practice](practice/02_basics/index.md)
 
 ## 3. Functions
 

@@ -1,11 +1,11 @@
 ---
 title: "Python: завдання для початківців з розв'язками"
-description: "Тут десять зошитів і 63 задачі з основ Python: змінні, рядки, умови, списки, словники, цикли, винятки й файли."
+description: "Тут десять зошитів і 62 задачі з основ Python: змінні, рядки, умови, списки, словники, цикли, винятки й файли."
 ---
 
 # Python: завдання для початківців з розв'язками
 
-**Коротко.** Тут десять зошитів і 63 задачі з основ Python: змінні, рядки, умови, списки, словники, цикли, винятки й файли. Кожну задачу перевіряє сам зошит, а розв'язок схований під кнопкою. Є ще три невеликі проєкти.
+**Коротко.** Тут десять зошитів і 62 задачі з основ Python: змінні, рядки, умови, списки, словники, цикли, винятки й файли. Кожну задачу перевіряє сам зошит, а розв'язок схований під кнопкою. Є ще три невеликі проєкти.
 
 Короткі зошити до [частини «Основи мови»](../../02_basics/01_variables_and_types.ipynb): у кожному — нагадування, приклад і 5–6 завдань з автоматичною перевіркою та прихованим розв'язком. Відкривай у Colab або локально.
 
@@ -18,9 +18,9 @@ description: "Тут десять зошитів і 63 задачі з осно�
 - [Умовний оператор `if` у Python: задачі з розв'язками](04_bool_conditions.ipynb) — `and` / `or` / `not`, ланцюжки `if/elif/else` за діапазонами, `while` з лічильником і без. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/02_basics/04_bool_conditions.ipynb)
 - [`match case` у Python: приклади й задачі з розв'язками](05_match_case.ipynb) — альтернативи `|`, `case _`, guard `if`, зразки-списки й зразки-словники — каса й офіціант кафе. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/02_basics/05_match_case.ipynb)
 - [Списки, кортежі та множини Python: задачі з розв'язками](06_lists_tuples_sets.ipynb) — методи списку, розпакування кортежу, `NamedTuple` і від'ємні індекси, операції над множинами, `while` без `max`/`sum`. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/02_basics/06_lists_tuples_sets.ipynb)
+- [Цикли `for` і `while` у Python: задачі з розв'язками](08_loops_for_while.ipynb) — `while` до мети й зі стелею, `enumerate` + `zip`, `for … else`, послідовність Коллатца. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/02_basics/08_loops_for_while.ipynb)
 - [Словники Python: задачі з розв'язками й comprehensions](07_dicts_comprehensions.ipynb) — патерни Counting, Leader і Grouping, dict comprehension, сортування за ключем, вкладений словник. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/02_basics/07_dicts_comprehensions.ipynb)
 - [Робота з файлами в Python: задачі на txt, JSON і CSV](10_files_formats.ipynb) — open/with, режими, файлові винятки, JSON, CSV, NDJSON.
-- [Цикли `for` і `while` у Python: задачі з розв'язками](08_loops_for_while.ipynb) — `while` до мети й зі стелею, `enumerate` + `zip`, `for … else`, `iter()` з вартовим — у кав'ярні. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NikoriakViktor/python-fundamentals/blob/main/docs/practice/02_basics/08_loops_for_while.ipynb)
 
 ## Після практики
 
