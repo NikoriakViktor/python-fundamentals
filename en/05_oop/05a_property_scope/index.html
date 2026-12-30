@@ -19,7 +19,7 @@
       
       
       
-        <link rel="prev" href="../05_encapsulation/">
+        <link rel="prev" href="../05_states/">
       
       
         <link rel="next" href="../06_cars_lab/">
@@ -3866,6 +3866,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -4740,6 +4746,87 @@
     
   
   Python encapsulation: _name, __name and valid states
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_internal_names/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  One underscore or two. Who changed the note?
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_methods/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Discounts. What did ValueError leave behind?
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_states/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Order states. Where did the pickup button go?
 
     
   </span>
@@ -8488,6 +8575,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -9019,7 +9112,7 @@
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
 <p><strong>In short.</strong> <code>@property</code> lets you read a method like an ordinary attribute: <code>order.status</code>. Without a setter a write gives <code>AttributeError</code>, and a setter checks the new value before it is stored.</p>
-<p>The order from the <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/05_encapsulation/">previous chapter</a> no longer lets anyone spoil the bill or jump over a status. The next morning three people write to Anna: the kitchen, the driver and Iryna. They all need one thing, to see the status.</p>
+<p>The order from the <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/05_states/">previous chapter</a> checks status changes in <code>_move</code>. The next morning three people write to Anna: the kitchen, the driver and Iryna. They all need one thing, to see the status.</p>
 <p>"Give them <code>order._history[-1]</code>," jokes Maksym. "The underscore only asks not to touch it."</p>
 <blockquote>
 <p><strong>The main question of this chapter:</strong> how do we open data for reading but not for writing, and where do we keep state and rules so that not everyone can change them?</p>
@@ -9885,7 +9978,10 @@ AttributeError: property 'left' of 'Promo' object has no setter
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"only a new order can get a discount, but the status is </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_status</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">percent</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">MAX_DISCOUNT</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the discount must be above 0% and up to </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">MAX_DISCOUNT</span><span class="si">}</span><span class="s2">%, but got </span><span class="si">{</span><span class="n">percent</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_bill</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_bill</span> <span class="o">*</span> <span class="p">(</span><span class="mi">100</span> <span class="o">-</span> <span class="n">percent</span><span class="p">)</span> <span class="o">/</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">candidate</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_bill</span> <span class="o">*</span> <span class="p">(</span><span class="mi">100</span> <span class="o">-</span> <span class="n">percent</span><span class="p">)</span> <span class="o">/</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">candidate</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the rounded bill must be positive"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_bill</span> <span class="o">=</span> <span class="n">candidate</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_move</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">new_status</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">new_status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">TRANSITIONS</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_status</span><span class="p">]:</span>
@@ -11688,7 +11784,7 @@ False
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../05_encapsulation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Python encapsulation: _name, __name and valid states">
+          <a href="../05_states/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Order states. Where did the pickup button go?">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -11698,7 +11794,7 @@ False
                 Previous
               </span>
               <div class="md-ellipsis">
-                Python encapsulation: _name, __name and valid states
+                Order states. Where did the pickup button go?
               </div>
             </div>
           </a>
