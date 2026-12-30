@@ -161,6 +161,8 @@ No. The document is shared, the virtual machine is not. Add a cell that loads th
 
 ## Next
 
-[Write your first program](01_first_program.ipynb)
+Open [your first program](01_first_program.ipynb) in Colab and change the price of the coffee in the receipt.
+
+If something does not run, look at [common errors](troubleshooting.md). If everything works, start the next part of the book with [variables and types](../02_basics/01_variables_and_types.ipynb).
 
 **Official documentation:** [Colab FAQ](https://research.google.com/colaboratory/faq.html)

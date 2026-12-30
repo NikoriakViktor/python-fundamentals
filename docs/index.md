@@ -44,7 +44,7 @@ description: "Це безкоштовна книга, за якою можна �
 
 | Частина | Етап історії | Про що |
 |---|---|---|
-| [Початок роботи](01_start/index.md) | Анна ставить Python і пише першу програму | встановлення Python, venv, ментальна модель Python, редактори, Jupyter, Colab, перша програма |
+| [Початок роботи](01_start/index.md) | Анна ставить Python і пише першу програму | встановлення Python, перша програма, venv, як працює Python, редактори, Jupyter, Colab |
 | Основи мови | Ірина просить програму для каси кафе | змінні й типи, [винятки та assert](02_basics/01a_errors_basics.ipynb), [імпорти](02_basics/01b_imports_basics.ipynb), рядки, умови, `match`, цикли, списки, кортежі, множини, словники, comprehensions, [файли і with](02_basics/10a_files_basics.ipynb), [JSON, CSV, NDJSON](02_basics/10b_data_formats.ipynb) |
 | Функції | той самий чек рахують тричі | [функції](03_functions/01_functions.ipynb), параметри, простори імен (LEGB). **Точка росту:** усе живе в одному ноутбуці |
 | Програма | Ірина запускає звіт сама | [модулі](04_program/01_modules_stdlib.ipynb), [винятки](04_program/03_exceptions.ipynb), [файли та JSON](04_program/05_files_json.ipynb). **Точка росту:** нове правило щотижня — новий `elif` |

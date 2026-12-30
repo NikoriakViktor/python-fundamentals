@@ -110,6 +110,37 @@ dis.dis(compile('print("Hello!")', "hello.py", "exec"))
 
 Find the name, take the text, call the function. This is the output of Python 3.12. Other versions use slightly different instructions.
 
+### Python already calculates while it compiles
+
+🤔 **Predict first.** In the [first program](01_first_program.ipynb) Anna added the price of a coffee and the price of a cheesecake. Will the bytecode of `55 + 70` contain two prices and an addition?
+
+```python
+import dis
+
+dis.dis(compile("55 + 70", "<receipt>", "eval"))
+```
+
+```text
+  0           0 RESUME                   0
+
+  1           2 RETURN_CONST             0 (125)
+```
+
+<details markdown="1">
+<summary>Check yourself</summary>
+
+No. There is only the ready constant 125. Both numbers are known in advance, so CPython evaluates the expression while compiling it. This optimization is called **constant folding**.
+
+</details>
+
+### Interpreted or compiled?
+
+Python is usually called an **interpreted language**. The reason is not that nothing is compiled: your file is compiled to bytecode. The reason is that you start a program straight from its source file, without a separate step such as “build an exe”.
+
+### First compile, then run
+
+In the first program one missing quote stopped the whole file. Now you can explain why.
+
 🤔 **Predict first.** In `bad.py` the second line has no closing bracket. Will the first line print?
 
 ```python
@@ -250,6 +281,13 @@ pip belongs to one interpreter and the program ran with another. Compare `sys.ex
 <summary>Why does a syntax error on the last line stop the first line from printing?</summary>
 
 The whole file is compiled before any of it runs.
+
+</details>
+
+<details markdown="1">
+<summary>Python compiles your code to bytecode. Why is it still called an interpreted language?</summary>
+
+The compilation happens by itself at the moment you start the program. You run the source file directly, and the Python virtual machine executes the bytecode, not the processor.
 
 </details>
 
