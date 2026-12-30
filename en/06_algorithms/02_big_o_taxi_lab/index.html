@@ -6265,6 +6265,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#who-gets-the-first-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Who gets the first call?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -8346,6 +8357,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#who-gets-the-first-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Who gets the first call?
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -9250,10 +9272,13 @@
 <h1 id="big-o-in-python-through-four-taxi-experiments">Big O in Python through four taxi experiments<a class="anchor-link headerlink" href="#big-o-in-python-through-four-taxi-experiments">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> Compare duplicate detection, roster matching, ordered deduplication and repeat visits. Measure how work grows as the taxi log doubles.</p>
-<p>At Smachno, Iryna used to check the evening delivery log while the last coffee brewed. Now the café also dispatches taxis. By the time the reconciliation script finishes, the drivers have gone home. Anna times a loop. Maksym asks, “If we take on twice as many trips tomorrow, will you need twice as much time?”</p>
+<p>The next morning Maksym brought a test log. Iryna wanted to know whether they could double the trip volume. Then she brought up bag 425 again.</p>
+<p>“I stopped the second driver myself yesterday. What exactly will your program show me the next time this happens?”</p>
+<p>“Let me see how long the check takes,” said Anna. “Then I’ll show you the screen.”</p>
+<p>For four experiments we generate practice data with a fixed seed. Compare the two answers first, then double the input size. Ratios near two or four suggest a growth pattern. Check your hypothesis against the code.</p>
+<p><a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/01_big_o/">Return to the spoon experiment</a></p>
 <h2 id="what-can-one-run-tell-us">What can one run tell us?<a class="anchor-link headerlink" href="#what-can-one-run-tell-us">¶</a></h2>
-<p>Predict the sum before looking at the timings. A second reading may change even when the list and the function are identical. CPU scheduling, memory traffic and clock resolution can all affect the result.</p>
+<p>Predict the sum. Will five timings of the same code on the same fares be identical?</p>
 </div>
 </div>
 </div>
@@ -9837,6 +9862,159 @@ Fast:
 [7, 8, 9, 10] False 6 4
 </pre>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=84bbebc0d01469">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="who-gets-the-first-call">Who gets the first call?<a class="anchor-link headerlink" href="#who-gets-the-first-call">¶</a></h3>
+<p>Anna showed Iryna a green <code>True</code>.</p>
+<p>“The check worked. I’ll just return the ID from the first matching pair.”</p>
+<p>Iryna wrote down four rows in arrival order. Predict which ID the pair scan will find. At which row could the dispatcher already see a repeat?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7646d4226a7421">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">first_pair</span><span class="p">(</span><span class="n">ids</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">ids</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">ids</span><span class="p">[</span><span class="n">j</span><span class="p">]:</span>
+                <span class="k">return</span> <span class="n">ids</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">j</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+<span class="n">arrivals</span> <span class="o">=</span> <span class="p">[</span><span class="mi">425</span><span class="p">,</span> <span class="mi">611</span><span class="p">,</span> <span class="mi">611</span><span class="p">,</span> <span class="mi">425</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">first_pair</span><span class="p">(</span><span class="n">arrivals</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">first_pair</span><span class="p">(</span><span class="n">arrivals</span><span class="p">[:</span><span class="mi">3</span><span class="p">]))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>(425, 1, 4)
+(611, 2, 3)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9b208a9667059b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>“With three rows I’d call about 611. Add a fourth and suddenly I say 425 came first. <strong>How could a new row change what Iryna had already seen?</strong>”</p>
+<p>Cover the last row. Write down what you need to remember after each arrival.</p>
+<details markdown="1">
+<summary>Maksym demonstrates one step</summary>
+<p>“I write row 1 beside 425 and row 2 beside 611. Another 611 arrives. What do you already know while row four is still hidden?”</p>
+</details>
+<p>“Row three already matches row two. I minimised the <strong>first</strong> index. Iryna needs the smallest <strong>second</strong> index. I’ll read in arrival order and keep the first row for each ID in a dictionary.”</p>
+<p>“That’s a <strong>single-pass algorithm</strong>. The rule that before each step the dictionary holds the first positions of all IDs read so far is a <strong>loop invariant</strong>.”</p>
+<p>Anna promises to return the ID and both row numbers starting at one. If nothing repeats she’ll return <code>None</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7f285dcc958c0e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">first_repeat</span><span class="p">(</span><span class="n">ids</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return (ID, first row, repeated row) at the first repeat in arrival order."""</span>
+    <span class="n">first_row</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">trip_id</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">trip_id</span> <span class="ow">in</span> <span class="n">first_row</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">trip_id</span><span class="p">,</span> <span class="n">first_row</span><span class="p">[</span><span class="n">trip_id</span><span class="p">],</span> <span class="n">row</span>
+        <span class="n">first_row</span><span class="p">[</span><span class="n">trip_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="n">arrivals</span> <span class="o">=</span> <span class="p">[</span><span class="mi">425</span><span class="p">,</span> <span class="mi">611</span><span class="p">,</span> <span class="mi">611</span><span class="p">,</span> <span class="mi">425</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">arrivals</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="n">first_repeat</span><span class="p">(</span><span class="n">arrivals</span><span class="p">[:</span><span class="n">end</span><span class="p">]))</span>
+<span class="k">assert</span> <span class="n">first_repeat</span><span class="p">(</span><span class="n">arrivals</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">611</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">first_repeat</span><span class="p">([])</span> <span class="ow">is</span> <span class="kc">None</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>1 None
+2 None
+3 (611, 2, 3)
+4 (611, 2, 3)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=be88eb10ebc099">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>“Now I’ll check dinner vouchers. Different vouchers can give the same discount, so I’ll compare their codes. I’ll stop as soon as one is presented twice.”</p>
+<p>Write down the expected result. Which code will remain unread?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=6de01d470ff448">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">vouchers</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="s2">"A7"</span><span class="p">,</span> <span class="s2">"B2"</span><span class="p">,</span> <span class="s2">"B2"</span><span class="p">,</span> <span class="s2">"A7"</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">first_repeat</span><span class="p">(</span><span class="n">vouchers</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"B2"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">next</span><span class="p">(</span><span class="n">vouchers</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"A7"</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b9b5fca3603ca6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>A single pass takes expected <code>O(n)</code> time and up to <code>O(n)</code> space. The slices above only replay four rows. Rerunning the function on every growing prefix of a clean log would make total work quadratic again. Dispatch must check <strong>before releasing an address</strong>. Concurrent dispatchers would need a shared atomic record. This exercise models one stream.</p>
+<p><a href="https://github.com/NikoriakViktor/python-fundamentals/tree/main/projects/taxi_big_o">Open experiment 425 in the app</a>.</p>
 </div>
 </div>
 </div>
@@ -11097,6 +11275,7 @@ Shortest return interval            6.7 h        96.8 ms
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>“Yesterday I was ready to quote a time to the millisecond,” Anna told Iryna. “Now I need your busiest shift and the longest a driver can wait. We’ll check both time and memory.”</p>
 <h2 id="next">Next<a class="anchor-link headerlink" href="#next">¶</a></h2>
 <p><a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/03_search_dispatcher/">Search the dispatch log</a></p>
 </div>
