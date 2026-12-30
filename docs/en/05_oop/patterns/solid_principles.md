@@ -5,11 +5,139 @@ description: "The SOLID principles in Python on one small example: a receipt tha
 
 # SOLID — review a change request
 
-Iryna asks for two changes in one day: a printed copy of the receipt and a second notification provider. “Before you write anything,” says Maksym, “which decisions must change together?”
+[Try the interactive till](../../interactive/solid_principles.html) · [The shift ledger](analytics_architecture.md)
 
-**In short.** **SOLID** is five questions to ask about a change. They do not tell you how many classes to write. They show where one change will spread.
+## Can I tap Pay again?
 
-## The naive attempt: one function knows everything
+Iryna called in the morning. The printer had run out of paper just as Anna paid for dinner. The new roll was in, but the app had no Copy button.
+
+“Just tap it ag—” Anna stopped. “Wait. Let me try that on the practice till first.”
+
+Each call to `pay` in this model records a charge in a list standing in for a bank. How many entries will there be after the second attempt?
+
+```python
+charges = []
+copies = []
+
+def pay(amount, paper):
+    charges.append(amount)
+    if not paper:
+        raise OSError("Out of paper")
+    copies.append(amount)
+
+try:
+    pay(180, paper=False)
+except OSError:
+    pay(180, paper=True)
+
+print(charges, copies)
+assert charges == [180, 180] and copies == [180]
+```
+
+“One receipt, two charges. I taught the [ledger](analytics_architecture.md) to ignore retries. But it could reject the second entry after the money was taken twice. **I don’t even know which part of this operation I can safely repeat.**”
+
+Cover the lines that must never run again after successful payment. What does the printer need from the first attempt?
+
+<details markdown="1">
+<summary>Maksym takes a ticket out of his wallet</summary>
+
+“When I asked you to send the photo of my ticket again, did you open the booking form or your photo gallery?”
+
+</details>
+
+“The gallery. I already had the ticket. Here I have a paid sale. I’ll give the copy function just that record and a way to deliver text. It won’t have access to charging.”
+
+“That’s **separation of responsibilities**. Now pick something to stand in for the printer in a test.”
+
+Anna opened an empty list. Its `append` method will do. For this exercise we recreate the immutable paid sale from the previous project.
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Sale:
+    order_id: int
+    amount: int
+
+def receipt_text(sale):
+    return f"№{sale.order_id} · {sale.amount} UAH"
+
+
+def issue_copy(sale, send_text):
+    send_text(receipt_text(sale))
+
+
+sale = Sale(7, 180)
+printed = []
+issue_copy(sale, printed.append)
+assert printed == ["№7 · 180 UAH"]
+```
+
+## What happens to the receipt number?
+
+Iryna’s new printer takes UTF-8 bytes. Anna substituted `bytearray().extend` for `printed.append`. Both methods take one argument. Is that enough?
+
+```python
+device = bytearray()
+try:
+    issue_copy(sale, device.extend)
+except TypeError as error:
+    print(error)
+```
+
+“I counted the arguments. I never asked what the device would do with `№`. How can I keep the same text for the phone and the printer?”
+
+<details markdown="1">
+<summary>Maksym’s hint</summary>
+
+“Try `"№".encode("utf-8")`. Which device needs that conversion?”
+
+</details>
+
+“Only the printer. I’ll turn text into bytes just before writing. Then I’ll read them back to compare the entire receipt.”
+
+“That translator is called an **adapter**.”
+
+Anna picked a sale covered by a voucher. Write your own check that the zero survives.
+
+```python
+def utf8_output(write_bytes):
+    def send_text(text):
+        write_bytes(text.encode("utf-8"))
+
+    return send_text
+
+free = Sale(8, 0)
+messages = []
+device = bytearray()
+issue_copy(free, messages.append)
+issue_copy(free, utf8_output(device.extend))
+assert device.decode("utf-8") == messages[0] == "№8 · 0 UAH"
+```
+
+## Iryna’s five questions
+
+| Iryna asks | Anna checks |
+|---|---|
+| S · Does new wording affect payment? | Change the format in `receipt_text`. |
+| O · Could we add a display? | Connect another text output without editing `issue_copy`. |
+| L · Can we swap printers? | Our contract requires accepting the entire text, preserving its meaning and raising an exception on failure. Silently dropping a receipt breaks that promise. |
+| I · Must the display know how to feed paper? | The caller only needs one operation that takes text. |
+| D · Who chooses the device? | The app connects a device to the operation the copy policy requires. The policy works with any compatible text output. |
+
+Together these principles are called **SOLID**. If the connection drops and the payment outcome is unknown, check its status first. Our copy button works only with a confirmed sale.
+
+Iryna handed Anna the copy. On the back Maksym had written “My turn to invite you.”
+
+“Will you ever pick a place where I don’t have to look after the till?”
+
+“Already did. I’m cooking.”
+
+[Try both outputs in the workbook](../../practice/05_oop/07_patterns.ipynb) or [open the Smachno code and tests](https://github.com/NikoriakViktor/python-fundamentals/tree/main/projects/smachno_reports).
+
+## Compare another design
+
+Here `checkout` simulates notification only. No money changes hands. Try adding a printer to the SMS version.
 
 ```python
 def checkout(amount, provider):
@@ -79,9 +207,9 @@ The test needed no provider at all: `list.append` accepts a text, so it fits.
 |---|---|---|
 | **S**ingle responsibility | for what reason does it change? | the text and the sending change separately |
 | **O**pen–closed | can I add a provider without opening `checkout`? | yes, pass another callable |
-| **L**iskov substitution | does every provider keep the promise? | it accepts a text and does not ask for more |
+| **L**iskov substitution | does every provider keep the promise? | it accepts the same text, preserves its contents and reports failure |
 | **I**nterface segregation | does the caller depend only on what it uses? | on one call, not on a class with ten methods |
-| **D**ependency inversion | who chooses the provider? | the code outside; the rule does not import it |
+| **D**ependency inversion | who chooses the provider? | the rule requires a text output and the caller supplies one |
 
 🤔 **Predict first.** The new provider accepts only bytes. What happens if you pass it to `checkout` as it is?
 

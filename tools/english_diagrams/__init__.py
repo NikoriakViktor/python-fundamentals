@@ -100,6 +100,8 @@ def build(site, book):
             extra += '<div id="rates"></div><script src="../../assets/rates.js"></script>'
         if key == "pattern_01_template_method":
             extra += '<div id="dispatch"></div><script src="../../assets/dispatch.js"></script>'
+        if key == "solid_principles":
+            extra += '<div id="receipt-copy"></div><script src="../../assets/receipt-copy.js"></script>'
         panels = "".join(panel(label, steps, i) for i, (label, steps) in enumerate(scenarios))
         html = template.replace("@URL@", base + key + ".html").replace("@NAV@", links)
         html = html.replace("@TITLE@", escape(title)).replace("@QUESTION@", escape(question))

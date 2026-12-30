@@ -7,7 +7,76 @@ description: "What a design pattern is and when you need one: a Python example t
 
 [Українська](../../05_oop/design_patterns.md) · **English**
 
-Anna can write classes by now, but each one comes out "however it comes out". Today the dispatch office of "Smachno + Taxi" asks for a night tariff, and Anna opens the function where all the prices live together.
+## Two vouchers for one dinner
+
+Anna had picked a table by the window at Smachno. When Maksym reached for the bill, she put her hand over his.
+
+“Remember who asked whom out?”
+
+“I do. I was checking whether we could still afford pie.”
+
+Iryna put two vouchers on the table. One took 10 hryvnias off the bill. The other took 10% off, rounding the discount down to a whole hryvnia. They could use one.
+
+“Either will do,” said Anna. “I tried both yesterday on a hundred. You pay ninety.”
+
+Maksym unfolded the bill for two. It came to 200 hryvnias.
+
+**Choose a voucher before running the code.** How much would you pay with each?
+
+```python
+def fixed(amount):
+    return min(10, amount)
+
+def tenth(amount):
+    return amount // 10
+
+for bill in (100, 200):
+    print(bill - fixed(bill), bill - tenth(bill))
+```
+
+```text
+90 90
+190 180
+```
+
+Anna slid the percentage voucher towards Iryna.
+
+“I know which is better tonight. But yesterday both checks passed. If I’d wired both buttons to the same discount, I wouldn’t even have noticed. **What did I actually test?**”
+
+Find another amount that would hide the mistake and one that would expose it.
+
+<details markdown="1">
+<summary>Maksym slides the menu over</summary>
+
+“Add one hryvnia to a hundred. A tenth rounded down is still ten. Now add ten instead. Which part of the calculation would change if Iryna brought in a 15% voucher tomorrow?”
+
+</details>
+
+“I tested one point where the rules agree. I’ll keep subtraction at the till and pass in the rule separately. Each function will return **the discount amount**. Then the till always knows what to do with that number.”
+
+“That’s called a **strategy**. A plain Python function can be a strategy.”
+
+```python
+def due(amount, discount):
+    return amount - discount(amount)
+
+assert due(101, fixed) == due(101, tenth) == 91
+assert due(110, fixed) == 100
+assert due(110, tenth) == 99
+assert due(200, tenth) == 180
+```
+
+Anna paid and put her phone face down.
+
+“So, what about that pie?”
+
+“Already ordered. One slice and two forks.”
+
+## A different job for the same idea
+
+The next day, Smachno + Taxi asked for a night rate. The same five kilometres should cost one and a half times the regular distance fare. The partner still charges a flat 60 hryvnias.
+
+Anna opened the old code. Try separating the choice of tariff from the calculation before reading her version.
 
 ```python
 def cost(kind, km):
@@ -21,17 +90,7 @@ def cost(kind, km):
 print(cost("distance", 5), cost("partner", 5))
 ```
 
-```text
-100 60
-```
-
-"I will add one more `elif`," says Anna. Maksym asks: "How many times have you opened this function already? And what breaks if you slip in someone else's tariff?"
-
-> 🤔 **Predict first:** what changes in this function with every new tariff, and what stays the same?
-
-## Follow the decision
-
-The formula changes. Choosing a tariff by its name stays. So each formula becomes its own function, and the choice becomes a dictionary.
+“Here the function returns **the full fare**. If I pass it to `due`, the till will subtract the fare as a discount. I’ll give tariffs their own dictionary.”
 
 ```python
 def by_distance(km):
@@ -52,9 +111,9 @@ print(TARIFFS["distance"](5), TARIFFS["partner"](5), TARIFFS["night"](5))
 100 60 150.0
 ```
 
-The night tariff added one function and one dictionary entry. Nobody touched the old formulas. Maksym smiles: "You have just written a Strategy."
+Anna added the night formula and registered it under `night`. A **pattern** names a way to solve a problem that you can recognise in a different setting. Here the recurring idea is choosing among functions that agree on what their result means.
 
-A **pattern** is a name for a solution that keeps coming back. It is not a library or ready-made code. It is an agreement about roles: who knows what, and what can be replaced. The name helps twice: a colleague understands your idea from one word, and you know the price in advance.
+Just then Iryna sent a photo of an empty printer tray. [How do you issue another copy when dinner is already paid for?](patterns/solid_principles.md)
 
 ## From a problem to a pattern
 
