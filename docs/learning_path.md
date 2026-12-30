@@ -81,7 +81,7 @@ print(largest)  # 70
 - **Що вчити:** змінні й типи, умови, списки та словники, цикли, читання текстового файлу.
 - **Задача:** створи файл `checks.txt` із трьох рядків: 55, скасовано, 70. Прочитай його й порахуй оплачені чеки, виторг і середній чек.
 - **Перевір себе:** 2 чеки, 125 грн, у середньому 62,50 грн. Якщо вийшло 41,67, скасований чек пораховано як нуль. Якщо Python підняв `TypeError`, рядок `"55"` із файлу не перетворено на число через `int()`.
-- **Глави:** [Змінні й типи](02_basics/01_variables_and_types.ipynb) · [Умови](02_basics/04_bool_and_conditions.ipynb) · [Списки](02_basics/08_lists_tuples_sets.ipynb) · [Словники](02_basics/10_dicts_and_comprehensions.ipynb) · [Файли](02_basics/10a_files_basics.ipynb) · [Цикли](02_basics/12_loops_for_while.ipynb) · [Практика](practice/02_basics/index.md)
+- **Глави:** [Змінні й типи](02_basics/01_variables_and_types.ipynb) · [Умови](02_basics/04_bool_and_conditions.ipynb) · [Списки](02_basics/08_lists_tuples_sets.ipynb) · [Цикли](02_basics/12_loops_for_while.ipynb) · [Словники](02_basics/10_dicts_and_comprehensions.ipynb) · [Файли](02_basics/10a_files_basics.ipynb) · [Практика](practice/02_basics/index.md)
 
 ## 3. Функції
 

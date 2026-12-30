@@ -79,7 +79,7 @@ STORY = {
     "functional": ("03_functions", ["04_function_objects.ipynb", "05_decorators.ipynb", "06_decorators_architecture.ipynb",
                                     "07_iterators_generators.ipynb", "07a_generator_pipeline.ipynb", "08_streaming_transactions.ipynb",
                                     "08a_ndjson_csv_files.ipynb", "08b_transaction_pipeline.ipynb", "08c_one_pass_memory.ipynb", "08d_lazy_tools_pause.ipynb",
-                                    "09_iterators_advanced.ipynb", "10_recursion.ipynb",
+                                    "09_iterators_advanced.ipynb", "09a_loop_patterns.ipynb", "10_recursion.ipynb",
                                     ("Функціональний дизайн", "Functional design",
                                      ["11_higher_order_functions.ipynb", "11a_map_filter_reduce.ipynb", "12_callbacks_closures.ipynb",
                                       "13_function_pipeline.ipynb", "14_pure_core.ipynb", "04_first_class_functions.ipynb"])],
@@ -112,8 +112,10 @@ def entries(folder: Path, indent: int):
     key = lambda p: (order.index(p.name) if p.name in order else len(order), p.name)
     section = folder.relative_to(docs).as_posix()
     if section in ("practice/02_basics", "en/practice/02_basics"):
-        before = {"09_errors_imports.ipynb": "01z", "10_files_formats.ipynb": "07z"}
+        before = {"09_errors_imports.ipynb": "01z", "08_loops_for_while.ipynb": "06z", "10_files_formats.ipynb": "07z"}
         key = lambda p: before.get(p.name, p.name)
+    if section in ("02_basics", "en/02_basics"):   # loops come right after lists, and the address stays the same
+        key = lambda p: "08z" if p.name == "12_loops_for_while.ipynb" else p.name
     if section in ("05_oop", "en/05_oop"):   # descriptors grow out of @property (07c), and their address stays the same
         key = lambda p: "07d" if p.name == "07a_descriptors.ipynb" else p.name
     if section == "01_start" and (docs / "learning_path.md").is_file():

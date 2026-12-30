@@ -20,12 +20,12 @@ Anna has a working till. Can she trust its totals? Try each problem before openi
 - [Python `and`, `or`, `not`: short-circuit evaluation](https://nikoriak.dev/python-fundamentals/en/02_basics/05_bool_logic_summary/)
 - [Structural pattern matching with match and case](https://nikoriak.dev/python-fundamentals/en/02_basics/06_match_case/) · [Practice](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/05_match_case/)
 - [Python list vs tuple vs set: differences and methods](https://nikoriak.dev/python-fundamentals/en/02_basics/08_lists_tuples_sets/) · [Practice](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/06_lists_tuples_sets/)
+- [Python `for` loop vs `while` loop: `range`, `enumerate`, `break`](https://nikoriak.dev/python-fundamentals/en/02_basics/12_loops_for_while/) · [Practice](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/08_loops_for_while/)
 - [When to use a list, a tuple or a set in Python](https://nikoriak.dev/python-fundamentals/en/02_basics/09_collections_cafe_story/)
 - [Python dictionaries: `get`, `setdefault`, `defaultdict`, `Counter`](https://nikoriak.dev/python-fundamentals/en/02_basics/10_dicts_and_comprehensions/) · [Practice](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/07_dicts_comprehensions/)
 - [Python read and write files: `with open`, modes, line by line](https://nikoriak.dev/python-fundamentals/en/02_basics/10a_files_basics/) · [Practice](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/10_files_formats/)
 - [Python JSON and CSV: read, write and NDJSON](https://nikoriak.dev/python-fundamentals/en/02_basics/10b_data_formats/)
 - [Python cheat sheet: loops, `enumerate`, dicts, comprehensions](https://nikoriak.dev/python-fundamentals/en/02_basics/11_loops_dicts_comprehensions_summary/)
-- [Python `for` loop vs `while` loop: `range`, `enumerate`, `break`](https://nikoriak.dev/python-fundamentals/en/02_basics/12_loops_for_while/) · [Practice](https://nikoriak.dev/python-fundamentals/en/practice/02_basics/08_loops_for_while/)
 
 ## Projects
 
