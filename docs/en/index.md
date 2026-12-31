@@ -17,6 +17,8 @@ Anna used to manage shifts at Smachno, a café in Lviv. Now she’s learning Pyt
 
 Maksym, a developer and friend, asks her to predict what will break before she changes the code. Try each prediction yourself, then run the notebook.
 
+At Smachno, Anna learns to check every receipt. At a charity, Solomiia brings her two entries from a single morning. In [Chapter 1 of Data Science and Visualization](https://nikoriak.dev/data-science-visualization/en/01_pandas_foundation/), it’s Anna’s turn to decide when to offer a hint and when to give Solomiia time.
+
 ## Where would you like to start?
 
 - **I want to run Python now.** Open [Your first Python program: `print()`, REPL and running a script](01_start/01_first_program.ipynb) in Google Colab. Change a price and watch the receipt update.

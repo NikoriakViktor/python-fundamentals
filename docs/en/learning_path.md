@@ -182,3 +182,5 @@ Yesterday’s trips took 10, 20 and 60 minutes. Today the log shows 10, 20 and a
 “Yesterday’s average was 30 minutes. Today’s two recorded times average 15. What happened to the third trip?” If it took 90 minutes, today’s average is 40. If the order was cancelled before dispatch, only two trips were completed. Anna adds a count of completed trips to her report and separately counts those missing a delivery time.
 
 </details>
+
+On Monday Anna will have to make sense of two calls to the same village. If the log allowed just one entry per village per day, what would disappear? [Continue with Anna and Solomiia](https://nikoriak.dev/data-science-visualization/en/01_pandas_foundation/).
