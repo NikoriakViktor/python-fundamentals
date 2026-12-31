@@ -4693,12 +4693,16 @@
 <h1 id="python">Задача про монети в Python: жадібний алгоритм чи ДП<a class="anchor-link headerlink" href="#python">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
-<p><strong>Коротко.</strong> Жадібний алгоритм щоразу бере найбільшу монету. Для звичайних номіналів це дає найменшу кількість монет, а для довільних може помилитися. Динамічне програмування рахує найкращу відповідь для кожної суми й працює завжди.</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/06_algorithms/16a_memoization_stairs/">Сходи</a> питали, <strong>скільки</strong> способів. <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/16b_schedule_dp/">Розклад</a> — що <strong>вигідніше</strong>. Тепер Ірина питає про готівку водіїв: поїздка коштує 432 грн, клієнт дає 500. Як видати решту <strong>найменшою</strong> кількістю монет і купюр, щоб водій не розміняв усе дрібне за першу годину?</p>
-<p>Анна обережна: одного разу жадібне правило її вже підвело.</p>
-<blockquote>
-<p><strong>Головне питання глави:</strong> чому касир, який щоразу бере найбільшу монету, не помиляється з гривнею, але помиляється з іншими номіналами?</p>
-</blockquote>
+<p>Водій подав Ірині п’ятсот гривень за замовлення на 432. Анна відрахувала решту. Потім Ірина попросила видати шість бонусних балів купонами на 1, 3 або 4 бали. Купонів кожного виду вистачає.</p>
+<p>— Чотири, один, один, — Анна вже простягала три купони, коли Ірина запитала, чи можна вкластися у два.</p>
+<p>— <strong>Кожного разу я залишала собі найменшу решту. Чому ж для цієї крихітної решти довелося взяти ще два купони?</strong></p>
+<details markdown="1">
+<summary>Максим відкладає четвірку</summary>
+<p>— Візьми спершу трійку. Що залишилося? Чи є купон рівно на цю суму?</p>
+</details>
+<p>— Ще три. Два купони замість трьох! Треба для кожного можливого першого купона додати один до найменшої кількості купонів на залишок і порівняти відповіді.</p>
+<p>— Це <strong>задача про мінімальну кількість монет</strong>. Станом у таблиці тепер буде сума, яку лишилося набрати.</p>
+<p>Анна записала іншу суму, вісім. Спробуй знайти її двома способами. Чи варто відмовлятися від четвірки назавжди через одну невдачу?</p>
 <h2 id="1">1. Решта жадібно<a class="anchor-link headerlink" href="#1">¶</a></h2>
 <h3 id="11">Приклад 1.1. Найбільша монета, що влазить<a class="anchor-link headerlink" href="#11">¶</a></h3>
 <p>Касир бере найбільшу монету чи купюру, яка влазить, і повторює. Журнал показує кожен крок.</p>
@@ -4985,7 +4989,7 @@ greedy: [4, 1, 1]
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Для гривні greedy збігся з таблицею на кожній сумі до 1000 (такі набори монет називають <strong>канонічними</strong>), для <code>[1, 3, 4]</code> ламається вже на 6.</p>
+<p>Для набору <code>HRYVNIA</code> обидва методи збіглися на всіх перевірених сумах до 1000. Набір називають <strong>канонічним</strong>, якщо жадібне правило дає мінімум для кожної суми. Самого тесту до 1000 для такого висновку недостатньо. Для <code>[1, 3, 4]</code> уже маємо контрприклад на 6.</p>
 <h3 id="23">Приклад 2.3. Який саме набір: запам'ятати вибір<a class="anchor-link headerlink" href="#23">¶</a></h3>
 <p>При кожному новому мінімумі запам'ятовуємо монету в <code>last[a]</code>, потім ідемо назад від <code>amount</code> — як відновлювали <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/16b_schedule_dp/">розклад водія</a>.</p>
 </div>
@@ -5061,6 +5065,23 @@ greedy: [4, 1, 1]
 [3, 3]
 None
 </pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=0d28a1e3312ebf">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">assert</span> <span class="n">change_coins</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">COUPONS</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">change_coins</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="n">COUPONS</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">change_coins</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span> <span class="ow">is</span> <span class="kc">None</span>
+</code></pre></div>
 </div>
 </div>
 </div>
@@ -5473,6 +5494,21 @@ inf:  [0, 1, 2, 1, 1, 2, 2]
 <details><summary>Відповідь</summary>
 <p>Стан, перехід, база й порядок. Змінюється лише дія: додати, взяти більше з двох, взяти найменше з кількох.</p>
 </details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b7f000653ae2c9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Коли Олег повернувся з другого короткого рейсу, на годиннику була дев’ята. Анна глянула на дві позначки по триста й закрила ноутбук.</p>
+<p>— Я сьогодні теж дещо залишив у розкладі, — сказав Максим.</p>
+<p>Він показав їй порожній рядок після дев’ятої.</p>
+<p>— А чому тут нічого не написано?</p>
+<p>— Хотів спершу спитати, чи підеш зі мною.</p>
+<p>Анна вписала в рядок «Через парк» і повернула йому телефон.</p>
 </div>
 </div>
 </div>

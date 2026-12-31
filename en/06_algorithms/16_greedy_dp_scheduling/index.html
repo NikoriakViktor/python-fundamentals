@@ -9228,17 +9228,40 @@
 <h1 id="greedy-algorithm-in-python-interval-scheduling-example">Greedy algorithm in Python: interval scheduling example<a class="anchor-link headerlink" href="#greedy-algorithm-in-python-interval-scheduling-example">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> A greedy algorithm takes the best option of the moment at every step and never goes back. To take the most orders, choose the one that finishes first. If the sum of money matters, this rule no longer guarantees the best answer.</p>
-<p>The dispatch office can already find a car for a customer. Now the drivers of "Smachno + Taxi" come to Iryna: every morning each of them chooses the orders for the shift, and they want to know how to choose best. Some want to take as many orders as possible (their rating depends on it), others want to earn as much as possible. Iryna asks Anna to write a hint for the driver. Two goals on the same data:</p>
-<ol>
-<li><strong>the most orders</strong>;</li>
-<li><strong>the highest earnings</strong>.</li>
-</ol>
-<p>Anna is sure that this is one problem: more trips mean more money.</p>
-<blockquote>
-<p><strong>The main question of this chapter:</strong> why does a rule that perfectly finds the largest <strong>number</strong> of orders lose when we count <strong>money</strong>?</p>
-</blockquote>
-<p>We need five steps to answer both questions of the drivers. Each one starts with what the previous one was missing:</p>
+<p>That morning Oleh put his phone on the table at Smachno. Three offers for the evening were on the screen. Anna remembered taking the long way home through the park with Maksym after yesterday’s delivery, just because they could.</p>
+<p>“I need to earn six hundred today. Which job should I take?”</p>
+<p>“Take the five hundred. It pays the most.” Anna reached for the screen.</p>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th style="text-align:right">Pay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>17:00–21:00</td>
+<td style="text-align:right">500 UAH</td>
+</tr>
+<tr>
+<td>17:00–19:00</td>
+<td style="text-align:right">300 UAH</td>
+</tr>
+<tr>
+<td>19:00–21:00</td>
+<td style="text-align:right">300 UAH</td>
+</tr>
+</tbody>
+</table>
+<p>“So I still need to find another hundred?” Oleh slid the two shorter jobs into view.</p>
+<p>“<strong>I compared five hundred with each three hundred separately. Why did I assume you could only take one of the two short trips?</strong>”</p>
+<details markdown="1">
+<summary>Maksym puts two tickets end to end</summary>
+<p>“One ends at seven, the other starts at seven. Both meet at the kitchen. Cover the long ticket. How much will Oleh have by nine?”</p>
+</details>
+<p>“Six hundred. Picking the biggest fare now filled the whole evening. I need to see which other jobs that choice rules out.”</p>
+<p>“Choosing by a local rule without revisiting earlier decisions is called a <strong>greedy algorithm</strong>. Could a different rule work if Iryna wants to fill as many orders as possible?”</p>
+<p>Anna opened the morning log. Before running the code, make two plans from the table below. Maximize the count for Iryna and the pay for Oleh. Assume all offers are known, travel takes no extra time and one trip may start exactly when another ends.</p>
 <table>
 <thead>
 <tr>
@@ -9961,7 +9984,7 @@ C + D:            750 UAH
     <span class="k">return</span> <span class="n">greedy_by</span><span class="p">(</span><span class="n">orders</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">o</span><span class="p">:</span> <span class="o">-</span><span class="n">o</span><span class="o">.</span><span class="n">reward</span><span class="p">)</span>
 
 
-<span class="n">evening</span> <span class="o">=</span> <span class="p">[</span><span class="n">Order</span><span class="p">(</span><span class="s2">"F"</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"G"</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"I"</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">300</span><span class="p">)]</span>
+<span class="n">evening</span> <span class="o">=</span> <span class="p">[</span><span class="n">Order</span><span class="p">(</span><span class="s2">"F"</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"G"</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"I"</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">300</span><span class="p">)]</span>
 </code></pre></div>
 </div>
 </div>
@@ -10005,7 +10028,7 @@ C + D:            750 UAH
 <pre>morning: ['C', 'D'] 750 UAH
 evening: ['F'] 500 UAH
 G + I: 600 UAH
-     9  10 11 12 
+     17 18 19 20 
   F  ██ ██ ██ ██  500 UAH
   G  ██ ██ ·· ··  300 UAH
   I  ·· ·· ██ ██  300 UAH

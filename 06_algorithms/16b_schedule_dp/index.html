@@ -4659,12 +4659,16 @@
 <h1 id="python">Динамічне програмування в Python: приклад із розкладом<a class="anchor-link headerlink" href="#python">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
-<p><strong>Коротко.</strong> Динамічне програмування ділить задачу на менші й зберігає їхні відповіді в таблиці. Для розкладу з цінами кожне замовлення або пропускають, або беруть разом із найкращою відповіддю для тих, що закінчились раніше: <code>dp[i] = max(пропустити, взяти)</code>.</p>
-<p>Для грошей <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/16_greedy_dp_scheduling/">жадібні правила вичерпано</a>, а <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/16a_memoization_stairs/">таблиця зі сходами</a> показала, як не рахувати те саме двічі. Максим питає:</p>
-<p>— Що, коли для кожного замовлення вирішувати лише одне — взяти його чи пропустити, — знаючи найкращу відповідь для попередніх?</p>
-<blockquote>
-<p><strong>Головне питання глави:</strong> як знайти найприбутковіший розклад, не перебираючи всі <code>2ⁿ</code> варіантів, і назвати водієві не лише суму, а й самі замовлення?</p>
-</blockquote>
+<p>— Зі сходами я знала, що записати, — Анна повернулася до вечірніх чеків. — До дев’ятої вже маю варіант на п’ятсот. Додам останні триста.</p>
+<p>— Коли починається останній рейс? — запитав Максим.</p>
+<p>— О сьомій. А за п’ятсот я ще дві години в дорозі… <strong>Число правильне, але я додала до нього гроші за час, який уже продала. Яка сума мені потрібна замість цих п’ятисот?</strong></p>
+<details markdown="1">
+<summary>Максим загинає розклад по лінії 19:00</summary>
+<p>— Залиши видимими лише ті замовлення, які повністю закінчилися до цієї миті включно. Скільки Олег міг заробити й бути вільним рівно о сьомій?</p>
+</details>
+<p>— Триста. Якщо беру останнє, маю 300 + 300. Якщо пропускаю, можу залишити 500. Кожен план або містить цей рейс, або ні. Тому вистачить кращої відповіді з цих двох.</p>
+<p>— Це <strong>динамічне програмування</strong>. Упорядкуємо рейси за завершенням і для кожного початку списку збережемо найбільшу можливу суму. Число <code>p(i)</code> вкаже, скільки попередніх рейсів закінчилися до старту рейсу <code>i</code> включно.</p>
+<p>Анна змінила умову. Між рейсами тепер потрібна година перерви. Скільки залишиться в Олега? Запиши прогноз і перевір його наприкінці глави.</p>
 </div>
 </div>
 </div>
@@ -4723,7 +4727,7 @@
         <span class="n">bar</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"██ "</span> <span class="k">if</span> <span class="n">o</span><span class="o">.</span><span class="n">start</span> <span class="o">&lt;=</span> <span class="n">h</span> <span class="o">&lt;</span> <span class="n">o</span><span class="o">.</span><span class="n">end</span> <span class="k">else</span> <span class="s2">"·· "</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">hours</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">o</span><span class="o">.</span><span class="n">name</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">bar</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">o</span><span class="o">.</span><span class="n">reward</span><span class="si">}</span><span class="s2"> грн"</span><span class="p">)</span>
 
-<span class="n">evening</span> <span class="o">=</span> <span class="p">[</span><span class="n">Order</span><span class="p">(</span><span class="s2">"Д"</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"Е"</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"Ж"</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">300</span><span class="p">)]</span>
+<span class="n">evening</span> <span class="o">=</span> <span class="p">[</span><span class="n">Order</span><span class="p">(</span><span class="s2">"Д"</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"Е"</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"Ж"</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">300</span><span class="p">)]</span>
 <span class="n">trap</span> <span class="o">=</span> <span class="p">[</span><span class="n">Order</span><span class="p">(</span><span class="s2">"Т"</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"У"</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)]</span>
 </code></pre></div>
 </div>
@@ -4890,9 +4894,9 @@ i=2 Б старт 10: p=1  закінчились до старту: А(кіне
 i=3 В старт  9: p=0  закінчились до старту: —
 i=4 Г старт 11: p=3  закінчились до старту: А(кінець 10), Б(кінець 11), В(кінець 11)
 
-i=1 Е старт  9: p=0  закінчились до старту: —
-i=2 Д старт  9: p=0  закінчились до старту: —
-i=3 Ж старт 11: p=1  закінчились до старту: Е(кінець 11)
+i=1 Е старт 17: p=0  закінчились до старту: —
+i=2 Д старт 17: p=0  закінчились до старту: —
+i=3 Ж старт 19: p=1  закінчились до старту: Е(кінець 19)
 </pre>
 </div>
 </div>
@@ -4904,7 +4908,7 @@ i=3 Ж старт 11: p=1  закінчились до старту: Е(кіне
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Для ранку Г (старт 11) «бачить» усі три попередні, тож <code>p(4) = 3</code>. Увечері після сортування порядок Е, Д, Ж (Д і Ж обидва до 13, Д стоїть раніше у вхідному списку): для Ж (старт 11) сумісне лише Е — <code>p = 1</code>.</p>
+<p>Для ранку Г (старт 11) «бачить» усі три попередні, тож <code>p(4) = 3</code>. Увечері після сортування порядок Е, Д, Ж (Д і Ж обидва до 21, Д стоїть раніше у вхідному списку): для Ж (старт 19) сумісне лише Е — <code>p = 1</code>.</p>
 <hr/>
 <h2 id="2">2. Таблиця ДП<a class="anchor-link headerlink" href="#2">¶</a></h2>
 <h3 id="21-max_earningsorders">Приклад 2.1. <code>max_earnings(orders)</code><a class="anchor-link headerlink" href="#21-max_earningsorders">¶</a></h3>

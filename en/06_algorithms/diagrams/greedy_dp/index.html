@@ -7021,6 +7021,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#ten-minutes-back-to-the-kitchen" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ten minutes back to the kitchen
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1-from-variables-to-a-table-how-many-variables-are-in-the-state" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8279,6 +8290,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#ten-minutes-back-to-the-kitchen" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ten minutes back to the kitchen
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1-from-variables-to-a-table-how-many-variables-are-in-the-state" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8557,6 +8579,70 @@
 
 <p><strong>In short.</strong> The shape of the table depends on how many variables describe one subproblem. One variable gives a row <code>dp[i]</code>, two give a matrix <code>dp[i][j]</code>. This page shows both cases with the stairs, the driver's schedule and the coins.</p>
 <p>These diagrams go with the chapters <a href="../../16_greedy_dp_scheduling/">Greedy algorithm in Python: interval scheduling example</a>, <a href="../../16a_memoization_stairs/">Memoization in Python: <code>functools.cache</code> and a table</a>, <a href="../../16b_schedule_dp/">Weighted interval scheduling in Python: dynamic programming</a> and <a href="../../16d_coin_change/">Coin change problem in Python: greedy vs dynamic programming</a>. When Anna built a schedule for the drivers of "Smachno + Taxi", the hardest part was to decide what to store in the table of dynamic programming (DP). This page shows exactly that step: how many variables describe one subproblem, and what shape of the table follows from that.</p>
+<h2 id="ten-minutes-back-to-the-kitchen">Ten minutes back to the kitchen<a class="headerlink" href="#ten-minutes-back-to-the-kitchen" title="Permanent link">&para;</a></h2>
+<p>Maksym sketched the path through the park on the envelope. Anna smiled. Yesterday they’d been delighted to have five extra minutes together. Today every minute mattered to Oleh.</p>
+<p>Iryna offered a different shift. The first short trip ends at the park, ten minutes from the kitchen.</p>
+<table>
+<thead>
+<tr>
+<th>Trip</th>
+<th>Time</th>
+<th style="text-align: right;">Pay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Long</td>
+<td>17:00–21:00</td>
+<td style="text-align: right;">500 UAH</td>
+</tr>
+<tr>
+<td>To the park</td>
+<td>17:00–19:00</td>
+<td style="text-align: right;">300 UAH</td>
+</tr>
+<tr>
+<td>From the kitchen</td>
+<td>19:00–21:00</td>
+<td style="text-align: right;">300 UAH</td>
+</tr>
+</tbody>
+</table>
+<p>“Six hundred,” Anna said confidently.</p>
+<p>“Where do I need to be at seven sharp?” Oleh asked.</p>
+<p>“<strong>The trips don’t overlap on my timeline. How did I manage to put you in two places at once?</strong>”</p>
+<details>
+<summary>Maksym hands her the pen</summary>
+<p>“Mark the moment Oleh hands over the order. Now draw the trip back to the kitchen. Where does the line end?”</p>
+</details>
+<details>
+<summary>Open after making your prediction</summary>
+<p>“At 19:10. He has to get back before the next trip. For now he’s better off with the long one for 500.”</p>
+<p>“You’ve changed the <strong>compatibility condition</strong>. If every pair of trips needs the same buffer, check <code>end + gap &lt;= start</code>.”</p>
+</details>
+<p><strong>Iryna moves the second departure.</strong> What would you recommend at 19:09 and at 19:10 if the fare and finish stay the same? Count minutes from 17:00.</p>
+<details>
+<summary>Check the schedule</summary>
+<p>At 19:09 the driver is one minute short. At 19:10 he’s back at the kitchen. <code>bisect_right</code> includes equality at the boundary. If travel time depends on the pair of addresses, one fixed buffer is only an approximation.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect_right</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">shift_pay</span><span class="p">(</span><span class="n">second_start</span><span class="p">,</span> <span class="n">gap</span><span class="p">):</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">jobs</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">240</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="p">(</span><span class="n">second_start</span><span class="p">,</span> <span class="mi">240</span><span class="p">,</span> <span class="mi">300</span><span class="p">)]</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">jobs</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">job</span><span class="p">:</span> <span class="n">job</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">ends</span> <span class="o">=</span> <span class="p">[</span><span class="n">end</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">jobs</span><span class="p">]</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">best</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">pay</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">jobs</span><span class="p">):</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="n">prefix</span> <span class="o">=</span> <span class="n">bisect_right</span><span class="p">(</span><span class="n">ends</span><span class="p">,</span> <span class="n">start</span> <span class="o">-</span> <span class="n">gap</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="n">best</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">pay</span> <span class="o">+</span> <span class="n">best</span><span class="p">[</span><span class="n">prefix</span><span class="p">]))</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="k">return</span> <span class="n">best</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">assert</span> <span class="n">shift_pay</span><span class="p">(</span><span class="mi">120</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="mi">600</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="k">assert</span> <span class="n">shift_pay</span><span class="p">(</span><span class="mi">120</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span> <span class="o">==</span> <span class="mi">500</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">assert</span> <span class="n">shift_pay</span><span class="p">(</span><span class="mi">129</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span> <span class="o">==</span> <span class="mi">500</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="k">assert</span> <span class="n">shift_pay</span><span class="p">(</span><span class="mi">130</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span> <span class="o">==</span> <span class="mi">600</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">print</span><span class="p">(</span><span class="n">shift_pay</span><span class="p">(</span><span class="mi">129</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">shift_pay</span><span class="p">(</span><span class="mi">130</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+</code></pre></div>
+</details>
 <hr />
 <h2 id="1-from-variables-to-a-table-how-many-variables-are-in-the-state">1. From variables to a table: how many variables are in the state<a class="headerlink" href="#1-from-variables-to-a-table-how-many-variables-are-in-the-state" title="Permanent link">&para;</a></h2>
 <p>The first step in preparing a DP solution is to find out how many variables (dimensions) describe one subproblem. The shape of the table depends on it: one variable gives a row <code>dp[i]</code>, two give a matrix <code>dp[i][j]</code>. The second step is to make sure that the number of cells is polynomial and not <code>2ⁿ</code>.</p>

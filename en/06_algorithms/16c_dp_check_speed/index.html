@@ -9194,13 +9194,17 @@
 <h1 id="dynamic-programming-in-python-test-it-and-speed-it-up">Dynamic programming in Python: test it and speed it up<a class="anchor-link headerlink" href="#dynamic-programming-in-python-test-it-and-speed-it-up">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> To check dynamic programming, compare it with brute force on many small random examples. Finding the compatible order with <code>bisect</code> instead of a loop lowers the complexity from <code>O(n²)</code> to <code>O(n log n)</code>.</p>
-<p>Anna shows Maksym <a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/16b_schedule_dp/">the table that finds the most profitable schedule</a>.</p>
-<p>"The answer is 1880," she says.</p>
-<p>"And how do you know that it is not 1900?" asks Maksym.</p>
-<blockquote>
-<p><strong>The main question of this chapter:</strong> how do we make sure that a fast solution is correct, and what exactly in it will slow down when there are thousands of orders?</p>
-</blockquote>
+<p>“I get 1,880 hryvnias,” Anna showed Maksym the table for ten orders. “I even worked it out by hand.”</p>
+<p>“What if you made the same mistake both times about when the driver becomes free?”</p>
+<p>Anna took two tickets. One ended at ten. The other began at ten sharp.</p>
+<p>“<strong>I checked the arithmetic twice and never checked the rule. How can I test the program without repeating its reasoning?</strong>”</p>
+<details markdown="1">
+<summary>Maksym turns both tickets face down</summary>
+<p>“Face up means take it. How many plans can you show me with two tickets if you allow the empty plan too?”</p>
+</details>
+<p>“Four. Neither, first, second, both. I’ll discard overlaps and choose the highest total. I won’t need <code>p(i)</code>.”</p>
+<p>“That’s <strong>exhaustive search</strong>. On short shifts it gives you an independent result to check the table against.”</p>
+<p>Anna added a third ticket spanning both hours. Try two fares for that long trip, 399 and 401 hryvnias. Each short trip pays 200. When does the choice change?</p>
 <table>
 <thead>
 <tr>
@@ -10168,6 +10172,37 @@ among the first 2 ends &lt;= 11: 2
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=9691554a168da2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check_plan</span><span class="p">(</span><span class="n">jobs</span><span class="p">):</span>
+    <span class="n">plan</span> <span class="o">=</span> <span class="n">best_schedule</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="n">plan</span><span class="p">)</span> <span class="o">-</span> <span class="n">Counter</span><span class="p">(</span><span class="n">jobs</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">end</span> <span class="o">&lt;=</span> <span class="n">b</span><span class="o">.</span><span class="n">start</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="n">plan</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+    <span class="k">assert</span> <span class="n">total</span><span class="p">(</span><span class="n">plan</span><span class="p">)</span> <span class="o">==</span> <span class="n">max_earnings</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span> <span class="o">==</span> <span class="n">max_earnings_fast</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span> <span class="o">==</span> <span class="n">brute_force</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">total</span><span class="p">(</span><span class="n">plan</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">fare</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">399</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="mi">401</span><span class="p">):</span>
+    <span class="n">jobs</span> <span class="o">=</span> <span class="p">[</span><span class="n">Order</span><span class="p">(</span><span class="s2">"X"</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">200</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"Y"</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">200</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"Z"</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="n">fare</span><span class="p">)]</span>
+    <span class="k">assert</span> <span class="n">check_plan</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span> <span class="o">==</span> <span class="nb">max</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="n">fare</span><span class="p">)</span>
+
+<span class="k">assert</span> <span class="n">check_plan</span><span class="p">(</span><span class="n">shift</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1880</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">26</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">300</span><span class="p">):</span>
+    <span class="n">check_plan</span><span class="p">(</span><span class="n">random_shift</span><span class="p">(</span><span class="n">rng</span><span class="p">))</span>
+</code></pre></div>
+</div>
 </div>
 </div>
 </div>

@@ -9172,12 +9172,16 @@
 <h1 id="weighted-interval-scheduling-in-python-dynamic-programming">Weighted interval scheduling in Python: dynamic programming<a class="anchor-link headerlink" href="#weighted-interval-scheduling-in-python-dynamic-programming">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> Dynamic programming splits a task into smaller ones and keeps their answers in a table. For a schedule with prices you either skip an order or take it together with the best answer for the orders that ended earlier: <code>dp[i] = max(skip, take)</code>.</p>
-<p>For money <a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/16_greedy_dp_scheduling/">the greedy rules have run out</a>, and <a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/16a_memoization_stairs/">the table with the stairs</a> showed how not to calculate the same thing twice. Maksym asks:</p>
-<p>"What if we decide only one thing for every order, to take it or to skip it, and already know the best answer for the previous ones?"</p>
-<blockquote>
-<p><strong>The main question of this chapter:</strong> how do we find the most profitable schedule without going through all <code>2ⁿ</code> options, and give the driver not only the sum but the orders themselves?</p>
-</blockquote>
+<p>“On the stairs I knew what to write down.” Anna returned to the evening tickets. “I already have a plan worth five hundred by nine. I’ll add the last three hundred.”</p>
+<p>“When does that last trip start?” Maksym asked.</p>
+<p>“Seven. The five-hundred job still has two hours to go… <strong>The number is right, but I just sold the same two hours twice. What total do I need instead of five hundred?</strong>”</p>
+<details markdown="1">
+<summary>Maksym folds the schedule at 19:00</summary>
+<p>“Keep only jobs that finish by that moment. How much could Oleh earn and still be free at seven sharp?”</p>
+</details>
+<p>“Three hundred. Taking the last job gives 300 + 300. Skipping it leaves the 500 option. Every plan either includes this trip or leaves it out. I only need the better of those two answers.”</p>
+<p>“That’s <strong>dynamic programming</strong>. Sort trips by finish time and save the best total for each prefix of the list. The number <code>p(i)</code> tells us how many earlier trips finish by the start of trip <code>i</code>.”</p>
+<p>Anna changed the rule. The driver now needs an hour between trips. How much can Oleh earn? Write your prediction down and check it at the end of the chapter.</p>
 </div>
 </div>
 </div>
@@ -9236,7 +9240,7 @@
         <span class="n">bar</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"██ "</span> <span class="k">if</span> <span class="n">o</span><span class="o">.</span><span class="n">start</span> <span class="o">&lt;=</span> <span class="n">h</span> <span class="o">&lt;</span> <span class="n">o</span><span class="o">.</span><span class="n">end</span> <span class="k">else</span> <span class="s2">"·· "</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">hours</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">o</span><span class="o">.</span><span class="n">name</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">bar</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">o</span><span class="o">.</span><span class="n">reward</span><span class="si">}</span><span class="s2"> UAH"</span><span class="p">)</span>
 
-<span class="n">evening</span> <span class="o">=</span> <span class="p">[</span><span class="n">Order</span><span class="p">(</span><span class="s2">"F"</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"G"</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"I"</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">300</span><span class="p">)]</span>
+<span class="n">evening</span> <span class="o">=</span> <span class="p">[</span><span class="n">Order</span><span class="p">(</span><span class="s2">"F"</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"G"</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"I"</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">300</span><span class="p">)]</span>
 <span class="n">trap</span> <span class="o">=</span> <span class="p">[</span><span class="n">Order</span><span class="p">(</span><span class="s2">"T"</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">Order</span><span class="p">(</span><span class="s2">"U"</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)]</span>
 </code></pre></div>
 </div>
@@ -9403,9 +9407,9 @@ i=2 B start 10: p=1  ended before the start: A(end 10)
 i=3 C start  9: p=0  ended before the start: —
 i=4 D start 11: p=3  ended before the start: A(end 10), B(end 11), C(end 11)
 
-i=1 G start  9: p=0  ended before the start: —
-i=2 F start  9: p=0  ended before the start: —
-i=3 I start 11: p=1  ended before the start: G(end 11)
+i=1 G start 17: p=0  ended before the start: —
+i=2 F start 17: p=0  ended before the start: —
+i=3 I start 19: p=1  ended before the start: G(end 19)
 </pre>
 </div>
 </div>
@@ -9417,7 +9421,7 @@ i=3 I start 11: p=1  ended before the start: G(end 11)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>In the morning D (start 11) "sees" all three previous orders, so <code>p(4) = 3</code>. In the evening the order after sorting is G, F, I (F and I both end at 13, and F comes earlier in the input list): only G is compatible with I (start 11), so <code>p = 1</code>.</p>
+<p>In the morning D (start 11) "sees" all three previous orders, so <code>p(4) = 3</code>. In the evening the order after sorting is G, F, I (F and I both end at 21, and F comes earlier in the input list): only G is compatible with I (start 19), so <code>p = 1</code>.</p>
 <hr/>
 <h2 id="2-the-dp-table">2. The DP table<a class="anchor-link headerlink" href="#2-the-dp-table">¶</a></h2>
 <h3 id="example-21-max_earningsorders">Example 2.1. <code>max_earnings(orders)</code><a class="anchor-link headerlink" href="#example-21-max_earningsorders">¶</a></h3>

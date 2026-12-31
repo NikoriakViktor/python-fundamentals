@@ -9206,12 +9206,16 @@
 <h1 id="coin-change-problem-in-python-greedy-vs-dynamic-programming">Coin change problem in Python: greedy vs dynamic programming<a class="anchor-link headerlink" href="#coin-change-problem-in-python-greedy-vs-dynamic-programming">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> The greedy algorithm takes the largest coin every time. For ordinary denominations it gives the fewest coins, and for arbitrary ones it can be wrong. Dynamic programming calculates the best answer for every amount and always works.</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/16a_memoization_stairs/">The stairs</a> asked <strong>how many</strong> ways there are. <a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/16b_schedule_dp/">The schedule</a> asked what <strong>pays more</strong>. Now Iryna asks about the drivers' cash: a trip costs 432 UAH, and the customer gives 500. How do we give change with <strong>the smallest</strong> number of coins and notes, so that the driver does not run out of small money in the first hour?</p>
-<p>Anna is careful: a greedy rule has already let her down once.</p>
-<blockquote>
-<p><strong>The main question of this chapter:</strong> why does a cashier who always takes the largest coin make no mistakes with the hryvnia but make them with other values?</p>
-</blockquote>
+<p>A driver handed Iryna 500 hryvnias for a 432-hryvnia order. Anna counted out the change. Then Iryna asked her to issue six bonus points in vouchers worth 1, 3 or 4 points. There were plenty of each.</p>
+<p>“Four, one, one.” Anna was handing over three vouchers when Iryna asked whether two would do.</p>
+<p>“<strong>I left myself the smallest possible remainder at each step. Why did that tiny remainder still cost me two more vouchers?</strong>”</p>
+<details markdown="1">
+<summary>Maksym sets the four aside</summary>
+<p>“Start with a three. What’s left? Do you have a voucher for exactly that amount?”</p>
+</details>
+<p>“Three again. Two vouchers instead of three! For each possible first voucher I should add one to the minimum number needed for the remainder and compare the answers.”</p>
+<p>“That’s the <strong>minimum coin change problem</strong>. The state in the table is now the amount still needed.”</p>
+<p>Anna wrote down a different amount, eight. Try both methods. Should you give up on fours forever just because one failed you?</p>
 <h2 id="1-change-by-the-greedy-rule">1. Change by the greedy rule<a class="anchor-link headerlink" href="#1-change-by-the-greedy-rule">¶</a></h2>
 <h3 id="example-11-the-largest-coin-that-fits">Example 1.1. The largest coin that fits<a class="anchor-link headerlink" href="#example-11-the-largest-coin-that-fits">¶</a></h3>
 <p>The cashier takes the largest coin or note that fits, and repeats. The log shows every step.</p>
@@ -9498,7 +9502,7 @@ hryvnia up to 1000: []
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>For the hryvnia the greedy algorithm matched the table on every sum up to 1000 (sets of coins like this are called <strong>canonical</strong>), and for <code>[1, 3, 4]</code> it already breaks at 6.</p>
+<p>For <code>HRYVNIA</code> the two methods agree on every amount tested up to 1,000. A coin system is <strong>canonical</strong> if the greedy rule gives a minimum for every amount. Testing up to 1,000 alone does not prove this. For <code>[1, 3, 4]</code> we already have a counterexample at 6.</p>
 <h3 id="example-23-which-coins-exactly-remember-the-choice">Example 2.3. Which coins exactly: remember the choice<a class="anchor-link headerlink" href="#example-23-which-coins-exactly-remember-the-choice">¶</a></h3>
 <p>At every new minimum we remember the coin in <code>last[a]</code>, and then go back from <code>amount</code>, as we did when we restored the <a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/16b_schedule_dp/">driver's schedule</a>.</p>
 </div>
@@ -9574,6 +9578,23 @@ hryvnia up to 1000: []
 [3, 3]
 None
 </pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=0d28a1e3312ebf">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">assert</span> <span class="n">change_coins</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">COUPONS</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">change_coins</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="n">COUPONS</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">change_coins</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span> <span class="ow">is</span> <span class="kc">None</span>
+</code></pre></div>
 </div>
 </div>
 </div>
@@ -9985,6 +10006,21 @@ inf:  [0, 1, 2, 1, 1, 2, 2]
 <details><summary>Answer</summary>
 <p>The state, the transition, the base and the order. Only the action changes: add, take the larger of two, take the smallest of several.</p>
 </details>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=67635a0c958184">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>It was nine when Oleh returned from the second short trip. Anna glanced at the two entries for three hundred each and closed her laptop.</p>
+<p>“I saved a spot in my schedule too,” Maksym said.</p>
+<p>He showed her the empty line after nine.</p>
+<p>“Why haven’t you written anything there?”</p>
+<p>“I wanted to ask if you’d come with me first.”</p>
+<p>Anna typed “Through the park” and handed him back his phone.</p>
 </div>
 </div>
 </div>

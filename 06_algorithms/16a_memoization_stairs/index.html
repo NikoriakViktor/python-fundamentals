@@ -4469,13 +4469,17 @@
 <h1 id="python-cache">Мемоізація в Python: <code>cache</code>, рекурсія і таблиця<a class="anchor-link headerlink" href="#python-cache">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
-<p><strong>Коротко.</strong> Мемоізація — це коли функція запам'ятовує відповіді для вже баченого аргументу й не рахує їх удруге. У Python вистачає декоратора <code>@functools.cache</code>. Та сама задача розв'язується й таблицею знизу вгору, без рекурсії.</p>
-<p>Щоб дати водієві <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/16_greedy_dp_scheduling/">найприбутковіший розклад</a>, треба порівнювати варіанти, а їх мільйони. Перш ніж братися за розклад, Максим дає Анні розминку з життя кур'єра.</p>
-<p>Остап несе замовлення на Хрещатик, 22, а ліфт не працює. За крок він долає 1 або 2 сходинки. Скількома способами можна піднятися на <code>n</code> сходинок до дверей клієнта?</p>
-<blockquote>
-<p><strong>Головне питання глави:</strong> чому коротка й правильна рекурсія робить мільйони викликів і як порахувати те саме за кілька десятків?</p>
-</blockquote>
-<p>Останній крок був або на 1, або на 2 сходинки, тож</p>
+<p>Остап приніс із доставки новину. На Хрещатику, 22, знову зламався ліфт. До першого майданчика п’ять сходинок. За крок можна подолати одну або дві.</p>
+<p>— Кожен шлях інший, отже, доведеться порахувати його окремо, — сказала Анна. На полях Олегового розкладу вона записала <code>1 + 2</code> і <code>2 + 1</code>.</p>
+<p>— Тепер в обох випадках ти стоїш на третій, — зауважив Максим.</p>
+<p>— <strong>Якщо я залишу тільки одну третю сходинку, загублю один шлях. Якщо залишу обидва, двічі рахуватиму те саме. Що саме можна використати повторно?</strong></p>
+<details markdown="1">
+<summary>Максим затуляє рукою нижні сходинки</summary>
+<p>— Тобі лишилося дві. Назви всі способи дістатися нагору. Чи треба знати, якою ногою ти ступила на третю?</p>
+</details>
+<p>— Або два кроки по одній, або один на дві. Відповідь «два» запишу один раз, а додам її до кожного з двох початків. Разом чотири шляхи через ці два початки. Є ще інші.</p>
+<p>— Це <strong>мемоізація</strong>. Запам’ятовуємо відповідь для кількості сходинок, що залишилися.</p>
+<p>Анна вписала ще один початок, <code>1 + 1 + 1</code>. Скільки шляхів тепер проходить через третю сходинку? А який шлях перестрибує її? Перевір загальну кількість для п’яти сходинок.</p>
 <p><code>stairs(n) = stairs(n - 1) + stairs(n - 2)</code>, <code>stairs(0) = 1</code> (нуль сходинок — один спосіб: ти вже нагорі), <code>stairs(1) = 1</code>.</p>
 <h2 id="1">1. Звичайна рекурсія і лічильник викликів<a class="anchor-link headerlink" href="#1">¶</a></h2>
 </div>
@@ -4501,6 +4505,36 @@
         <span class="k">return</span> <span class="mi">1</span>
     <span class="k">return</span> <span class="n">stairs</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">stairs</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=941ca72740338e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">assert</span> <span class="n">stairs</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="n">stairs</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span>
+<span class="nb">print</span><span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">stairs</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">stairs</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>6 8
+</pre>
 </div>
 </div>
 </div>

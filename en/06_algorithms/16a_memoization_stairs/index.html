@@ -8982,13 +8982,17 @@
 <h1 id="memoization-in-python-functoolscache-and-a-table">Memoization in Python: <code>functools.cache</code> and a table<a class="anchor-link headerlink" href="#memoization-in-python-functoolscache-and-a-table">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> Memoization is when a function remembers the answers for arguments it has already seen and does not calculate them twice. In Python the decorator <code>@functools.cache</code> is enough. The same task can be solved with a table from the bottom up, without recursion.</p>
-<p>To give a driver <a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/16_greedy_dp_scheduling/">the most profitable schedule</a>, we have to compare options, and there are millions of them. Before Anna starts on the schedule, Maksym gives her a warm-up from the life of a courier.</p>
-<p>Ostap carries an order to 22 Khreshchatyk Street, and the lift does not work. In one step he climbs 1 or 2 stairs. In how many ways can he climb <code>n</code> stairs to the customer's door?</p>
-<blockquote>
-<p><strong>The main question of this chapter:</strong> why does a short and correct recursion make millions of calls, and how do we calculate the same with a few dozen?</p>
-</blockquote>
-<p>The last step was either 1 or 2 stairs, so</p>
+<p>Ostap came back from a delivery. The lift at 22 Khreshchatyk was out again. Five stairs led to the first landing. He could climb one or two at a time.</p>
+<p>“Every route is different. I’ll have to count each one separately.” Anna wrote <code>1 + 2</code> and <code>2 + 1</code> in the margin of Oleh’s schedule.</p>
+<p>“Either way you’re standing on the third stair,” Maksym said.</p>
+<p>“<strong>If I keep only one arrival at stair three, I lose a route. If I keep both, I do the same calculation twice. What exactly can I reuse?</strong>”</p>
+<details markdown="1">
+<summary>Maksym covers the lower stairs with his hand</summary>
+<p>“Two stairs left. List the ways to finish. Does it matter which foot landed on stair three?”</p>
+</details>
+<p>“Two single steps or one double. I’ll write down ‘two’ once and add it for each start. That gives four routes through those two starts. There are others.”</p>
+<p>“That’s <strong>memoization</strong>. Store the answer for the number of stairs remaining.”</p>
+<p>Anna added another start, <code>1 + 1 + 1</code>. How many routes now pass through stair three? Can you find one that skips it? Check the total for five stairs.</p>
 <p><code>stairs(n) = stairs(n - 1) + stairs(n - 2)</code>, <code>stairs(0) = 1</code> (zero stairs is one way: you are already at the top), <code>stairs(1) = 1</code>.</p>
 <h2 id="1-plain-recursion-and-a-counter-of-calls">1. Plain recursion and a counter of calls<a class="anchor-link headerlink" href="#1-plain-recursion-and-a-counter-of-calls">¶</a></h2>
 </div>
@@ -9014,6 +9018,36 @@
         <span class="k">return</span> <span class="mi">1</span>
     <span class="k">return</span> <span class="n">stairs</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">stairs</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=941ca72740338e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">assert</span> <span class="n">stairs</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="n">stairs</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span>
+<span class="nb">print</span><span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">stairs</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">stairs</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>6 8
+</pre>
 </div>
 </div>
 </div>
