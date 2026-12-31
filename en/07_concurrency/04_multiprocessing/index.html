@@ -7774,6 +7774,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-two-correct-answers-led-to-one-wrong-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How two correct answers led to one wrong report
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#check-your-understanding" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8238,6 +8249,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         When the workers must share
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-two-correct-answers-led-to-one-wrong-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How two correct answers led to one wrong report
       </span>
     </span>
   </a>
@@ -8943,7 +8965,6 @@
 <h1 id="python-multiprocessing-processes-pools-and-pickling">Python multiprocessing: processes, pools and pickling<a class="anchor-link headerlink" href="#python-multiprocessing-processes-pools-and-pickling">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> <code>ProcessPoolExecutor</code> starts separate processes, each with its own GIL, so computing goes on several cores. Processes do not share memory: <code>pickle</code> packs the arguments and the results, and this costs time too. Keep the start under <code>if __name__ == "__main__":</code>.</p>
 </div>
 </div>
 </div>
@@ -8953,8 +8974,18 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Anna gives two workers a shared-looking order list. Each appends a receipt. Back in the parent, the list is empty. “Did the workers receive the same object?” asks Maksym.</p>
-<p>Threads live in one kitchen and see the same table. <strong>Processes</strong> are separate kitchens: each has its own memory and its own Python. That is why they can calculate at the same time, and why nothing is shared by accident.</p>
+<p>The rain stopped just as they reached the Smachno dispatch office. Maksym folded the umbrella. Anna noticed the right shoulder of his shirt was soaked.</p>
+<p>“Have you been holding that over me the whole way?”</p>
+<p>“And you’ve been doing sums in your head the whole way. What did you get?”</p>
+<p>“If <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/02_threading/">threads</a> helped that much with the <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/03_multithreaded_scraper/">news pages</a>, I can do tonight’s figures for two districts in half the time.”</p>
+<p>She started two threads. The time barely changed. The log showed that both had started before the first one finished.</p>
+<p>“Look, here’s a whole minute when both were working. I thought that meant they were calculating at the same time. How could I tell if they spent that minute taking turns?”</p>
+<p>Maksym took a calculator out of the drawer.</p>
+<p>“While you were waiting for the kitchen to reply, I could use this. Now you’re multiplying numbers nonstop. I sit down beside you with my receipts. What changes?”</p>
+<p>“Two piles, one keypad. Unless I hand you half the receipts and you use your phone. But I still have to sort them and collect both totals. If there were only four receipts I’d be done by then.”</p>
+<p>“In CPython with the <strong>GIL</strong> enabled, only one thread per interpreter executes Python bytecode at a time. Separate <strong>processes</strong> have their own interpreters. With spare cores they can calculate in parallel.”</p>
+<p>Anna put the four receipts aside. For the overnight report she’d give each district its own share of the work. First she’d check the answers against a plain loop. Then she’d time the whole job from startup to the finished report.</p>
+<p>We’ll use a sum of squares to stand in for the expensive calculation. It keeps the CPU busy and has no bearing on the fare. We’ll return to actual delivery times at the end of the chapter.</p>
 </div>
 </div>
 </div>
@@ -9170,41 +9201,40 @@ Mentions the bootstrapping phase: True
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c011">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7a79175798b219">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[4]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">run_script</span><span class="p">(</span><span class="s2">"""</span>
-<span class="s2">from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor</span>
-<span class="s2">from multiprocessing import get_context</span>
-<span class="s2">from time import perf_counter</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">run_script</span><span class="p">(</span><span class="s1">'''</span>
+<span class="s1">from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor</span>
+<span class="s1">from multiprocessing import get_context</span>
+<span class="s1">from time import perf_counter</span>
 
-<span class="s2">def score(bounds):</span>
-<span class="s2">    a, b = bounds</span>
-<span class="s2">    return sum(x * x for x in range(a, b))</span>
+<span class="s1">def night_recount(bounds):</span>
+<span class="s1">    start, stop = bounds</span>
+<span class="s1">    return sum(i * i for i in range(start, stop))</span>
 
-<span class="s2">if __name__ == "__main__":</span>
-<span class="s2">    parts = [(i, i + 1_500_000) for i in range(0, 6_000_000, 1_500_000)]</span>
-<span class="s2">    expected = list(map(score, parts))</span>
-<span class="s2">    answers = </span><span class="si">{}</span>
-<span class="s2">    with ThreadPoolExecutor(2) as pool:</span>
-<span class="s2">        answers["threads"] = list(pool.map(score, parts))</span>
-<span class="s2">    with ProcessPoolExecutor(2, mp_context=get_context("spawn")) as pool:</span>
-<span class="s2">        list(pool.map(score, [(0, 1), (0, 1)]))      # let the workers start</span>
-<span class="s2">        start = perf_counter()</span>
-<span class="s2">        answers["processes"] = list(pool.map(score, parts))</span>
-<span class="s2">        in_pool = perf_counter() - start</span>
-<span class="s2">    start = perf_counter()</span>
-<span class="s2">    list(map(score, parts))</span>
-<span class="s2">    alone = perf_counter() - start</span>
-<span class="s2">    for name, answer in answers.items():</span>
-<span class="s2">        print(f"</span><span class="si">{name:10}</span><span class="s2"> same results: {answer == expected}")</span>
-<span class="s2">    print("two processes faster than one:", in_pool &lt; alone)</span>
-<span class="s2">"""</span><span class="p">)</span>
+<span class="s1">if __name__ == "__main__":</span>
+<span class="s1">    parts = [(0, 5_000_000), (5_000_000, 10_000_000)]</span>
+<span class="s1">    start = perf_counter()</span>
+<span class="s1">    expected = list(map(night_recount, parts))</span>
+<span class="s1">    print("loop", round(perf_counter() - start, 3), "s")</span>
+
+<span class="s1">    for executor, options in [</span>
+<span class="s1">        (ThreadPoolExecutor, </span><span class="si">{}</span><span class="s1">),</span>
+<span class="s1">        (ProcessPoolExecutor, {"mp_context": get_context("spawn")}),</span>
+<span class="s1">    ]:</span>
+<span class="s1">        start = perf_counter()</span>
+<span class="s1">        with executor(max_workers=2, **options) as pool:</span>
+<span class="s1">            actual = list(pool.map(night_recount, parts))</span>
+<span class="s1">        elapsed = perf_counter() - start</span>
+<span class="s1">        assert actual == expected</span>
+<span class="s1">        print(executor.__name__, round(elapsed, 3), "s", actual)</span>
+<span class="s1">'''</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -9217,9 +9247,9 @@ Mentions the bootstrapping phase: True
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>threads    same results: True
-processes  same results: True
-two processes faster than one: True
+<pre>loop 0.558 s
+ThreadPoolExecutor 0.542 s [41666654166667500000, 291666629166667500000]
+ProcessPoolExecutor 0.451 s [41666654166667500000, 291666629166667500000]
 </pre>
 </div>
 </div>
@@ -9231,7 +9261,7 @@ two processes faster than one: True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>In none. All three ways must give the same numbers, and that is the first thing to test. Speed depends on the machine: with two free cores, two processes approach half the time. A test that demands a particular speed-up will fail on somebody’s busy laptop.</p>
+<p>All three runs should give identical district totals. The check compares both entries so a missing district can’t hide behind a correct grand total. Times include pool startup and shutdown. Repeat the experiment with 500 instead of 5,000,000 and 1,000 instead of 10,000,000. Which costs remain when the arithmetic nearly disappears?</p>
 <table>
 <thead>
 <tr>
@@ -9481,6 +9511,82 @@ open file  TypeError
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=086d7900268e47">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="how-two-correct-answers-led-to-one-wrong-report">How two correct answers led to one wrong report<a class="anchor-link headerlink" href="#how-two-correct-answers-led-to-one-wrong-report">¶</a></h2>
+<p>At 11:10 p.m. Anna got the mean delivery time for each district. Podil, ten minutes. Obolon, thirty.</p>
+<p>“Twenty minutes on average. I’ll send it to Iryna.”</p>
+<p>Maksym slid four receipts across the desk. One ten-minute delivery in Podil, three thirty-minute deliveries in Obolon. Anna added up the minutes. One hundred. She divided by four.</p>
+<p>“Twenty-five? I checked both workers. Both got it right. I could run them a hundred times and those two numbers, ten and thirty, still wouldn’t tell me how many receipts went into each.”</p>
+<p>“If you had room in your pocket for only two numbers from each district, what would you bring back?”</p>
+<p>Try answering before you run the cell. What should a district with no deliveries send back?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2726fd7ff67897">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">run_script</span><span class="p">(</span><span class="s1">'''</span>
+<span class="s1">from concurrent.futures import ProcessPoolExecutor</span>
+<span class="s1">from multiprocessing import get_context</span>
+
+<span class="s1">def subtotal(minutes):</span>
+<span class="s1">    return sum(minutes), len(minutes)</span>
+
+<span class="s1">if __name__ == "__main__":</span>
+<span class="s1">    districts = [[10], [30, 30, 30], []]</span>
+<span class="s1">    with ProcessPoolExecutor(2, mp_context=get_context("spawn")) as pool:</span>
+<span class="s1">        parts = list(pool.map(subtotal, districts))</span>
+<span class="s1">    minutes = sum(total for total, count in parts)</span>
+<span class="s1">    trips = sum(count for total, count in parts)</span>
+<span class="s1">    mean = minutes / trips if trips else None</span>
+<span class="s1">    print(parts, mean)</span>
+<span class="s1">    assert (minutes, trips, mean) == (100, 4, 25)</span>
+<span class="s1">'''</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[(10, 1), (90, 3), (0, 0)] 25.0
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=00955cc0636a85">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>“Podil sends <code>(10, 1)</code> and Obolon sends <code>(90, 3)</code>. An empty district sends <code>(0, 0)</code>. I add the minutes and the counts separately and divide once. If nobody made a delivery, I’ll leave the mean as <code>None</code>.”</p>
+<p>“That’s a <strong>weighted mean</strong> of the district averages. Each district’s weight is its trip count. Twenty answers a different question, one where every nonempty district gets equal weight.”</p>
+<p>Anna opened the late delivery report. She added the counts of late trips and divided by the total number of deliveries across all districts.</p>
+<p>“Home?” Maksym asked.</p>
+<p>She lifted his shirt, dry now, off the back of the chair and handed it to him.</p>
+<p>“This time I’m holding the umbrella.”</p>
+<p><a href="https://github.com/NikoriakViktor/python-fundamentals/tree/main/projects/night_report">Run the overnight report and its tests</a>. Change the batch boundaries while keeping the same trips. Does the mean change?</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c022">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -9515,6 +9621,7 @@ open file  TypeError
 <li><a href="https://docs.python.org/3/library/multiprocessing.html">multiprocessing</a>: start methods, queues, shared memory and programming guidelines</li>
 <li><a href="https://docs.python.org/3/library/pickle.html#what-can-be-pickled-and-unpickled">pickle</a>: what can be sent</li>
 </ul>
+<p>Later that night Maksym calls. Flooding in the Carpathians has left his volunteer group with more satellite images than they can process. Anna offers to help.</p>
 <p><a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/05_flood_pipeline_lab/">Next chapter</a> · <a href="https://nikoriak.dev/python-fundamentals/en/practice/07_concurrency/">Python concurrency exercises: threads, processes, asyncio</a></p>
 </div>
 </div>
