@@ -5,6 +5,46 @@ description: "A stack serves the last item that came (LIFO), a queue serves the 
 
 # Stack vs queue diagram: LIFO and FIFO
 
+### The third call
+
+“Two rows on the tablet. I’ll use `maxlen=2`,” Anna decided.
+
+Calls 41, 42 and 43 came in. The screen showed 42 and 43. No car had left yet.
+
+“**Did I hide 41 or delete it? How do I tell when the screen looks the same either way?**”
+
+<details markdown="1">
+<summary>Maksym suggests a single test</summary>
+
+“Suppose a car becomes available. Which number will `popleft()` return?”
+
+“42. So I’ve already lost 41! I need to keep every request and select two rows separately for the screen.”
+
+“When a **bounded deque** is full, appending on the right evicts an entry on the left.”
+
+</details>
+
+**Your shift.** Calls 51, 52 and 53 arrive. Show the two newest calls, then send a car to the person waiting longest. Predict all three numbers in output order.
+
+<details markdown="1">
+<summary>Check your code</summary>
+
+```python
+from collections import deque
+
+waiting = deque()
+screen = deque(maxlen=2)
+for call in (51, 52, 53):
+    waiting.append(call)
+    screen.append(call)
+first = waiting.popleft()
+print(list(screen), first)
+assert list(screen) == [52, 53] and first == 51
+assert list(waiting) == [52, 53]
+```
+
+</details>
+
 **In short.** A stack serves the last item that came (LIFO), a queue serves the first one (FIFO), and a deque works at both ends. For a queue in Python use `deque.popleft()`, not `list.pop(0)`.
 
 These diagrams go with the chapter [Python stack and queue: `list`, `deque` and `queue.Queue`](../07_stack_queue_deque.ipynb). Anna comes back to them when she has to decide which of the waiting orders to serve next: the last one (a stack), the first one (a queue) or one from either end (a deque).
