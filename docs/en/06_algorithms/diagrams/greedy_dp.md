@@ -9,6 +9,69 @@ description: "The number of variables that describe one subproblem sets the shap
 
 These diagrams go with the chapters [Greedy algorithm in Python: interval scheduling example](../16_greedy_dp_scheduling.ipynb), [Memoization in Python: `functools.cache` and a table](../16a_memoization_stairs.ipynb), [Weighted interval scheduling in Python: dynamic programming](../16b_schedule_dp.ipynb) and [Coin change problem in Python: greedy vs dynamic programming](../16d_coin_change.ipynb). When Anna built a schedule for the drivers of "Smachno + Taxi", the hardest part was to decide what to store in the table of dynamic programming (DP). This page shows exactly that step: how many variables describe one subproblem, and what shape of the table follows from that.
 
+## Ten minutes back to the kitchen
+
+Maksym sketched the path through the park on the envelope. Anna smiled. Yesterday they’d been delighted to have five extra minutes together. Today every minute mattered to Oleh.
+
+Iryna offered a different shift. The first short trip ends at the park, ten minutes from the kitchen.
+
+| Trip | Time | Pay |
+| --- | --- | ---: |
+| Long | 17:00–21:00 | 500 UAH |
+| To the park | 17:00–19:00 | 300 UAH |
+| From the kitchen | 19:00–21:00 | 300 UAH |
+
+“Six hundred,” Anna said confidently.
+
+“Where do I need to be at seven sharp?” Oleh asked.
+
+“**The trips don’t overlap on my timeline. How did I manage to put you in two places at once?**”
+
+<details markdown="1">
+<summary>Maksym hands her the pen</summary>
+
+“Mark the moment Oleh hands over the order. Now draw the trip back to the kitchen. Where does the line end?”
+
+</details>
+
+<details markdown="1">
+<summary>Open after making your prediction</summary>
+
+“At 19:10. He has to get back before the next trip. For now he’s better off with the long one for 500.”
+
+“You’ve changed the **compatibility condition**. If every pair of trips needs the same buffer, check `end + gap <= start`.”
+
+</details>
+
+**Iryna moves the second departure.** What would you recommend at 19:09 and at 19:10 if the fare and finish stay the same? Count minutes from 17:00.
+
+<details markdown="1">
+<summary>Check the schedule</summary>
+
+At 19:09 the driver is one minute short. At 19:10 he’s back at the kitchen. `bisect_right` includes equality at the boundary. If travel time depends on the pair of addresses, one fixed buffer is only an approximation.
+
+```python
+from bisect import bisect_right
+
+def shift_pay(second_start, gap):
+    jobs = [(0, 240, 500), (0, 120, 300), (second_start, 240, 300)]
+    jobs.sort(key=lambda job: job[1])
+    ends = [end for _, end, _ in jobs]
+    best = [0]
+    for i, (start, end, pay) in enumerate(jobs):
+        prefix = bisect_right(ends, start - gap, 0, i)
+        best.append(max(best[-1], pay + best[prefix]))
+    return best[-1]
+
+assert shift_pay(120, 0) == 600
+assert shift_pay(120, 10) == 500
+assert shift_pay(129, 10) == 500
+assert shift_pay(130, 10) == 600
+print(shift_pay(129, 10), shift_pay(130, 10))
+```
+
+</details>
+
 
 ---
 
