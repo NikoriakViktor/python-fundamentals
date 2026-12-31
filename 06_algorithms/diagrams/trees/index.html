@@ -2893,6 +2893,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#чек-якого-не-було" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Чек, якого не було
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1-бінарне-дерево-термінологія-та-структура" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3774,6 +3785,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#чек-якого-не-було" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Чек, якого не було
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1-бінарне-дерево-термінологія-та-структура" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4089,6 +4111,75 @@
 
 <p><strong>Коротко.</strong> У дереві пошуку менші значення лежать ліворуч, більші праворуч, тому обхід in-order дає впорядкований список. Збалансоване дерево має висоту близько <code>log n</code>, а вироджене стає ланцюжком.</p>
 <p>Схеми до розділу <a href="../../12_trees/">«Бінарне дерево пошуку в Python: вставка, пошук, обхід»</a> і до <a href="../../13_trees_lab/">лабораторії з задачами на дерева</a>. Тут видно, як BST відповідає на питання Ірини про діапазон номерів замовлень і чому відсортовані номери перетворюють дерево на довгий ланцюжок.</p>
+<h2 id="чек-якого-не-було">Чек, якого не було<a class="headerlink" href="#чек-якого-не-було" title="Permanent link">&para;</a></h2>
+<p>Анна показала Максиму журнал другої каси. У ньому є 101, 102, 104, 105, 106, 107. Ірині потрібні чеки від <strong>103 до 105 включно</strong>.</p>
+<p>— Спочатку знайду 103, а далі друкуватиму по черзі.</p>
+<p>Під 102 праворуч порожньо. Анна вже потягнулася вимкнути принтер.</p>
+<p>— <strong>Я довела, що немає 103. А чому вирішила, що немає всього діапазону? Де я мала залишити собі дорогу назад?</strong></p>
+<table>
+<thead>
+<tr>
+<th>Картка</th>
+<th>Ліворуч</th>
+<th>Праворуч</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>104</td>
+<td>102</td>
+<td>106</td>
+</tr>
+<tr>
+<td>102</td>
+<td>101</td>
+<td>порожньо</td>
+</tr>
+<tr>
+<td>106</td>
+<td>105</td>
+<td>107</td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary>Максим залишає палець на 104</summary>
+<p>— Ти пішла ліворуч перевірити менші номери. Коли повернешся до мого пальця, чи можна вже друкувати цей чек? Який номер у правій гілці ще може підійти?</p>
+</details>
+<details>
+<summary>Звір маршрут з Анною</summary>
+<p>— З 102 повернуся до 104. Його надрукую. Від 106 піду ліворуч до 105. Картки 101 та 107 можна не відкривати. Мені потрібні всі наявні номери між межами, навіть якщо самих меж у журналі немає.</p>
+<p>— Це <strong>діапазонний запит</strong> з відсіканням гілок. Рекурсивний виклик пам’ятає, де продовжити обхід.</p>
+</details>
+<p><strong>Твоя зміна.</strong> Передбач результат для проміжків 103–103, 104–104 і 106–109. Потім зміни дерево так, щоб у ньому з’явився 103. Де він має лежати?</p>
+<details>
+<summary>Перевірити код</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">links</span> <span class="o">=</span> <span class="p">{</span><span class="mi">104</span><span class="p">:</span> <span class="p">(</span><span class="mi">102</span><span class="p">,</span> <span class="mi">106</span><span class="p">),</span> <span class="mi">102</span><span class="p">:</span> <span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="mi">106</span><span class="p">:</span> <span class="p">(</span><span class="mi">105</span><span class="p">,</span> <span class="mi">107</span><span class="p">)}</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">tickets</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">):</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="k">return</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="n">links</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">node</span><span class="p">:</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        <span class="k">yield from</span> <span class="n">tickets</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="n">node</span> <span class="o">&lt;=</span> <span class="n">high</span><span class="p">:</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="k">yield</span> <span class="n">node</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="k">if</span> <span class="n">node</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">:</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="k">yield from</span> <span class="n">tickets</span><span class="p">(</span><span class="n">right</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">tickets</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">105</span><span class="p">))</span> <span class="o">==</span> <span class="p">[</span><span class="mi">104</span><span class="p">,</span> <span class="mi">105</span><span class="p">]</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">tickets</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">103</span><span class="p">))</span> <span class="o">==</span> <span class="p">[]</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">tickets</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">104</span><span class="p">,</span> <span class="mi">104</span><span class="p">))</span> <span class="o">==</span> <span class="p">[</span><span class="mi">104</span><span class="p">]</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">tickets</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">106</span><span class="p">,</span> <span class="mi">109</span><span class="p">))</span> <span class="o">==</span> <span class="p">[</span><span class="mi">106</span><span class="p">,</span> <span class="mi">107</span><span class="p">]</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">links</span><span class="p">[</span><span class="mi">102</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="mi">103</span><span class="p">)</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">tickets</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">105</span><span class="p">))</span> <span class="o">==</span> <span class="p">[</span><span class="mi">103</span><span class="p">,</span> <span class="mi">104</span><span class="p">,</span> <span class="mi">105</span><span class="p">]</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">tickets</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">105</span><span class="p">)))</span>
+</code></pre></div>
+</details>
+<p>На звороті конверта поряд із «Кава о сьомій?» Максим намалював маленьку стрілку від 102 до 104.</p>
+<p>— Для чого вона?</p>
+<p>— Щоб ти пам’ятала, куди повернутися.</p>
+<p>Анна домалювала другу. До столика біля вікна.</p>
 <hr />
 <h2 id="1-бінарне-дерево-термінологія-та-структура">1. Бінарне дерево: термінологія та структура<a class="headerlink" href="#1-бінарне-дерево-термінологія-та-структура" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TD

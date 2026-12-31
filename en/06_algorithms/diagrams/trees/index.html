@@ -7156,6 +7156,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-receipt-that-never-existed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The receipt that never existed
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1-a-binary-tree-terms-and-structure" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8400,6 +8411,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-receipt-that-never-existed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The receipt that never existed
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1-a-binary-tree-terms-and-structure" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8799,6 +8821,75 @@
 
 <p><strong>In short.</strong> In a search tree smaller values lie to the left and larger ones to the right, so an in-order traversal gives a sorted list. A balanced tree has a height of about <code>log n</code>, and a degenerate one turns into a chain.</p>
 <p>These diagrams go with the chapter <a href="../../12_trees/">Binary search tree in Python: insert, search, traversal</a> and with the lab <a href="../../13_trees_lab/">Binary trees in Python, from common ancestors to a reliable backup</a>. Here you can see how a binary search tree (BST) answers Iryna's question about a range of order numbers, and why sorted numbers turn the tree into a long chain.</p>
+<h2 id="the-receipt-that-never-existed">The receipt that never existed<a class="headerlink" href="#the-receipt-that-never-existed" title="Permanent link">&para;</a></h2>
+<p>Anna showed Maksym the second till’s log. It contained 101, 102, 104, 105, 106 and 107. Iryna needed receipts <strong>103 through 105 inclusive</strong>.</p>
+<p>“I’ll find 103 first and print the rest in order.”</p>
+<p>The right position under 102 was empty. Anna reached for the printer switch.</p>
+<p>“<strong>I proved there’s no 103. Why did I decide the entire range was empty? Where should I have left myself a way back?</strong>”</p>
+<table>
+<thead>
+<tr>
+<th>Card</th>
+<th>Left</th>
+<th>Right</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>104</td>
+<td>102</td>
+<td>106</td>
+</tr>
+<tr>
+<td>102</td>
+<td>101</td>
+<td>empty</td>
+</tr>
+<tr>
+<td>106</td>
+<td>105</td>
+<td>107</td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary>Maksym keeps a finger on 104</summary>
+<p>“You went left to check smaller numbers. When you come back to my finger, can you print this receipt? Which number in the right branch could still qualify?”</p>
+</details>
+<details>
+<summary>Compare your route with Anna’s</summary>
+<p>“From 102 I go back to 104 and print it. At 106 I turn left to 105. I can skip 101 and 107. I need every existing number between the limits, even if the limits themselves are missing.”</p>
+<p>“That’s a <strong>range query</strong> with branch pruning. The recursive call remembers where to resume.”</p>
+</details>
+<p><strong>Your shift.</strong> Predict the results for 103–103, 104–104 and 106–109. Then add 103 to the tree. Where does it belong?</p>
+<details>
+<summary>Check the code</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">links</span> <span class="o">=</span> <span class="p">{</span><span class="mi">104</span><span class="p">:</span> <span class="p">(</span><span class="mi">102</span><span class="p">,</span> <span class="mi">106</span><span class="p">),</span> <span class="mi">102</span><span class="p">:</span> <span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="mi">106</span><span class="p">:</span> <span class="p">(</span><span class="mi">105</span><span class="p">,</span> <span class="mi">107</span><span class="p">)}</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">tickets</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">):</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="k">return</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="n">links</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">node</span><span class="p">:</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        <span class="k">yield from</span> <span class="n">tickets</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="n">node</span> <span class="o">&lt;=</span> <span class="n">high</span><span class="p">:</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="k">yield</span> <span class="n">node</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="k">if</span> <span class="n">node</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">:</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="k">yield from</span> <span class="n">tickets</span><span class="p">(</span><span class="n">right</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">tickets</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">105</span><span class="p">))</span> <span class="o">==</span> <span class="p">[</span><span class="mi">104</span><span class="p">,</span> <span class="mi">105</span><span class="p">]</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">tickets</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">103</span><span class="p">))</span> <span class="o">==</span> <span class="p">[]</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">tickets</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">104</span><span class="p">,</span> <span class="mi">104</span><span class="p">))</span> <span class="o">==</span> <span class="p">[</span><span class="mi">104</span><span class="p">]</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">tickets</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">106</span><span class="p">,</span> <span class="mi">109</span><span class="p">))</span> <span class="o">==</span> <span class="p">[</span><span class="mi">106</span><span class="p">,</span> <span class="mi">107</span><span class="p">]</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">links</span><span class="p">[</span><span class="mi">102</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="mi">103</span><span class="p">)</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">tickets</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">105</span><span class="p">))</span> <span class="o">==</span> <span class="p">[</span><span class="mi">103</span><span class="p">,</span> <span class="mi">104</span><span class="p">,</span> <span class="mi">105</span><span class="p">]</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">tickets</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">105</span><span class="p">)))</span>
+</code></pre></div>
+</details>
+<p>On the back of the envelope, beside “Coffee at seven?”, Maksym drew a little arrow from 102 back to 104.</p>
+<p>“What’s that for?”</p>
+<p>“So you remember where to come back to.”</p>
+<p>Anna added a second arrow. It pointed to the table by the window.</p>
 <hr />
 <h2 id="1-a-binary-tree-terms-and-structure">1. A binary tree: terms and structure<a class="headerlink" href="#1-a-binary-tree-terms-and-structure" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TD

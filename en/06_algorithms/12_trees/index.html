@@ -8973,18 +8973,87 @@
 <h1 id="binary-search-tree-in-python-insert-search-traversal">Binary search tree in Python: insert, search, traversal<a class="anchor-link headerlink" href="#binary-search-tree-in-python-insert-search-traversal">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> A binary search tree is a tree in which smaller values lie to the left of a node and larger ones to the right. A search follows one branch, so in a balanced tree it costs <code>O(log n)</code>. If you insert sorted data, the tree becomes a chain, and a search becomes <code>O(n)</code>.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c001">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=34717c12b3ba45">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Anna wants to find an order quickly <strong>and</strong> see all orders sorted by number, while new ones keep arriving. A dictionary finds quickly but keeps no order by key. A sorted list keeps order, but each insertion shifts everything behind it.</p>
-<p>“Where would 6 go if the first order is 8?” asks Maksym. Smaller goes to the left, larger to the right. That question builds a tree.</p>
+<p>At half past six the next evening Maksym stopped by Smachno. Anna held up the familiar envelope.</p>
+<p>“I remember. ‘Tomorrow’ is today. Seven o’clock.”</p>
+<p>“Got five minutes?” Iryna called from the kitchen. “The printer jammed. Reprint every receipt from 103 through 105, including both ends. There may be gaps.”</p>
+<p>“Easy. I’ve got a dictionary. I’ll check 103, 104 and 105.”</p>
+<p>“And for yesterday’s report, from 1000 to 9000? We only filled a few dozen orders in that whole range.”</p>
+<p>Anna had already typed <code>range(1000, 9001)</code>. Then she noticed a gap of several hundred numbers between two consecutive entries in the log.</p>
+<p>“<strong>I know how to check one number quickly. How do I get to the next one that actually exists when I don’t even know what number to ask for?</strong>”</p>
+<p>She remembered <code>bisect</code>. For yesterday’s report she could sort the numbers once. Today two tills were still sending records out of order. Inserting 103 between 102 and 104 in a list would shift every later entry.</p>
+<details markdown="1">
+<summary>Maksym asks for seven scraps of receipt paper</summary>
+<p>“Write 101 through 107 on them. Leave 104 in the middle. Give me the smaller numbers and keep the larger ones. Put 102 on top of my three and 106 on top of yours. If you split each group the same way, where do the other two numbers go?”</p>
+</details>
+<p>Anna put 101 to the left of 102 and 103 to its right. She placed 105 and 107 around 106 in the same way.</p>
+<p>“Look, 103 is to the right of 102, but <strong>all three</strong> are still below 104. If Iryna asks for numbers starting at 105, I can leave your whole group untouched.”</p>
+<p>“That’s a <strong>binary search tree</strong>, or <strong>BST</strong>. The top card is the root. Each card is a node. A node and all its descendants form a subtree.”</p>
+<p>Anna reprinted 103, 104 and 105. Then Iryna asked for another range. <strong>From 102 through 104 inclusive.</strong> Which cards can stay face down?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e4e533d8177884">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">children</span> <span class="o">=</span> <span class="p">{</span><span class="mi">104</span><span class="p">:</span> <span class="p">(</span><span class="mi">102</span><span class="p">,</span> <span class="mi">106</span><span class="p">),</span> <span class="mi">102</span><span class="p">:</span> <span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="mi">103</span><span class="p">),</span> <span class="mi">106</span><span class="p">:</span> <span class="p">(</span><span class="mi">105</span><span class="p">,</span> <span class="mi">107</span><span class="p">)}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">receipts</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">number</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="n">children</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">number</span><span class="p">:</span>
+        <span class="k">yield from</span> <span class="n">receipts</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="n">number</span> <span class="o">&lt;=</span> <span class="n">high</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">number</span>
+    <span class="k">if</span> <span class="n">number</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">:</span>
+        <span class="k">yield from</span> <span class="n">receipts</span><span class="p">(</span><span class="n">right</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">receipts</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">104</span><span class="p">)))</span>
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">receipts</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">105</span><span class="p">))</span> <span class="o">==</span> <span class="p">[</span><span class="mi">103</span><span class="p">,</span> <span class="mi">104</span><span class="p">,</span> <span class="mi">105</span><span class="p">]</span>
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">receipts</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">104</span><span class="p">,</span> <span class="mi">104</span><span class="p">))</span> <span class="o">==</span> <span class="p">[</span><span class="mi">104</span><span class="p">]</span>
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">receipts</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="mi">108</span><span class="p">,</span> <span class="mi">110</span><span class="p">))</span> <span class="o">==</span> <span class="p">[]</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[102, 103, 104]
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=762b74a8779e75">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>“I left 101 and the entire group under 106 face down. At 104 there’s nothing I need to the right. But I still have to print 104 itself.”</p>
+<p>In <code>children</code> each number leads to the pair of cards below it. Both positions are empty at a leaf. The dictionary remembers the links. The ordering rule tells us which links to follow. With unique numbers we use strict comparisons for the branches and inclusive comparisons for printing.</p>
+<p>For a nonempty tree of height <code>h</code> with <code>k</code> matches, this traversal costs <code>O(h + k)</code>. A balanced shape gives <code>O(log n + k)</code>. Now try inserting 101 through 107 one at a time, starting with 101. Will the shape stay the same?</p>
 </div>
 </div>
 </div>
