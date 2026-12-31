@@ -15,7 +15,7 @@ class Dispatcher:
 
     def __init__(self, addresses=(), price_function=estimate_price, cache_size=3):
         self._regular = Queue()
-        self._urgent = MinHeap(key=lambda order: order.deadline)
+        self._urgent = MinHeap(key=lambda order: (order.deadline, order.order_id))
         self._returned = Stack()          # cancelled assignments are given out first
         self._history = Stack()
         self._addresses = Trie(addresses)
