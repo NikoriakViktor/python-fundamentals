@@ -10268,12 +10268,130 @@
 <h1 id="python-sorting-algorithms-bubble-merge-quick-timsort">Python sorting algorithms: bubble, merge, quick, Timsort<a class="anchor-link headerlink" href="#python-sorting-algorithms-bubble-merge-quick-timsort">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> Bubble, selection and insertion sort cost <code>O(n²)</code>, merge sort always costs <code>O(n log n)</code>, and quick sort costs <code>O(n log n)</code> on average. In ordinary code use <code>sorted()</code> or <code>list.sort()</code>: it is the stable Timsort, <code>O(n log n)</code>.</p>
-<p>Every evening Iryna wants a report, and Anna sorts the trip log for it: by time, by fare, by error code. One line, <code>sorted(trips)</code>, puts 100,000 records in order in a small fraction of a second. This is not enough for Anna: she wants to understand what happens inside. Maksym warns her that there are dozens of sorting algorithms, and textbooks give many of them the same estimate, <code>O(n log n)</code>.</p>
-<blockquote>
-<p><strong>The main question of this chapter:</strong> if the formula is the same, why do some sorting algorithms work many times faster than others, and why did Python choose Timsort?</p>
-</blockquote>
-<p>We will look for the answer step by step. We write six algorithms, starting with the most naive one, and then look at the seventh, which is built into Python. At each of them Maksym asks "what is unnecessary here?", and we measure.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fbcc8c533476f7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>At 18:47 Anna was buttoning her coat. A corner of the envelope with Maksym’s “Coffee at seven?” stuck out of her pocket. The receipt printer in the Smachno kitchen rattled back to life.</p>
+<p>“Anna, look at the last two tickets,” Iryna called. “Marta’s borshch is already on the counter. How did Oleh get ahead of her?”</p>
+<p>Marta (M) had placed a regular order. Oleh (O) came next, also regular. Lesia’s urgent order (L) arrived third. Iryna and the couriers had agreed that urgent orders went first. Within each group, whoever had waited longest went first.</p>
+<p>“I put Lesia at the front. I didn’t even touch Oleh’s ticket,” Anna said.</p>
+<p><strong>Pause before running this.</strong> Write down the order you want, then the order you get by swapping the first and third tickets. Smaller numbers mean higher priority.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7ace1c909e5eaf">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">orders</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"M"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"O"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"L"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+<span class="n">board</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">first</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">board</span><span class="p">)),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="n">board</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">board</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">board</span><span class="p">[</span><span class="n">first</span><span class="p">]</span> <span class="o">=</span> <span class="n">board</span><span class="p">[</span><span class="n">first</span><span class="p">],</span> <span class="n">board</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">p</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">board</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[('L', 0), ('O', 1), ('M', 1)]
+True
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6b0c0f804dae77">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>“<code>True</code>. Zero, one, one. All three tickets are here.” Anna spread them on the counter. “<strong>I checked every number. But if Marta and Oleh trade places, I’ll see exactly the same numbers. How could my test ever catch someone jumping the queue?</strong>”</p>
+<details markdown="1">
+<summary>Maksym suggests covering one ticket</summary>
+<p>“Cover Lesia’s ticket with your hand in the original queue. Read out the names. Now cover her ticket on the board. Is the same person first?”</p>
+</details>
+<p>Anna picked up Lesia’s ticket. She slid the other two one place to the right and slipped Lesia into the gap.</p>
+<p>“I need to compare names within each group before and after. Marta was ahead of Oleh. She should stay ahead even if both move back.”</p>
+<p>“That property is called <strong>stability</strong>. The very first swap in selection sort can break it. Python’s <code>sorted</code> and <code>list.sort</code> preserve the relative order of records with equal keys.”</p>
+<p>While Maksym looked for a pen, Anna added another urgent order. <strong>Where does Dana (<code>D</code>) go?</strong> Check both groups.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f4b4aa11951150">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="n">incoming</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"M"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"O"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"L"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"D"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+<span class="n">ranked</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">incoming</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">row</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">Counter</span><span class="p">(</span><span class="n">ranked</span><span class="p">)</span> <span class="o">==</span> <span class="n">Counter</span><span class="p">(</span><span class="n">incoming</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">ranked</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">level</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">before</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">incoming</span> <span class="k">if</span> <span class="n">p</span> <span class="o">==</span> <span class="n">level</span><span class="p">]</span>
+    <span class="n">after</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">ranked</span> <span class="k">if</span> <span class="n">p</span> <span class="o">==</span> <span class="n">level</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="n">before</span> <span class="o">==</span> <span class="n">after</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ranked</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[('L', 0), ('D', 0), ('M', 1), ('O', 1)]
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fba219ff54c0ed">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>“Lesia and Dana are out. Marta’s next,” Iryna called.</p>
+<p>Anna wrote <code>M O L</code> on the envelope. Try her experiment with each algorithm below. <strong>At which step could one regular ticket jump over the other?</strong> A single counterexample disproves stability. To prove it, explain why the algorithm can never reverse a tied pair.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e5e4eeabe68073">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="what-is-this-chapter-about">What is this chapter about?<a class="anchor-link headerlink" href="#what-is-this-chapter-about">¶</a></h2>
 <p>Sorting is not just a set of algorithms with different complexity.</p>
 <p>It is a <strong>place where three levels of a system meet</strong>:</p>

@@ -5755,12 +5755,130 @@
 <h1 id="python">Алгоритми сортування Python: бульбашкою, злиттям, швидке<a class="anchor-link headerlink" href="#python">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
-<p><strong>Коротко.</strong> Сортування бульбашкою, вибором і вставкою коштує <code>O(n²)</code>, злиттям — <code>O(n log n)</code> завжди, швидке — <code>O(n log n)</code> у середньому. У звичайному коді бери <code>sorted()</code> або <code>list.sort()</code>: це стабільний Timsort, <code>O(n log n)</code>.</p>
-<p>Щовечора Ірина хоче звіт, і Анна сортує для нього журнал поїздок: за часом, за сумою, за кодом помилки. Один рядок — <code>sorted(trips)</code> — і 100 000 записів упорядковано за кілька мілісекунд. Анну це не влаштовує: вона хоче розуміти, що відбувається всередині. Максим попереджає, що алгоритмів сортування десятки, і в підручниках у половини з них та сама оцінка <code>O(n log n)</code>.</p>
-<blockquote>
-<p><strong>Головне питання розділу:</strong> якщо формула однакова, чому одні сортування працюють у десятки разів швидше за інші — і чому Python обрав саме Timsort?</p>
-</blockquote>
-<p>Відповідь шукатимемо по кроках: напишемо сім алгоритмів від найнаївнішого, на кожному Максим спитає «що тут зайве?», а ми поміряємо.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=858d0f52a57a0c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>О 18:47 Анна застібала пальто. З кишені визирав кутик конверта з Максимовим «Кава о сьомій?». На кухні «Смачно» принтер знову заторохтів.</p>
+<p>— Анно, глянь на два останні чеки, — покликала Ірина. — Борщ Марти вже на прилавку. Чому поперед неї тепер Олег?</p>
+<p>Раніше надійшло звичайне замовлення Марти (М), потім таке саме за пріоритетом замовлення Олега (О). Третім було термінове для Лесі (Л). Ірина домовилася з кур’єрами, що термінові їдуть першими, а серед рівних першим їде той, хто довше чекає.</p>
+<p>— Я поставила Лесю на початок. До чека Олега навіть не торкалася, — сказала Анна.</p>
+<p><strong>Зупинись перед запуском.</strong> Запиши бажаний порядок і окремо результат обміну першої картки з третьою. Менше число означає вищий пріоритет. У коді Марту, Олега й Лесю позначено літерами <code>M</code>, <code>O</code>, <code>L</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7ace1c909e5eaf">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">orders</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"M"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"O"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"L"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+<span class="n">board</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">first</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">board</span><span class="p">)),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="n">board</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">board</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">board</span><span class="p">[</span><span class="n">first</span><span class="p">]</span> <span class="o">=</span> <span class="n">board</span><span class="p">[</span><span class="n">first</span><span class="p">],</span> <span class="n">board</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">board</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">p</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">board</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[('L', 0), ('O', 1), ('M', 1)]
+True
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=72320c466404b3">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>— <code>True</code>. Нуль, один, один. Усі три чеки є. — Анна розклала їх на прилавку. — <strong>Я перевірила кожне число. Але якщо Марта з Олегом поміняються місцями, я побачу ті самі числа. То як мені взагалі помітити, що когось обійшли?</strong></p>
+<details markdown="1">
+<summary>Максим пропонує прикрити один чек</summary>
+<p>— Прикрий Лесю долонею в початковій черзі. Прочитай імена. А тепер прикрий її на табло. Чи та сама людина стоїть першою?</p>
+</details>
+<p>Анна підняла чек Лесі. Замість обміну посунула обидва інші на одне місце праворуч і поклала Лесю в проміжок.</p>
+<p>— Треба порівнювати імена всередині кожної групи до й після. Марта була перед Олегом. Так і має лишитися, хоч обидва тепер далі від початку.</p>
+<p>— Цю властивість називають <strong>стабільністю сортування</strong>. Перший обмін у сортуванні вибором уже міг її порушити. У Python <code>sorted</code> і <code>list.sort</code> зберігають взаємний порядок записів з однаковим ключем.</p>
+<p>Доки Максим шукав ручку, Анна додала ще одне термінове замовлення. <strong>Де стане Дана (<code>D</code>)?</strong> Перевір обидві групи.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f4b4aa11951150">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="n">incoming</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"M"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"O"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"L"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"D"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+<span class="n">ranked</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">incoming</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">row</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">Counter</span><span class="p">(</span><span class="n">ranked</span><span class="p">)</span> <span class="o">==</span> <span class="n">Counter</span><span class="p">(</span><span class="n">incoming</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">ranked</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">level</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">before</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">incoming</span> <span class="k">if</span> <span class="n">p</span> <span class="o">==</span> <span class="n">level</span><span class="p">]</span>
+    <span class="n">after</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">ranked</span> <span class="k">if</span> <span class="n">p</span> <span class="o">==</span> <span class="n">level</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="n">before</span> <span class="o">==</span> <span class="n">after</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ranked</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[('L', 0), ('D', 0), ('M', 1), ('O', 1)]
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5c254da5981da2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>— Лесю з Даною віддали, тепер Марта, — гукнула Ірина.</p>
+<p>Анна записала на конверті <code>M O L</code>. Для кожного наступного алгоритму спробуй відтворити її дослід. <strong>На якому кроці один звичайний чек може перескочити через інший?</strong> Один такий приклад спростовує стабільність. Щоб довести її, треба пояснити, чому жоден крок алгоритму цього не дозволяє.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=978ef4ebacc093">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_1">Про що цей розділ?<a class="anchor-link headerlink" href="#_1">¶</a></h2>
 <p>Сортування — це не просто набір алгоритмів із різною складністю.</p>
 <p>Це <strong>точка перетину трьох рівнів системи</strong>:</p>
@@ -7617,7 +7735,7 @@ Python об'єкти / потрібна стабільність    C/систе
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_42">Далі<a class="anchor-link headerlink" href="#_42">¶</a></h2>
-<p>Анна зрозуміла, чому Python обрав Timsort. Але Ірина питає практичніше: чи варто писати власне сортування під дані диспетчерської? Перевіримо на справжніх поїздках — <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/11_sorting_lab/">лабораторія: сортування поїздок таксі Нью-Йорка</a>.</p>
+<p>Анна зрозуміла, чому Python обрав Timsort. Але Ірина питає практичніше: чи варто писати власне сортування під дані диспетчерської? Перевіримо на вибірці поїздок — <a href="https://nikoriak.dev/python-fundamentals/06_algorithms/11_sorting_lab/">лабораторія: сортування поїздок таксі</a>.</p>
 </div>
 </div>
 </div>
