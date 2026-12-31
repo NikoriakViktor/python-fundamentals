@@ -9,6 +9,60 @@ description: "Each diagram shows one algorithm step by step: bubble, selection, 
 
 These diagrams go with the chapter [Python sorting algorithms: bubble, merge, quick, Timsort](../10_sorting.ipynb) and with the lab [Sorting taxi trips in Python and SQL](../11_sorting_lab.ipynb). Each diagram shows how one algorithm puts a short list in order, step by step. They are the same seven sorts that Anna wrote and measured for Iryna's evening report.
 
+## Three tickets on an envelope
+
+At 18:47 Maksym held the envelope with his coffee invitation still while Anna wrote **M O L** on it. Marta ordered first, then Oleh, then Lesia. Only Lesia’s order was urgent.
+
+“One swap will put Lesia first,” Anna said.
+
+| Step | First | Second | Third |
+| --- | --- | --- | --- |
+| Before | Marta · 1 | Oleh · 1 | Lesia · 0 |
+| Swap first and third | Lesia · 0 | Oleh · 1 | Marta · 1 |
+
+“**Oleh didn’t move at all. How did he get ahead of Marta?**” Anna tried the swap again.
+
+<details markdown="1">
+<summary>Maksym’s hint</summary>
+
+Cover Lesia’s name in both rows. Read the remaining names from left to right. Now lift Lesia’s ticket out and slide **both** regular tickets to the right instead of swapping.
+
+</details>
+
+<details markdown="1">
+<summary>What order did Anna get?</summary>
+
+“Lesia, Marta, Oleh. Oleh stayed put during the swap, but Marta jumped over him. I need to preserve **who comes before whom**, even when their positions change.”
+
+“That’s **sort stability**,” Maksym said. “Records with equal keys keep the order they had when they entered the algorithm.”
+
+</details>
+
+### Your shift at the pizza oven
+
+Two couriers can take one pizza each. The board is already sorted by house number. Each row holds the pizza name, priority and arrival number. Priority `0` means urgent. The screen shows `[("Funghi", 1, 8), ("Diavola", 0, 9), ("Margherita", 1, 7)]`.
+
+Anna wrote her prediction on the back of the envelope. Write yours. Which pizza stays behind if you sort by priority alone? Which one should stay behind under Iryna’s rule? Find a key that picks the right pair in any display order.
+
+<details markdown="1">
+<summary>Check both predictions</summary>
+
+Priority alone leaves Margherita behind. Iryna’s rule leaves Funghi because order 7 came before 8. The arrival number restores that order even after a change of view.
+
+```python
+from itertools import permutations
+
+pizzas = [("Funghi", 1, 8), ("Diavola", 0, 9), ("Margherita", 1, 7)]
+by_priority = sorted(pizzas, key=lambda row: row[1])
+assert by_priority[-1][0] == "Margherita"
+for view in permutations(pizzas):
+    ranked = sorted(view, key=lambda row: (row[1], row[2]))
+    assert [name for name, _, _ in ranked] == ["Diavola", "Margherita", "Funghi"]
+print(ranked[-1][0])
+```
+
+</details>
+
 
 ---
 
