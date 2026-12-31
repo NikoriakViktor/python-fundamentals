@@ -9,6 +9,76 @@ description: "In a search tree smaller values lie to the left and larger ones to
 
 These diagrams go with the chapter [Binary search tree in Python: insert, search, traversal](../12_trees.ipynb) and with the lab [Binary trees in Python, from common ancestors to a reliable backup](../13_trees_lab.ipynb). Here you can see how a binary search tree (BST) answers Iryna's question about a range of order numbers, and why sorted numbers turn the tree into a long chain.
 
+## The receipt that never existed
+
+Anna showed Maksym the second till’s log. It contained 101, 102, 104, 105, 106 and 107. Iryna needed receipts **103 through 105 inclusive**.
+
+“I’ll find 103 first and print the rest in order.”
+
+The right position under 102 was empty. Anna reached for the printer switch.
+
+“**I proved there’s no 103. Why did I decide the entire range was empty? Where should I have left myself a way back?**”
+
+| Card | Left | Right |
+| --- | --- | --- |
+| 104 | 102 | 106 |
+| 102 | 101 | empty |
+| 106 | 105 | 107 |
+
+<details markdown="1">
+<summary>Maksym keeps a finger on 104</summary>
+
+“You went left to check smaller numbers. When you come back to my finger, can you print this receipt? Which number in the right branch could still qualify?”
+
+</details>
+
+<details markdown="1">
+<summary>Compare your route with Anna’s</summary>
+
+“From 102 I go back to 104 and print it. At 106 I turn left to 105. I can skip 101 and 107. I need every existing number between the limits, even if the limits themselves are missing.”
+
+“That’s a **range query** with branch pruning. The recursive call remembers where to resume.”
+
+</details>
+
+**Your shift.** Predict the results for 103–103, 104–104 and 106–109. Then add 103 to the tree. Where does it belong?
+
+<details markdown="1">
+<summary>Check the code</summary>
+
+```python
+links = {104: (102, 106), 102: (101, None), 106: (105, 107)}
+
+def tickets(node, low, high):
+    if node is None:
+        return
+    left, right = links.get(node, (None, None))
+    if low < node:
+        yield from tickets(left, low, high)
+    if low <= node <= high:
+        yield node
+    if node < high:
+        yield from tickets(right, low, high)
+
+assert list(tickets(104, 103, 105)) == [104, 105]
+assert list(tickets(104, 103, 103)) == []
+assert list(tickets(104, 104, 104)) == [104]
+assert list(tickets(104, 106, 109)) == [106, 107]
+links[102] = (101, 103)
+assert list(tickets(104, 103, 105)) == [103, 104, 105]
+print(list(tickets(104, 103, 105)))
+```
+
+</details>
+
+On the back of the envelope, beside “Coffee at seven?”, Maksym drew a little arrow from 102 back to 104.
+
+“What’s that for?”
+
+“So you remember where to come back to.”
+
+Anna added a second arrow. It pointed to the table by the window.
+
 
 ---
 
