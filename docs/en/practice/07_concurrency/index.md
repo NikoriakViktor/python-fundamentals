@@ -115,6 +115,31 @@ Try a missing weight. Check that the program won’t announce a discount on miss
 
 </details>
 
+## Nine o’clock. How many calls did the kitchen get?
+
+After the promotion Anna showed Iryna two matching numbers. Coffee cost 30 hryvnias on the menu and 30 in the basket.
+
+“See? We fetched the price once and displayed it twice.”
+
+Maksym opened the kitchen log. Two requests for the same order.
+
+“But I can see the same thirty hryvnias.” Anna traced a line from the menu to the basket. “Wait. We could have asked ten times and got ‘thirty’ ten times. How could I possibly count calls by looking at two prices?”
+
+“Remember our date? You checked the booking on your phone, then showed it to me. How many times did you have to book a table?”
+
+“Once. I’ll create one task, give it to both of them and count calls inside the function.”
+
+“That’s how two consumers can await the result of a single `Task`.”
+
+**Test the idea.** Find `test_shared_task` in the [promotion project](https://github.com/NikoriakViktor/python-fundamentals/tree/main/projects/promo_nine). Predict what `calls` would contain if you ran `await price()` twice instead of awaiting one task twice. Run from the repository root.
+
+```bash
+python projects/promo_nine/promo.py
+python -m unittest discover -s projects/promo_nine
+```
+
+Anna applied the same rule to delivery addresses. The map and the courier need coordinates for the same address. Write a check that fails if the lookup runs twice, even if both answers match.
+
 ## Final challenge
 
 Combine the [flood pipeline](https://nikoriak.dev/python-fundamentals/en/07_concurrency/05_flood_pipeline_lab/) with the [deadline example](https://nikoriak.dev/python-fundamentals/en/07_concurrency/06_asyncio/). Use simulated inputs. Report how many tiles arrived, how many passed validation and how much area is unknown. Explain which background operations could continue after cancellation.
