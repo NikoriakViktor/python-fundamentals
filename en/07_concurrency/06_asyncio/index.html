@@ -7751,18 +7751,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-is-this-chapter-about" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What is this chapter about?
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="What is this chapter about?">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
   <a href="#the-structure-of-the-chapter" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -7772,8 +7760,8 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#something-that-surprises-most-developers" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -7781,11 +7769,6 @@
       </span>
     </span>
   </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -9224,18 +9207,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-is-this-chapter-about" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What is this chapter about?
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="What is this chapter about?">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
   <a href="#the-structure-of-the-chapter" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -9245,8 +9216,8 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#something-that-surprises-most-developers" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -9254,11 +9225,6 @@
       </span>
     </span>
   </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -11064,12 +11030,21 @@
 <h1 id="python-asyncio-event-loop-how-coroutines-work-inside">Python asyncio event loop: how coroutines work inside<a class="anchor-link headerlink" href="#python-asyncio-event-loop-how-coroutines-work-inside">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> The event loop is one loop that runs the coroutines that are ready and asks the operating system which connections have already got an answer. A coroutine grew out of a generator: it also pauses and continues from the same place.</p>
-<p><code>yield</code> · coroutines · <code>Task</code> · <code>await</code> · <code>gather</code> · concurrency in the backend</p>
-<hr/>
-<h2 id="what-is-this-chapter-about">What is this chapter about?<a class="anchor-link headerlink" href="#what-is-this-chapter-about">¶</a></h2>
-<p>After the <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/05_flood_pipeline_lab/">flood</a> Anna knows when to use threads and when to use processes (see the chapter <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/">on processes</a>). Now she returns to the dispatch office of "Smachno + Taxi", where Iryna is starting a promotion: "Coffee at half price before noon". At nine in the morning a thousand customers open the delivery app at the same time, and each request waits half a second for the database. The processor does almost nothing during this time. A thousand threads mean a thousand stacks and constant switching by the OS. A thousand processes are even more expensive.</p>
-<p>Iryna asks a simple question: "Can we handle this?" The server that answers the customers of the app is called the <strong>backend</strong>. This chapter often mentions <strong>FastAPI</strong>, a popular library for writing such backends in Python. You do not have to know it: all the examples run on plain <code>asyncio</code>.</p>
+<p>At 8:40, twenty minutes before the half-price coffee promotion, Anna laid Maksym’s phone beside the till.</p>
+<p>“You’re customer number one. I’ve called <code>send_promo()</code>. Watch.”</p>
+<p>The screen lit up. Maksym read aloud.</p>
+<p>“‘Tea at seven?’ Count me in.”</p>
+<p>“I sent you that from the trolleybus! Where’s the coffee?”</p>
+<p>Even the first line of the function was missing from the log. Anna checked whether his phone was on silent, then stopped.</p>
+<p>“What am I doing? Even if your phone were off, I should see that I tried to send something. The call gave me something back. What if I haven’t sent anything yet?”</p>
+<p>“Remember the generator? When you created it, did the first receipt start printing? Or did you still have to ask for it with <code>next</code>?”</p>
+<p>“What I had then was a way to get a receipt. Maybe all I’ve done here is prepare the work. I’ll try <code>await send_promo()</code>.”</p>
+<p>This time a line appeared in the log. Maksym showed her the coffee cup on his screen.</p>
+<p>“Calling an <code>async def</code> like this returns a <strong>coroutine object</strong>. When you await it, the current task starts running that coroutine and waits for its result.”</p>
+<p>Two independent requests appeared at the till. Anna grouped the loyalty check and the search for the nearest café in <code>asyncio.gather</code>. She kept the discount calculation after the loyalty check.</p>
+<p>“And the tea?” Maksym asked.</p>
+<p>“That invitation’s just for you. Keep it off the mailing list.”</p>
+<p>After the <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/05_flood_pipeline_lab/">flood</a> Anna knew how to split calculations across <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/">processes</a>. But Iryna expected a thousand customers at nine. If every request waits half a second for the database, do they need a thousand threads? The server that answers the customers of the app is called the <strong>backend</strong>. This chapter often mentions <strong>FastAPI</strong>, a popular library for writing such backends in Python. You do not have to know it: all the examples run on plain <code>asyncio</code>.</p>
 <blockquote>
 <p><strong>The main question of this chapter:</strong> how can one thread serve thousands of connections that are all waiting at the same time?</p>
 </blockquote>
@@ -11077,7 +11052,7 @@
 <p>🧭 <strong>Interactive diagram:</strong> <a href="https://nikoriak.dev/python-fundamentals/en/interactive/flow_07_event_loop.html">The promotion at nine: the event loop</a> — click "Event loop", "Ready queue", "Selector (epoll)". The scenarios are: <code>gather</code> for three restaurants, <code>time.sleep</code> in a coroutine, <code>Semaphore(2)</code>, and a calculation through <code>run_in_executor</code>.</p>
 </blockquote>
 <p>The answer is <strong><code>asyncio</code></strong>: cooperative multitasking in one thread.</p>
-<p>But Maksym does not let Anna write <code>async def</code> right away. First he asks: "Do you remember the generators from the chapter <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/07_iterators_generators/">Python generators and iterators: how <code>yield</code> works</a>? What exactly does <code>yield</code> do to a function?" The answer to this question is the <strong>foundation</strong> of <code>asyncio</code>, the mechanism on which all asynchronous Python is built.</p>
+<p>Maksym returns to the question that helped Anna: "Do you remember the generators from the chapter <a href="https://nikoriak.dev/python-fundamentals/en/03_functions/07_iterators_generators/">Python generators and iterators: how <code>yield</code> works</a>? What exactly does <code>yield</code> do to a function?" The answer to this question is the <strong>foundation</strong> of <code>asyncio</code>, the mechanism on which all asynchronous Python is built.</p>
 <hr/>
 <h3 id="the-structure-of-the-chapter">The structure of the chapter<a class="anchor-link headerlink" href="#the-structure-of-the-chapter">¶</a></h3>
 <table>
@@ -12052,6 +12027,92 @@ This is how the event loop 'goes down' into nested awaits
 </table>
 <hr/>
 <h2 id="part-ii-the-event-loop-and-coroutines-in-asyncio">Part II. The event loop and coroutines in asyncio<a class="anchor-link headerlink" href="#part-ii-the-event-loop-and-coroutines-in-asyncio">¶</a></h2>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4cd42491b2ab12">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>At 8:47 Anna picked up two receipts.</p>
+<p>“I need confirmation for the first one. As soon as I hit <code>await</code>, the second gets a turn.”</p>
+<p>Maksym quietly stamped the first slip ‘Confirmed’. In the log the first order’s start was followed immediately by its end.</p>
+<p>“There’s an <code>await</code> right here. I can point to the exact spot where the second order should have got a turn. What am I missing?”</p>
+<p>“Read the stamp. Do you need to call anyone now?”</p>
+<p>“No. I already have the answer. I can finish reading the first slip without putting it down. So I can’t tell where I’ll pause just by looking for <code>await</code>.”</p>
+<p>“That’s how the <strong>event loop</strong> works. When a task actually suspends, the loop can run another ready task. Awaiting an already completed <code>Future</code> can take no pause at all.”</p>
+<p>Anna picked up two more receipts. One customer’s price was cached. The other still needed confirmation from the kitchen. This time she asked Maksym to record three moments separately, when they asked, when the answer arrived and when the till resumed.</p>
+<p><strong>Predict the trace.</strong> In the first run the confirmation is ready. In the second another task provides it. Can the first finish before confirmation? Use <code>await</code> in Jupyter.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=51e7a4e2c5a5ab">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">trace_order</span><span class="p">(</span><span class="n">ready</span><span class="p">):</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">get_running_loop</span><span class="p">()</span><span class="o">.</span><span class="n">create_future</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">ready</span><span class="p">:</span>
+        <span class="n">reply</span><span class="o">.</span><span class="n">set_result</span><span class="p">(</span><span class="s2">"cached"</span><span class="p">)</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">kitchen</span><span class="p">():</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"kitchen"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">reply</span><span class="o">.</span><span class="n">done</span><span class="p">():</span>
+            <span class="n">reply</span><span class="o">.</span><span class="n">set_result</span><span class="p">(</span><span class="s2">"fresh"</span><span class="p">)</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"kitchen finished"</span><span class="p">)</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">():</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">kitchen</span><span class="p">()</span>
+
+    <span class="n">task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">start</span><span class="p">())</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"ask"</span><span class="p">)</span>
+    <span class="n">answer</span> <span class="o">=</span> <span class="k">await</span> <span class="n">reply</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+    <span class="k">await</span> <span class="n">task</span>
+    <span class="k">return</span> <span class="n">log</span>
+
+<span class="n">cached</span> <span class="o">=</span> <span class="k">await</span> <span class="n">trace_order</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">fresh</span> <span class="o">=</span> <span class="k">await</span> <span class="n">trace_order</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cached</span><span class="p">,</span> <span class="n">fresh</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">cached</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"ask"</span><span class="p">,</span> <span class="s2">"cached"</span><span class="p">,</span> <span class="s2">"kitchen"</span><span class="p">,</span> <span class="s2">"kitchen finished"</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">fresh</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"ask"</span><span class="p">,</span> <span class="s2">"kitchen"</span><span class="p">,</span> <span class="s2">"kitchen finished"</span><span class="p">,</span> <span class="s2">"fresh"</span><span class="p">]</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>['ask', 'cached', 'kitchen', 'kitchen finished']
+['ask', 'kitchen', 'kitchen finished', 'fresh']
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4a4e89b86596dd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>In the second trace the kitchen logs <code>kitchen finished</code> after <code>set_result</code> and before the till resumes. The answer makes the waiting task ready. It resumes when the loop gives it a turn. The helper’s initial <code>sleep(0)</code> yields control so the experiment starts with the till’s request.</p>
 </div>
 </div>
 </div>
@@ -13227,6 +13288,24 @@ Scenario C (sync def → thread pool):
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fa4f48f9c25ef1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>At 8:52 the till fell silent for half a second. Even the greeting was late.</p>
+<p>“But I’m waiting for the database inside <code>async def</code>. The greeting never touches the database. What’s it waiting for?”</p>
+<p>Maksym held the phone to his ear and raised a finger for her to wait. Anna offered him a receipt. He didn’t take it.</p>
+<p>“Can you put the phone down and take the receipt while the hold music plays?”</p>
+<p>“I can. Can your till?”</p>
+<p>Anna found <code>time.sleep(0.5)</code> in the old simulated query.</p>
+<p>“I put our only thread to sleep. There’s nobody left to run the greeting. I’ll use <code>await asyncio.sleep(0.5)</code> for the simulation. What about an old function that really waits for the network?”</p>
+<p>“That’s a <strong>blocking call</strong>. If the library can run in another thread, try <code>await asyncio.to_thread(...)</code>.”</p>
+<p>Anna used it to read a legacy price file. She scheduled a short greeting alongside the read and checked whether it appeared before the read finished.</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-047">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -13873,6 +13952,24 @@ Memory per coroutine:  1.4 KB (14.1 MB in total)
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=68c74327c79e5b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>At 8:58 Anna set up <code>Semaphore(3)</code>. The SMS provider allowed three attempts in any one-second window.</p>
+<p>“The fourth will wait,” she said.</p>
+<p>“The first three took five hundredths of a second.” Maksym cleared three spaces on the table. “Here’s receipt four.”</p>
+<p>“There’s room. But we don’t have permission yet. I never let more than three run at once. How did we still break the agreement?”</p>
+<p>“Leave the start time on each receipt. Which ones still fall inside the last second?”</p>
+<p>“All three. Even though they’ve finished. I can start the fourth when the oldest timestamp leaves the window.”</p>
+<p>“That’s <strong>sliding-window rate limiting</strong>. A semaphore separately limits the number of operations in progress.”</p>
+<p>Anna picked up the map provider’s agreement. It allowed five open connections. This time she kept the semaphore.</p>
+<p><strong>Before running the code</strong>, sketch nine starts if the first three happen together. Use the interval <code>(t − 1, t]</code>. In Jupyter run the examples with <code>await</code>.</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cell-060">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -14108,6 +14205,8 @@ Speedup: 9.8x!
 <span class="w">    </span><span class="sd">"""A rate limiter: no more than max_calls calls in period seconds."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">max_calls</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">period</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">max_calls</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">period</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected a positive limit and period"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">max_calls</span> <span class="o">=</span> <span class="n">max_calls</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">period</span> <span class="o">=</span> <span class="n">period</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span> <span class="o">=</span> <span class="n">deque</span><span class="p">()</span>
@@ -14115,22 +14214,14 @@ Speedup: 9.8x!
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="fm">__aenter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
-            <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
-            <span class="c1"># remove old records</span>
-            <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span> <span class="ow">and</span> <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
-
-            <span class="c1"># if we have reached the limit, wait</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_calls</span><span class="p">:</span>
-                <span class="n">wait_time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span> <span class="o">-</span> <span class="p">(</span><span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-                <span class="k">if</span> <span class="n">wait_time</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">wait_time</span><span class="p">)</span>
-                    <span class="c1"># update after waiting</span>
-                    <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
-                    <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span> <span class="ow">and</span> <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span><span class="p">:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
-
-            <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
+                <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span> <span class="ow">and</span> <span class="n">now</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_calls</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+                    <span class="k">break</span>
+                <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span> <span class="o">-</span> <span class="n">now</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="fm">__aexit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
@@ -14152,6 +14243,7 @@ Speedup: 9.8x!
         <span class="o">*</span><span class="p">[</span><span class="n">send_sms</span><span class="p">(</span><span class="n">order_id</span><span class="p">,</span> <span class="n">rate_limiter</span><span class="p">)</span> <span class="k">for</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1041</span><span class="p">,</span> <span class="mi">1050</span><span class="p">)]</span>
     <span class="p">)</span>
 
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">sent</span><span class="p">)</span> <span class="o">==</span> <span class="mi">9</span>
     <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"9 SMS in </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s (expected ~2s: groups of 3 start at 0, 1 and 2 seconds)"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Sent </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sent</span><span class="p">)</span><span class="si">}</span><span class="s2"> SMS, the first one: '</span><span class="si">{</span><span class="n">sent</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span>
@@ -14368,7 +14460,7 @@ Partial total: 70 orders from 2 of 3 restaurants
 </tr>
 <tr>
 <td><strong><code>await</code></strong></td>
-<td>pauses the coroutine and gives control to the event loop</td>
+<td>can suspend the task if the result is pending</td>
 </tr>
 <tr>
 <td><strong>event loop</strong></td>
@@ -14426,6 +14518,20 @@ Partial total: 70 orders from 2 of 3 restaurants
 <li>FastAPI + uvicorn — an ASGI server for working systems</li>
 <li>WebSocket with <code>websockets</code> + asyncio</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4f0ffa38e7eb07">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>At nine Iryna saw the first orders come in. Anna opened the report. The thousand menu views in the rehearsal and the nine simulated texts were separate checks. She compared the IDs, then turned her phone face up.</p>
+<p>“Tea at seven. I’ll bring an umbrella.”</p>
+<p>Anna looked out at the sunshine.</p>
+<p>“Bring the one we barely fit under,” she replied.</p>
+<p><a href="https://github.com/NikoriakViktor/python-fundamentals/tree/main/projects/promo_nine">Replay the promotion locally</a>. Compare the two queues. How many customers opened the menu and how many messages would actually go to the provider?</p>
 </div>
 </div>
 </div>
@@ -14491,7 +14597,7 @@ Partial total: 70 orders from 2 of 3 restaurants
 <summary>Answer</summary>
 <ol>
 <li>Calling an <code>async def</code> function only creates a coroutine object, like a generator that has not received <code>next()</code> yet. The code starts to run when the event loop starts the coroutine: through <code>await</code>, <code>create_task</code> or <code>asyncio.run</code>.</li>
-<li>The event loop switches between coroutines only at <code>await</code>. <code>time.sleep()</code> blocks the whole thread in which the loop works, so nothing can switch. <code>await asyncio.sleep()</code> gives control back to the loop, and the loop runs other coroutines while this one waits.</li>
+<li>The loop can run another task when the current one suspends or finishes. <code>time.sleep()</code> blocks the whole thread in which the loop works, so nothing can switch. <code>await asyncio.sleep()</code> gives control back to the loop, and the loop runs other coroutines while this one waits.</li>
 <li><code>gather</code> overlaps the waiting: the coroutines fall asleep at <code>await</code> one after another. There is no <code>await</code> in the calculation, and it takes the only thread from beginning to end. We move calculations to a process pool with <code>run_in_executor</code>.</li>
 <li>A waiting coroutine is only a saved function frame in memory and a few small objects (a kilobyte or two), and the event loop wakes it up. A thread is a separate stack and an OS object that the scheduler has to switch.</li>
 <li>If nobody waits for the task, its exception stays inside the <code>Task</code>, and nobody sees it. In a script <code>asyncio.run</code> also cancels an unfinished task after <code>main()</code> ends, so the work is never done.</li>
@@ -14534,7 +14640,7 @@ Partial total: 70 orders from 2 of 3 restaurants
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="next">Next<a class="anchor-link headerlink" href="#next">¶</a></h2>
-<p>The dispatch office has handled the promotion: one thread serves a thousand customers. Now practice this part yourself in <a href="https://nikoriak.dev/python-fundamentals/en/practice/07_concurrency/">Python concurrency exercises: threads, processes, asyncio</a>. There are five notebooks that need no network, from the measurement "waiting or computing?" to <code>asyncio.Semaphore</code>.</p>
+<p>In the simulation one event-loop thread handles a thousand waits. Now practice this part yourself in <a href="https://nikoriak.dev/python-fundamentals/en/practice/07_concurrency/">Python concurrency exercises: threads, processes, asyncio</a>. There are five notebooks that need no network, from the measurement "waiting or computing?" to <code>asyncio.Semaphore</code>.</p>
 <h3 id="what-you-have-at-the-end-of-this-book">What you have at the end of this book<a class="anchor-link headerlink" href="#what-you-have-at-the-end-of-this-book">¶</a></h3>
 <p>Anna started by installing Python and printing her first line in the terminal. Now she has:</p>
 <ul>

@@ -4398,10 +4398,83 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Другий кур’єр уже віддав пакет. Анна переклала його чек нагору.</p>
-<p>— А якщо я саме розмовляю з першим, хто мене перерве?</p>
-<p>— Простеж за одним замовленням. Коли ти дізнаєшся, що воно готове, і коли зможеш узятися за нього?</p>
-<p><strong>Передбач</strong>, чи обов’язково ці дві миті збігаються. У Jupyter та Colab цикл подій уже працює, тож запускай приклади через <code>await main()</code>.</p>
+<p>О 8:47 Анна взяла два чеки.</p>
+<p>— На першому чекаю підтвердження. Як тільки напишу <code>await</code>, черга перейде до другого.</p>
+<p>Максим мовчки поставив на першому штамп «Підтверджено». У журналі за початком першого замовлення одразу йшов його кінець.</p>
+<p>— Тут же є <code>await</code>. Я навіть можу показати пальцем, де друге замовлення мало отримати хід. Чого я не бачу?</p>
+<p>— Прочитай штамп. Тобі зараз треба комусь телефонувати?</p>
+<p>— Ні. Відповідь уже є. Я можу дочитати перший чек, навіть не відкладаючи його. Виходить, за самим словом <code>await</code> я не вгадаю, де саме зупинюся.</p>
+<p>— Так працює <strong>цикл подій</strong>. Якщо задачі справді довелося призупинитися, він може дати хід іншій готовій задачі. Очікування вже завершеного <code>Future</code> може минути без паузи.</p>
+<p>Анна взяла ще два чеки. Для першого клієнта ціна була в кеші, для другого її ще мала підтвердити кухня. Тепер вона попросила Максима записати три окремі миті — коли запитали, коли прийшла відповідь і коли каса продовжила роботу.</p>
+<p><strong>Передбач порядок записів.</strong> У першому запуску підтвердження вже є. У другому його дасть інша задача. Чи може перша закінчити раніше за підтвердження? У Jupyter запускай приклад через <code>await</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=51e7a4e2c5a5ab">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">trace_order</span><span class="p">(</span><span class="n">ready</span><span class="p">):</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">get_running_loop</span><span class="p">()</span><span class="o">.</span><span class="n">create_future</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">ready</span><span class="p">:</span>
+        <span class="n">reply</span><span class="o">.</span><span class="n">set_result</span><span class="p">(</span><span class="s2">"cached"</span><span class="p">)</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">kitchen</span><span class="p">():</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"kitchen"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">reply</span><span class="o">.</span><span class="n">done</span><span class="p">():</span>
+            <span class="n">reply</span><span class="o">.</span><span class="n">set_result</span><span class="p">(</span><span class="s2">"fresh"</span><span class="p">)</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"kitchen finished"</span><span class="p">)</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">():</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">kitchen</span><span class="p">()</span>
+
+    <span class="n">task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">start</span><span class="p">())</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"ask"</span><span class="p">)</span>
+    <span class="n">answer</span> <span class="o">=</span> <span class="k">await</span> <span class="n">reply</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">answer</span><span class="p">)</span>
+    <span class="k">await</span> <span class="n">task</span>
+    <span class="k">return</span> <span class="n">log</span>
+
+<span class="n">cached</span> <span class="o">=</span> <span class="k">await</span> <span class="n">trace_order</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">fresh</span> <span class="o">=</span> <span class="k">await</span> <span class="n">trace_order</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cached</span><span class="p">,</span> <span class="n">fresh</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">cached</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"ask"</span><span class="p">,</span> <span class="s2">"cached"</span><span class="p">,</span> <span class="s2">"kitchen"</span><span class="p">,</span> <span class="s2">"kitchen finished"</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">fresh</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"ask"</span><span class="p">,</span> <span class="s2">"kitchen"</span><span class="p">,</span> <span class="s2">"kitchen finished"</span><span class="p">,</span> <span class="s2">"fresh"</span><span class="p">]</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>['ask', 'cached', 'kitchen', 'kitchen finished']
+['ask', 'kitchen', 'kitchen finished', 'fresh']
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=eb6b22f445865f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>У другому журналі між <code>set_result</code> і поверненням каси до роботи кухня встигла записати <code>kitchen finished</code>. Готовність відповіді дозволяє задачі продовжити роботу, коли цикл знову дасть їй хід. Початковий <code>sleep(0)</code> у допоміжній задачі віддає керування, щоб дослід почався із запиту каси.</p>
 </div>
 </div>
 </div>

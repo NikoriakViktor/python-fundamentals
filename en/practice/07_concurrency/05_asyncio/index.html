@@ -8854,13 +8854,16 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="story-warm-up-smachno">Story warm-up · Smachno<a class="anchor-link headerlink" href="#story-warm-up-smachno">¶</a></h2>
-<p>“I called the function. No message.” Maksym laid his phone face up. “When did you let it run?”</p>
-<p>Pause here. Which assumption are you least sure of? Try to disprove it using just these values.</p>
+<p>“The invitation’s ready. I’ll read it once more from the same coroutine, just to be sure,” Anna said.</p>
+<p>The second attempt raised <code>RuntimeError</code>.</p>
+<p>“I didn’t change the text. Did reading it make it disappear?”</p>
+<p>“Imagine the letter has arrived. What can you read again, the letter or yesterday’s delivery?”</p>
+<p>Predict the two lines the cell prints. Then read the saved answer again.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=scene-46-1">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=4def5867700675">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8868,12 +8871,19 @@
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">message</span><span class="p">():</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">message</span><span class="p">():</span>
     <span class="k">return</span> <span class="s2">"Tea at seven?"</span>
-<span class="n">pending_message</span> <span class="o">=</span> <span class="n">message</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">iscoroutine</span><span class="p">(</span><span class="n">pending_message</span><span class="p">))</span>
-<span class="n">pending_message</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+<span class="n">invitation</span> <span class="o">=</span> <span class="n">message</span><span class="p">()</span>
+<span class="n">text</span> <span class="o">=</span> <span class="k">await</span> <span class="n">invitation</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">await</span> <span class="n">invitation</span>
+<span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">"The same coroutine ran twice"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">text</span> <span class="o">==</span> <span class="s2">"Tea at seven?"</span>
 </code></pre></div>
 </div>
 </div>
@@ -8885,13 +8895,9 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Finish the thought for Anna — “I was assuming … but the example shows …”</p>
-<details><summary>Compare your answer and try a new case</summary>
-<div class="highlight"><pre><span></span>True
-</pre></div>
-<p><strong>Anna’s note</strong> — The call created a coroutine.</p>
-</details>
-<p><strong>Your turn.</strong> Run print(await message()) in a new Jupyter cell. How would Anna answer the invitation?</p>
+<p>“I saved the text. I can read it a hundred times. I can’t run that same object again.”</p>
+<p>“A <strong>coroutine object</strong> is single-use. Calling <code>message()</code> again creates a new one. You can await a completed <strong>Task</strong> more than once.”</p>
+<p>Anna wants to show the same price on the menu and in the basket. Create one task with <code>asyncio.create_task(message())</code> and await it twice. Check that both strings agree.</p>
 </div>
 </div>
 </div>

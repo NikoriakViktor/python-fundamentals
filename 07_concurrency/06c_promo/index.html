@@ -4096,10 +4096,15 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>До дев’ятої залишалося кілька хвилин. Анна підкреслила в договорі два слова. «За секунду».</p>
-<p>— Якщо перші три повідомлення відправилися за мить, коли можна віддати четверте?</p>
-<p>— А звідки ти знатимеш, що перші три взагалі дійшли до сервісу? — запитав Максим.</p>
-<p><strong>Перед запуском</strong> намалюй на аркуші першу секунду й познач час чотирьох спроб за ліміту три запити за секунду. У Jupyter запускай корутини через <code>await</code>.</p>
+<p>О 8:58 Анна виставила <code>Semaphore(3)</code>. За договором сервіс дозволяв три спроби надсилання SMS за будь-яку секунду.</p>
+<p>— Четвертий зачекає, — сказала вона.</p>
+<p>— Перші три закінчилися за п’ять сотих секунди, — Максим звільнив три місця на столі. — Ось четвертий чек.</p>
+<p>— Місце є. А дозволу ще немає. Я жодного разу не пустила більше трьох одночасно. Як тоді ми встигли порушити договір?</p>
+<p>— Залиш на кожному чеку час початку. Які з них ще потрапляють в останню секунду?</p>
+<p>— Усі три. Навіть якщо вони вже виконані. Четвертий почну, коли найстаріша позначка вийде за межу секунди.</p>
+<p>— Це <strong>обмеження частоти в ковзному вікні</strong>. Семафор окремо обмежує кількість одночасних операцій.</p>
+<p>Анна взяла договір із сервісом карт. Там ішлося про п’ять відкритих з’єднань. Цього разу вона залишила семафор.</p>
+<p><strong>До запуску</strong> познач на папері дев’ять стартів, якщо перші три припали на одну мить. Враховуй інтервал <code>(t − 1, t]</code>. У Jupyter запускай приклади через <code>await</code>.</p>
 </div>
 </div>
 </div>
@@ -4338,6 +4343,8 @@ asyncio.gather:    0.20s (очікувано ~0.2s)
 <span class="w">    </span><span class="sd">"""Обмежувач частоти: не більше max_calls викликів за period секунд."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">max_calls</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">period</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">max_calls</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">period</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected a positive limit and period"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">max_calls</span> <span class="o">=</span> <span class="n">max_calls</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">period</span> <span class="o">=</span> <span class="n">period</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span> <span class="o">=</span> <span class="n">deque</span><span class="p">()</span>
@@ -4345,22 +4352,14 @@ asyncio.gather:    0.20s (очікувано ~0.2s)
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="fm">__aenter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
-            <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
-            <span class="c1"># видаляємо застарілі записи</span>
-            <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span> <span class="ow">and</span> <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
-
-            <span class="c1"># якщо досягли ліміту — чекаємо</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_calls</span><span class="p">:</span>
-                <span class="n">wait_time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span> <span class="o">-</span> <span class="p">(</span><span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-                <span class="k">if</span> <span class="n">wait_time</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">wait_time</span><span class="p">)</span>
-                    <span class="c1"># оновлюємо після очікування</span>
-                    <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
-                    <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span> <span class="ow">and</span> <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span><span class="p">:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
-
-            <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
+                <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span> <span class="ow">and</span> <span class="n">now</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_calls</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+                    <span class="k">break</span>
+                <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">period</span> <span class="o">-</span> <span class="n">now</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="fm">__aexit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
@@ -4382,6 +4381,7 @@ asyncio.gather:    0.20s (очікувано ~0.2s)
         <span class="o">*</span><span class="p">[</span><span class="n">send_sms</span><span class="p">(</span><span class="n">order_id</span><span class="p">,</span> <span class="n">rate_limiter</span><span class="p">)</span> <span class="k">for</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1041</span><span class="p">,</span> <span class="mi">1050</span><span class="p">)]</span>
     <span class="p">)</span>
 
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">sent</span><span class="p">)</span> <span class="o">==</span> <span class="mi">9</span>
     <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"9 SMS за </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s (очікувано ~2s: пачки по 3 стартують на 0-й, 1-й і 2-й секунді)"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Надіслано </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sent</span><span class="p">)</span><span class="si">}</span><span class="s2"> SMS, перше: «</span><span class="si">{</span><span class="n">sent</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">»"</span><span class="p">)</span>
@@ -4493,7 +4493,7 @@ asyncio.gather:    0.20s (очікувано ~0.2s)
 </tr>
 <tr>
 <td><strong><code>await</code></strong></td>
-<td>призупиняє корутину, передає керування циклу подій</td>
+<td>може призупинити задачу, якщо результат ще не готовий</td>
 </tr>
 <tr>
 <td><strong>цикл подій</strong></td>
@@ -4551,6 +4551,20 @@ asyncio.gather:    0.20s (очікувано ~0.2s)
 <li>FastAPI + uvicorn — ASGI-сервер для робочих систем</li>
 <li>WebSocket через <code>websockets</code> + asyncio</li>
 </ul>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d30dd735ed5cba">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>О дев’ятій Ірина побачила перші замовлення. Анна відкрила звіт. Тисяча відкриттів меню у пробному запуску й дев’ять тестових SMS були різними перевірками. Вона звірила ідентифікатори, а тоді перевернула телефон екраном догори.</p>
+<p>«Чай о сьомій. Я принесу парасольку».</p>
+<p>Анна глянула у вікно. Надворі було сонячно.</p>
+<p>«Бери ту, під якою тісно», — відповіла вона.</p>
+<p><a href="https://github.com/NikoriakViktor/python-fundamentals/tree/main/projects/promo_nine">Повтори акцію локально</a>. Порівняй дві черги. Скільки клієнтів відкрили меню і скільки повідомлень справді вирушило б до сервісу?</p>
 </div>
 </div>
 </div>
@@ -4659,7 +4673,7 @@ asyncio.gather:    0.20s (очікувано ~0.2s)
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="_12">Далі<a class="anchor-link headerlink" href="#_12">¶</a></h2>
-<p>Акцію диспетчерська витримала: тисячу клієнтів обслуговує один потік. Закріпи частину руками — <a href="https://nikoriak.dev/python-fundamentals/practice/07_concurrency/">практика «Конкурентність»</a>: п'ять зошитів без мережі, від заміру «чекає чи рахує» до <code>asyncio.Semaphore</code>.</p>
+<p>У моделі один потік циклу подій обслуговує тисячу очікувань. Закріпи частину руками — <a href="https://nikoriak.dev/python-fundamentals/practice/07_concurrency/">практика «Конкурентність»</a>: п'ять зошитів без мережі, від заміру «чекає чи рахує» до <code>asyncio.Semaphore</code>.</p>
 <h3 id="_13">Що в тебе є наприкінці книги<a class="anchor-link headerlink" href="#_13">¶</a></h3>
 <p>Анна починала з того, що встановила Python і надрукувала в терміналі перший рядок. Тепер у неї є:</p>
 <ul>

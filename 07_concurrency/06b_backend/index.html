@@ -3944,10 +3944,15 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Анна відкрила журнал. Поки каса чекала на відповідь бази, навіть привітання клієнта не з’являлося.</p>
-<p>— Я ж написала <code>async def</code>. Чому зачекали всі?</p>
-<p>— Як відрізниш час, коли чекає одне замовлення, від часу, коли стоїть уся черга?</p>
-<p><strong>До запуску</strong> запиши прогноз для п’яти запитів. У клітинках використовуй <code>await</code>, бо Jupyter уже має цикл подій.</p>
+<p>О 8:52 каса замовкла на пів секунди. Навіть привітання клієнтові запізнилося.</p>
+<p>— Але ж я чекаю базу всередині <code>async def</code>. Привітання взагалі до бази не звертається. На що воно чекає?</p>
+<p>Максим приклав телефон до вуха й підняв палець, просячи зачекати. Анна простягнула йому чек. Він не взяв.</p>
+<p>— Ти можеш покласти слухавку на стіл і взяти чек, поки там грає музика?</p>
+<p>— Можу. А твоя каса?</p>
+<p>Анна знайшла <code>time.sleep(0.5)</code> у старій імітації запиту.</p>
+<p>— Я приспала єдиний потік. Навіть готове привітання нікому виконати. Для імітації поставлю <code>await asyncio.sleep(0.5)</code>. А як бути зі старою функцією, яка справді чекає мережу?</p>
+<p>— Це <strong>блокуючий виклик</strong>. Якщо бібліотека дозволяє роботу в іншому потоці, спробуй <code>await asyncio.to_thread(...)</code>.</p>
+<p>Анна винесла туди читання старого файла з цінами. Для перевірки запустила поруч коротке привітання й подивилася, чи встигає воно до кінця читання.</p>
 </div>
 </div>
 </div>
@@ -4151,23 +4156,27 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=a01bdc03">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=2e2e8a21a709c1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[1]</div>
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="c1"># У Colab допоміжного модуля поруч немає — завантажуємо його з репозиторію книги.</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
 
-<span class="k">if</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"_coroutines.py"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+<span class="n">paths</span> <span class="o">=</span> <span class="p">[</span><span class="n">Path</span><span class="p">(</span><span class="s2">"_coroutines.py"</span><span class="p">),</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"docs/07_concurrency/_coroutines.py"</span><span class="p">)]</span>
+<span class="n">module</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">path</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">paths</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()),</span> <span class="kc">None</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">module</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">module</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"_coroutines.py"</span><span class="p">)</span>
     <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span>
         <span class="s2">"https://raw.githubusercontent.com/NikoriakViktor/python-fundamentals/main/docs/07_concurrency/_coroutines.py"</span><span class="p">,</span>
-        <span class="s2">"_coroutines.py"</span><span class="p">,</span>
+        <span class="n">module</span><span class="p">,</span>
     <span class="p">)</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">module</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
