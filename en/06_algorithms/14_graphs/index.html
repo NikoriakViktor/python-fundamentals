@@ -8973,18 +8973,94 @@
 <h1 id="graphs-in-python-bfs-dfs-and-dijkstra">Graphs in Python: BFS, DFS and Dijkstra<a class="anchor-link headerlink" href="#graphs-in-python-bfs-dfs-and-dijkstra">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> A graph in Python is easy to store as a dictionary of lists of neighbours. BFS finds the path with the fewest edges, DFS goes deep and checks connections, and Dijkstra's algorithm finds the cheapest path when the weights are not negative.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c001">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3a72246032edb5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The courier map contains a loop. Anna’s program walks from the café to the park, back to the café, to the park again, and never stops. “When do you decide that a stop has already joined the queue?” asks Maksym.</p>
-<p>In a tree there is one way to each node. In a map there are many, and some lead back. Such a structure is called a <strong>graph</strong>.</p>
+<p>When they left the café, Maksym was still on Anna’s left, just as she’d asked at their table. Oleh, a Smachno courier, sounded his horn at the corner.</p>
+<p>“They’ve closed the street from the kitchen to the hospital. I’ll go through the park. Tell Iryna I’ll make it.”</p>
+<p>Anna opened yesterday’s diagram. Two branches led out of the kitchen. One went straight to the hospital, the other to the park. She erased the closed stretch. The hospital stood alone.</p>
+<p>“Wait, Oleh. My map says there’s no way to get there.”</p>
+<p>“I can see the hospital gate from the park.”</p>
+<p>Anna almost drew a second hospital below the park.</p>
+<p>“<strong>What happens when the street reopens? I’ll have two hospitals. How do I keep both roads and still have just one gate?</strong>”</p>
+<details markdown="1">
+<summary>Maksym takes out the envelope again</summary>
+<p>“Mark three dots. Kitchen, park, hospital. Draw a line from the kitchen to the hospital. Now go back and draw one through the park. Did you need a fourth dot?”</p>
+</details>
+<p>“No. Different lines can lead to the same dot. When a street closes I erase just that line. The hospital stays.”</p>
+<p>“That’s a <strong>graph</strong>. The places are <strong>vertices</strong> and the connections are <strong>edges</strong>. Draw an arrow for a one-way street.”</p>
+<p>Anna added another detour through the market and across the bridge. On the envelope <code>K</code> is the kitchen, <code>P</code> the park, <code>H</code> the hospital, <code>M</code> the market and <code>B</code> the bridge. The direct road is closed. <strong>Trace the route from the kitchen through the park. How can you avoid returning to the kitchen again?</strong></p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=800cd0fd3bf3ea">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
+
+<span class="n">roads_today</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"K"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"P"</span><span class="p">,</span> <span class="s2">"M"</span><span class="p">],</span> <span class="s2">"P"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"K"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">],</span> <span class="s2">"M"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"B"</span><span class="p">],</span>
+               <span class="s2">"B"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"H"</span><span class="p">],</span> <span class="s2">"H"</span><span class="p">:</span> <span class="p">[]}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">roads</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">breadth</span><span class="p">):</span>
+    <span class="n">pending</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="n">start</span><span class="p">])</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="p">{</span><span class="n">start</span><span class="p">}</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">while</span> <span class="n">pending</span><span class="p">:</span>
+        <span class="n">here</span> <span class="o">=</span> <span class="n">pending</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span> <span class="k">if</span> <span class="n">breadth</span> <span class="k">else</span> <span class="n">pending</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="n">order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">here</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">stop</span> <span class="ow">in</span> <span class="n">roads</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">here</span><span class="p">,</span> <span class="p">[]):</span>
+            <span class="k">if</span> <span class="n">stop</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+                <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">stop</span><span class="p">)</span>
+                <span class="n">pending</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">stop</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">order</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">explore</span><span class="p">(</span><span class="n">roads_today</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">,</span> <span class="kc">True</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">explore</span><span class="p">(</span><span class="n">roads_today</span><span class="p">,</span> <span class="s2">"K"</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>['K', 'P', 'M', 'H', 'B']
+['K', 'M', 'B', 'H', 'P']
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02f9c2e80a7986">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>“The park points back to the kitchen. I’ll mark a place as soon as I add it to the queue. But look at the first line. The market comes after the park. <strong>Did I just send Oleh down a street that doesn’t exist?</strong>”</p>
+<details markdown="1">
+<summary>Maksym lays two receipts side by side</summary>
+<p>“On one, write the next place the dispatcher checked. On the other, write where you first reached the hospital from. Which slip should Oleh take?”</p>
+</details>
+<p>“The second. We reached the hospital from the park and the park from the kitchen. The queue checked both neighbours of the kitchen first. When I took the latest card instead, I went from the market all the way to the hospital while the park was still waiting.”</p>
+<p>“The first traversal is <strong>breadth-first search (BFS)</strong>. The second shows how a stack takes you deeper in <strong>depth-first search (DFS)</strong>. A visit order needn’t be a route. To reconstruct a BFS path, record where you first discovered each place from.”</p>
+<p>Anna crossed out the road from the park to the hospital. <strong>Which route remains?</strong> Trace it. Now reopen that road and compare the routes. The park legs take 3 and 9 minutes. The market and bridge legs take 2, 2 and 3. Which route will BFS choose, and which will deliver dinner sooner?</p>
 </div>
 </div>
 </div>

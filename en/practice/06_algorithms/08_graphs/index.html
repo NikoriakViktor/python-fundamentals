@@ -7280,10 +7280,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#story-warm-up-smachno" class="md-nav__link">
+  <a href="#olehs-detour" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Story warm-up · Smachno
+        Oleh’s detour
       </span>
     </span>
   </a>
@@ -8124,10 +8124,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#story-warm-up-smachno" class="md-nav__link">
+  <a href="#olehs-detour" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Story warm-up · Smachno
+        Oleh’s detour
       </span>
     </span>
   </a>
@@ -8856,19 +8856,49 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=scene-40-0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d332760c73fe1c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="story-warm-up-smachno">Story warm-up · Smachno<a class="anchor-link headerlink" href="#story-warm-up-smachno">¶</a></h2>
-<p>“Direct is faster.” The courier going via the square arrived first. Maksym suggested marking each edge in minutes.</p>
-<p>What would have to be true for both observations to fit? Trace the smallest example below by hand.</p>
+<h2 id="olehs-detour">Oleh’s detour<a class="anchor-link headerlink" href="#olehs-detour">¶</a></h2>
+<p>On the back of the envelope with the coffee invitation Anna drew two routes to the hospital. The direct road from the kitchen is closed.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Minutes per leg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kitchen → park → hospital</td>
+<td>3 + 9</td>
+</tr>
+<tr>
+<td>Kitchen → market → bridge → hospital</td>
+<td>2 + 2 + 3</td>
+</tr>
+</tbody>
+</table>
+<p>“I’ll send Oleh through the park. That’s one fewer leg.”</p>
+<p>Maksym wrote 12 beside the park and 7 beside the bridge.</p>
+<p>“<strong>I found the shortest route. What exactly did I measure if dinner arrives later?</strong>”</p>
+<details markdown="1">
+<summary>Maksym’s hint</summary>
+<p>“Cover the right column. Which question can you still answer? Uncover it. What can you add up now?”</p>
+</details>
+<details markdown="1">
+<summary>What Anna discovered</summary>
+<p>“The park wins on legs. The bridge wins on minutes. If the bridge closes, the park route still exists.”</p>
+<p>“<strong>BFS</strong> minimizes the number of edges. <strong>Dijkstra’s algorithm</strong> minimizes the sum of nonnegative weights. <strong>DFS</strong> can tell us whether we can still reach the hospital after a closure.”</p>
+</details>
+<p><strong>Your shift.</strong> Traffic is backing up on the bridge. How much delay will make the bridge route lose its outright lead? Check delays of 4, 5 and 6 minutes.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=scene-40-1">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e41bf0edba58b9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8876,26 +8906,40 @@
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">roads</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"AC"</span><span class="p">:</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">"AB"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"BC"</span><span class="p">:</span> <span class="mi">5</span><span class="p">}</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">roads</span><span class="p">[</span><span class="s2">"AC"</span><span class="p">],</span> <span class="n">roads</span><span class="p">[</span><span class="s2">"AB"</span><span class="p">]</span> <span class="o">+</span> <span class="n">roads</span><span class="p">[</span><span class="s2">"BC"</span><span class="p">])</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">quickest</span><span class="p">(</span><span class="n">delay</span><span class="p">):</span>
+    <span class="n">times</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"P"</span><span class="p">:</span> <span class="mi">3</span> <span class="o">+</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">:</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">delay</span><span class="p">}</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">times</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">route</span> <span class="k">for</span> <span class="n">route</span><span class="p">,</span> <span class="n">minutes</span> <span class="ow">in</span> <span class="n">times</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">minutes</span> <span class="o">==</span> <span class="n">best</span><span class="p">}</span>
+
+<span class="k">assert</span> <span class="n">quickest</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"B"</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">quickest</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"P"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">quickest</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"P"</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">quickest</span><span class="p">(</span><span class="mi">5</span><span class="p">)))</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=scene-40-2">
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>['B', 'P']
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=da9735503522e4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Finish the thought for Anna — “I was assuming … but the example shows …”</p>
-<details><summary>Compare your answer and try a new case</summary>
-<div class="highlight"><pre><span></span>12 9
-</pre></div>
-<p><strong>Anna’s note</strong> — In a weighted graph I compare total weight.</p>
-</details>
-<p><strong>Your turn.</strong> Adjust BC so both paths tie.</p>
+<p>At five minutes of delay both routes take 12 minutes. If Iryna prefers fewer legs when times tie, the park now wins.</p>
 </div>
 </div>
 </div>

@@ -3210,7 +3210,7 @@
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Сюжетна розминка · Смачно
+        Об’їзд для Олега
       </span>
     </span>
   </a>
@@ -3750,7 +3750,7 @@
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Сюжетна розминка · Смачно
+        Об’їзд для Олега
       </span>
     </span>
   </a>
@@ -4535,19 +4535,49 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=scene-40-0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=32e9b6ed0d8a36">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="_1">Сюжетна розминка · Смачно<a class="anchor-link headerlink" href="#_1">¶</a></h2>
-<p>«Без пересадки швидше». Кур’єр через площу прибув раніше. Максим попросив підписати на ребрах хвилини.</p>
-<p>За якої умови обидва спостереження можливі? Пройди маленький приклад нижче на папері.</p>
+<h2 id="_1">Об’їзд для Олега<a class="anchor-link headerlink" href="#_1">¶</a></h2>
+<p>На звороті конверта із запрошенням на каву Анна намалювала дві дороги до лікарні. Прямий проїзд від кухні закритий.</p>
+<table>
+<thead>
+<tr>
+<th>Шлях</th>
+<th>Хвилини на відрізках</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Кухня → парк → лікарня</td>
+<td>3 + 9</td>
+</tr>
+<tr>
+<td>Кухня → ринок → міст → лікарня</td>
+<td>2 + 2 + 3</td>
+</tr>
+</tbody>
+</table>
+<p>— Відправлю Олега через парк. Там на один переїзд менше.</p>
+<p>Максим написав поряд із парком «12», а поряд із мостом «7».</p>
+<p>— <strong>Я ж знайшла найкоротший шлях. Що саме я виміряла, якщо вечеря приїде пізніше?</strong></p>
+<details markdown="1">
+<summary>Підказка Максима</summary>
+<p>— Закрий праву колонку. На яке запитання досі можна відповісти? Відкрий її. Що тепер можна додати?</p>
+</details>
+<details markdown="1">
+<summary>Що відкрила Анна</summary>
+<p>— Переїздів менше через парк, а хвилин менше через міст. Якщо закриють міст, шлях через парк усе одно залишиться.</p>
+<p>— <strong>BFS</strong> мінімізує кількість ребер. <strong>Алгоритм Дейкстри</strong> мінімізує суму невід’ємних ваг. А <strong>DFS</strong> допоможе перевірити, чи після перекриття взагалі можна дістатися лікарні.</p>
+</details>
+<p><strong>Твоя зміна.</strong> На мості тепер черга. Скільки хвилин можна додати до маршруту через міст, перш ніж він перестане бути єдиним найшвидшим? Перевір затримки 4, 5 і 6 хвилин.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=scene-40-1">
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e41bf0edba58b9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -4555,26 +4585,40 @@
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">roads</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"AC"</span><span class="p">:</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">"AB"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"BC"</span><span class="p">:</span> <span class="mi">5</span><span class="p">}</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">roads</span><span class="p">[</span><span class="s2">"AC"</span><span class="p">],</span> <span class="n">roads</span><span class="p">[</span><span class="s2">"AB"</span><span class="p">]</span> <span class="o">+</span> <span class="n">roads</span><span class="p">[</span><span class="s2">"BC"</span><span class="p">])</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">quickest</span><span class="p">(</span><span class="n">delay</span><span class="p">):</span>
+    <span class="n">times</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"P"</span><span class="p">:</span> <span class="mi">3</span> <span class="o">+</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">:</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">delay</span><span class="p">}</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">times</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">route</span> <span class="k">for</span> <span class="n">route</span><span class="p">,</span> <span class="n">minutes</span> <span class="ow">in</span> <span class="n">times</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">minutes</span> <span class="o">==</span> <span class="n">best</span><span class="p">}</span>
+
+<span class="k">assert</span> <span class="n">quickest</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"B"</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">quickest</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"P"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">quickest</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"P"</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">quickest</span><span class="p">(</span><span class="mi">5</span><span class="p">)))</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=scene-40-2">
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>['B', 'P']
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=64626524921a12">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Продовж думку героїні. «Я була певна, що… Але з прикладу видно…»</p>
-<details><summary>Звір відповідь і спробуй нову умову</summary>
-<div class="highlight"><pre><span></span>12 9
-</pre></div>
-<p><strong>Запис Анни</strong> — У зваженому графі порівнюю суму ваг.</p>
-</details>
-<p><strong>Твоя черга.</strong> Зміни час BC так, щоб обидва шляхи зрівнялися.</p>
+<p>Після п’яти хвилин затримки обидва шляхи займають 12 хвилин. Якщо Ірина хоче за однакового часу менше переїздів, тепер можна обрати парк.</p>
 </div>
 </div>
 </div>

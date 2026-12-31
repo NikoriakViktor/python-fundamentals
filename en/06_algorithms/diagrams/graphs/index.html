@@ -6994,6 +6994,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#olehs-detour" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Oleh’s detour
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1-what-is-a-graph-the-basic-anatomy" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8400,6 +8411,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#olehs-detour" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Oleh’s detour
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1-what-is-a-graph-the-basic-anatomy" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8799,6 +8821,53 @@
 
 <p><strong>In short.</strong> BFS spreads like a wave from the start and finds the path with the fewest edges. DFS goes deep along one branch. Dijkstra takes the cheapest vertex every time, so it respects the weights of the edges.</p>
 <p>These diagrams go with the chapter <a href="../../14_graphs/">Graphs in Python: BFS, DFS and Dijkstra</a> and with the lab <a href="../../15_graphs_lab/">BFS and Dijkstra for taxi dispatch in Python</a>. Anna opens this page when she wants to see how BFS spreads like a wave and how Dijkstra picks the cheapest route. There is no code here, only the flow. The page has its own small data set: six districts of Kyiv between which the cars of "Smachno + Taxi" travel, and the cost of the trips in UAH. A node is a district, and an edge is a route between two districts. "Station" is the district around the railway station. The map of New York zones (section 10 of this page) belongs to the topic of the lab, where the graph is built from trip records.</p>
+<h2 id="olehs-detour">Oleh’s detour<a class="headerlink" href="#olehs-detour" title="Permanent link">&para;</a></h2>
+<p>On the back of the envelope with the coffee invitation Anna drew two routes to the hospital. The direct road from the kitchen is closed.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Minutes per leg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kitchen → park → hospital</td>
+<td>3 + 9</td>
+</tr>
+<tr>
+<td>Kitchen → market → bridge → hospital</td>
+<td>2 + 2 + 3</td>
+</tr>
+</tbody>
+</table>
+<p>“I’ll send Oleh through the park. That’s one fewer leg.”</p>
+<p>Maksym wrote 12 beside the park and 7 beside the bridge.</p>
+<p>“<strong>I found the shortest route. What exactly did I measure if dinner arrives later?</strong>”</p>
+<details>
+<summary>Maksym’s hint</summary>
+<p>“Cover the right column. Which question can you still answer? Uncover it. What can you add up now?”</p>
+</details>
+<details>
+<summary>What Anna discovered</summary>
+<p>“The park wins on legs. The bridge wins on minutes. If the bridge closes, the park route still exists.”</p>
+<p>“<strong>BFS</strong> minimizes the number of edges. <strong>Dijkstra’s algorithm</strong> minimizes the sum of nonnegative weights. <strong>DFS</strong> can tell us whether we can still reach the hospital after a closure.”</p>
+</details>
+<p><strong>Your shift.</strong> Traffic is backing up on the bridge. How much delay will make the bridge route lose its outright lead? Check delays of 4, 5 and 6 minutes.</p>
+<details>
+<summary>Check your answer</summary>
+<p>At five minutes of delay both routes take 12 minutes. If Iryna prefers fewer legs when times tie, the park now wins.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">quickest</span><span class="p">(</span><span class="n">delay</span><span class="p">):</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">times</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"P"</span><span class="p">:</span> <span class="mi">3</span> <span class="o">+</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">:</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">delay</span><span class="p">}</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">times</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">return</span> <span class="p">{</span><span class="n">route</span> <span class="k">for</span> <span class="n">route</span><span class="p">,</span> <span class="n">minutes</span> <span class="ow">in</span> <span class="n">times</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">minutes</span> <span class="o">==</span> <span class="n">best</span><span class="p">}</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">assert</span> <span class="n">quickest</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"B"</span><span class="p">}</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">assert</span> <span class="n">quickest</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"P"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">}</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">assert</span> <span class="n">quickest</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"P"</span><span class="p">}</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">quickest</span><span class="p">(</span><span class="mi">5</span><span class="p">)))</span>
+</code></pre></div>
+</details>
 <hr />
 <h2 id="1-what-is-a-graph-the-basic-anatomy">1. What is a graph? The basic anatomy<a class="headerlink" href="#1-what-is-a-graph-the-basic-anatomy" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph LR
@@ -9229,12 +9298,12 @@ There is no global index to scan. One step takes <strong>O(1)</strong>, whatever
     class P1,P2,P3 success
     class REC warning</code></pre>
 <p><strong>The Cypher query (Neo4j):</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">:</span><span class="n">User</span><span class="w"> </span><span class="p">{</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="s">"A"</span><span class="p">})</span><span class="o">-[</span><span class="p">:</span><span class="n">BOUGHT</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">p</span><span class="p">:</span><span class="n">Product</span><span class="p">)</span><span class="o">&lt;-[</span><span class="p">:</span><span class="n">BOUGHT</span><span class="o">]-</span><span class="p">(</span><span class="n">similar</span><span class="p">:</span><span class="n">User</span><span class="p">)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">similar</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">BOUGHT</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">rec</span><span class="p">:</span><span class="n">Product</span><span class="p">)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">WHERE</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">BOUGHT</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">RETURN</span><span class="w"> </span><span class="n">rec</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="n">similar</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">score</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="k">DESC</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">LIMIT</span><span class="w"> </span><span class="m">10</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">:</span><span class="n">User</span><span class="w"> </span><span class="p">{</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="s">"A"</span><span class="p">})</span><span class="o">-[</span><span class="p">:</span><span class="n">BOUGHT</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">p</span><span class="p">:</span><span class="n">Product</span><span class="p">)</span><span class="o">&lt;-[</span><span class="p">:</span><span class="n">BOUGHT</span><span class="o">]-</span><span class="p">(</span><span class="n">similar</span><span class="p">:</span><span class="n">User</span><span class="p">)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">similar</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">BOUGHT</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">rec</span><span class="p">:</span><span class="n">Product</span><span class="p">)</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">WHERE</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="p">(</span><span class="n">me</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">BOUGHT</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">RETURN</span><span class="w"> </span><span class="n">rec</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="n">similar</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">score</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="k">DESC</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">LIMIT</span><span class="w"> </span><span class="m">10</span>
 </code></pre></div></p>
 <hr />
 <h2 id="12-fraud-detection-finding-fraud-rings">12. Fraud detection: finding fraud rings<a class="headerlink" href="#12-fraud-detection-finding-fraud-rings" title="Permanent link">&para;</a></h2>
