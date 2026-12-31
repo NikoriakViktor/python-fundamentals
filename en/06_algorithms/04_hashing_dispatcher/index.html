@@ -6275,10 +6275,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#keep-the-positions" class="md-nav__link">
+  <a href="#does-the-old-rule-still-work" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Keep the positions
+        Does the old rule still work?
       </span>
     </span>
   </a>
@@ -6297,10 +6297,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-bucket-is-a-starting-point" class="md-nav__link">
+  <a href="#eight-drawers-and-two-keys" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        A bucket is a starting point
+        Eight drawers and two keys
       </span>
     </span>
   </a>
@@ -8290,10 +8290,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#keep-the-positions" class="md-nav__link">
+  <a href="#does-the-old-rule-still-work" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Keep the positions
+        Does the old rule still work?
       </span>
     </span>
   </a>
@@ -8312,10 +8312,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-bucket-is-a-starting-point" class="md-nav__link">
+  <a href="#eight-drawers-and-two-keys" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        A bucket is a starting point
+        Eight drawers and two keys
       </span>
     </span>
   </a>
@@ -9226,9 +9226,13 @@
 <h1 id="python-dictionaries-composite-keys-and-taxi-receipts">Python dictionaries, composite keys and taxi receipts<a class="anchor-link headerlink" href="#python-dictionaries-composite-keys-and-taxi-receipts">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> Find two receipts in one pass, choose composite route keys and compare dictionary lookups with grouping and joins in DuckDB.</p>
-<p>Two passengers paid with one 500-unit voucher. The receipts are in arrival order. Anna sorts the fares, finds a pair and realizes she can no longer tell Iryna which two rides to refund. Maksym asks, “When a receipt for 270 arrives, what single question do we need to ask about the past?”</p>
-<p>The examples use whole currency units. In a real ledger choose integer minor units or a fixed decimal policy before comparing money. Install DuckDB for the SQL section.</p>
+<p>At eight Anna closed her laptop. Maksym held out his hand at the door. They walked past the stop where they usually said goodbye, then past the next one.</p>
+<p>“You do know we passed my place a while ago?”</p>
+<p>“I do. Do you?”</p>
+<p>Anna squeezed his hand.</p>
+<p>On the next shift Iryna came back to the 500-hryvnia voucher. This time she needed <strong>the two trip IDs</strong>. The export lists trips in call order. Fares are whole hryvnias in this exercise.</p>
+<p>“I already have two pointers,” said Anna. “Let’s try them on this log.”</p>
+<p>Run the cells in order. The SQL section uses <code>duckdb</code>.</p>
 </div>
 </div>
 </div>
@@ -9287,8 +9291,8 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="keep-the-positions">Keep the positions<a class="anchor-link headerlink" href="#keep-the-positions">¶</a></h2>
-<p>Two pointers exploit sorted input. Here the order records time. The exhaustive version keeps that information by considering every pair of distinct positions. Keep it as a reference for small tests.</p>
+<h2 id="does-the-old-rule-still-work">Does the old rule still work?<a class="anchor-link headerlink" href="#does-the-old-rule-still-work">¶</a></h2>
+<p>Spot 230 and 270 in the log. Predict what the two pointers will return before running the next cell.</p>
 </div>
 </div>
 </div>
@@ -9377,7 +9381,14 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>For each amount x we want to know whether target − x occurred earlier. Store its position. Check before inserting so one 250 receipt cannot claim both halves of a 500 voucher. An update keeps the latest occurrence of a value. This rule returns one valid pair, with no promise to enumerate every solution.</p>
+<p>“The exhaustive scan found positions 0 and 2. I could sort the amounts, but how would I recover the trip IDs? If 150 occurs twice, <strong>how can I prove which row I used?</strong>”</p>
+<p>You could sort pairs of amount and original position. Try another constraint. Rows arrive one at a time and a match must be reported immediately. What would you keep after the first row?</p>
+<details markdown="1">
+<summary>Maksym writes one entry</summary>
+<p>“The first card says 230. I’ll write <code>{230: 0}</code>. You’re holding a receipt for 270. What number do you need from my notebook to reach 500? What does the zero beside it mean?”</p>
+</details>
+<p>“I need 230. Zero is the earlier receipt’s position. So I’ll look for the missing amount before recording the current fare. If I reverse those steps, one 250 receipt can pair with itself.”</p>
+<p>“That’s <strong>Two Sum</strong>. The dictionary indexes positions by amount. When a fare repeats, this implementation remembers its most recent earlier position. We only need one pair.”</p>
 </div>
 </div>
 </div>
@@ -9421,6 +9432,26 @@
 <pre>((0, 2), 3)
 ✅ checks passed
 </pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=5d6d507bfa86e6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">positions</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">pair_with_sum_hash</span><span class="p">(</span><span class="n">fares</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">positions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">trips</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">id</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1120</span><span class="p">,</span> <span class="mi">930</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">pair_with_sum_hash</span><span class="p">([</span><span class="mi">250</span><span class="p">],</span> <span class="mi">500</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="k">assert</span> <span class="n">pair_with_sum_hash</span><span class="p">([</span><span class="mi">250</span><span class="p">,</span> <span class="mi">250</span><span class="p">],</span> <span class="mi">500</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">pair_with_sum_hash</span><span class="p">([</span><span class="mi">150</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">350</span><span class="p">],</span> <span class="mi">500</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
 </div>
 </div>
 </div>
@@ -9624,8 +9655,18 @@ dictionary          5,000 steps        0.5 ms
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Repeated keys deserve a policy. If the office reuses trip numbers on each shift, include the shift in the key. If the number is supposed to be unique, reject the second record before overwriting evidence.</p>
-<h2 id="a-bucket-is-a-starting-point">A bucket is a starting point<a class="anchor-link headerlink" href="#a-bucket-is-a-starting-point">¶</a></h2>
-<p>Reduce a numeric ID modulo eight. Several distinct values can point to one bucket. The bucket keeps the original keys, so a lookup can still distinguish them by equality. A collision differs from assigning a new value to an equal key. This example uses separate chaining. The later implementation lab will probe neighboring slots instead.</p>
+<h2 id="eight-drawers-and-two-keys">Eight drawers and two keys<a class="anchor-link headerlink" href="#eight-drawers-and-two-keys">¶</a></h2>
+<p>Anna labelled eight drawers from 0 to 7. For these small positive integer trip IDs, Python returns the number itself as its hash. Our model chooses a drawer with <code>hash(key) % 8</code>.</p>
+<p>“If I know the drawer, I know where the one card is. That’s how a dictionary finds everything in one step.”</p>
+<p>Maksym handed her trip 1128. She calculated the remainder. Zero. Drawer zero already held 1120.</p>
+<p>“If I keep only the drawer number, <strong>how will I tell these trips apart?</strong> And if the drawer is full, does that mean 1136 is in there too?”</p>
+<details markdown="1">
+<summary>Maksym asks for 1136</summary>
+<p>“Zero told you which drawer to open. What number must you read on each card before you can say ‘found it’?”</p>
+</details>
+<p>“The full trip ID. I’ll compare it with 1136. Only when I’ve checked every card in the drawer can I say it’s missing.”</p>
+<p>“Different keys landed in the same bucket. That’s a <strong>collision</strong>. Our teaching <strong>hash table</strong> keeps a list in each bucket. CPython’s built-in <code>dict</code> probes other table positions on a conflict. With well-distributed hashes, lookups for simple keys take <code>O(1)</code> time on average and <code>O(n)</code> in the worst case.”</p>
+<p>Before running the example, predict how many cards you’ll check for 1120, 1128 and 1136 once both trips are in the drawer.</p>
 </div>
 </div>
 </div>
@@ -9708,6 +9749,35 @@ dictionary          5,000 steps        0.5 ms
 (True, 1)
 </pre>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=aa2c27c44381f6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">assert</span> <span class="n">find_in_table</span><span class="p">(</span><span class="n">buckets</span><span class="p">,</span> <span class="mi">1120</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">find_in_table</span><span class="p">(</span><span class="n">buckets</span><span class="p">,</span> <span class="mi">1128</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">find_in_table</span><span class="p">(</span><span class="n">buckets</span><span class="p">,</span> <span class="mi">1136</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">find_in_table</span><span class="p">(</span><span class="n">buckets</span><span class="p">,</span> <span class="mi">1139</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c932e2aca28e8b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Anna tried 1139 on her own. Drawer 3 is empty. Zero card comparisons, though she still had to calculate the drawer number.</p>
+<p><a href="https://nikoriak.dev/python-fundamentals/en/interactive/flow_06_dispatch_lookup.html">Try the dispatch diagram</a>.</p>
 </div>
 </div>
 </div>
