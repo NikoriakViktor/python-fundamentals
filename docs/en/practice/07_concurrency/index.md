@@ -83,6 +83,38 @@ Maksym put the slips away. This time when Anna reached across the table, her han
 
 </details>
 
+## Did the syrnyky go up in price?
+
+“Six minutes till our date,” Anna said. “Just time to tell Iryna about the discount. A serving is back down to 45 hryvnias.”
+
+“How big is it?” Maksym sent two photos of the menu. The old one said 150 g. The new one said 125 g.
+
+“If I ordered two like last time, we’d get fifty grams less. What exactly got cheaper?”
+
+“What would we pay for the same weight? Try a hundred grams.”
+
+Work out both prices first. In the [menu simulation](https://github.com/NikoriakViktor/python-fundamentals/blob/main/projects/restaurant_shift/menu_watch.py) set restaurant A to 45 UAH for 125 g. Which two numbers will Iryna see? Run from the repository root.
+
+```bash
+python projects/restaurant_shift/menu_watch.py
+python -m unittest discover -s projects/restaurant_shift
+```
+
+<details markdown="1">
+<summary>Check your calculation</summary>
+
+“It was 30 UAH per 100 g. Now it’s 36. The change per serving is zero, the change per 100 g is plus six. Both figures make sense once I say what we’re paying for.”
+
+“That’s the **unit price**.”
+
+At the dumpling place Anna compared two jugs of fruit compote by the litre. Then she pocketed her phone. Maksym was waiting by the door with two umbrellas.
+
+“Leave one here,” she said. “I want to share yours.”
+
+Try a missing weight. Check that the program won’t announce a discount on missing data.
+
+</details>
+
 ## Final challenge
 
 Combine the [flood pipeline](https://nikoriak.dev/python-fundamentals/en/07_concurrency/05_flood_pipeline_lab/) with the [deadline example](https://nikoriak.dev/python-fundamentals/en/07_concurrency/06_asyncio/). Use simulated inputs. Report how many tiles arrived, how many passed validation and how much area is unknown. Explain which background operations could continue after cancellation.
