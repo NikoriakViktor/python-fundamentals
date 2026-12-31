@@ -103,6 +103,8 @@ def build(site, book):
         if key == "solid_principles":
             extra += '<div id="receipt-copy"></div><script src="../../assets/receipt-copy.js"></script>'
         panels = "".join(panel(label, steps, i) for i, (label, steps) in enumerate(scenarios))
+        if key == "flow_06_dispatch_lookup":
+            panels = '<div id="dispatch-quiz"></div><script src="../../assets/dispatch-quiz.js"></script>' + panels
         html = template.replace("@URL@", base + key + ".html").replace("@NAV@", links)
         html = html.replace("@TITLE@", escape(title)).replace("@QUESTION@", escape(question))
         summary = f"{title}. {question}" if lesson else question
