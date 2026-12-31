@@ -2036,17 +2036,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Про що цей розділ?
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#1-python-list" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2059,7 +2048,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Архітектура пам'яті
@@ -2075,7 +2064,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Екскурс в історію: як з'явився динамічний масив
@@ -2113,6 +2102,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Принцип надлишкового виділення (over-allocation)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Як вставити зупинку й не загубити лікарню?
       </span>
     </span>
   </a>
@@ -4306,17 +4306,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Про що цей розділ?
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#1-python-list" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4329,7 +4318,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Архітектура пам'яті
@@ -4345,7 +4334,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Екскурс в історію: як з'явився динамічний масив
@@ -4383,6 +4372,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Принцип надлишкового виділення (over-allocation)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Як вставити зупинку й не загубити лікарню?
       </span>
     </span>
   </a>
@@ -5603,98 +5603,86 @@
 <h1 id="python-list">Зв'язний список у Python і як влаштований <code>list</code><a class="anchor-link headerlink" href="#python-list">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
-<p><strong>Коротко.</strong> <code>list</code> у Python — це динамічний масив посилань: елемент за індексом він дає за <code>O(1)</code>, а вставка на початок зсуває всі інші, <code>O(n)</code>. Зв'язний список навпаки: вставка поруч із відомим вузлом коштує <code>O(1)</code>, а до потрібного місця треба йти від початку.</p>
-<p>Після третьої зміни Анна довіряє словникам. Але черга дзвінків диспетчерської досі лежить у звичайному <code>list</code>, як Анна написала її ще для доставки: новий дзвінок — <code>append</code> у кінець, наступний на обробку — <code>pop(0)</code> з початку. На сотні дзвінків усе працює. Ірина помічає, що в годину пік, коли черга розростається до десятків тисяч, диспетчерка чекає саме на «наступний дзвінок». Анна заміряє: <code>pop(0)</code> з'їдає час, хоча <code>queue[i]</code> і <code>append</code> лишаються миттєвими. Максим питає: «А як <code>list</code> лежить у пам'яті?»</p>
-<blockquote>
-<p><strong>Головне питання розділу:</strong> чому та сама структура миттєво дає елемент за індексом, але повільно віддає перший — і що треба змінити в організації пам'яті, щоб брати з початку так само дешево?</p>
-</blockquote>
-<h2 id="_1">Про що цей розділ?<a class="anchor-link headerlink" href="#_1">¶</a></h2>
-<p>Відповідь у тому, що «список» — це не конкретна структура, а <strong>абстракція</strong>, яку можна реалізувати
-двома принципово різними способами:</p>
-<table>
-<thead>
-<tr>
-<th>Спосіб</th>
-<th>Фізична модель</th>
-<th>Головний виграш</th>
-<th>Головна жертва</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Динамічний масив</strong> (<code>list</code>)</td>
-<td>Суцільний блок RAM</td>
-<td>O(1) довільний доступ</td>
-<td>O(n) вставка/видалення</td>
-</tr>
-<tr>
-<td><strong>Зв'язний список</strong> (Linked List)</td>
-<td>Вузли-острівці по всій RAM</td>
-<td>O(1) вставка/видалення</td>
-<td>O(n) пошук за індексом</td>
-</tr>
-</tbody>
-</table>
-<p>Цей розділ — про те, <strong>чому це важливо</strong> і як правильно будувати власні структури даних.</p>
-<table>
-<thead>
-<tr>
-<th>Частина</th>
-<th>Тема</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Python <code>list</code> як динамічний масив — архітектура пам'яті</td>
-</tr>
-<tr>
-<td>📜</td>
-<td>Екскурс в Історію — від Зусе (1945) до Сазерленда (1963)</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Зв'язний список — вузли, голова, хвіст</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Реалізація <code>Node</code> + <code>LinkedList</code> у Python</td>
-</tr>
-<tr>
-<td>4</td>
-<td>ADT: інтерфейс vs реалізація — чому ми ховаємо деталі</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Патерн Ітератор — <code>__iter__</code>, <code>__next__</code>, <code>yield</code></td>
-</tr>
-<tr>
-<td>6</td>
-<td>Операції: обхід, вставка, видалення, побудова</td>
-</tr>
-<tr>
-<td>7</td>
-<td>Стек і Черга на вузлах — Node-based реалізація</td>
-</tr>
-<tr>
-<td>8</td>
-<td>Двосторонній зв'язний список + <code>collections.deque</code></td>
-</tr>
-<tr>
-<td>9</td>
-<td>Патерни ООП: Адаптер, Відвідувач, Компонент</td>
-</tr>
-<tr>
-<td>10</td>
-<td>Головний інсайт: структура даних = організація пам'яті</td>
-</tr>
-<tr>
-<td>—</td>
-<td>Питання для співбесіди і два розібрані приклади</td>
-</tr>
-</tbody>
-</table>
-<hr/>
+<p>На третій зупинці Анна нарешті відпустила Максимову руку, щоб дістати з кишені телефон. На екрані було фото трьох папірців із номерами 101, 102 і 103. Ірина написала «Чому перший дзвінок можна миттю показати, а забрати з черги так довго?»</p>
+<p>— Мабуть, програма довго шукає, — сказала Анна й одразу закреслила відповідь. — Який пошук? Я ж сама написала <code>calls[0]</code>.</p>
+<p>Вона набрала два рядки. Перший показував перший дзвінок. Другий віддавав його диспетчеру.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=77efc644430f91">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">calls</span> <span class="o">=</span> <span class="p">[</span><span class="mi">101</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">103</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">calls</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">calls</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">calls</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>101 [101, 102, 103]
+101 [102, 103]
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9be14b4d323651">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>— Двічі отримала 101. Обидва рази знала адресу першої комірки. <strong>Що ж я попросила зробити вдруге, крім того, щоб віддати мені 101?</strong></p>
+<p>Запиши індекс дзвінка 103 до й після видалення. Чи довелося переписувати сам номер?</p>
+<details markdown="1">
+<summary>Максим малює на квитку три пронумеровані місця</summary>
+<p>— Нехай місця мають номери 0, 1, 2. Забери першу картку. Яку треба пересунути, щоб на місці 0 лежала 102? Що тоді залишиться на місці 1?</p>
+</details>
+<p>— Зсунуться обидві картки. Тепер розумію, де час. Я дістаю один дзвінок, а нове місце отримує кожен, хто чекав за ним.</p>
+<p>— У CPython <code>list</code> влаштований як <strong>динамічний масив посилань</strong>. Комірки посилань лежать поруч. До потрібної можна перейти за індексом за <code>O(1)</code>. Видалення на початку зсуває <code>n − 1</code> посилань. Самі об’єкти при цьому можуть залишатися на своїх місцях.</p>
+<p>Анна перевірила протилежну дію. Скільки старих посилань змінять індекс, якщо термінову заявку вставити на початок?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=2cb346c64dade8">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">calls</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">101</span><span class="p">},</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">102</span><span class="p">},</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">103</span><span class="p">}]</span>
+<span class="n">before</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">calls</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">100</span><span class="p">})</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="ow">is</span> <span class="n">call</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">call</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">before</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2ccc1a230c607a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>У наступному вимірі вставку супроводжує <code>pop(0)</code>, щоб відновити початкову чергу. Час містить <strong>обидві</strong> операції.</p>
 </div>
 </div>
 </div>
@@ -5707,7 +5695,7 @@
 <hr/>
 <h2 id="1-python-list">Частина 1: Python <code>list</code> — динамічний масив<a class="anchor-link headerlink" href="#1-python-list">¶</a></h2>
 <hr/>
-<h3 id="_2">Архітектура пам'яті<a class="anchor-link headerlink" href="#_2">¶</a></h3>
+<h3 id="_1">Архітектура пам'яті<a class="anchor-link headerlink" href="#_1">¶</a></h3>
 <p>Python <code>list</code> — це <strong>не зв'язний список</strong>. Під капотом це <strong>динамічний масив</strong> —
 єдиний суцільний блок RAM, що містить масив <em>вказівників</em> (посилань) на реальні об'єкти.</p>
 <pre><code>Пам'ять:   ┌──────┬──────┬──────┬──────┬──────┐
@@ -5824,7 +5812,7 @@
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
-<h2 id="_3">Екскурс в історію: як з'явився динамічний масив<a class="anchor-link headerlink" href="#_3">¶</a></h2>
+<h2 id="_2">Екскурс в історію: як з'явився динамічний масив<a class="anchor-link headerlink" href="#_2">¶</a></h2>
 <hr/>
 <h3 id="1940-">Передісторія (1940-ві роки)<a class="anchor-link headerlink" href="#1940-">¶</a></h3>
 <p>Перші комп'ютери вже мали справу зі списками даних. <strong>Конрад Зусе (Konrad Zuse)</strong>,
@@ -5969,6 +5957,25 @@ CPython використовує формулу: new_capacity = (old + 3) | 3  (
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a8ebaaced4f710">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="_3">Як вставити зупинку й не загубити лікарню?<a class="anchor-link headerlink" href="#_3">¶</a></h3>
+<p>Маршрут вів від кафе до лікарні. Анна записала наступною зупинкою після кафе пекарню.</p>
+<p>— Готово… А звідки тепер водій дізнається, що потім їхати в лікарню? Я стерла єдину підказку. <strong>Що треба було зберегти перед заміною?</strong></p>
+<details markdown="1">
+<summary>Максим простягає чисту картку</summary>
+<p>— Перепиши на неї наступну адресу з картки кафе. Тепер можеш змінити картку кафе.</p>
+</details>
+<p>— На картці пекарні спершу запишу лікарню. Потім направлю туди водія від кафе. Інших карток не чіпатиму.</p>
+<p>— Це <strong>однозв’язний список</strong>. Кожен вузол зберігає значення й посилання на наступний. Якщо попередній вузол уже в руках, вставка після нього коштує <code>O(1)</code>. Пошук самого вузла може потребувати <code>O(n)</code>.</p>
+<p>Анна вирішила вставити дзвінок між 101 і 102. Спершу запусти визначення <code>ListNode</code>, потім спробуй зробити вставку так, щоб зберегти шлях до 103.</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=65753a74b0834066">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -6075,7 +6082,7 @@ CPython використовує формулу: new_capacity = (old + 3) | 3  (
 </tr>
 <tr>
 <td>Вставка/видалення в середині</td>
-<td><strong>O(1)</strong> (якщо є вказівник на вузол)</td>
+<td><strong>O(1)</strong> (якщо відомий попередній вузол)</td>
 <td><strong>O(n)</strong></td>
 </tr>
 <tr>
@@ -6172,6 +6179,25 @@ order_101.data = 101
 order_101.next = Node(102)
 order_101.next.next = Node(103)
 </pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ea1c5a651bb0ce">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">first</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">102</span><span class="p">,</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">103</span><span class="p">)))</span>
+<span class="n">old_next</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">next</span>
+<span class="n">first</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">ListNode</span><span class="p">(</span><span class="mi">104</span><span class="p">,</span> <span class="n">old_next</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">first</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span> <span class="ow">is</span> <span class="n">old_next</span>
+<span class="k">assert</span> <span class="n">first</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">data</span> <span class="o">==</span> <span class="mi">103</span>
+</code></pre></div>
 </div>
 </div>
 </div>
