@@ -51,6 +51,38 @@ Anna circled the dumpling place and slipped her arm through Maksym’s. On the w
 
 </details>
 
+## Five tables, three amounts
+
+Over dinner Maksym took two identical slips out of his pocket. Both said “0 guests”.
+
+“Same error twice.” Anna pushed one aside.
+
+Maksym turned them over. A two on one, a four on the other.
+
+“Oh. I just left table four without a bill for the second time. If you hadn’t written down the numbers, how would I know those were two separate calls?”
+
+“Keep the numbers with the jobs before the answers come in. Where will the first amount go if table five beats table one?”
+
+**Try it yourself.** Each table owes 600 UAH. Tables 1 through 5 have `[5, 0, 2, 0, 10]` guests. Write down all five expected outcomes. Check what changes with a single worker. Run the [project example](https://github.com/NikoriakViktor/python-fundamentals/blob/main/projects/restaurant_shift/closing.py) from the repository root.
+
+```bash
+python projects/restaurant_shift/closing.py
+python -m unittest discover -s projects/restaurant_shift
+```
+
+<details markdown="1">
+<summary>How Anna tracked down both bills</summary>
+
+“Each `Future` leads back to its own table. That’s 120 each at table one, 300 at three and 60 at five. We need a head count at two and four. One worker gives the same results.”
+
+“And just one thread writes the report. That’s the **producer–consumer** pattern. One sends entries through a queue, the other picks them up.”
+
+Anna added a check for deliveries. Two people had ordered dinner at the same address. She keyed the report by order number. Add a test for two different tables with identical successful amounts.
+
+Maksym put the slips away. This time when Anna reached across the table, her hand was empty. He took it in his.
+
+</details>
+
 ## Final challenge
 
 Combine the [flood pipeline](https://nikoriak.dev/python-fundamentals/en/07_concurrency/05_flood_pipeline_lab/) with the [deadline example](https://nikoriak.dev/python-fundamentals/en/07_concurrency/06_asyncio/). Use simulated inputs. Report how many tiles arrived, how many passed validation and how much area is unknown. Explain which background operations could continue after cancellation.
