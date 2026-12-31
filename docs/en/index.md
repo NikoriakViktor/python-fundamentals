@@ -13,7 +13,7 @@ description: "This is a free book for learning Python from scratch: from the fir
 
 A free, hands-on book by [Viktor Nikoriak](https://nikoriak.dev/about/).
 
-Anna manages a café in Lviv. One evening, Iryna asks for a receipt. A week later she wants a report for every shift. Then the café starts delivering orders. Each request changes what Anna needs her program to do.
+Anna used to manage shifts at Smachno, a café in Lviv. Now she’s learning Python. Iryna, the owner, asks her to print a receipt, then to put together a report for each shift. Then the café starts delivering orders. Each request changes what Anna needs her program to do.
 
 Maksym, a developer and friend, asks her to predict what will break before she changes the code. Try each prediction yourself, then run the notebook.
 
@@ -26,6 +26,20 @@ Maksym, a developer and friend, asks her to predict what will break before she c
 ## What changes as you learn?
 
 Suppose a customer cancels an order. Anna enters zero instead of removing it from the day’s payments. The revenue still looks right. What happens to the average purchase?
+
+“Three bills came to 60, 90 and 120 hryvnias. I replaced the cancelled 90 with zero. Revenue is 180. We’re done.”
+
+“And the average paid bill?”
+
+“Sixty… Hang on. One guest paid 60 and the other paid 120. How did I get the same average as if they’d both just had coffee for 60?”
+
+Maksym set out three saucers. “Put a coin on each one that brought Iryna money.”
+
+“Two coins. Divide by two! I counted every row. Iryna asked about paid bills. That’s 90.”
+
+“That two on the bottom of the fraction is the denominator. Who goes in it if Iryna asks what fraction of orders were cancelled?”
+
+Anna slid the third saucer back. “We need this one now. One out of three.”
 
 Each step of the [learning path](learning_path.md) has one task with the expected result. You will find a reason to move from values to functions, from functions to objects, and from a working program to one that handles a busy shift.
 

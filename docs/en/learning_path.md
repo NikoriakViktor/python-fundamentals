@@ -172,3 +172,13 @@ After this book you can [continue with Django in English](https://nikoriak.dev/n
 | Iterable and iterator | You can go through a list many times. An iterator remembers its position, and it is exhausted at the end. |
 | Thread and stream | A thread executes instructions. A stream supplies items to process. |
 | Concurrency and parallelism | Concurrent tasks overlap in time even on one core. Parallel tasks run at the same moment on different cores. |
+
+## After stage nine. Is Smachno delivering faster?
+
+Yesterday’s trips took 10, 20 and 60 minutes. Today the log shows 10, 20 and a blank. Write one sentence you could defend to Iryna. What would you ask the dispatcher before comparing the two days?
+
+<details><summary>Compare your conclusion with Anna’s note</summary>
+
+“Yesterday’s average was 30 minutes. Today’s two recorded times average 15. What happened to the third trip?” If it took 90 minutes, today’s average is 40. If the order was cancelled before dispatch, only two trips were completed. Anna adds a count of completed trips to her report and separately counts those missing a delivery time.
+
+</details>

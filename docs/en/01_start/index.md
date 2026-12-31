@@ -114,6 +114,16 @@ Run cells from top to bottom. Before each run, write down what you expect. Chang
 
 Maksym restarts the kernel. Anna can still see yesterday’s total. She types `print(coffee_price + cheesecake_price)` in a new cell and gets a `NameError`. “What survived the restart?” he asks.
 
+“I thought if I could see the total, the notebook still knew the prices. Now I can’t even tell yesterday’s receipt from a fresh one.”
+
+“Raise the coffee price by one hryvnia. Don’t run anything yet. Did the total change?”
+
+“No. It’s like a printed receipt. Changing the price tag won’t change the paper. I have to run the line that sets the price and then the calculation.”
+
+“The number under the cell is its output. The values available right now are part of the kernel’s current state.”
+
+Anna changed the price of the dessert and wrote the total she expected on her palm. She restarted the kernel, ran the cells from the top and opened her hand.
+
 Find the cell that gives a price its name and run it again. The saved page can show old output even when the running process has forgotten the name. Once you can reproduce the receipt from a fresh start, move on to [variables and types](../02_basics/01_variables_and_types.ipynb).
 
 [Start the first notebook in English](01_first_program.ipynb)
