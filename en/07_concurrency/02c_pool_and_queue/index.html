@@ -7882,41 +7882,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-a-zombie-thread-synchronization-with-a-queue" class="md-nav__link">
+  <a href="#6-no-bags-left-is-the-shift-over" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        6. A &quot;zombie&quot; thread: synchronization with a queue
+        6. No bags left. Is the shift over?
       </span>
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="6. A &quot;zombie&quot; thread: synchronization with a queue">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#the-answer-b-in-an-ordinary-script-the-program-will-hang" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The answer: <strong>B — in an ordinary script the program will hang</strong>
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#two-solutions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Two solutions
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -8708,41 +8680,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-a-zombie-thread-synchronization-with-a-queue" class="md-nav__link">
+  <a href="#6-no-bags-left-is-the-shift-over" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        6. A &quot;zombie&quot; thread: synchronization with a queue
+        6. No bags left. Is the shift over?
       </span>
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="6. A &quot;zombie&quot; thread: synchronization with a queue">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#the-answer-b-in-an-ordinary-script-the-program-will-hang" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The answer: <strong>B — in an ordinary script the program will hang</strong>
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#two-solutions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Two solutions
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -9554,9 +9498,17 @@
 <h1 id="python-threadpoolexecutor-submit-map-and-a-queue">Python <code>ThreadPoolExecutor</code>: <code>submit</code>, <code>map</code> and a queue<a class="anchor-link headerlink" href="#python-threadpoolexecutor-submit-map-and-a-queue">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> <code>ThreadPoolExecutor(max_workers=5)</code> keeps five threads and gives them tasks. <code>map</code> returns results in the order of the input, and <code>submit</code> returns an object <code>Future</code>. An error in a thread is silent until you call <code>future.result()</code>.</p>
-<p>The dispatch office does not <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/02b_deadlock/">freeze</a> any more, but Anna is tired: create the threads, start them, wait, collect the results, add a lock, do not mix up the order. And in the morning Iryna asks why the bill of one table was never split. The log does not say a word about it.</p>
-<p>"The thread failed," says Maksym. "And you did not ask it about anything."</p>
+<p>Once <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/02b_deadlock/">both windows responded again</a>, Iryna rang from the dining room. Two tables were still waiting for separate bills.</p>
+<p>“I gave five bills to three workers. They’ve all finished. I’d have seen an error.”</p>
+<p>Maksym turned the screen towards her. Five calls to <code>done()</code> had returned <code>True</code>. The report contained three amounts.</p>
+<p>“I’d still have closed the shift,” Anna said. “I can see everyone’s finished. But which two tables do I call back? Those five ticks can’t tell me.”</p>
+<p>Maksym laid out five folded receipts.</p>
+<p>“Table numbers on the outside. Unfold the second one.”</p>
+<p>“Zero guests. That’s why they couldn’t split the six hundred hryvnias. I need to keep a table number with each job, open every result and record each failure separately.”</p>
+<p>“A <code>ThreadPoolExecutor</code> shares work among threads. Each <code>submit()</code> returns a <code>Future</code>. Its <code>result()</code> gives you the answer or raises the exception from that job again.”</p>
+<p>Anna set up a queue for deliveries. For every bag, the courier would send back an order number and an outcome. Even if they had to bring the food back.</p>
+<p>“And our table?” Maksym asked.</p>
+<p>“I checked. Two guests. And if you don’t mind, dinner’s on me.”</p>
 <blockquote>
 <p><strong>The main question of this chapter:</strong> how do we give work to threads so that every result and every error comes back, and almost no shared data is left?</p>
 </blockquote>
@@ -10300,18 +10252,19 @@ The main program finished successfully.
 <span class="n">guests_by_table</span> <span class="o">=</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>  <span class="c1"># two zeros: two silent errors</span>
 
 <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
-    <span class="n">futures</span> <span class="o">=</span> <span class="p">{</span><span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">bill_per_guest</span><span class="p">,</span> <span class="n">g</span><span class="p">):</span> <span class="n">g</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">guests_by_table</span><span class="p">}</span>
-
-    <span class="k">for</span> <span class="n">future</span> <span class="ow">in</span> <span class="n">futures</span><span class="p">:</span>
-        <span class="n">guests</span> <span class="o">=</span> <span class="n">futures</span><span class="p">[</span><span class="n">future</span><span class="p">]</span>
+    <span class="n">tables</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">bill_per_guest</span><span class="p">,</span> <span class="n">guests</span><span class="p">):</span> <span class="n">number</span>
+        <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">guests</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">guests_by_table</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="n">failed</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">future</span><span class="p">,</span> <span class="n">number</span> <span class="ow">in</span> <span class="n">tables</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">share</span> <span class="o">=</span> <span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>  <span class="c1"># future.result() raises the exception again!</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"✅ 600 UAH / </span><span class="si">{</span><span class="n">guests</span><span class="si">}</span><span class="s2"> guests = </span><span class="si">{</span><span class="n">share</span><span class="si">}</span><span class="s2"> UAH"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">())</span>
         <span class="k">except</span> <span class="ne">ZeroDivisionError</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"❌ 600 UAH / </span><span class="si">{</span><span class="n">guests</span><span class="si">}</span><span class="s2"> guests → ZeroDivisionError (caught in the main thread)"</span><span class="p">)</span>
+            <span class="n">failed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="s2">"ZeroDivisionError"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">In real systems, mail and notification services can quietly lose tasks for weeks"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"without a single record in the log, until the users start to complain."</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">failed</span> <span class="o">==</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
 </code></pre></div>
 </div>
 </div>
@@ -10324,14 +10277,11 @@ The main program finished successfully.
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>✅ 600 UAH / 5 guests = 120.0 UAH
-❌ 600 UAH / 0 guests → ZeroDivisionError (caught in the main thread)
-✅ 600 UAH / 2 guests = 300.0 UAH
-❌ 600 UAH / 0 guests → ZeroDivisionError (caught in the main thread)
-✅ 600 UAH / 10 guests = 60.0 UAH
-
-In real systems, mail and notification services can quietly lose tasks for weeks
-without a single record in the log, until the users start to complain.
+<pre>1 120.0
+2 ZeroDivisionError
+3 300.0
+4 ZeroDivisionError
+5 60.0
 </pre>
 </div>
 </div>
@@ -10378,13 +10328,14 @@ without a single record in the log, until the users start to complain.
         <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
         <span class="n">tqdm</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s1">'[Kitchen] → No. </span><span class="si">{</span><span class="n">order</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="n">order</span><span class="p">[</span><span class="s2">"dish"</span><span class="p">]</span><span class="si">}</span><span class="s1"> (on the shelf: </span><span class="si">{</span><span class="n">pickup_shelf</span><span class="o">.</span><span class="n">qsize</span><span class="p">()</span><span class="si">}</span><span class="s1">)'</span><span class="p">)</span>
         <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
-    <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>  <span class="c1"># the signal "there will be no more orders"</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+        <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">courier</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
         <span class="n">order</span> <span class="o">=</span> <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">block</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">order</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>   <span class="c1"># pass the signal on to the next courier</span>
+            <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
             <span class="k">break</span>
         <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">))</span>   <span class="c1"># on the way</span>
         <span class="n">tqdm</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s1">'[</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">] ✅ No. </span><span class="si">{</span><span class="n">order</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span><span class="si">}</span><span class="s1"> delivered'</span><span class="p">)</span>
@@ -10398,6 +10349,7 @@ without a single record in the log, until the users start to complain.
 <span class="p">]</span>
 <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="n">pickup_shelf</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 
 <span class="n">pbar</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">✅ All orders are delivered!'</span><span class="p">)</span>
@@ -10412,115 +10364,25 @@ without a single record in the log, until the users start to complain.
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>
-Kitchen → couriers:   0%|<span class="ansi-magenta-fg">          </span>| 0/8 [00:00&lt;?, ?order/s]
-                                                            
-
-Kitchen → couriers:   0%|<span class="ansi-magenta-fg">          </span>| 0/8 [00:00&lt;?, ?order/s]
-                                                            
-
-Kitchen → couriers:   0%|<span class="ansi-magenta-fg">          </span>| 0/8 [00:00&lt;?, ?order/s]
-                                                            
-
-Kitchen → couriers:   0%|<span class="ansi-magenta-fg">          </span>| 0/8 [00:00&lt;?, ?order/s]
-                                                            
-
-Kitchen → couriers:   0%|<span class="ansi-magenta-fg">          </span>| 0/8 [00:00&lt;?, ?order/s]
-Kitchen → couriers:  12%|<span class="ansi-magenta-fg">█▎        </span>| 1/8 [00:00&lt;00:00,  7.31order/s]
-                                                                    
-
-Kitchen → couriers:  12%|<span class="ansi-magenta-fg">█▎        </span>| 1/8 [00:00&lt;00:00,  7.31order/s]
-                                                                    
-
-Kitchen → couriers:  25%|<span class="ansi-magenta-fg">██▌       </span>| 2/8 [00:00&lt;00:00,  7.31order/s]</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>[Kitchen] → No. 1041 borscht (on the shelf: 1)
 [Kitchen] → No. 1042 varenyky (on the shelf: 1)
 [Kitchen] → No. 1043 deruny (on the shelf: 1)
-[Maria] ✅ No. 1042 delivered
 [Ostap] ✅ No. 1041 delivered
+[Maria] ✅ No. 1042 delivered
 [Kitchen] → No. 1044 syrnyky (on the shelf: 1)
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>
-                                                                    
-
-Kitchen → couriers:  25%|<span class="ansi-magenta-fg">██▌       </span>| 2/8 [00:00&lt;00:00,  7.31order/s]
-                                                                    
-
-Kitchen → couriers:  25%|<span class="ansi-magenta-fg">██▌       </span>| 2/8 [00:00&lt;00:00,  7.31order/s]
-Kitchen → couriers:  38%|<span class="ansi-magenta-fg">███▊      </span>| 3/8 [00:00&lt;00:00, 12.10order/s]
-                                                                    
-
-Kitchen → couriers:  38%|<span class="ansi-magenta-fg">███▊      </span>| 3/8 [00:00&lt;00:00, 12.10order/s]
-                                                                    
-
-Kitchen → couriers:  50%|<span class="ansi-magenta-fg">█████     </span>| 4/8 [00:00&lt;00:00, 12.10order/s]
-                                                                    
-
-Kitchen → couriers:  50%|<span class="ansi-magenta-fg">█████     </span>| 4/8 [00:00&lt;00:00, 12.10order/s]
-                                                                    
-
-Kitchen → couriers:  62%|<span class="ansi-magenta-fg">██████▎   </span>| 5/8 [00:00&lt;00:00, 12.10order/s]
-                                                                    
-
-Kitchen → couriers:  62%|<span class="ansi-magenta-fg">██████▎   </span>| 5/8 [00:00&lt;00:00, 12.10order/s]
-                                                                    
-
-Kitchen → couriers:  75%|<span class="ansi-magenta-fg">███████▌  </span>| 6/8 [00:00&lt;00:00, 12.10order/s]
-                                                                    
-
-Kitchen → couriers:  75%|<span class="ansi-magenta-fg">███████▌  </span>| 6/8 [00:00&lt;00:00, 12.10order/s]
-Kitchen → couriers:  88%|<span class="ansi-magenta-fg">████████▊ </span>| 7/8 [00:00&lt;00:00, 18.83order/s]</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[Kitchen] → No. 1045 borscht (on the shelf: 1)
-[Ostap] ✅ No. 1044 delivered
-[Maria] ✅ No. 1043 delivered
+[Ostap] ✅ No. 1043 delivered
+[Kitchen] → No. 1045 borscht (on the shelf: 1)
+[Maria] ✅ No. 1044 delivered
 [Kitchen] → No. 1046 varenyky (on the shelf: 1)
-[Ostap] ✅ No. 1045 delivered
 [Kitchen] → No. 1047 deruny (on the shelf: 1)
-[Maria] ✅ No. 1046 delivered
+[Ostap] ✅ No. 1045 delivered
 [Kitchen] → No. 1048 syrnyky (on the shelf: 1)
+[Maria] ✅ No. 1046 delivered
 [Ostap] ✅ No. 1047 delivered
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>
-                                                                    
-
-Kitchen → couriers:  88%|<span class="ansi-magenta-fg">████████▊ </span>| 7/8 [00:00&lt;00:00, 18.83order/s]
-Kitchen → couriers: 100%|<span class="ansi-magenta-fg">██████████</span>| 8/8 [00:00&lt;00:00, 15.26order/s]</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[Maria] ✅ No. 1048 delivered
+[Maria] ✅ No. 1048 delivered
 
 ✅ All orders are delivered!
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>
 </pre>
 </div>
 </div>
@@ -10574,14 +10436,9 @@ Kitchen → couriers: 100%|<span class="ansi-magenta-fg">███████�
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="6-a-zombie-thread-synchronization-with-a-queue">6. A "zombie" thread: synchronization with a queue<a class="anchor-link headerlink" href="#6-a-zombie-thread-synchronization-with-a-queue">¶</a></h2>
-<p><strong>The context.</strong> A "producer — consumer" pipeline: the kitchen gives out 2 orders, and 3 courier threads deliver them. We wait for the end with <code>q.join()</code>.</p>
-<p>🤔 <strong>What do you think:</strong> will the script end?</p>
-<ul>
-<li><strong>A)</strong> Yes: after 2 orders the couriers leave and the program ends</li>
-<li><strong>B)</strong> No: the program will hang forever</li>
-<li><strong>C)</strong> Yes, but it will raise <code>queue.Empty</code></li>
-</ul>
+<h2 id="6-no-bags-left-is-the-shift-over">6. No bags left. Is the shift over?<a class="anchor-link headerlink" href="#6-no-bags-left-is-the-shift-over">¶</a></h2>
+<p>Three couriers have delivered two bags between them. Iryna sees <code>q.join()</code> return. Maksym covers the last few lines, starting with the loop that sends <code>STOP</code>.</p>
+<p>How many threads are alive at that point? Will a regular script exit if you delete the entire covered section? Make your prediction, then run the whole cell.</p>
 </div>
 </div>
 </div>
@@ -10594,39 +10451,40 @@ Kitchen → couriers: 100%|<span class="ansi-magenta-fg">███████�
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
 
 <span class="n">q</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>
+<span class="n">STOP</span> <span class="o">=</span> <span class="nb">object</span><span class="p">()</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">courier</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">courier</span><span class="p">():</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-        <span class="n">order</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">block</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># waits if there are no orders</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">] Delivering: </span><span class="si">{</span><span class="n">order</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
-        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.3</span><span class="p">)</span>
-        <span class="n">q</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
-        <span class="c1"># the courier goes back to while True → waits in q.get() again</span>
-        <span class="c1"># there is no way out of the loop → a "zombie"!</span>
+        <span class="n">order</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">order</span> <span class="ow">is</span> <span class="n">STOP</span><span class="p">:</span>
+                <span class="k">return</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">threading</span><span class="o">.</span><span class="n">current_thread</span><span class="p">()</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">order</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="n">q</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
 
-<span class="c1"># start 3 couriers</span>
-<span class="n">threads</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Ostap"</span><span class="p">,</span> <span class="s2">"Maria"</span><span class="p">,</span> <span class="s2">"Oleksii"</span><span class="p">):</span>
-    <span class="n">t</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">courier</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">name</span><span class="p">,))</span>
-    <span class="c1"># t.daemon = True  ← what will happen if you uncomment this?</span>
-    <span class="n">threads</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
-    <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 
-<span class="c1"># only 2 orders for 3 couriers</span>
-<span class="n">q</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="s2">"borscht for Olena"</span><span class="p">)</span>
-<span class="n">q</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="s2">"varenyky for Bohdan"</span><span class="p">)</span>
+<span class="n">threads</span> <span class="o">=</span> <span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">courier</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Ostap"</span><span class="p">,</span> <span class="s2">"Maria"</span><span class="p">,</span> <span class="s2">"Oleksii"</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">worker</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span>
+    <span class="n">worker</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">order</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1041</span><span class="p">,</span> <span class="mi">1042</span><span class="p">):</span>
+    <span class="n">q</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
+<span class="n">q</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">worker</span><span class="o">.</span><span class="n">is_alive</span><span class="p">()</span> <span class="k">for</span> <span class="n">worker</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">))</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Waiting until everything is delivered...</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
-<span class="n">q</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>  <span class="c1"># unblocks when task_done() has been called for every order</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"The queue is empty! But the courier threads are still alive: </span><span class="se">\"</span><span class="s2">zombies</span><span class="se">\"</span><span class="s2">..."</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Threads alive: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">threads</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">t</span><span class="o">.</span><span class="n">is_alive</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">(You can go on working in Jupyter: the kernel keeps running anyway)"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"An ordinary .py script would never end!"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">worker</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span>
+    <span class="n">q</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">STOP</span><span class="p">)</span>
+<span class="n">q</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">worker</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">:</span>
+    <span class="n">worker</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">worker</span><span class="o">.</span><span class="n">is_alive</span><span class="p">()</span> <span class="k">for</span> <span class="n">worker</span> <span class="ow">in</span> <span class="n">threads</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10639,14 +10497,10 @@ Kitchen → couriers: 100%|<span class="ansi-magenta-fg">███████�
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Waiting until everything is delivered...
-[Ostap] Delivering: borscht for Olena
-[Maria] Delivering: varenyky for Bohdan
-The queue is empty! But the courier threads are still alive: "zombies"...
-Threads alive: 3
-
-(You can go on working in Jupyter: the kernel keeps running anyway)
-An ordinary .py script would never end!
+<pre>Ostap 1041
+Ostap 1042
+3
+0
 </pre>
 </div>
 </div>
@@ -10658,11 +10512,9 @@ An ordinary .py script would never end!
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="the-answer-b-in-an-ordinary-script-the-program-will-hang">The answer: <strong>B — in an ordinary script the program will hang</strong><a class="anchor-link headerlink" href="#the-answer-b-in-an-ordinary-script-the-program-will-hang">¶</a></h3>
-<p><strong>The wrong idea:</strong> <code>q.join()</code> ends the background threads.</p>
-<p><strong>In fact</strong> <code>q.join()</code> only unblocks the <strong>main thread</strong> when <code>task_done()</code> has been called for all the tasks. The courier threads stay alive, stuck in <code>while True: q.get()</code>.</p>
-<p>Python does not end a script while <strong>ordinary</strong> (non-daemon) threads are alive.</p>
-<h3 id="two-solutions">Two solutions<a class="anchor-link headerlink" href="#two-solutions">¶</a></h3>
+<p><strong>Three.</strong> The queue has received two <code>task_done()</code> calls. The couriers keep waiting at <code>get()</code>. Without those last lines the non-daemon threads would keep the script alive.</p>
+<p>“One courier will take one <code>STOP</code>,” Anna said. “That leaves two waiting. We need one signal each. And every signal needs its own <code>task_done()</code> too.”</p>
+<p><code>Thread.join()</code> waits for a particular thread to finish. Even the daemon threads in the second half of the next example get a shutdown signal. Setting <code>daemon=True</code> allows the interpreter to stop them at shutdown without guaranteeing their results will be saved.</p>
 </div>
 </div>
 </div>
@@ -10721,19 +10573,29 @@ An ordinary .py script would never end!
 <span class="k">def</span><span class="w"> </span><span class="nf">simple_courier</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
         <span class="n">order</span> <span class="o">=</span> <span class="n">q2</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">block</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">order</span> <span class="ow">is</span> <span class="n">STOP</span><span class="p">:</span>
+            <span class="n">q2</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
+            <span class="k">return</span>
         <span class="n">tqdm</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s1">'[Daemon </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">] </span><span class="si">{</span><span class="n">order</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
         <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
         <span class="n">pbar2</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
         <span class="n">q2</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
 
+<span class="n">background</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Ostap"</span><span class="p">,</span> <span class="s2">"Maria"</span><span class="p">,</span> <span class="s2">"Oleksii"</span><span class="p">):</span>
-    <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">simple_courier</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">name</span><span class="p">,),</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+    <span class="n">worker</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">simple_courier</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">name</span><span class="p">,),</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">background</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">worker</span><span class="p">)</span>
+    <span class="n">worker</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 
 <span class="n">q2</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="s1">'syrnyky for Marta'</span><span class="p">)</span>
 <span class="n">q2</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="s1">'coffee for Ihor'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">worker</span> <span class="ow">in</span> <span class="n">background</span><span class="p">:</span>
+    <span class="n">q2</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">STOP</span><span class="p">)</span>
 <span class="n">q2</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">worker</span> <span class="ow">in</span> <span class="n">background</span><span class="p">:</span>
+    <span class="n">worker</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 <span class="n">pbar2</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'✅ The daemon threads will end together with the program.'</span><span class="p">)</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">worker</span><span class="o">.</span><span class="n">is_alive</span><span class="p">()</span> <span class="k">for</span> <span class="n">worker</span> <span class="ow">in</span> <span class="n">background</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10747,126 +10609,22 @@ An ordinary .py script would never end!
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>=== Solution 1: the STOP signal ===
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>
-STOP signal:   0%|<span class="ansi-magenta-fg">          </span>| 0/8 [00:00&lt;?, ?order/s]
-                                                     
-
-STOP signal:   0%|<span class="ansi-magenta-fg">          </span>| 0/8 [00:00&lt;?, ?order/s]
-                                                     
-
-STOP signal:   0%|<span class="ansi-magenta-fg">          </span>| 0/8 [00:00&lt;?, ?order/s]
-                                                     
-
-STOP signal:   0%|<span class="ansi-magenta-fg">          </span>| 0/8 [00:00&lt;?, ?order/s]
-STOP signal:  12%|<span class="ansi-magenta-fg">█▎        </span>| 1/8 [00:00&lt;00:00,  9.73order/s]
-                                                             
-
-STOP signal:  25%|<span class="ansi-magenta-fg">██▌       </span>| 2/8 [00:00&lt;00:00,  9.73order/s]
-                                                             
-
-STOP signal:  38%|<span class="ansi-magenta-fg">███▊      </span>| 3/8 [00:00&lt;00:00,  9.73order/s]
-                                                             
-
-STOP signal:  38%|<span class="ansi-magenta-fg">███▊      </span>| 3/8 [00:00&lt;00:00,  9.73order/s]</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[Oleksii] ✅ order No. 1041
+[Oleksii] ✅ order No. 1041
 [Ostap] ✅ order No. 1042
 [Maria] ✅ order No. 1043
-[Oleksii] ✅ order No. 1044
-[Ostap] ✅ order No. 1045
+[Ostap] ✅ order No. 1044
+[Oleksii] ✅ order No. 1045
 [Maria] ✅ order No. 1046
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>
-STOP signal:  50%|<span class="ansi-magenta-fg">█████     </span>| 4/8 [00:00&lt;00:00, 21.25order/s]
-                                                             
-
-STOP signal:  50%|<span class="ansi-magenta-fg">█████     </span>| 4/8 [00:00&lt;00:00, 21.25order/s]
-                                                             
-
-STOP signal:  75%|<span class="ansi-magenta-fg">███████▌  </span>| 6/8 [00:00&lt;00:00, 21.25order/s]
-                                                             
-
-STOP signal:  75%|<span class="ansi-magenta-fg">███████▌  </span>| 6/8 [00:00&lt;00:00, 21.25order/s]
-STOP signal:  88%|<span class="ansi-magenta-fg">████████▊ </span>| 7/8 [00:00&lt;00:00, 24.86order/s]
-                                                             
-
-STOP signal: 100%|<span class="ansi-magenta-fg">██████████</span>| 8/8 [00:00&lt;00:00, 24.86order/s]
-                                                             
-
-STOP signal: 100%|<span class="ansi-magenta-fg">██████████</span>| 8/8 [00:00&lt;00:00, 24.86order/s]
-STOP signal: 100%|<span class="ansi-magenta-fg">██████████</span>| 8/8 [00:00&lt;00:00, 25.71order/s]
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[Oleksii] ✅ order No. 1047
+[Oleksii] ✅ order No. 1047
 [Ostap] ✅ order No. 1048
 [Maria] Got STOP: the shift is over ✋
-[Oleksii] Got STOP: the shift is over ✋
 [Ostap] Got STOP: the shift is over ✋
+[Oleksii] Got STOP: the shift is over ✋
 Threads alive: 0 ✅
 
 === Solution 2: daemon threads ===
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>
-Daemon couriers:   0%|<span class="ansi-blue-fg">          </span>| 0/2 [00:00&lt;?, ?order/s]
-                                                         
-
-Daemon couriers:   0%|<span class="ansi-blue-fg">          </span>| 0/2 [00:00&lt;?, ?order/s]
-                                                         
-
-Daemon couriers:   0%|<span class="ansi-blue-fg">          </span>| 0/2 [00:00&lt;?, ?order/s]</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[Daemon Ostap] syrnyky for Marta
-[Daemon Maria] coffee for Ihor
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>
-Daemon couriers:  50%|<span class="ansi-blue-fg">█████     </span>| 1/2 [00:00&lt;00:00,  9.77order/s]
-Daemon couriers: 100%|<span class="ansi-blue-fg">██████████</span>| 2/2 [00:00&lt;00:00, 19.29order/s]</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>✅ The daemon threads will end together with the program.
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>
+[Daemon Oleksii] syrnyky for Marta
+[Daemon Ostap] coffee for Ihor
 </pre>
 </div>
 </div>

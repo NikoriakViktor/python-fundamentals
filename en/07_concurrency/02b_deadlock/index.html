@@ -7628,10 +7628,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-answer-d-the-program-hangs-forever" class="md-nav__link">
+  <a href="#answer-d-if-both-wait-indefinitely" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The answer: <strong>D — the program hangs forever</strong>
+        Answer D if both wait indefinitely
       </span>
     </span>
   </a>
@@ -7722,17 +7722,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#why-this-is-a-heisenbug" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Why this is a heisenbug
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#the-architectural-solution-a-global-order-of-locks" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -7759,17 +7748,6 @@
   
     <nav class="md-nav" aria-label="4. One lock and a queue: a hidden deadlock">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#why-this-is-hard-to-see" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Why this is hard to see
-      </span>
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#the-fix-a-lock-only-for-changing-the-state-not-for-waiting" class="md-nav__link">
@@ -8308,10 +8286,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-answer-d-the-program-hangs-forever" class="md-nav__link">
+  <a href="#answer-d-if-both-wait-indefinitely" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The answer: <strong>D — the program hangs forever</strong>
+        Answer D if both wait indefinitely
       </span>
     </span>
   </a>
@@ -8402,17 +8380,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#why-this-is-a-heisenbug" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Why this is a heisenbug
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#the-architectural-solution-a-global-order-of-locks" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8439,17 +8406,6 @@
   
     <nav class="md-nav" aria-label="4. One lock and a queue: a hidden deadlock">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#why-this-is-hard-to-see" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Why this is hard to see
-      </span>
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#the-fix-a-lock-only-for-changing-the-state-not-for-waiting" class="md-nav__link">
@@ -9208,10 +9164,16 @@
 <h1 id="python-deadlock-example-causes-and-how-to-prevent-it">Python deadlock example: causes and how to prevent it<a class="anchor-link headerlink" href="#python-deadlock-example-causes-and-how-to-prevent-it">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> A deadlock is when two threads hold one lock each and each of them waits for the lock of the other, so the program hangs. To prevent it, all threads must take the locks in the same order.</p>
-<p>After the <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/02a_lost_updates/">previous chapter</a> there is a lock next to all the shared data in Anna's code. And now the dispatch office is frozen. The log is empty, there are no exceptions, the processor load is zero percent. After a restart everything works, until the next evening.</p>
-<p>"The locks are correct," says Anna. "I checked each of them separately."</p>
-<p>"Separately," agrees Maksym. "And together?"</p>
+<p>At half past seven a dispatcher tried to clock Ostap out just as the system was looking for a courier for a new order. Both windows froze.</p>
+<p>“<a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/02a_lost_updates/">The balances add up now</a>. I tested both locks. If one person’s busy, the other just waits.”</p>
+<p>Five minutes passed. The last two log entries sat side by side. “Assignment has the order list.” “Clock-out has the courier list.”</p>
+<p>“I keep saying ‘wait until the other one finishes’. Which of them could possibly finish first?”</p>
+<p>Maksym gave her the order list and kept the courier list.</p>
+<p>“You need both to sign. You can hand yours back once you’ve signed. Your move.”</p>
+<p>Anna held out her hand. Maksym held out his. She laughed and laced her fingers through his.</p>
+<p>“We could stay like this till morning. Let’s both ask for the order list first. Then whoever waits will have empty hands and the other can get both lists.”</p>
+<p>“This is a <strong>deadlock</strong>. A consistent order for acquiring locks breaks the cycle of waiting.”</p>
+<p>Anna drew two arrows between the café and delivery accounts. For transfers in either direction she’d lock the lower account number first. The money could go either way while the locks stayed in the same order.</p>
 <blockquote>
 <p><strong>The main question of this chapter:</strong> how can locks that are correct one by one stop a program together, and what rule prevents this?</p>
 </blockquote>
@@ -9253,14 +9215,14 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="1-two-locks-in-a-different-order">1. Two locks in a different order<a class="anchor-link headerlink" href="#1-two-locks-in-a-different-order">¶</a></h2>
 <p>There are two locks in Anna's code: <code>orders_lock</code> protects the list of orders, and <code>couriers_lock</code> protects the list of free couriers. The thread "assign a courier" takes the orders first and then the couriers. The thread "close the shift" does it the other way round. Maksym asks: "And what if two threads take them in a different order at the same time?"</p>
-<p>🤔 <strong>What do you think:</strong> what will this code print?</p>
+<p>Suppose both threads already hold their first lock. What happens if each waits indefinitely for the second?</p>
 <ul>
 <li><strong>A)</strong> Both threads will finish successfully</li>
 <li><strong>B)</strong> The program will crash with <code>DeadlockError</code></li>
 <li><strong>C)</strong> The courier will be assigned, but the shift will not be closed</li>
 <li><strong>D)</strong> The program will hang forever and never finish</li>
 </ul>
-<p><em>The answer is after the code.</em> To keep the notebook from hanging, the main thread waits no longer than 2 s for each thread (<code>join(timeout=2)</code>).</p>
+<p>We’ll stop one step short of a hang. A <code>Barrier(2)</code> is a meeting point. Both threads take their first lock, then each tries the second without waiting. Meeting again keeps both first locks held until both checks are complete. A <code>join(timeout=2)</code> alone would leave blocked threads running.</p>
 </div>
 </div>
 </div>
@@ -9274,44 +9236,33 @@
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
 
-<span class="n">orders_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>     <span class="c1"># the list of orders</span>
-<span class="n">couriers_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>   <span class="c1"># the list of free couriers</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">assign_courier</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"[Assignment] Taking orders_lock..."</span><span class="p">)</span>
-    <span class="k">with</span> <span class="n">orders_lock</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"[Assignment] Got orders_lock. Looking for an order, 0.1s..."</span><span class="p">)</span>
-        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"[Assignment] Taking couriers_lock..."</span><span class="p">)</span>
-        <span class="k">with</span> <span class="n">couriers_lock</span><span class="p">:</span>  <span class="c1"># "Shift closing" already holds couriers_lock!</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"[Assignment] Ostap has got an order!"</span><span class="p">)</span>  <span class="c1"># we never get here</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">probe</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">):</span>
+    <span class="n">gate</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Barrier</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">close_shift</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"[Shift closing] Taking couriers_lock..."</span><span class="p">)</span>
-    <span class="k">with</span> <span class="n">couriers_lock</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"[Shift closing] Got couriers_lock. Counting couriers, 0.1s..."</span><span class="p">)</span>
-        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"[Shift closing] Taking orders_lock..."</span><span class="p">)</span>
-        <span class="k">with</span> <span class="n">orders_lock</span><span class="p">:</span>  <span class="c1"># "Assignment" already holds orders_lock!</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"[Shift closing] The shift is closed!"</span><span class="p">)</span>  <span class="c1"># we never get here</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">try_pair</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">first</span><span class="p">:</span>
+            <span class="n">gate</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+            <span class="n">acquired</span> <span class="o">=</span> <span class="n">second</span><span class="o">.</span><span class="n">acquire</span><span class="p">(</span><span class="n">blocking</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">acquired</span><span class="p">:</span>
+                <span class="n">second</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
+            <span class="n">gate</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+            <span class="k">return</span> <span class="n">acquired</span>
 
-<span class="n">assign</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">assign_courier</span><span class="p">)</span>
-<span class="n">close</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">close_shift</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">try_pair</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">try_pair</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="n">left</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">result</span><span class="p">(),</span> <span class="n">b</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
 
-<span class="n">assign</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-<span class="n">close</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 
-<span class="c1"># Without a timeout these join() calls would never return (a deadlock).</span>
-<span class="c1"># We wait no longer than 2 s, so that the notebook does not hang</span>
-<span class="n">assign</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">close</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-
-<span class="k">if</span> <span class="n">assign</span><span class="o">.</span><span class="n">is_alive</span><span class="p">()</span> <span class="ow">or</span> <span class="n">close</span><span class="o">.</span><span class="n">is_alive</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">💀 Deadlock! The threads are still hanging."</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"   Assignment is alive:    </span><span class="si">{</span><span class="n">assign</span><span class="o">.</span><span class="n">is_alive</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"   Shift closing is alive: </span><span class="si">{</span><span class="n">close</span><span class="o">.</span><span class="n">is_alive</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">orders_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+<span class="n">couriers_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+<span class="n">available</span> <span class="o">=</span> <span class="n">probe</span><span class="p">(</span><span class="n">orders_lock</span><span class="p">,</span> <span class="n">couriers_lock</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">available</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">available</span> <span class="o">==</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">orders_lock</span><span class="o">.</span><span class="n">locked</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">couriers_lock</span><span class="o">.</span><span class="n">locked</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -9324,16 +9275,7 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[Assignment] Taking orders_lock...
-[Assignment] Got orders_lock. Looking for an order, 0.1s...
-[Shift closing] Taking couriers_lock...
-[Shift closing] Got couriers_lock. Counting couriers, 0.1s...
-[Assignment] Taking couriers_lock...
-[Shift closing] Taking orders_lock...
-
-💀 Deadlock! The threads are still hanging.
-   Assignment is alive:    True
-   Shift closing is alive: True
+<pre>(False, False)
 </pre>
 </div>
 </div>
@@ -9345,7 +9287,8 @@
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="the-answer-d-the-program-hangs-forever">The answer: <strong>D — the program hangs forever</strong><a class="anchor-link headerlink" href="#the-answer-d-the-program-hangs-forever">¶</a></h3>
+<h3 id="answer-d-if-both-wait-indefinitely">Answer D if both wait indefinitely<a class="anchor-link headerlink" href="#answer-d-if-both-wait-indefinitely">¶</a></h3>
+<p>Both attempts returned <code>False</code> in our experiment, so the threads could exit. Here is what would happen with blocking acquisition. The times are illustrative.</p>
 <h3 id="a-step-by-step-timeline-of-the-deadlock">A step-by-step timeline of the deadlock<a class="anchor-link headerlink" href="#a-step-by-step-timeline-of-the-deadlock">¶</a></h3>
 <pre><code>[T=0.00] Assignment: takes orders_lock ✅
 [T=0.00] Shift closing: takes couriers_lock ✅
@@ -9466,7 +9409,7 @@
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2-a-transfer-to-a-courier-and-a-log">2. A transfer to a courier and a log<a class="anchor-link headerlink" href="#2-a-transfer-to-a-courier-and-a-log">¶</a></h2>
 <p>In the first example both threads were next to each other. In real code different functions take the locks, sometimes in different files.</p>
-<p>At the end of the shift the café's till transfers the couriers their money and writes every transfer to a log. Two functions take the same two locks but in a different order: <code>transfer_with_log</code> takes <code>account_lock</code> first and then <code>log_lock</code>, and <code>log_and_transfer</code> does the opposite. Let's run them at the same time and then fix them: both will take <code>account_lock → log_lock</code>.</p>
+<p>At the end of the shift the café's till transfers the couriers their money and writes every transfer to a log. Two functions take the same two locks but in a different order: <code>transfer_with_log</code> takes <code>account_lock</code> first and then <code>log_lock</code>, and <code>log_and_transfer</code> does the opposite. First test the two lock orders with <code>probe</code> from the first cell. Then run both operations in the same lock order.</p>
 </div>
 </div>
 </div>
@@ -9479,44 +9422,12 @@
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[3]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
-<span class="n">account_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>   <span class="c1"># the accounts</span>
-<span class="n">log_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>       <span class="c1"># the log of transfers</span>
-
-<span class="c1"># two functions take the same locks in a different order</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">transfer_with_log</span><span class="p">(</span><span class="n">from_acc</span><span class="p">,</span> <span class="n">to_acc</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
-    <span class="k">with</span> <span class="n">account_lock</span><span class="p">:</span>
-        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
-        <span class="k">with</span> <span class="n">log_lock</span><span class="p">:</span>  <span class="c1"># account_lock → log_lock</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Transfer </span><span class="si">{</span><span class="n">amount</span><span class="si">}</span><span class="s2"> UAH: </span><span class="si">{</span><span class="n">from_acc</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">to_acc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">log_and_transfer</span><span class="p">(</span><span class="n">from_acc</span><span class="p">,</span> <span class="n">to_acc</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
-    <span class="k">with</span> <span class="n">log_lock</span><span class="p">:</span>
-        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
-        <span class="k">with</span> <span class="n">account_lock</span><span class="p">:</span>  <span class="c1"># log_lock → account_lock ← a DIFFERENT order!</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Written to the log: </span><span class="si">{</span><span class="n">amount</span><span class="si">}</span><span class="s2"> UAH </span><span class="si">{</span><span class="n">from_acc</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">to_acc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="n">t1</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">transfer_with_log</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="s2">"café till"</span><span class="p">,</span> <span class="s2">"Ostap"</span><span class="p">,</span> <span class="mi">600</span><span class="p">))</span>
-<span class="n">t2</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">log_and_transfer</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="s2">"café till"</span><span class="p">,</span> <span class="s2">"Maria"</span><span class="p">,</span> <span class="mi">450</span><span class="p">))</span>
-
-<span class="n">t1</span><span class="o">.</span><span class="n">start</span><span class="p">();</span> <span class="n">t2</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-
-<span class="n">t1</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">t2</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-
-<span class="k">if</span> <span class="n">t1</span><span class="o">.</span><span class="n">is_alive</span><span class="p">()</span> <span class="ow">or</span> <span class="n">t2</span><span class="o">.</span><span class="n">is_alive</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"💀 Deadlock!"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Solution: both functions must take the locks in the order account_lock → log_lock"</span><span class="p">)</span>
-
-<span class="c1"># --- The fixed version ---</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== FIXED VERSION ==="</span><span class="p">)</span>
-
-<span class="c1"># new locks: the old ones are held forever by the threads that hang above</span>
 <span class="n">account_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
 <span class="n">log_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">probe</span><span class="p">(</span><span class="n">account_lock</span><span class="p">,</span> <span class="n">log_lock</span><span class="p">))</span>
+
 
 <span class="k">def</span><span class="w"> </span><span class="nf">safe_transfer</span><span class="p">(</span><span class="n">from_acc</span><span class="p">,</span> <span class="n">to_acc</span><span class="p">,</span> <span class="n">amount</span><span class="p">,</span> <span class="n">label</span><span class="p">):</span>
     <span class="c1"># always account_lock first, then log_lock</span>
@@ -9543,10 +9454,7 @@
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>💀 Deadlock!
-Solution: both functions must take the locks in the order account_lock → log_lock
-
-=== FIXED VERSION ===
+<pre>(False, False)
 [transfer] 600 UAH: café till → Ostap
 [log] 450 UAH: café till → Maria
 ✅ No more deadlock
@@ -9564,7 +9472,7 @@ Solution: both functions must take the locks in the order account_lock → log_l
 <h2 id="3-transfers-between-accounts-the-order-depends-on-the-data">3. Transfers between accounts: the order depends on the data<a class="anchor-link headerlink" href="#3-transfers-between-accounts-the-order-depends-on-the-data">¶</a></h2>
 <p>Until now the order of the locks was written in the code, and we could fix it by looking at it. And if there is only one function, and its <strong>arguments</strong> set the order?</p>
 <p><strong>The context.</strong> "Smachno" has two accounts: the café account and the delivery account. Anna writes transfers between them. It is a classic textbook task, and Maksym gives it to her right now for a reason. For thread safety we first take the lock of the source account and then the lock of the target account. The café transfers 10 UAH to the delivery account for packaging, and <strong>at the same time</strong> the delivery account transfers 20 UAH of revenue to the café.</p>
-<p>🤔 <strong>What do you think:</strong> what will happen?</p>
+<p>Both threads hold the lock on their source account. What if each waits indefinitely for the destination lock? Use <code>probe</code> to check whether either lock is available.</p>
 <ul>
 <li><strong>A)</strong> Both transfers will run one after the other</li>
 <li><strong>B)</strong> <code>RuntimeError: Maximum lock depth exceeded</code></li>
@@ -9595,34 +9503,11 @@ Solution: both functions must take the locks in the order account_lock → log_l
         <span class="bp">self</span><span class="o">.</span><span class="n">balance</span> <span class="o">=</span> <span class="n">balance</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">transfer</span><span class="p">(</span><span class="n">acc_from</span><span class="p">,</span> <span class="n">acc_to</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
-    <span class="k">with</span> <span class="n">acc_from</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>          <span class="c1"># thread 1: takes cafe.lock</span>
-        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>          <span class="c1"># the threads switch: thread 2 starts</span>
-        <span class="k">with</span> <span class="n">acc_to</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>        <span class="c1"># thread 1 wants delivery.lock, but thread 2 holds it!</span>
-            <span class="n">acc_from</span><span class="o">.</span><span class="n">balance</span> <span class="o">-=</span> <span class="n">amount</span>
-            <span class="n">acc_to</span><span class="o">.</span><span class="n">balance</span>   <span class="o">+=</span> <span class="n">amount</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Transferred </span><span class="si">{</span><span class="n">amount</span><span class="si">}</span><span class="s2"> UAH: </span><span class="si">{</span><span class="n">acc_from</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">acc_to</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
 <span class="n">cafe</span>     <span class="o">=</span> <span class="n">Account</span><span class="p">(</span><span class="s2">"Café"</span><span class="p">,</span>     <span class="mi">500</span><span class="p">)</span>
 <span class="n">delivery</span> <span class="o">=</span> <span class="n">Account</span><span class="p">(</span><span class="s2">"Delivery"</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
 
-<span class="n">t1</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">transfer</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">cafe</span><span class="p">,</span>     <span class="n">delivery</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
-<span class="n">t2</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">transfer</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">delivery</span><span class="p">,</span> <span class="n">cafe</span><span class="p">,</span>     <span class="mi">20</span><span class="p">))</span>
-
-<span class="n">t1</span><span class="o">.</span><span class="n">start</span><span class="p">();</span> <span class="n">t2</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-<span class="n">t1</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">);</span> <span class="n">t2</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-
-<span class="k">if</span> <span class="n">t1</span><span class="o">.</span><span class="n">is_alive</span><span class="p">()</span> <span class="ow">or</span> <span class="n">t2</span><span class="o">.</span><span class="n">is_alive</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"💀 Deadlock: neither transfer was made"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">()</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"  Who holds which lock:"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"  [Thread 1] ──(HOLDS)──► [cafe.lock]"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"      │                         ▲"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"   (WAITS)                   (WAITS)"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"      ▼                         │"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"  [delivery.lock] ◄─(HOLDS)─ [Thread 2]"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">()</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"  The arrows form a closed cycle → a circular wait"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">probe</span><span class="p">(</span><span class="n">cafe</span><span class="o">.</span><span class="n">lock</span><span class="p">,</span> <span class="n">delivery</span><span class="o">.</span><span class="n">lock</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">cafe</span><span class="o">.</span><span class="n">balance</span> <span class="o">==</span> <span class="n">delivery</span><span class="o">.</span><span class="n">balance</span> <span class="o">==</span> <span class="mi">500</span>
 </code></pre></div>
 </div>
 </div>
@@ -9635,16 +9520,7 @@ Solution: both functions must take the locks in the order account_lock → log_l
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>💀 Deadlock: neither transfer was made
-
-  Who holds which lock:
-  [Thread 1] ──(HOLDS)──► [cafe.lock]
-      │                         ▲
-   (WAITS)                   (WAITS)
-      ▼                         │
-  [delivery.lock] ◄─(HOLDS)─ [Thread 2]
-
-  The arrows form a closed cycle → a circular wait
+<pre>(False, False)
 </pre>
 </div>
 </div>
@@ -9656,9 +9532,7 @@ Solution: both functions must take the locks in the order account_lock → log_l
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>The answer is C: the program will hang forever.</strong> Each thread holds one lock and waits for the one that the other thread holds. This is a <strong>circular wait</strong>.</p>
-<h3 id="why-this-is-a-heisenbug">Why this is a heisenbug<a class="anchor-link headerlink" href="#why-this-is-a-heisenbug">¶</a></h3>
-<p>Remove <code>time.sleep(0.1)</code>, and the code may work 9,999 times out of 10,000. The deadlock depends on microsecond decisions of the OS scheduler. You cannot reproduce it on your computer, but on a server under load the program hangs.</p>
+<p><strong>Answer C.</strong> With this interleaving, blocking acquisition would create a circular wait. Our probe recorded two failed attempts and left the money untouched. Without the barrier, one thread might get both locks before the other starts. That’s why the bug can disappear during debugging.</p>
 <h3 id="the-architectural-solution-a-global-order-of-locks">The architectural solution: a global order of locks<a class="anchor-link headerlink" href="#the-architectural-solution-a-global-order-of-locks">¶</a></h3>
 <p><strong>A mathematical rule:</strong> a circular wait is impossible if all threads take resources in one global order.</p>
 <p>We define the order with <code>id()</code>, a number that is unique for every living object (it does not depend on the direction of the transfer or on the name):</p>
@@ -9745,14 +9619,7 @@ The sum does not change: 1000 == 1000
 <h2 id="4-one-lock-and-a-queue-a-hidden-deadlock">4. One lock and a queue: a hidden deadlock<a class="anchor-link headerlink" href="#4-one-lock-and-a-queue-a-hidden-deadlock">¶</a></h2>
 <p><strong>The problem.</strong> This is a deadlock without an <strong>obvious</strong> circular wait: <code>queue.put()</code> is called while a lock is held. It is a very good example of a <strong>hidden</strong> waiting mechanism.</p>
 <p>The kitchen puts ready orders on a pickup shelf that has room for only 2 bags, and a courier takes them away. Both the kitchen and the courier take the same <code>state_lock</code> while they work, to update the order board.</p>
-<p>🤔 <strong>What do you think:</strong> the courier is ready to take the bags, and the kitchen puts them on the shelf. Will the kitchen manage to put all 5 orders on a shelf with 2 places?</p>
-<ul>
-<li><strong>A)</strong> yes: the courier takes the bags, and the places become free</li>
-<li><strong>B)</strong> no: the kitchen will get stuck on the third order</li>
-</ul>
-<blockquote>
-<p>A hint: look <strong>where the lock is</strong> in relation to <code>queue.put()</code>.</p>
-</blockquote>
+<p>The shelf is full. The kitchen holds <code>state_lock</code> and wants to put down a third bag. The courier must take that same lock before picking up the first. What happens if the kitchen calls <code>put()</code> without a timeout? Use <code>put_nowait()</code> to expose the obstacle and release the lock.</p>
 </div>
 </div>
 </div>
@@ -9765,34 +9632,27 @@ The sum does not change: 1000 == 1000
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
 
-<span class="n">pickup_shelf</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># the pickup shelf has room for only 2 bags!</span>
-<span class="n">state_lock</span>   <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>        <span class="c1"># the order board</span>
+<span class="n">pickup_shelf</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">state_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+<span class="n">pickup_shelf</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">1041</span><span class="p">)</span>
+<span class="n">pickup_shelf</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">1042</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">state_lock</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">put_nowait</span><span class="p">(</span><span class="mi">1043</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Full</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"1043 → queue.Full"</span><span class="p">)</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">kitchen</span><span class="p">():</span>
-    <span class="k">for</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1041</span><span class="p">,</span> <span class="mi">1046</span><span class="p">):</span>
-        <span class="k">with</span> <span class="n">state_lock</span><span class="p">:</span>              <span class="c1"># take the lock...</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[Kitchen] Putting No. </span><span class="si">{</span><span class="n">order_id</span><span class="si">}</span><span class="s2">..."</span><span class="p">)</span>
-            <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">order_id</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># ...and WAIT if the shelf is full!</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[Kitchen] Put No. </span><span class="si">{</span><span class="n">order_id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">courier</span><span class="p">():</span>
-    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-        <span class="k">with</span> <span class="n">state_lock</span><span class="p">:</span>              <span class="c1"># wants the lock, but the kitchen holds it!</span>
-            <span class="n">order_id</span> <span class="o">=</span> <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">block</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[Ostap] Took No. </span><span class="si">{</span><span class="n">order_id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-            <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
-
-<span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">kitchen</span><span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-<span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">courier</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-
-<span class="c1"># wait a little and check the state</span>
-<span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">On the shelf: </span><span class="si">{</span><span class="n">pickup_shelf</span><span class="o">.</span><span class="n">qsize</span><span class="p">()</span><span class="si">}</span><span class="s2"> (full: the kitchen is stuck)"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"💀 Deadlock: a lock around a blocking queue.put()"</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">state_lock</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"←"</span><span class="p">,</span> <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">get_nowait</span><span class="p">())</span>
+    <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
+<span class="n">pickup_shelf</span><span class="o">.</span><span class="n">put_nowait</span><span class="p">(</span><span class="mi">1043</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"←"</span><span class="p">,</span> <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">get_nowait</span><span class="p">())</span>
+    <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
+<span class="n">pickup_shelf</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -9805,14 +9665,10 @@ The sum does not change: 1000 == 1000
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[Kitchen] Putting No. 1041...
-[Kitchen] Put No. 1041
-[Kitchen] Putting No. 1042...
-[Kitchen] Put No. 1042
-[Kitchen] Putting No. 1043...
-
-On the shelf: 2 (full: the kitchen is stuck)
-💀 Deadlock: a lock around a blocking queue.put()
+<pre>1043 → queue.Full
+← 1041
+← 1042
+← 1043
 </pre>
 </div>
 </div>
@@ -9824,20 +9680,7 @@ On the shelf: 2 (full: the kitchen is stuck)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="why-this-is-hard-to-see">Why this is hard to see<a class="anchor-link headerlink" href="#why-this-is-hard-to-see">¶</a></h3>
-<p><strong>The answer is B.</strong> The kitchen put No. 1041 and No. 1042 and got stuck on No. 1043, although the courier is ready to take them.</p>
-<pre><code>[Kitchen]   ──(HOLDS)───► [state_lock]
-     │                         ▲
-  (WAITS)                   (WAITS)
-     ▼                         │
-[Place on the shelf] ◄─(FREES)── [Courier]
-</code></pre>
-<p>A beginner will look and say: "There is only one lock here, so a circular wait is impossible!"</p>
-<p><strong>The mistake:</strong> <code>queue.put(block=True)</code> is a <strong>hidden lock</strong>. The courier "holds" the places on the shelf (only the courier can free them) but waits for <code>state_lock</code>. The kitchen holds <code>state_lock</code> and waits for a place on the shelf.</p>
-<p><strong>The golden rule:</strong></p>
-<blockquote>
-<p>Never do input/output, network requests or a blocking <code>queue.put()</code> <strong>inside</strong> <code>with lock:</code>. A lock should cover only the microseconds when the state changes.</p>
-</blockquote>
+<p>The third bag didn’t fit. A blocking <code>put()</code> would wait for space while the courier waited for the kitchen’s lock. Here <code>queue.Full</code> let us leave the block, pick up 1041 and retry. Next we’ll lock only the counter so the kitchen can wait for space without blocking the courier.</p>
 <h3 id="the-fix-a-lock-only-for-changing-the-state-not-for-waiting">The fix: a lock only for changing the state, not for waiting<a class="anchor-link headerlink" href="#the-fix-a-lock-only-for-changing-the-state-not-for-waiting">¶</a></h3>
 </div>
 </div>
@@ -9867,7 +9710,7 @@ On the shelf: 2 (full: the kitchen is stuck)
 
 <span class="k">def</span><span class="w"> </span><span class="nf">courier_fixed</span><span class="p">():</span>
     <span class="k">global</span> <span class="n">delivered_count</span>
-    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
         <span class="n">order_id</span> <span class="o">=</span> <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">block</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># waiting outside the lock</span>
         <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>                          <span class="c1"># the trip is outside the lock</span>
 
@@ -9878,10 +9721,12 @@ On the shelf: 2 (full: the kitchen is stuck)
         <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
 
 <span class="n">kitchen_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">kitchen_fixed</span><span class="p">)</span>
-<span class="n">courier_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">courier_fixed</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">courier_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">courier_fixed</span><span class="p">)</span>
 
 <span class="n">kitchen_thread</span><span class="o">.</span><span class="n">start</span><span class="p">();</span> <span class="n">courier_thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 <span class="n">kitchen_thread</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="n">courier_thread</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">delivered_count</span> <span class="o">==</span> <span class="mi">5</span>
 <span class="n">pickup_shelf</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>  <span class="c1"># wait until task_done() has been called for every order</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">✅ All orders are delivered. delivered_count = </span><span class="si">{</span><span class="n">delivered_count</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
