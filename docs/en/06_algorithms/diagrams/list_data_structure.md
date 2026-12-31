@@ -5,6 +5,45 @@ description: "In an array items lie side by side. In a linked list each node poi
 
 # Linked list diagrams: insertion, deletion and a queue
 
+### Where did the hospital go?
+
+“I’ll point the café arrow at the bakery. Done.” Anna handed Maksym the route.
+
+He followed it from the café to the bakery and stopped.
+
+“Where next?”
+
+“The hospital… I still know the address. **How will the courier find it now that I’ve erased the only arrow pointing there?**”
+
+Try inserting the bakery one arrow at a time. Which arrow do you draw first?
+
+<details markdown="1">
+<summary>Maksym hands Anna a spare card</summary>
+
+“While the café card still says ‘hospital’, what can you copy onto the bakery card?”
+
+“The next stop! First the bakery points to the hospital. Now I can send the courier from the café to the bakery.”
+
+“That’s **insertion after a known node**. Two links change, however long the route is.”
+
+</details>
+
+**Your route.** Add a pharmacy after the bakery. Check that the hospital is now exactly three hops from the café.
+
+<details markdown="1">
+<summary>Check your code</summary>
+
+```python
+head = ["cafe", ["hospital", None]]
+head[1] = ["bakery", head[1]]
+bakery = head[1]
+bakery[1] = ["pharmacy", bakery[1]]
+assert head[1][1][1] == ["hospital", None]
+print(bakery[1][0], bakery[1][1][0])
+```
+
+</details>
+
 **In short.** In an array items lie side by side. In a linked list each node points to the next one. So an insertion next to a known node changes only the links and costs `O(1)`.
 
 These diagrams go with the chapter [Lists, linked nodes and the cost of changing a queue](../05_list_data_structure.ipynb) and with the lab [A taxi queue in Python with list, linked nodes and deque](../06_list_data_structure_lab.ipynb). Anna looks here when she needs to recall why `list.pop(0)` in the queue of calls shifts all the items, while the nodes of a linked list only switch their pointers. A pointer is a reference to the place in memory where the next item lies.
