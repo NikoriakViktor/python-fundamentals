@@ -17,6 +17,40 @@ Solve 20 exercises in five notebooks. Replace each placeholder, run the check an
 - [Python multiprocessing exercises: chunks, `pickle` and a pool](https://nikoriak.dev/python-fundamentals/en/practice/07_concurrency/04_processes/) — Prepare small task descriptions, test serialization and merge flood tile summaries.
 - [Python asyncio exercises: `gather`, timeout and `Semaphore`](https://nikoriak.dev/python-fundamentals/en/practice/07_concurrency/05_asyncio/) — Use top-level await, gather, timeout and a semaphore to coordinate independent tasks.
 
+## Two lines for five kitchens
+
+At the park gate Maksym handed Anna the envelope. On it he’d sketched their Saturday walk, complete with a stop for varenyky.
+
+“Why did you cross out the dumpling place?”
+
+“You said they didn’t pick up yesterday.”
+
+“I did the same thing in my report.” Anna stopped walking. “I put `False` for kitchens that said ‘closed’ and for kitchens that said nothing. If I open yesterday’s file now, I can’t tell who said what.”
+
+Maksym drew a line down the middle of the envelope.
+
+“On the left, write their exact words. On the right, what happened to the call. Where would you put ‘ran out of time’?”
+
+**Pause before running the code.** You have two phone lines. A stays silent, B says ‘open’, C says ‘closed’, D gets disconnected and E says ‘open’. Fill in both columns for each kitchen. Can C start while A is silent? If we limit the length of the call itself, when should C’s clock start?
+
+[Open the local shift simulation](https://github.com/NikoriakViktor/python-fundamentals/tree/main/projects/restaurant_shift) and run it from the repository root with Python 3.11 or later.
+
+```bash
+python projects/restaurant_shift/shift.py
+python -m unittest discover -s projects/restaurant_shift
+```
+
+<details markdown="1">
+<summary>Compare your prediction with Anna’s notes</summary>
+
+“Only C confirmed it was closed. B and E get `open, ok` and C gets `closed, ok`. A gets `None, timeout` and D gets `None, error`. While A stays silent, B frees up the second line for C. I start C’s clock when it gets the line.”
+
+“You’ve separated **kitchen status** from **request outcome**. And `asyncio.Semaphore(2)` keeps the number of active calls down to two.”
+
+Anna circled the dumpling place and slipped her arm through Maksym’s. On the way she thought of a check for the courier map. If a courier’s phone goes offline, can we mark them as available? Add a test where the connection drops and the last known assignment is preserved.
+
+</details>
+
 ## Final challenge
 
 Combine the [flood pipeline](https://nikoriak.dev/python-fundamentals/en/07_concurrency/05_flood_pipeline_lab/) with the [deadline example](https://nikoriak.dev/python-fundamentals/en/07_concurrency/06_asyncio/). Use simulated inputs. Report how many tiles arrived, how many passed validation and how much area is unknown. Explain which background operations could continue after cancellation.
