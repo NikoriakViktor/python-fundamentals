@@ -9086,10 +9086,14 @@
 <h1 id="python-race-condition-example-queue-and-lock">Python race condition example: <code>Queue</code> and <code>Lock</code><a class="anchor-link headerlink" href="#python-race-condition-example-queue-and-lock">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> A race condition is an error in which the result depends on which thread was first. You protect a shared variable with <code>with lock:</code>, and <code>queue.Queue</code> safely passes data between threads.</p>
-<p>After the <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/01_concurrency_intro/">thread pool</a> Anna runs everything in threads. In the evening Iryna brings a report: there were 4000 payments today, but the account holds less money. There is not one error in the log.</p>
-<p>"I did not change the code of the till," says Anna. "It is one line: <code>balance += 1</code>."</p>
-<p>"One line. And how many actions?" asks Maksym.</p>
+<p>After the <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/01_concurrency_intro/">thread pool</a> worked so well, Anna let four tills count payments. That evening Iryna brought in 4,000 receipts. The counter showed fewer.</p>
+<p>“Each till adds one. Show me where a receipt went missing.”</p>
+<p>Maksym slid over a sheet with 40 on it. They each copied the number, added one and took turns writing their answers in the same box.</p>
+<p>“Forty-one,” Anna read. “I got forty-one too. Both receipts are here. I can’t even tell you which entry is wrong. How did two correct additions give us just one extra payment?”</p>
+<p>“Try again. Keep the pencil from the moment you read the number until you’ve written the new one. I’ll wait.”</p>
+<p>“Then you’ll read 41 and write 42. If we only take turns writing, it’s too late. We have to protect the read too!”</p>
+<p>“When the result depends on how the threads’ steps interleave like this, we have a <strong>race condition</strong>. A shared <code>Lock</code> works like our one pencil.”</p>
+<p>Iryna wanted a delivery count too. Anna gave each courier a separate sheet and added up their totals herself at closing time. She handed the pencil back to Maksym. In the margin she’d drawn a little heart around the number 42.</p>
 <blockquote>
 <p><strong>The main question of this chapter:</strong> what breaks when several threads change the same data, and how do we keep every payment?</p>
 </blockquote>

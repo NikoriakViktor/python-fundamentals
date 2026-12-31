@@ -9254,9 +9254,15 @@
 <h1 id="python-asyncio-timeout-taskgroup-and-semaphore">Python asyncio timeout, <code>TaskGroup</code> and <code>Semaphore</code><a class="anchor-link headerlink" href="#python-asyncio-timeout-taskgroup-and-semaphore">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> <code>asyncio.wait_for(coro, timeout=2)</code> sets a timeout for a coroutine. <code>TaskGroup</code> cancels the other tasks if one has failed, and <code>asyncio.Semaphore(5)</code> does not let more than five requests run at the same time.</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/01c_asyncio_first_steps/">One thread</a> asked all the restaurants in half a second. The next morning Sushi Obolon is down, Borscht &amp; Co does not answer at all, and Iryna sees one line with an error instead of a report.</p>
-<p>"Four restaurants did answer!" says Anna. "Where are they?"</p>
+<p><a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/01c_asyncio_first_steps/">Yesterday</a> five kitchens replied in half a second. Today Sushi Obolon returned an error and Borscht &amp; Co went silent.</p>
+<p>“I’ll mark both closed and the report’s ready.”</p>
+<p>Maksym showed her a courier’s message. He’d just picked up two lunches at Borscht &amp; Co.</p>
+<p>“I nearly cut off their orders.” Anna erased both marks. “I know we ran out of time. I have no idea whether they opened their doors. What can I write so the next shift won’t make the same mistake?”</p>
+<p>“You’ve got two columns. Put what the kitchen said in one. Put what happened to the call in the other.”</p>
+<p>“I have three answers. For the fourth I’ll record an error, for the fifth that we ran out of time. Both statuses are still unknown. And I’ll give each call its own deadline.”</p>
+<p>“That’s a <strong>timeout</strong>. If we can only use two lines at once, a <strong>semaphore</strong> can enforce that limit. Release a line and the next call can start.”</p>
+<p>For the courier checks Anna chose her own rule. She’d handle expected failures inside each task. If a missing result made the entire calculation useless, she’d use a <code>TaskGroup</code>. When an ordinary exception escapes one task, the group cancels the unfinished siblings and waits for them to finish.</p>
+<p>Yesterday’s photo from the park lit up her phone. Anna sent it to Maksym. “My turn to ask you out tonight.”</p>
 <blockquote>
 <p><strong>The main question of this chapter:</strong> how do we get a report when some of the services fail, stay silent, block the loop or cannot take the load?</p>
 </blockquote>
