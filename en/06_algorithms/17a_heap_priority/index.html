@@ -9184,12 +9184,55 @@
 <h1 id="python-heap-and-heapq-build-a-priority-queue">Python heap and <code>heapq</code>: build a priority queue<a class="anchor-link headerlink" href="#python-heap-and-heapq-build-a-priority-queue">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> A heap always keeps the smallest item on top: <code>heapq.heappush</code> adds, and <code>heapq.heappop</code> takes the smallest one in <code>O(log n)</code>. For a priority queue put in a tuple <code>(priority, number, task)</code>: the number settles ties.</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/en/06_algorithms/17_data_structures_package/">A queue</a> serves in the order of calls. Urgent orders are delivered differently, by <strong>deadline</strong>: the one that must be delivered earliest goes first. An order with the deadline 09:25 could come later than an order with the deadline 09:40.</p>
-<p>Anna tries the obvious thing: keep a list and sort it after every new order. It works, but it costs <code>O(n log n)</code> every time, although we need only one order, the first.</p>
-<blockquote>
-<p><strong>The main question of this chapter:</strong> how do we always have the smallest element at hand and not put the rest in order?</p>
-</blockquote>
+<p>“No more rearranging.” Anna took the first urgent order from the queue. Due by 09:40. The next ticket said 09:10.</p>
+<p>“One car,” Iryna reminded her.</p>
+<p>Anna sorted the tickets. The printer promptly produced another, due at 09:05.</p>
+<p>“<strong>The moment I find out who’s first, I have to put everyone in order again. Why do I need to know who’s fifth if that might change in a minute?</strong>”</p>
+<details markdown="1">
+<summary>Maksym covers the two lower tickets</summary>
+<p>“09:05 is on top, with 09:40 below on the left and 09:10 on the right. Must you swap the lower two to hand out the top one? What if each has two later tickets below it?”</p>
+</details>
+<p>“No. If every parent is due no later than either child, deadlines can only stay the same or get later as I go down any path. So one of the earliest is always on top.”</p>
+<p>“That’s a <strong>min-heap</strong>. Python’s <code>heapq</code> module works with one. On a nonempty heap, <code>heap[0]</code> shows the minimum. <code>heappop</code> removes it and restores the rule.”</p>
+<p>Iryna added another ticket due at 09:10. Does the heap rule say which tied ticket goes first? Try two policies, arrival order and ticket number. Assume #7 arrived before #3.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8a2be505e8c47f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+
+<span class="n">tickets</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"09:10"</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="p">(</span><span class="s2">"09:10"</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="s2">"09:05"</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]</span>
+<span class="n">by_time</span> <span class="o">=</span> <span class="p">[(</span><span class="n">due</span><span class="p">,</span> <span class="n">seq</span><span class="p">,</span> <span class="n">number</span><span class="p">)</span> <span class="k">for</span> <span class="n">seq</span><span class="p">,</span> <span class="p">(</span><span class="n">due</span><span class="p">,</span> <span class="n">number</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">tickets</span><span class="p">)]</span>
+<span class="n">by_id</span> <span class="o">=</span> <span class="n">tickets</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heapify</span><span class="p">(</span><span class="n">by_time</span><span class="p">)</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heapify</span><span class="p">(</span><span class="n">by_id</span><span class="p">)</span>
+<span class="n">fifo</span> <span class="o">=</span> <span class="p">[</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">by_time</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">tickets</span><span class="p">]</span>
+<span class="n">numbered</span> <span class="o">=</span> <span class="p">[</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">by_id</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">tickets</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">fifo</span> <span class="o">==</span> <span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="ow">and</span> <span class="n">numbered</span> <span class="o">==</span> <span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fifo</span><span class="p">,</span> <span class="n">numbered</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[9, 7, 3] [9, 3, 7]
+</pre>
+</div>
 </div>
 </div>
 </div>

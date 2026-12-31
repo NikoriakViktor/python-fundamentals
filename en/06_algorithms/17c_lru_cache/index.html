@@ -9084,13 +9084,17 @@
 <h1 id="python-lru-cache-lru_cache-ordereddict-and-your-own-class">Python LRU cache: <code>lru_cache</code>, <code>OrderedDict</code> and your own class<a class="anchor-link headerlink" href="#python-lru-cache-lru_cache-ordereddict-and-your-own-class">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> An LRU cache keeps the recently used answers and, when there is no room, throws out the one that was not used for the longest time. For functions there is a ready <code>@functools.lru_cache(maxsize=128)</code>, and your own class is easy to write on <code>OrderedDict</code>.</p>
-<p>The price of a trip between districts comes from a slow map service. The same routes are asked for again and again, so the results are worth <strong>saving</strong>.</p>
-<p>"Put everything in a dictionary," says Anna.</p>
-<p>"And how many records will there be in a month?" asks Maksym.</p>
-<blockquote>
-<p><strong>The main question of this chapter:</strong> there is little room in the cache, so which record do we throw out to keep the most popular routes?</p>
-</blockquote>
+<p>While Iryna confirmed the address, Anna kept prices on two sticky notes. A for the park, B for the bridge. Iryna asked about the park again, then the station. Something had to go.</p>
+<p>“I’ll erase A. I wrote it first.”</p>
+<p>“How much to the park?” Oleh called out.</p>
+<p>“<strong>I just read that price. How can it be the oldest on my list? When exactly did I start measuring its age?</strong>”</p>
+<details markdown="1">
+<summary>Maksym moves a sticky note</summary>
+<p>“Each time you read a price, slide its note to the right. After A, B, A which one is left on the left?”</p>
+</details>
+<p>“B. I need to remember the last use. The station can take the bridge’s place and I’ll keep the park price.”</p>
+<p>“That’s <strong>LRU</strong>, <em>least recently used</em>. Evict the entry nobody has used for the longest time. Even the most popular route can still have an outdated price.”</p>
+<p>Iryna handed her a different log. With two slots, replay <code>A, B, A, C, A, B</code>. How many calls to the pricing service will you need? Mark each hit before running the code.</p>
 </div>
 </div>
 </div>
@@ -9547,6 +9551,26 @@ Podil → Obolon: 165 UAH in 0.200 s
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"LRUCache(capacity=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">capacity</span><span class="si">}</span><span class="s2">, keys=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span><span class="si">!r}</span><span class="s2">)"</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=cb1374f823a346">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">trial</span> <span class="o">=</span> <span class="n">LRUCache</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">route_id</span> <span class="ow">in</span> <span class="s2">"ABACAB"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">trial</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">route_id</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">trial</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">route_id</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">trial</span><span class="o">.</span><span class="n">hits</span><span class="p">,</span> <span class="n">trial</span><span class="o">.</span><span class="n">misses</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">trial</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
 </code></pre></div>
 </div>
 </div>

@@ -259,7 +259,7 @@ const DATA = {
   regular: {badge: "Черга (FIFO)", text: `<p><b>Черга</b> — FIFO (first in, first out): хто раніше прийшов, того раніше обслужать. Усередині — <code>collections.deque</code>: додати в кінець і взяти з початку коштує O(1).</p>`,
     code: `class Queue:\n    def __init__(self, items=()):\n        self._items = deque(items)\n\n    def enqueue(self, item):\n        self._items.append(item)\n\n    def dequeue(self):\n        if not self._items:\n            raise EmptyError("черга порожня")\n        return self._items.popleft()`,
     tip: `У звичайному <code>list</code> взяття з початку — <code>pop(0)</code> — зсуває всі елементи: O(n). Тому черга на <code>deque</code>.`},
-  urgent: {badge: "Купа", text: `<p><b>Купа</b> (heap) — список, у якому на позиції 0 завжди найменший елемент. Тут «найменший» — найраніший дедлайн (<code>key=lambda order: order.deadline</code>).</p><p>Нове замовлення кладеться в кінець і <b>спливає</b> (<code>_sift_up</code>): міняється з батьком на позиції <code>(i - 1) // 2</code>, доки батько більший.</p>`,
+  urgent: {badge: "Купа", text: `<p><b>Купа</b> (heap) — список, у якому на позиції 0 завжди найменший елемент. Тут «найменший» — найраніший дедлайн, а за однакового часу — менший номер (<code>key=lambda order: (order.deadline, order.order_id)</code>).</p><p>Нове замовлення кладеться в кінець і <b>спливає</b> (<code>_sift_up</code>): міняється з батьком на позиції <code>(i - 1) // 2</code>, доки батько більший.</p>`,
     code: `def _sift_up(self, i):\n    while i > 0:\n        parent = (i - 1) // 2\n        if not self._less(i, parent):\n            break\n        self._items[i], self._items[parent] = self._items[parent], self._items[i]\n        i = parent`,
     tip: `<code>push</code> і <code>pop</code> — O(log n), <code>peek</code> — O(1). Повного порядку купа не тримає: лише мінімум на вершині.`},
   returned: {badge: "Стек (LIFO)", text: `<p><b>Стек</b> — LIFO (last in, first out): останнім поклали — першим узяли. Сюди <code>undo</code> кладе скасоване замовлення, і <code>next_order</code> перевіряє цей стек <b>першим</b>: клієнт, у якого вже раз забрали кур'єра, не має чекати знову.</p>`,
@@ -339,6 +339,13 @@ const DATA = {
     {node: "next", title: "Звільнилася машина", text: "<p>Максим пропонує перевірити наступний номер на копії черги. Який результат означав би, що Марта досі чекає?</p>", code: "waiting.copy().popleft()"},
     {node: "regular", title: "42 замість 41", text: "<p>«Тепер бачу. Два рядки потрібні екрану. У черзі мають залишитися всі». Максим пояснює, як обмежена двобічна черга витісняє найстаріший запис під час додавання справа.</p>", code: "waiting = deque([41, 42, 43])\nscreen = deque(waiting, maxlen=2)"},
     {node: "next", title: "Четвертий дзвінок", text: "<p>Анна додає 44. На екрані 43 і 44. Хто їде? Перевір себе, прочитавши останній рядок.</p>", code: "waiting.append(44)\nscreen.append(44)\nassert waiting.popleft() == 41"},
+  ]},
+  ties: {button: "⑥ Однаковий час", name: "Хто другий після №9?", steps: [
+    {node: "order", title: "Три термінові чеки", text: "<p>Анна отримала №7 до 09:30, №9 до 09:10, №3 до 09:30. Запиши порядок видачі. Чи вистачає даних для однозначної відповіді?</p>", code: "[(7, '09:30'), (9, '09:10'), (3, '09:30')]"},
+    {node: "urgent", title: "Дві правильні послідовності часу", text: "<p>«Після дев’ятого я можу видати і сьомий, і третій. Як довести, що права саме я?» Максим прикриває номери. Чи можна розрізнити ці варіанти за самим часом?</p>", code: "09:10 → 09:30 → 09:30"},
+    {node: "urgent", title: "Якщо важлива черга дзвінків", text: "<p>За однакового часу менший порядковий номер надходження виграє. №7 прийшов раніше. Що зміниться, якщо Ірина захоче менший номер чека?</p>", code: "(deadline, arrival) → 9, 7, 3"},
+    {node: "next", title: "Правило пакета dispatch", text: "<p>Анна порівнює спершу дедлайн, потім номер чека. Це складений ключ. За правилом Ірини після №9 видаємо №3.</p>", code: "(order.deadline, order.order_id) → 9, 3, 7"},
+    {node: "assign", title: "А тепер навпаки", text: "<p>Заявки надійшли у порядку 3, 9, 7. Дедлайни ті самі. Передбач результат для обох правил. Цього разу обидва дають 9, 3, 7. Тому в tests/test_shift.py перевіряємо всі шість перестановок.</p>"},
   ]},
   },
 };

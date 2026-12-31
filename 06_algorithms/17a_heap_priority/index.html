@@ -4671,12 +4671,55 @@
 <h1 id="heapq-python">Купа і <code>heapq</code> у Python: черга з пріоритетом<a class="anchor-link headerlink" href="#heapq-python">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
-<p><strong>Коротко.</strong> Купа завжди тримає найменший елемент зверху: <code>heapq.heappush</code> додає, а <code>heapq.heappop</code> забирає найменший за <code>O(log n)</code>. Для черги з пріоритетом клади кортеж <code>(пріоритет, номер, завдання)</code>: номер розв'язує нічиї.</p>
-<p><a href="https://nikoriak.dev/python-fundamentals/06_algorithms/17_data_structures_package/">Черга</a> обслуговує в порядку дзвінків. Термінові замовлення везуть інакше — за <strong>дедлайном</strong>: першим — те, що має бути доставлене найраніше. Замовлення з дедлайном 09:25 могло прийти пізніше за замовлення з дедлайном 09:40.</p>
-<p>Анна пробує очевидне: тримати список і сортувати його після кожного нового замовлення. Працює, але це <code>O(n log n)</code> щоразу, хоча потрібне лише одне замовлення — перше.</p>
-<blockquote>
-<p><strong>Головне питання глави:</strong> як завжди мати під рукою найменший елемент, не впорядковуючи решту?</p>
-</blockquote>
+<p>— Тепер жодних перестановок, — Анна взяла з черги першу термінову заявку. Встигнути до 09:40. У наступної на чеку стояло 09:10.</p>
+<p>— Машина одна, — нагадала Ірина.</p>
+<p>Анна відсортувала чеки. Принтер одразу видав новий, до 09:05.</p>
+<p>— <strong>Щойно я дізналась, хто перший, доводиться знову впорядковувати всіх. А навіщо мені знати, хто буде п’ятим, якщо за хвилину все зміниться?</strong></p>
+<details markdown="1">
+<summary>Максим накриває долонею два нижні чеки</summary>
+<p>— Зверху 09:05, під ним 09:40 ліворуч і 09:10 праворуч. Чи мусиш ти міняти нижні місцями, щоб віддати верхній? А якщо під кожним буде ще по два пізніші?</p>
+</details>
+<p>— Ні. Якщо кожен чек має час не пізніший за час обох дітей, то від верхнього до будь-якого іншого час може тільки зростати або лишатися тим самим. Отже, нагорі завжди один із найраніших.</p>
+<p>— Це <strong>мінімальна купа</strong>. У Python з нею працює модуль <code>heapq</code>. Для непорожньої купи <code>heap[0]</code> показує мінімум, а <code>heappop</code> вилучає його й відновлює правило.</p>
+<p>Ірина додала ще один чек на 09:10. Чи каже правило купи, який із двох рівних має піти першим? Перевір обидві домовленості — за часом надходження і за номером чека. Нехай №7 прийшов раніше за №3.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8a2be505e8c47f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+
+<span class="n">tickets</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"09:10"</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="p">(</span><span class="s2">"09:10"</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="s2">"09:05"</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]</span>
+<span class="n">by_time</span> <span class="o">=</span> <span class="p">[(</span><span class="n">due</span><span class="p">,</span> <span class="n">seq</span><span class="p">,</span> <span class="n">number</span><span class="p">)</span> <span class="k">for</span> <span class="n">seq</span><span class="p">,</span> <span class="p">(</span><span class="n">due</span><span class="p">,</span> <span class="n">number</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">tickets</span><span class="p">)]</span>
+<span class="n">by_id</span> <span class="o">=</span> <span class="n">tickets</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heapify</span><span class="p">(</span><span class="n">by_time</span><span class="p">)</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heapify</span><span class="p">(</span><span class="n">by_id</span><span class="p">)</span>
+<span class="n">fifo</span> <span class="o">=</span> <span class="p">[</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">by_time</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">tickets</span><span class="p">]</span>
+<span class="n">numbered</span> <span class="o">=</span> <span class="p">[</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">by_id</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">tickets</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">fifo</span> <span class="o">==</span> <span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="ow">and</span> <span class="n">numbered</span> <span class="o">==</span> <span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fifo</span><span class="p">,</span> <span class="n">numbered</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>[9, 7, 3] [9, 3, 7]
+</pre>
+</div>
 </div>
 </div>
 </div>

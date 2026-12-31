@@ -4571,13 +4571,17 @@
 <h1 id="lru-python-lru_cache">LRU-кеш у Python: <code>lru_cache</code> і власний клас<a class="anchor-link headerlink" href="#lru-python-lru_cache">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
-<p><strong>Коротко.</strong> LRU-кеш зберігає останні використані відповіді, а коли місця бракує, викидає ту, до якої найдовше не звертались. Для функцій є готовий <code>@functools.lru_cache(maxsize=128)</code>, а власний клас зручно написати на <code>OrderedDict</code>.</p>
-<p>Ціну поїздки між районами дає повільний картографічний сервіс. Ті самі маршрути питають знову й знову, тож результати варто <strong>зберігати</strong>.</p>
-<p>— Клади все у словник, — каже Анна.</p>
-<p>— І скільки там буде записів через місяць? — питає Максим.</p>
-<blockquote>
-<p><strong>Головне питання глави:</strong> у кеші мало місця — який запис викинути, щоб найпопулярніші маршрути лишилися?</p>
-</blockquote>
+<p>Поки Ірина уточнювала адресу, Анна записувала ціни маршрутів на двох стікерах. А — до парку, Б — до мосту. Ірина ще раз спитала про парк, а тоді про вокзал. Треба звільнити місце.</p>
+<p>— Зітру А. Його записала першим.</p>
+<p>— А скільки до парку? — гукнув Олег.</p>
+<p>— <strong>Я ж щойно читала цю ціну. Чому в моєму списку вона найстаріша? Від якого моменту я взагалі рахую вік запису?</strong></p>
+<details markdown="1">
+<summary>Максим пересуває стікер</summary>
+<p>— Щоразу, коли читаєш ціну, перекладай стікер праворуч. Після А, Б, А який залишився зліва?</p>
+</details>
+<p>— Б. Треба пам’ятати останнє звернення. Тоді для вокзалу звільню місце мосту, а ціна до парку лишиться.</p>
+<p>— Це <strong>LRU</strong>, <em>least recently used</em>. Витісняємо запис, яким найдовше не користувалися. Ціна при цьому може застаріти навіть у найпопулярнішого маршруту.</p>
+<p>Ірина дала інший журнал. За місткості два відтвори <code>A, B, A, C, A, B</code>. Скільки разів доведеться звернутися до сервісу? Познач кожне влучання до запуску.</p>
 </div>
 </div>
 </div>
@@ -5035,6 +5039,26 @@ CacheInfo(hits=1, misses=2, maxsize=2, currsize=2)
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"LRUCache(capacity=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">capacity</span><span class="si">}</span><span class="s2">, keys=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span><span class="si">!r}</span><span class="s2">)"</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=cb1374f823a346">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">trial</span> <span class="o">=</span> <span class="n">LRUCache</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">route_id</span> <span class="ow">in</span> <span class="s2">"ABACAB"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">trial</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">route_id</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">trial</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">route_id</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">trial</span><span class="o">.</span><span class="n">hits</span><span class="p">,</span> <span class="n">trial</span><span class="o">.</span><span class="n">misses</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">trial</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
 </code></pre></div>
 </div>
 </div>

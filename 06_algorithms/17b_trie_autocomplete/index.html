@@ -4593,13 +4593,16 @@
 <h1 id="trie-python">Префіксне дерево (trie) в Python: автодоповнення<a class="anchor-link headerlink" href="#trie-python">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
-<p><strong>Коротко.</strong> Префіксне дерево зберігає спільний початок слів в одній гілці. Щоб дійти до вузла, потрібен один перехід на літеру префікса. Щоб видати всі підказки, треба ще обійти відповідне піддерево й сформувати результат.</p>
-<p>Оператор набирає «Хр» — застосунок має підказати «Хрещатик, 1» і «Хрещатик, 22». Перше рішення Анни займає один рядок: пройти список адрес і залишити ті, для яких <code>startswith</code> каже «так».</p>
-<p>— І скільки адрес ти перевіряєш після кожної літери? — питає Максим.</p>
-<p>Усі. А оператор натискає клавіші швидше, ніж довідник встигає відповісти.</p>
-<blockquote>
-<p><strong>Головне питання глави:</strong> як знайти всі слова з потрібним початком, не переглядаючи решту?</p>
-</blockquote>
+<p>Ірина почала набирати «Хрещатик, 1». У списку лишилися «Хрещатик, 1» і «Хрещатик, 12».</p>
+<p>— Зупинюся, коли далі вже немає літер чи цифр, — запропонувала Анна. Тоді програма прийняла будинок 12, а будинок 1 зник.</p>
+<p>— <strong>Після одиниці ще є двійка. Як одна й та сама одиниця може бути і кінцем адреси, і серединою іншої?</strong></p>
+<details markdown="1">
+<summary>Максим ставить крапку олівцем</summary>
+<p>— Напиши адресу до одиниці. Постав над нею крапку, не відриваючи від неї доріжку до двійки. Які дві речі тепер можна перевірити окремо?</p>
+</details>
+<p>— Крапка означає, що тут уже є ціла адреса. А доріжка означає, що можна друкувати далі. Якщо Ірина набере тільки «Хр», я пройду дві літери й шукатиму підказки лише під ними.</p>
+<p>— Це <strong>префіксне дерево</strong>, або <strong>Trie</strong>. Крапку в нашому класі замінить <code>is_word</code>. Знайти початок можна за кількістю символів у ньому. Щоб вивести підказки, доведеться ще обійти відповідні гілки.</p>
+<p>Перенеси правило на «Парк», «Паркова» й «Паркова, 5». Чи можна запропонувати «Парков», коли користувач просить <strong>точну</strong> адресу?</p>
 </div>
 </div>
 </div>
@@ -4807,6 +4810,23 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"Trie(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="si">}</span><span class="s2"> слів)"</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=de21d210c5d35e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">places</span> <span class="o">=</span> <span class="n">Trie</span><span class="p">([</span><span class="s2">"Парк"</span><span class="p">,</span> <span class="s2">"Паркова"</span><span class="p">,</span> <span class="s2">"Паркова, 5"</span><span class="p">])</span>
+<span class="k">assert</span> <span class="s2">"Парк"</span> <span class="ow">in</span> <span class="n">places</span> <span class="ow">and</span> <span class="s2">"Парков"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">places</span>
+<span class="k">assert</span> <span class="n">places</span><span class="o">.</span><span class="n">starts_with</span><span class="p">(</span><span class="s2">"Парков"</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"Паркова"</span><span class="p">,</span> <span class="s2">"Паркова, 5"</span><span class="p">]</span>
 </code></pre></div>
 </div>
 </div>

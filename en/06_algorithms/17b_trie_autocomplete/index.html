@@ -9106,13 +9106,16 @@
 <h1 id="trie-in-python-autocomplete-with-a-prefix-tree">Trie in Python: autocomplete with a prefix tree<a class="anchor-link headerlink" href="#trie-in-python-autocomplete-with-a-prefix-tree">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p><strong>In short.</strong> A trie stores a shared prefix along a single path. Reaching its node takes one step per prefix character. Listing all matches also takes time to traverse the subtree and produce the results.</p>
-<p>The operator types "Khr", and the application has to suggest "Khreshchatyk, 1" and "Khreshchatyk, 22". Anna's first solution takes one line: go through the list of addresses and keep those for which <code>startswith</code> says yes.</p>
-<p>"And how many addresses do you check after every letter?" asks Maksym.</p>
-<p>All of them. And the operator presses the keys faster than the directory can answer.</p>
-<blockquote>
-<p><strong>The main question of this chapter:</strong> how do we find all the words with a given start without looking at the rest?</p>
-</blockquote>
+<p>Iryna typed “Khreshchatyk, 1”. Two suggestions remained, “Khreshchatyk, 1” and “Khreshchatyk, 12”.</p>
+<p>“I’ll stop when there are no more letters or digits,” Anna suggested. The program accepted number 12. Number 1 disappeared.</p>
+<p>“<strong>There’s still a two after the one. How can that same one be both the end of an address and part of a longer one?</strong>”</p>
+<details markdown="1">
+<summary>Maksym makes a pencil mark</summary>
+<p>“Write up to the one. Put a dot above it and leave the path to the two intact. What two things can you now check separately?”</p>
+</details>
+<p>“The dot tells me this is already a complete address. The path tells me I can keep typing. If Iryna enters just ‘Khr’, I’ll follow three letters and look for suggestions only below them.”</p>
+<p>“That’s a <strong>prefix tree</strong>, or <strong>trie</strong>. Our class uses <code>is_word</code> for the dot. Finding a prefix takes a step per character. Listing suggestions also requires visiting the relevant branches.”</p>
+<p>Try the same rule on “Park”, “Parkside” and “Parkside, 5”. Can we accept “Parks” when the operator needs an <strong>exact</strong> address?</p>
 </div>
 </div>
 </div>
@@ -9320,6 +9323,23 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"Trie(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="si">}</span><span class="s2"> words)"</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=c77d1530c5c5e6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">places</span> <span class="o">=</span> <span class="n">Trie</span><span class="p">([</span><span class="s2">"Park"</span><span class="p">,</span> <span class="s2">"Parkside"</span><span class="p">,</span> <span class="s2">"Parkside, 5"</span><span class="p">])</span>
+<span class="k">assert</span> <span class="s2">"Park"</span> <span class="ow">in</span> <span class="n">places</span> <span class="ow">and</span> <span class="s2">"Parks"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">places</span>
+<span class="k">assert</span> <span class="n">places</span><span class="o">.</span><span class="n">starts_with</span><span class="p">(</span><span class="s2">"Parks"</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"Parkside"</span><span class="p">,</span> <span class="s2">"Parkside, 5"</span><span class="p">]</span>
 </code></pre></div>
 </div>
 </div>
