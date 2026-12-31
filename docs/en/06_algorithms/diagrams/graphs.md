@@ -9,6 +9,58 @@ description: "BFS spreads like a wave from the start and finds the path with the
 
 These diagrams go with the chapter [Graphs in Python: BFS, DFS and Dijkstra](../14_graphs.ipynb) and with the lab [BFS and Dijkstra for taxi dispatch in Python](../15_graphs_lab.ipynb). Anna opens this page when she wants to see how BFS spreads like a wave and how Dijkstra picks the cheapest route. There is no code here, only the flow. The page has its own small data set: six districts of Kyiv between which the cars of "Smachno + Taxi" travel, and the cost of the trips in UAH. A node is a district, and an edge is a route between two districts. "Station" is the district around the railway station. The map of New York zones (section 10 of this page) belongs to the topic of the lab, where the graph is built from trip records.
 
+## Oleh’s detour
+
+On the back of the envelope with the coffee invitation Anna drew two routes to the hospital. The direct road from the kitchen is closed.
+
+| Route | Minutes per leg |
+| --- | --- |
+| Kitchen → park → hospital | 3 + 9 |
+| Kitchen → market → bridge → hospital | 2 + 2 + 3 |
+
+“I’ll send Oleh through the park. That’s one fewer leg.”
+
+Maksym wrote 12 beside the park and 7 beside the bridge.
+
+“**I found the shortest route. What exactly did I measure if dinner arrives later?**”
+
+<details markdown="1">
+<summary>Maksym’s hint</summary>
+
+“Cover the right column. Which question can you still answer? Uncover it. What can you add up now?”
+
+</details>
+
+<details markdown="1">
+<summary>What Anna discovered</summary>
+
+“The park wins on legs. The bridge wins on minutes. If the bridge closes, the park route still exists.”
+
+“**BFS** minimizes the number of edges. **Dijkstra’s algorithm** minimizes the sum of nonnegative weights. **DFS** can tell us whether we can still reach the hospital after a closure.”
+
+</details>
+
+**Your shift.** Traffic is backing up on the bridge. How much delay will make the bridge route lose its outright lead? Check delays of 4, 5 and 6 minutes.
+
+<details markdown="1">
+<summary>Check your answer</summary>
+
+At five minutes of delay both routes take 12 minutes. If Iryna prefers fewer legs when times tie, the park now wins.
+
+```python
+def quickest(delay):
+    times = {"P": 3 + 9, "B": 2 + 2 + 3 + delay}
+    best = min(times.values())
+    return {route for route, minutes in times.items() if minutes == best}
+
+assert quickest(4) == {"B"}
+assert quickest(5) == {"P", "B"}
+assert quickest(6) == {"P"}
+print(sorted(quickest(5)))
+```
+
+</details>
+
 
 ---
 
