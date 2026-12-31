@@ -9,6 +9,92 @@ description: "Binary search drops half of the sorted data at each step. A hash t
 
 These diagrams go with the chapters [Searching a dispatch log in Python](../03_search_dispatcher.ipynb), [Python dictionaries, composite keys and taxi receipts](../04_hashing_dispatcher.ipynb) and [Python search algorithms: linear, binary search, hash table](../08_search_hashing.ipynb). Here you can see the three ways in which Anna looked for a trip in the log: checking every record, dividing in half, and a hash that computes the place of the key at once.
 
+## Two experiments before the diagrams
+
+### Two bags at shift change
+
+Anna split the log at 19:00. The courier brought five bags, yet the two reports added up to seven.
+
+“**How did I count two extra bags without adding a single row to the log?**”
+
+The minutes since midnight are `[1139, 1140, 1140, 1141, 1200]`. Prepare reports from 18:00 to 19:00 and from 19:00 to 21:00. On paper circle each entry just once.
+
+<details markdown="1">
+<summary>Maksym offers one ruler for both reports</summary>
+
+“Put it before the first receipt at seven. Where does the first shift end and the second begin?”
+
+“I need the same boundary for both reports. Both receipts go on the right, into the second shift.”
+
+“That’s a **half-open interval**. It includes the start and excludes the end.”
+
+</details>
+
+**Check yourself.** Move the boundary to 19:01. What are the two counts now?
+
+<details markdown="1">
+<summary>Check your solution</summary>
+
+```python
+from bisect import bisect_left
+
+minutes = [1139, 1140, 1140, 1141, 1200]
+def counts(boundary):
+    left, split, right = [bisect_left(minutes, x) for x in (1080, boundary, 1260)]
+    return split - left, right - split
+
+assert counts(1140) == (1, 4)
+assert counts(1141) == (3, 2)
+print(counts(1140), counts(1141))
+```
+
+</details>
+
+### An empty log with a marker in every slot
+
+Five slots hold five face-down cards. Key 9 starts its search in slot 4.
+
+“I can see there are zero entries. **How will the search know the key is missing if no card tells it to stop?**”
+
+<details markdown="1">
+<summary>Maksym asks Anna to write down each slot she visits</summary>
+
+“Which digit would you write twice?”
+
+“Four. After 4, 0, 1, 2, 3 I’ve already checked everywhere.”
+
+“That’s a **full probe cycle**. With a step of one, we need at most as many checks as there are slots.”
+
+</details>
+
+**Check yourself.** Now slot 1 holds key 9. Predict how many checks it takes to find it.
+
+<details markdown="1">
+<summary>Check your solution</summary>
+
+```python
+deleted = object()
+slots = [deleted] * 5
+
+def trace(key):
+    visited = []
+    for step in range(len(slots)):
+        pos = (key + step) % len(slots)
+        visited.append(pos)
+        if slots[pos] is None:
+            break
+        if slots[pos] is not deleted and slots[pos] == key:
+            return True, visited
+    return False, visited
+
+assert trace(9) == (False, [4, 0, 1, 2, 3])
+slots[1] = 9
+assert trace(9) == (True, [4, 0, 1])
+print(trace(9))
+```
+
+</details>
+
 
 ## Can we stop yet?
 
