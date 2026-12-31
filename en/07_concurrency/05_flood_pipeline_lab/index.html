@@ -7724,6 +7724,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-were-modelling" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What we’re modelling
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#set-up-the-tiles-and-the-clock" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -7969,10 +7980,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#start-the-next-stage-as-soon-as-work-becomes-available" class="md-nav__link">
+  <a href="#dont-hold-a-finished-tile-back" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Start the next stage as soon as work becomes available
+        Don’t hold a finished tile back
       </span>
     </span>
   </a>
@@ -8085,15 +8096,26 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-map-is-ready-who-sends-the-boats" class="md-nav__link">
+  <a href="#the-white-square-by-the-bridge" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The map is ready. Who sends the boats?
+        The white square by the bridge
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The map is ready. Who sends the boats?">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-boats-and-four-calls" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Two boats and four calls
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Two boats and four calls">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -8541,6 +8563,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-were-modelling" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What we’re modelling
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#set-up-the-tiles-and-the-clock" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8786,10 +8819,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#start-the-next-stage-as-soon-as-work-becomes-available" class="md-nav__link">
+  <a href="#dont-hold-a-finished-tile-back" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Start the next stage as soon as work becomes available
+        Don’t hold a finished tile back
       </span>
     </span>
   </a>
@@ -8902,15 +8935,26 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-map-is-ready-who-sends-the-boats" class="md-nav__link">
+  <a href="#the-white-square-by-the-bridge" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The map is ready. Who sends the boats?
+        The white square by the bridge
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The map is ready. Who sends the boats?">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-boats-and-four-calls" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Two boats and four calls
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Two boats and four calls">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -9698,50 +9742,26 @@
 <h1 id="threads-and-processes-together-in-python-a-flood-mapping-pipeline">Threads and processes together in Python: a flood mapping pipeline<a class="anchor-link headerlink" href="#threads-and-processes-together-in-python-a-flood-mapping-pipeline">¶</a></h1>
 <div class="nk-author">Author: <a rel="author" href="https://nikoriak.dev/en/about/">Viktor Nikoriak</a></div>
 
-<p>At two in the morning Anna’s phone rings. Taras, one of the café’s drivers, is volunteering with a rescue team in the Carpathians. He is on a boat. Maksym is at a desk, looking at a folder of satellite images that keeps getting larger.</p>
-<p>“How long until you have a map?” Anna asks.</p>
-<p>“That’s why I’m calling. I need someone who can work it out.”</p>
-<p>In this exercise a new batch of 500 tiles reaches a processing queue every six minutes. The team wants the first map in half an hour. A <strong>tile</strong> is a piece of a larger image that we can process separately. Sentinel-1 uses synthetic aperture radar, usually shortened to SAR. Radar imagery can be acquired through cloud cover, which makes it interesting during floods. In the story, the State Emergency Service of Ukraine is waiting for a result.</p>
-<p>The batch schedule is an invented workload for a programming exercise. It says nothing about how often a satellite passes overhead. The notebook uses generated numbers, simulated downloads and pretend database writes. It sends no messages and produces no operational flood map. The measurements of elapsed time, on the other hand, come from running Python on a real machine.</p>
-<p>Anna takes out the notes from <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/">the chapter on processes</a>. Each tile must be fetched, analyzed and saved. While one download is waiting, another can make progress. While one Python loop is counting pixels, a second loop needs computing time of its own. Moving an image between workers can cost more than the analysis.</p>
-<p><strong>Where should one worker hand a tile to the next, and what exactly should cross that boundary?</strong></p>
-<table>
-<thead>
-<tr>
-<th>Experiment</th>
-<th>Change one thing</th>
-<th>Evidence to collect</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Sequential baseline</td>
-<td>Keep one job in flight</td>
-<td>Seconds per tile and time left</td>
-</tr>
-<tr>
-<td>Thread pool</td>
-<td>Let several jobs share an interpreter</td>
-<td>Elapsed time for the same Python loop</td>
-</tr>
-<tr>
-<td>Process pool</td>
-<td>Give workers separate interpreters</td>
-<td>Process IDs, results and elapsed time</td>
-</tr>
-<tr>
-<td>Data transfer</td>
-<td>Replace a large argument with an ID</td>
-<td>Time spent moving work between processes</td>
-</tr>
-<tr>
-<td>Hybrid pipeline</td>
-<td>Give each stage a suitable executor</td>
-<td>Completed IDs, throughput and time to the final write</td>
-</tr>
-</tbody>
-</table>
-<p>Start with a prediction. If the team can finish 500 tiles in ten minutes, the first batch fits inside half an hour. Can the system keep up for the whole night? Keep that question open until we have a throughput measurement.</p>
+<p>At two in the morning Maksym called. Anna fumbled for the phone. Only a few hours ago they’d walked home from Smachno under the same umbrella.</p>
+<p>“Where are you?”</p>
+<p>“With the volunteers. There’s flooding in the Carpathians. Taras is out on a boat with the team. I’m at a desk. Can you open what I sent you?”</p>
+<p>Four squares appeared side by side. The one by the bridge was white. Anna zoomed in.</p>
+<p>“At least it’s dry by the bridge.”</p>
+<p>“How do you know?”</p>
+<p>“There isn’t a single blue cell.”</p>
+<p>Maksym asked her to open the download log. Three filenames. The fourth, the one covering the bridge, was missing.</p>
+<p>“I just said ‘dry’ about a place I haven’t even seen. How can I tell a white square we checked from one the program hasn’t drawn yet?”</p>
+<p>For a moment there was silence. Then she heard him turning pages.</p>
+<p>“Remember the <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/04_multiprocessing/">night report</a>? What did you write when nobody in a district was late? What if there were no trips at all?”</p>
+<p>“Zero and a dash. We need to keep both answers here too. And if only part of the image is missing, I need to count how much we couldn’t see.”</p>
+<p>“In a raster we call missing values <strong>NoData</strong>. If a whole file never arrived, we also need a list of what we expected.”</p>
+<p>Anna opened a new tab and wrote down all four filenames. Next to the bridge she put ‘file missing’. For the first time that night she heard Maksym let out a long breath.</p>
+<p>“Stay on the line, will you?”</p>
+<p>“I’m here.”</p>
+<h2 id="what-were-modelling">What we’re modelling<a class="anchor-link headerlink" href="#what-were-modelling">¶</a></h2>
+<p>A <strong>tile</strong> is a piece of a larger image. Suppose 500 prepared tiles enter the queue every six minutes and the first report is due in half an hour. This is an invented workload. It says nothing about how often Sentinel-1 passes overhead.</p>
+<p>The first five experiments time Python on generated data, with simulated downloads and writes. Then we’ll use four tiny masks to check how much area we actually observed. This lab produces no operational map, predicts no flood arrival times and sends nothing to a rescue team.</p>
+<p>If each batch takes ten minutes, the first one will be ready in time. How much work will still be waiting half an hour later? We’ll come back to this after the measurements.</p>
 </div>
 </div>
 </div>
@@ -9785,7 +9805,7 @@
 <span class="n">FLOOD_DEADLINE_SEC</span> <span class="o">=</span> <span class="mi">15</span>
 <span class="n">TILE_PROCESS_TIME</span> <span class="o">=</span> <span class="mf">0.25</span>
 <span class="n">TILE_DOWNLOAD_TIME</span> <span class="o">=</span> <span class="mf">0.12</span>
-<span class="n">CPU_CORES</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span> <span class="ow">or</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>  <span class="c1"># Limit the size of the demo pools.</span>
+<span class="n">CPU_CORES</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SentinelTile</span><span class="p">:</span>
@@ -9825,12 +9845,12 @@
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Flood simulation ready
-Demo worker limit: 9
+Demo worker limit: 4
 Tiles: 40
 Deadline: 15s (simulation)
 
 Sequential estimate:              10.0s
-Parallel estimate (9 slots): 1.1s
+Parallel estimate (4 slots): 2.5s
 </pre>
 </div>
 </div>
@@ -9979,7 +9999,7 @@ Processing 12 tiles. Deadline: 6.0s
 [█████████████████████████░░░] 11/12 | 4.6s | ETA:0.4s | left:1.4s | OK  
 [████████████████████████████] 12/12 | 5.0s | ETA:0.0s | left:1.0s | OK  
 
-Total: 5.05s | Processed: 12/12
+Total: 5.04s | Processed: 12/12
 </pre>
 </div>
 </div>
@@ -10028,7 +10048,7 @@ Total: 5.05s | Processed: 12/12
 <h2 id="stage-2-will-more-threads-make-a-python-loop-faster">Stage 2. Will more threads make a Python loop faster?<a class="anchor-link headerlink" href="#stage-2-will-more-threads-make-a-python-loop-faster">¶</a></h2>
 <p>“I can submit all eight tiles to a thread pool,” Anna says. “If I have eight workers, should I expect one eighth of the time?”</p>
 <p>Maksym asks her to remove the sleeps first. A comparison dominated by waiting would answer a question about overlapping waits. They want to understand a calculation that occupies the interpreter.</p>
-<p>The next worker takes a tuple of an ID, a region and a list. It scans the same tiny list ten thousand times. Repetition makes the cost visible without a huge input file. It accumulates the count over every pass. The resulting number is a workload checksum, so do not read it as an area or a count of distinct flooded pixels.</p>
+<p>The next worker takes a tuple of an ID, a region and a list. It scans the same tiny list ten thousand times. Repetition makes the cost visible without a huge input file. Keep only the last count. Repeating the calculation does not create new pixels. This invented predicate is only a workload.</p>
 <p>Run the sequential expression and the thread pool on exactly the same eight tuples. The assertion compares the returned lists. <code>map</code> yields results in input order, which makes direct comparison convenient. A fast run with different results would be a bug to investigate first.</p>
 <p>Predict the elapsed-time ratio <code>thread_t / seq_t</code>.</p>
 <ul>
@@ -10055,7 +10075,7 @@ Total: 5.05s | Processed: 12/12
     <span class="n">flood_px</span> <span class="o">=</span> <span class="mi">0</span>
 
     <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10_000</span><span class="p">):</span>
-        <span class="n">flood_px</span> <span class="o">+=</span> <span class="nb">sum</span><span class="p">(</span>
+        <span class="n">flood_px</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
             <span class="mi">1</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">raster_data</span>
             <span class="k">if</span> <span class="n">v</span> <span class="o">%</span> <span class="mi">7</span> <span class="o">&lt;</span> <span class="mi">2</span>
         <span class="p">)</span>
@@ -10087,6 +10107,10 @@ Total: 5.05s | Processed: 12/12
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'ThreadPool:   </span><span class="si">{</span><span class="n">thread_t</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">s  (</span><span class="si">{</span><span class="n">ratio</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">x elapsed time) -&gt; </span><span class="si">{</span><span class="n">verdict</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">()</span>
 <span class="k">assert</span> <span class="n">seq_r</span> <span class="o">==</span> <span class="n">thread_r</span>
+<span class="k">assert</span> <span class="n">seq_r</span> <span class="o">==</span> <span class="n">thread_r</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">"flood_pixels"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">thread_r</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span>
+    <span class="nb">sum</span><span class="p">(</span><span class="n">v</span> <span class="o">%</span> <span class="mi">7</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">demo_data</span>
+<span class="p">]</span>
 </code></pre></div>
 </div>
 </div>
@@ -10101,8 +10125,8 @@ Total: 5.05s | Processed: 12/12
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>CONTENTION FOR THE GIL: BENCHMARK
 ==================================================
-Sequential:   1.22s  (1.00x — baseline)
-ThreadPool:   1.33s  (1.09x elapsed time) -&gt; SLOWER (possible contention for the GIL!)
+Sequential:   1.04s  (1.00x — baseline)
+ThreadPool:   1.16s  (1.12x elapsed time) -&gt; SLOWER (possible contention for the GIL!)
 
 </pre>
 </div>
@@ -10256,10 +10280,14 @@ When is the GIL released?
 <div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
 
-<span class="k">if</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"_flood_workers.py"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+<span class="n">paths</span> <span class="o">=</span> <span class="p">[</span><span class="n">Path</span><span class="p">(</span><span class="s2">"_flood_workers.py"</span><span class="p">),</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"docs/07_concurrency/_flood_workers.py"</span><span class="p">),</span>
+         <span class="n">Path</span><span class="p">(</span><span class="s2">"../../07_concurrency/_flood_workers.py"</span><span class="p">)]</span>
+<span class="n">module</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">path</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">paths</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()),</span> <span class="kc">None</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">module</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">module</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"_flood_workers.py"</span><span class="p">)</span>
     <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span>
         <span class="s2">"https://raw.githubusercontent.com/NikoriakViktor/python-fundamentals/main/docs/07_concurrency/_flood_workers.py"</span><span class="p">,</span>
-        <span class="s2">"_flood_workers.py"</span><span class="p">,</span>
+        <span class="n">module</span><span class="p">,</span>
     <span class="p">)</span>
 </code></pre></div>
 </div>
@@ -10287,24 +10315,11 @@ When is the GIL released?
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[6]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">pathlib</span><span class="o">,</span><span class="w"> </span><span class="nn">importlib.util</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
-
-
-
-
-<span class="n">_spec</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s1">'_flood_workers'</span><span class="p">)</span>
-<span class="k">if</span> <span class="n">_spec</span> <span class="ow">and</span> <span class="n">_spec</span><span class="o">.</span><span class="n">origin</span><span class="p">:</span>
-    <span class="n">_lesson_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">_spec</span><span class="o">.</span><span class="n">origin</span><span class="p">))</span>
-<span class="k">else</span><span class="p">:</span>
-    <span class="n">_lesson_dir</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s1">'_flood_workers.py'</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
-
-<span class="k">if</span> <span class="n">_lesson_dir</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="p">:</span>
-    <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">_lesson_dir</span><span class="p">)</span>
-
-<span class="n">_pp</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'PYTHONPATH'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
-<span class="k">if</span> <span class="n">_lesson_dir</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_pp</span><span class="p">:</span>
-    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'PYTHONPATH'</span><span class="p">]</span> <span class="o">=</span> <span class="n">_lesson_dir</span> <span class="o">+</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">pathsep</span> <span class="o">+</span> <span class="n">_pp</span> <span class="k">if</span> <span class="n">_pp</span> <span class="k">else</span> <span class="s1">''</span><span class="p">)</span>
+<span class="n">folder</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">module</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">folder</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">folder</span><span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">_flood_workers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">mp_process_tile</span><span class="p">,</span>
@@ -10314,8 +10329,7 @@ When is the GIL released?
     <span class="n">cpu_task</span><span class="p">,</span>
     <span class="n">quick_task</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'_flood_workers imported'</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'module directory added to sys.path and PYTHONPATH:'</span><span class="p">,</span> <span class="n">_lesson_dir</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">module</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10328,8 +10342,7 @@ When is the GIL released?
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>_flood_workers imported
-module directory added to sys.path and PYTHONPATH: True
+<pre>_flood_workers.py
 </pre>
 </div>
 </div>
@@ -10343,7 +10356,7 @@ module directory added to sys.path and PYTHONPATH: True
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="submit-a-job-and-collect-it-when-it-finishes">Submit a job and collect it when it finishes<a class="anchor-link headerlink" href="#submit-a-job-and-collect-it-when-it-finishes">¶</a></h3>
 <p>Each tuple contains enough information to calculate one result without asking a neighboring tile for data. That independence is a property of the toy predicate. A real filter that uses a moving window might need a border of neighboring pixels. If you split such a raster without the border, you can make a very fast map with visible seams.</p>
-<p>The worker in the module repeats its predicate 25,000 times and keeps the count from the final pass. The earlier thread example accumulated 10,000 counts. <strong>Do not compare the times from those two cells as a speedup.</strong> We will run all three executors on one shared worker in the next comparison.</p>
+<p>The worker in the module repeats its predicate 25,000 times and keeps the count from the final pass. The earlier thread example used 10,000 passes. <strong>Do not compare the times from those two cells as a speedup.</strong> We will run all three executors on one shared worker in the next comparison.</p>
 <p>Read the process example in three steps.</p>
 <ol>
 <li>Time a single call locally to estimate the cost of one tile.</li>
@@ -10414,22 +10427,22 @@ module directory added to sys.path and PYTHONPATH: True
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>PROCESS PIPELINE
 =======================================================
-ProcessPoolExecutor with 9 processes...
+ProcessPoolExecutor with 4 processes...
 
-[███░░░░░░░░░░░░░░░░░░░░░░░░░░░] 1/8 PID=31 | Prykarpattia: 144 water pixels
-[███████░░░░░░░░░░░░░░░░░░░░░░░] 2/8 PID=30 | Zakarpattia: 144 water pixels
-[███████████░░░░░░░░░░░░░░░░░░░] 3/8 PID=26 | Zakarpattia: 144 water pixels
-[███████████████░░░░░░░░░░░░░░░] 4/8 PID=32 | Zakarpattia: 144 water pixels
-[██████████████████░░░░░░░░░░░░] 5/8 PID=29 | Zakarpattia: 144 water pixels
-[██████████████████████░░░░░░░░] 6/8 PID=34 | Prykarpattia: 144 water pixels
-[██████████████████████████░░░░] 7/8 PID=27 | Chernivtsi: 144 water pixels
-[██████████████████████████████] 8/8 PID=33 | Ivano-Frankivsk: 144 water pixels
+[███░░░░░░░░░░░░░░░░░░░░░░░░░░░] 1/8 PID=35 | Chernivtsi: 144 water pixels
+[███████░░░░░░░░░░░░░░░░░░░░░░░] 2/8 PID=38 | Prykarpattia: 144 water pixels
+[███████████░░░░░░░░░░░░░░░░░░░] 3/8 PID=37 | Zakarpattia: 144 water pixels
+[███████████████░░░░░░░░░░░░░░░] 4/8 PID=36 | Zakarpattia: 144 water pixels
+[██████████████████░░░░░░░░░░░░] 5/8 PID=37 | Zakarpattia: 144 water pixels
+[██████████████████████░░░░░░░░] 6/8 PID=38 | Prykarpattia: 144 water pixels
+[██████████████████████████░░░░] 7/8 PID=35 | Zakarpattia: 144 water pixels
+[██████████████████████████████] 8/8 PID=36 | Ivano-Frankivsk: 144 water pixels
 
 One tile:            0.37s
-Sequential estimate:    2.92s
-ProcessPool measured: 1.09s
-Speedup: x2.68
-Distinct PID: 8 (each — a separate process)
+Sequential estimate:    2.97s
+ProcessPool measured: 1.15s
+Speedup: x2.58
+Distinct PID: 4 (each — a separate process)
 </pre>
 </div>
 </div>
@@ -10458,39 +10471,23 @@ Distinct PID: 8 (each — a separate process)
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[8]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="n">n</span> <span class="o">=</span> <span class="mi">8</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="p">[(</span><span class="n">t</span><span class="o">.</span><span class="n">tile_id</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">region</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">raster_data</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">ALL_TILES</span><span class="p">[:</span><span class="n">n</span><span class="p">]]</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="p">[(</span><span class="n">t</span><span class="o">.</span><span class="n">tile_id</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">region</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">raster_data</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">ALL_TILES</span><span class="p">[:</span><span class="mi">8</span><span class="p">]]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">signature</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[(</span><span class="n">r</span><span class="p">[</span><span class="s2">"tile_id"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"region"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"flood_pixels"</span><span class="p">])</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">]</span>
 
     <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
-    <span class="n">ref</span> <span class="o">=</span> <span class="p">[</span><span class="n">mp_process_tile</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">data</span><span class="p">]</span>
-    <span class="n">seq_t</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
-
-    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
-    <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">CPU_CORES</span><span class="p">)</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
-        <span class="n">threaded</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">mp_process_tile</span><span class="p">,</span> <span class="n">data</span><span class="p">))</span>
-    <span class="n">thr_t</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
-
-    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
-    <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">CPU_CORES</span><span class="p">)</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
-        <span class="n">parallel</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">mp_process_tile</span><span class="p">,</span> <span class="n">data</span><span class="p">))</span>
-    <span class="n">mp_t</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
-
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'BENCHMARK: simulated SAR analysis (CPU work)'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'='</span> <span class="o">*</span> <span class="mi">55</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="s2">"Method"</span><span class="si">:</span><span class="s1">&lt;20</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="s2">"Time"</span><span class="si">:</span><span class="s1">&gt;8</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="s2">"Speed"</span><span class="si">:</span><span class="s1">&gt;10</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="s2">"Max lanes"</span><span class="si">:</span><span class="s1">&gt;12</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'-'</span> <span class="o">*</span> <span class="mi">55</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="s2">"Sequential"</span><span class="si">:</span><span class="s1">&lt;20</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="n">seq_t</span><span class="si">:</span><span class="s1">&gt;7.2f</span><span class="si">}</span><span class="s1">s </span><span class="si">{</span><span class="s2">"1.00x"</span><span class="si">:</span><span class="s1">&gt;10</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="s2">"1/"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">CPU_CORES</span><span class="p">)</span><span class="si">:</span><span class="s1">&gt;12</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-    <span class="n">t_speed</span> <span class="o">=</span> <span class="n">seq_t</span> <span class="o">/</span> <span class="n">thr_t</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="s2">"ThreadPool"</span><span class="si">:</span><span class="s1">&lt;20</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="n">thr_t</span><span class="si">:</span><span class="s1">&gt;7.2f</span><span class="si">}</span><span class="s1">s </span><span class="si">{</span><span class="n">t_speed</span><span class="si">:</span><span class="s1">&gt;9.2f</span><span class="si">}</span><span class="s1">x </span><span class="si">{</span><span class="s2">"1/"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">CPU_CORES</span><span class="p">)</span><span class="si">:</span><span class="s1">&gt;12</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-    <span class="n">mp_speed</span> <span class="o">=</span> <span class="n">seq_t</span> <span class="o">/</span> <span class="n">mp_t</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="s2">"ProcessPool"</span><span class="si">:</span><span class="s1">&lt;20</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="n">mp_t</span><span class="si">:</span><span class="s1">&gt;7.2f</span><span class="si">}</span><span class="s1">s </span><span class="si">{</span><span class="n">mp_speed</span><span class="si">:</span><span class="s1">&gt;9.2f</span><span class="si">}</span><span class="s1">x </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">CPU_CORES</span><span class="p">))</span><span class="o">+</span><span class="s2">"/"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">CPU_CORES</span><span class="p">)</span><span class="si">:</span><span class="s1">&gt;12</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'='</span> <span class="o">*</span> <span class="mi">55</span><span class="p">)</span>
-
-    <span class="nb">print</span><span class="p">()</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">signature</span><span class="p">(</span><span class="n">batch</span><span class="p">):</span>
-        <span class="k">return</span> <span class="p">[(</span><span class="n">r</span><span class="p">[</span><span class="s2">"tile_id"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"region"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"flood_pixels"</span><span class="p">])</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">batch</span><span class="p">]</span>
-    <span class="k">assert</span> <span class="n">signature</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span> <span class="o">==</span> <span class="n">signature</span><span class="p">(</span><span class="n">threaded</span><span class="p">)</span> <span class="o">==</span> <span class="n">signature</span><span class="p">(</span><span class="n">parallel</span><span class="p">)</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="n">signature</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">mp_process_tile</span><span class="p">,</span> <span class="n">data</span><span class="p">)))</span>
+    <span class="n">baseline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"loop"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"s"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">pool</span> <span class="ow">in</span> <span class="p">(</span><span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">,</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">):</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+        <span class="k">with</span> <span class="n">pool</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">CPU_CORES</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">mp_process_tile</span><span class="p">,</span> <span class="n">data</span><span class="p">))</span>
+        <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+        <span class="k">assert</span> <span class="n">signature</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">==</span> <span class="n">reference</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">elapsed</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"s"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">baseline</span> <span class="o">/</span> <span class="n">elapsed</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"x"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10503,15 +10500,9 @@ Distinct PID: 8 (each — a separate process)
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>BENCHMARK: simulated SAR analysis (CPU work)
-=======================================================
-Method                   Time      Speed    Max lanes
--------------------------------------------------------
-Sequential              3.23s      1.00x          1/9
-ThreadPool              4.04s      0.80x          1/9
-ProcessPool             0.81s      3.97x          8/9
-=======================================================
-
+<pre>loop 2.582 s
+ThreadPoolExecutor 2.716 s 0.95 x
+ProcessPoolExecutor 1.124 s 2.3 x
 </pre>
 </div>
 </div>
@@ -10525,8 +10516,8 @@ ProcessPool             0.81s      3.97x          8/9
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="compare-like-with-like">Compare like with like<a class="anchor-link headerlink" href="#compare-like-with-like">¶</a></h3>
 <p>All three runs now call <code>mp_process_tile</code> on the same tuples. The final assertion compares the ID, region and pixel count for every returned row. It deliberately ignores <code>worker_pid</code>. A process identifier should change across execution strategies. Treating it as part of the scientific result would make correct implementations appear to disagree.</p>
-<p>Here <strong>speedup = sequential time / candidate time</strong>. A speedup of two means that the candidate took half as long. A value below one means that the baseline finished sooner. The final column is an idealized limit on concurrent Python work under the assumptions of this exercise. It is not a CPU utilization measurement.</p>
-<p>Why might eight workers deliver less than an eightfold speedup?</p>
+<p>Here <strong>speedup = sequential time / candidate time</strong>. A speedup of two means that the candidate took half as long. A value below one means that the baseline finished sooner.</p>
+<p>Why might four workers deliver less than a fourfold speedup?</p>
 <ul>
 <li>The parent has to create the pool and submit jobs.</li>
 <li>Arguments and results cross process boundaries.</li>
@@ -10601,9 +10592,9 @@ ProcessPool             0.81s      3.97x          8/9
 pickle.dumps() returns: &lt;class 'bytes'&gt;
 
      100 items (    0.2 KiB) | pickle+unpickle: 0.00ms
-    1000 items (    2.7 KiB) | pickle+unpickle: 0.03ms
-   10000 items (   29.1 KiB) | pickle+unpickle: 0.35ms
-   50000 items (  146.4 KiB) | pickle+unpickle: 2.25ms
+    1000 items (    2.7 KiB) | pickle+unpickle: 0.04ms
+   10000 items (   29.1 KiB) | pickle+unpickle: 0.27ms
+   50000 items (  146.4 KiB) | pickle+unpickle: 2.32ms
 
 </pre>
 </div>
@@ -10694,9 +10685,9 @@ pickle.dumps() returns: &lt;class 'bytes'&gt;
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>INTERPROCESS TRANSFER COST
 =============================================
-Large payload (8 × 500,000 numbers): 0.613s
-ID only tile_id:               0.154s
-Large payload time ratio 3.98 times
+Large payload (8 × 500,000 numbers): 0.353s
+ID only tile_id:               0.118s
+Large payload time ratio 3.00 times
 
 GUIDELINE: send as little as possible between processes.
 Instead of: executor.submit(process, huge_array)
@@ -10814,7 +10805,7 @@ Prefer:   executor.submit(process_file, "/path/tile.tif")
 <p>In this first version, sixteen IDs enter the download stage together. The call to <code>list</code> consumes every result before the next executor starts. That makes it easy to time each stage separately. It also means a single slow download can hold up every analysis job. We will remove some of those waits in the next experiment.</p>
 <h3 id="what-the-worker-actually-calculates">What the worker actually calculates<a class="anchor-link headerlink" href="#what-the-worker-actually-calculates">¶</a></h3>
 <p>The shared helper spends real CPU time repeatedly scanning a generated range. It derives a repeatable demonstration percentage from the tile ID using CRC32 and a remainder. That percentage does not come from the scan. It is a deterministic fixture for the reporting code. The path is descriptive and the helper never opens an image.</p>
-<p>The alert test is strictly greater than fifteen. A tile with a value of fifteen therefore stays outside the alert count. Seven alerts among sixteen tiles would mean seven generated values crossed the threshold. It would tell you nothing about the number of flooded districts.</p>
+<p>In the next experiment, count synthetic scores strictly above fifteen. A score of fifteen stays outside that count.</p>
 <h3 id="predict-the-bottleneck">Predict the bottleneck<a class="anchor-link headerlink" href="#predict-the-bottleneck">¶</a></h3>
 <p>Ten threads can handle the sixteen equal download waits in two waves if they start promptly. Five writers need four waves. For the middle stage, count how many batches of workers it would take to cover sixteen jobs. Multiply by the calibration time for one call.</p>
 <p>The estimated sequential time adds a download, one calibrated calculation and a write for every tile. The actual hybrid timer starts after calibration. The printed speedup uses that estimate in the numerator. It should be labeled as an estimate when you report it. For a measured speedup, run the entire sequence in a single loop on these same IDs.</p>
@@ -10877,10 +10868,9 @@ Prefer:   executor.submit(process_file, "/path/tile.tif")
     <span class="n">seq_est</span> <span class="o">=</span> <span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">TILE_DOWNLOAD_TIME</span> <span class="o">+</span> <span class="n">analyze_t</span> <span class="o">+</span> <span class="mf">0.05</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">()</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Total: </span><span class="si">{</span><span class="n">total_t</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">s | Sequential estimate: </span><span class="si">{</span><span class="n">seq_est</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">s | Speedup: x</span><span class="si">{</span><span class="n">seq_est</span><span class="o">/</span><span class="n">total_t</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-    <span class="n">alerts</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">processed</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s1">'flood_pct'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">15</span><span class="p">]</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'ALERT: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">alerts</span><span class="p">)</span><span class="si">}</span><span class="s1">/</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1"> tiles above threshold'</span><span class="p">)</span>
+
     <span class="k">assert</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">saved</span><span class="p">)</span> <span class="o">==</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">tile_ids</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Within simulated deadline:"</span><span class="p">,</span> <span class="n">total_t</span> <span class="o">&lt;=</span> <span class="n">FLOOD_DEADLINE_SEC</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"simulated writes"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">saved</span><span class="p">),</span> <span class="s2">"within budget"</span><span class="p">,</span> <span class="n">total_t</span> <span class="o">&lt;=</span> <span class="n">FLOOD_DEADLINE_SEC</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10895,13 +10885,12 @@ Prefer:   executor.submit(process_file, "/path/tile.tif")
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>HYBRID PIPELINE
 =======================================================
-Stage 1 download (ThreadPool):  0.25s | 16 tiles
-Stage 2 analysis       (ProcessPool): 1.87s | 9 processes
+Stage 1 download (ThreadPool):  0.24s | 16 tiles
+Stage 2 analysis       (ProcessPool): 2.25s | 4 processes
 Stage 3 write        (ThreadPool):  0.20s | 16 written
 
-Total: 2.33s | Sequential estimate: 12.38s | Speedup: x5.32
-ALERT: 7/16 tiles above threshold
-Within simulated deadline: True
+Total: 2.70s | Sequential estimate: 8.92s | Speedup: x3.31
+simulated writes 16 within budget True
 </pre>
 </div>
 </div>
@@ -10913,20 +10902,13 @@ Within simulated deadline: True
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="start-the-next-stage-as-soon-as-work-becomes-available">Start the next stage as soon as work becomes available<a class="anchor-link headerlink" href="#start-the-next-stage-as-soon-as-work-becomes-available">¶</a></h3>
-<p>The first version is easy to time. Anna can see a delay that she would like to remove. If tile one finishes downloading in a tenth of a second while tile sixteen is still waiting, a process could already start work on tile one.</p>
-<p>She keeps all three executors alive inside one context. The download futures are submitted first. As each one finishes, the coordinator takes the returned metadata and immediately submits the analysis. After collecting the download futures, it consumes completed analyses and sends each result to a writer. Finally it waits for the outstanding writes.</p>
-<p>Read those sentences carefully. This is <strong>partial overlap</strong>. Analysis can run during downloads. Writing can run while later analyses are still computing. The coordinator does not begin draining the analysis futures until it has collected the downloads. A particularly slow last download can still delay the first write.</p>
-<p>The counters belong to the coordinating thread. A download counts after its future returns a value. An analysis counts after a result is available. A write counts only after the save future completes. If you incremented the last counter at submission time, an error inside a writer could leave a dashboard claiming success.</p>
-<p>This run uses twenty IDs. Do not compare its raw duration directly with the sixteen-tile version to claim an improvement. Hold the input size, worker counts and timings fixed before measuring the effect of overlap.</p>
-<p><strong>Read the final report in this order.</strong></p>
-<ol>
-<li>Compare requested, downloaded, analyzed and written counts.</li>
-<li>Compare the complete list of written IDs with the requested list. Counts alone cannot detect a duplicate replacing a missing tile.</li>
-<li>Check how many generated percentages crossed the threshold.</li>
-<li>Divide completed work by wall time and compare the last completion with the simulated deadline.</li>
-</ol>
-<p>On a long stream, the next design question would be how many futures may be outstanding. If downloads outpace analysis, a queue can grow faster than the workers can drain it. A bounded queue or a limit on pending submissions gives the faster stage a reason to pause. This is commonly called <strong>backpressure</strong>.</p>
+<h3 id="dont-hold-a-finished-tile-back">Don’t hold a finished tile back<a class="anchor-link headerlink" href="#dont-hold-a-finished-tile-back">¶</a></h3>
+<p>Anna put three stacks of paper on the desk. Downloaded, analyzed, written. The first sheet was ready to write while the last file was still on its way.</p>
+<p>“If I work through all the downloads first, who picks up this finished result?”</p>
+<p>Maksym slid a blank sheet towards her.</p>
+<p>“Try keeping all unfinished jobs together. What do you need beside each one?”</p>
+<p>“The stage and the tile ID. Then whichever job finishes, I’ll know where its result goes.”</p>
+<p><code>wait(..., return_when=FIRST_COMPLETED)</code> returns when at least one job is ready. The coordinator takes completed futures out of <code>pending</code> and adds the next jobs. Finally it checks every written ID against the original list. For a long stream, also bound the number of outstanding jobs so the faster stages can’t fill memory.</p>
 </div>
 </div>
 </div>
@@ -10939,54 +10921,43 @@ Within simulated deadline: True
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[12]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="n">n</span> <span class="o">=</span> <span class="mi">20</span>
-    <span class="n">tile_ids</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s1">'S1A_IW_</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s1">04d</span><span class="si">}</span><span class="s1">'</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
-
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'PIPELINE TELEMETRY'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'='</span> <span class="o">*</span> <span class="mi">60</span><span class="p">)</span>
-
-    <span class="n">stats</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'dl'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'proc'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'saved'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'alerts'</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">tile_ids</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"S1A_IW_</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s2">04d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">)]</span>
+    <span class="n">saved_ids</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">analyzed</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
-
-    <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span> <span class="k">as</span> <span class="n">dl_ex</span><span class="p">,</span> \
-         <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">CPU_CORES</span><span class="p">)</span> <span class="k">as</span> <span class="n">proc_ex</span><span class="p">,</span> \
-         <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="k">as</span> <span class="n">save_ex</span><span class="p">:</span>
-
-        <span class="n">dl_futures</span> <span class="o">=</span> <span class="p">{</span><span class="n">dl_ex</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">stage1_download</span><span class="p">,</span> <span class="n">tid</span><span class="p">):</span> <span class="n">tid</span> <span class="k">for</span> <span class="n">tid</span> <span class="ow">in</span> <span class="n">tile_ids</span><span class="p">}</span>
-        <span class="n">proc_futures</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="n">save_futures</span> <span class="o">=</span> <span class="p">[]</span>
-
-        <span class="k">for</span> <span class="n">dl_f</span> <span class="ow">in</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">as_completed</span><span class="p">(</span><span class="n">dl_futures</span><span class="p">):</span>
-            <span class="n">info</span> <span class="o">=</span> <span class="n">dl_f</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
-            <span class="n">stats</span><span class="p">[</span><span class="s1">'dl'</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-            <span class="n">pf</span> <span class="o">=</span> <span class="n">proc_ex</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">stage2_analyze</span><span class="p">,</span> <span class="n">info</span><span class="p">)</span>
-            <span class="n">proc_futures</span><span class="p">[</span><span class="n">pf</span><span class="p">]</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="s1">'tile_id'</span><span class="p">]</span>
-
-        <span class="k">for</span> <span class="n">proc_f</span> <span class="ow">in</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">as_completed</span><span class="p">(</span><span class="n">proc_futures</span><span class="p">):</span>
-            <span class="n">res</span> <span class="o">=</span> <span class="n">proc_f</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
-            <span class="n">stats</span><span class="p">[</span><span class="s1">'proc'</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-            <span class="k">if</span> <span class="n">res</span><span class="p">[</span><span class="s1">'flood_pct'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">15</span><span class="p">:</span>
-                <span class="n">stats</span><span class="p">[</span><span class="s1">'alerts'</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-            <span class="n">sf</span> <span class="o">=</span> <span class="n">save_ex</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">stage3_save</span><span class="p">,</span> <span class="n">res</span><span class="p">)</span>
-            <span class="n">save_futures</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sf</span><span class="p">)</span>
-
-        <span class="k">for</span> <span class="n">sf</span> <span class="ow">in</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">as_completed</span><span class="p">(</span><span class="n">save_futures</span><span class="p">):</span>
-            <span class="n">sf</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
-            <span class="n">stats</span><span class="p">[</span><span class="s1">'saved'</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">with</span> <span class="p">(</span>
+        <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span> <span class="k">as</span> <span class="n">downloads</span><span class="p">,</span>
+        <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">CPU_CORES</span><span class="p">)</span> <span class="k">as</span> <span class="n">analysis</span><span class="p">,</span>
+        <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="k">as</span> <span class="n">writes</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="n">pending</span> <span class="o">=</span> <span class="p">{</span><span class="n">downloads</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">stage1_download</span><span class="p">,</span> <span class="n">tid</span><span class="p">):</span> <span class="p">(</span><span class="s2">"download"</span><span class="p">,</span> <span class="n">tid</span><span class="p">)</span>
+                   <span class="k">for</span> <span class="n">tid</span> <span class="ow">in</span> <span class="n">tile_ids</span><span class="p">}</span>
+        <span class="k">while</span> <span class="n">pending</span><span class="p">:</span>
+            <span class="n">done</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span>
+                <span class="n">pending</span><span class="p">,</span> <span class="n">return_when</span><span class="o">=</span><span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">FIRST_COMPLETED</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">done</span><span class="p">:</span>
+                <span class="n">stage</span><span class="p">,</span> <span class="n">tid</span> <span class="o">=</span> <span class="n">pending</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">job</span><span class="p">)</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">job</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">stage</span> <span class="o">==</span> <span class="s2">"download"</span><span class="p">:</span>
+                    <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">"tile_id"</span><span class="p">]</span> <span class="o">==</span> <span class="n">tid</span>
+                    <span class="n">pending</span><span class="p">[</span><span class="n">analysis</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">stage2_analyze</span><span class="p">,</span> <span class="n">result</span><span class="p">)]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"analyze"</span><span class="p">,</span> <span class="n">tid</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">stage</span> <span class="o">==</span> <span class="s2">"analyze"</span><span class="p">:</span>
+                    <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">"tile_id"</span><span class="p">]</span> <span class="o">==</span> <span class="n">tid</span>
+                    <span class="n">analyzed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+                    <span class="n">pending</span><span class="p">[</span><span class="n">writes</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">stage3_save</span><span class="p">,</span> <span class="n">result</span><span class="p">)]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"save"</span><span class="p">,</span> <span class="n">tid</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="k">assert</span> <span class="n">result</span> <span class="o">==</span> <span class="n">tid</span>
+                    <span class="n">saved_ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 
     <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
-
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Downloaded: </span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s2">"dl"</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Analyzed:     </span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s2">"proc"</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Written:           </span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s2">"saved"</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Alerts:             </span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s2">"alerts"</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Elapsed time:      </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">s'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Throughput: </span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s2">"proc"</span><span class="p">]</span><span class="o">/</span><span class="n">elapsed</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1"> tiles/s'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">()</span>
-    <span class="k">assert</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"dl"</span><span class="p">]</span> <span class="o">==</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"proc"</span><span class="p">]</span> <span class="o">==</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"saved"</span><span class="p">]</span> <span class="o">==</span> <span class="n">n</span>
-    <span class="k">assert</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">result</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">save_futures</span><span class="p">)</span> <span class="o">==</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">tile_ids</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Within simulated deadline:"</span><span class="p">,</span> <span class="n">elapsed</span> <span class="o">&lt;=</span> <span class="n">FLOOD_DEADLINE_SEC</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">analyzed</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">tile_ids</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">saved_ids</span><span class="p">)</span> <span class="o">==</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">tile_ids</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"simulated writes"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">saved_ids</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"synthetic scores &gt; 15"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"flood_pct"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">15</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">analyzed</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"tiles/s"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">saved_ids</span><span class="p">)</span> <span class="o">/</span> <span class="n">elapsed</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"within budget"</span><span class="p">,</span> <span class="n">elapsed</span> <span class="o">&lt;=</span> <span class="n">FLOOD_DEADLINE_SEC</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -10999,16 +10970,10 @@ Within simulated deadline: True
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>PIPELINE TELEMETRY
-============================================================
-Downloaded: 20
-Analyzed:     20
-Written:           20
-Alerts:             9
-Elapsed time:      2.65s
-Throughput: 7.5 tiles/s
-
-Within simulated deadline: True
+<pre>simulated writes 20
+synthetic scores &gt; 15 9
+tiles/s 7.48
+within budget True
 </pre>
 </div>
 </div>
@@ -11078,6 +11043,7 @@ Within simulated deadline: True
     <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">procs</span><span class="p">:</span>
         <span class="n">p</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">'join() completed for all children'</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">exitcode</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">procs</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11109,9 +11075,9 @@ join() completed for all children
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="failure-3-more-workers-than-useful-work">Failure 3. More workers than useful work<a class="anchor-link headerlink" href="#failure-3-more-workers-than-useful-work">¶</a></h3>
-<p>“If one process per available CPU helps, what about four per CPU?”</p>
+<p>“What happens when we try one, two, four and eight processes on the same sixteen jobs?”</p>
 <p>Each extra process needs to start, receive work and finish. If a machine has a fixed budget of CPU time, more runnable workers must share that budget. When tasks are short, startup can dominate. When tasks are long, scheduling and contention for memory can matter more.</p>
-<p>The next cell submits the same number of jobs twice. One pool uses the configured worker limit. The second requests four times that number, capped at 61 for this demonstration. On a machine with little available memory, lower the initial limit before running this stress test.</p>
+<p>Time sixteen jobs with one, two, four and eight processes. Reduce the list of worker counts if memory is tight.</p>
 <p>Compare the number of jobs with the number of requested workers. Some workers may have nothing to do. Also check what the job does. The helper performs a short Python calculation, so this experiment says little about how many simultaneous network requests a server should accept.</p>
 <p>Before you run it, identify the block that should execute only in the main process. Then predict which timing will be more sensitive to the cost of launching a new interpreter.</p>
 <p>If the larger pool wins once, keep the result. Repeat the experiment before adopting a setting. The point is to choose a count from measurements and resource limits. The visible CPU count is only a first candidate.</p>
@@ -11127,33 +11093,14 @@ join() completed for all children
 <div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[14]</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="CodeMirror cm-s-jupyter">
-<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'FAILURE 3: too many processes'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">'-'</span> <span class="o">*</span> <span class="mi">40</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Demo worker limit: </span><span class="si">{</span><span class="n">CPU_CORES</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">()</span>
-
-    <span class="n">WIN_MAX</span> <span class="o">=</span> <span class="mi">61</span>
-    <span class="n">test_data</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">CPU_CORES</span> <span class="o">*</span> <span class="mi">2</span><span class="p">))</span>
-    <span class="n">bench</span> <span class="o">=</span> <span class="p">{}</span>
-
-    <span class="n">n_optimal</span> <span class="o">=</span> <span class="n">CPU_CORES</span>
-    <span class="n">n_over</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">CPU_CORES</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span> <span class="n">WIN_MAX</span><span class="p">)</span>
-
-    <span class="k">for</span> <span class="n">n_w</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">[(</span><span class="n">n_optimal</span><span class="p">,</span> <span class="s1">'CPU count'</span><span class="p">),</span> <span class="p">(</span><span class="n">n_over</span><span class="p">,</span> <span class="s1">'extra workers'</span><span class="p">)]:</span>
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">workers</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
         <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
-        <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">n_w</span><span class="p">)</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
-            <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">cpu_task</span><span class="p">,</span> <span class="n">test_data</span><span class="p">))</span>
-        <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
-        <span class="n">bench</span><span class="p">[</span><span class="n">n_w</span><span class="p">]</span> <span class="o">=</span> <span class="n">elapsed</span>
-        <span class="n">bar</span> <span class="o">=</span> <span class="nb">chr</span><span class="p">(</span><span class="mi">9608</span><span class="p">)</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">elapsed</span> <span class="o">*</span> <span class="mi">15</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  </span><span class="si">{</span><span class="n">n_w</span><span class="si">:</span><span class="s1">3d</span><span class="si">}</span><span class="s1"> processes (</span><span class="si">{</span><span class="n">label</span><span class="si">:</span><span class="s1">17s</span><span class="si">}</span><span class="s1">): </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">s [</span><span class="si">{</span><span class="n">bar</span><span class="si">}</span><span class="s1">]'</span><span class="p">)</span>
-
-    <span class="nb">print</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">bench</span><span class="p">[</span><span class="n">n_over</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">bench</span><span class="p">[</span><span class="n">n_optimal</span><span class="p">]:</span>
-        <span class="n">pct</span> <span class="o">=</span> <span class="nb">round</span><span class="p">((</span><span class="n">bench</span><span class="p">[</span><span class="n">n_over</span><span class="p">]</span> <span class="o">/</span> <span class="n">bench</span><span class="p">[</span><span class="n">n_optimal</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Extra processes (</span><span class="si">{</span><span class="n">n_over</span><span class="si">}</span><span class="s1">) — slower by </span><span class="si">{</span><span class="n">pct</span><span class="si">:</span><span class="s1">.0f</span><span class="si">}</span><span class="s1">%'</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'GUIDELINE: for CPU work, try a worker count near </span><span class="si">{</span><span class="n">CPU_CORES</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">cpu_task</span><span class="p">,</span> <span class="n">data</span><span class="p">))</span>
+        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">workers</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"s"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11166,15 +11113,10 @@ join() completed for all children
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>FAILURE 3: too many processes
-----------------------------------------
-Demo worker limit: 9
-
-    9 processes (CPU count        ): 0.199s [██]
-   36 processes (extra workers    ): 0.261s [███]
-
-Extra processes (36) — slower by 31%
-GUIDELINE: for CPU work, try a worker count near 9
+<pre>1 0.248 s
+2 0.195 s
+4 0.093 s
+8 0.165 s
 </pre>
 </div>
 </div>
@@ -11279,6 +11221,7 @@ GUIDELINE: for CPU work, try a worker count near 9
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Hybrid pipeline:        </span><span class="si">{</span><span class="n">hybrid</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">s  (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">saved</span><span class="p">)</span><span class="si">}</span><span class="s1"> tiles written)'</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Speedup: x</span><span class="si">{</span><span class="n">seq</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">hybrid</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
     <span class="k">assert</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">saved</span><span class="p">)</span> <span class="o">==</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">tiles</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">saved</span><span class="p">)</span> <span class="o">==</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">tiles</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11291,11 +11234,11 @@ GUIDELINE: for CPU work, try a worker count near 9
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Single tile analysis:      0.47s
-Sequential (estimate):      13.49s
-Idealized lower bound:      1.42s
-Hybrid pipeline:        2.59s  (20 tiles written)
-Speedup: x5.2
+<pre>Single tile analysis:      0.36s
+Sequential (estimate):      11.16s
+Idealized lower bound:      1.79s
+Hybrid pipeline:        2.75s  (20 tiles written)
+Speedup: x4.1
 </pre>
 </div>
 </div>
@@ -11323,12 +11266,83 @@ Speedup: x5.2
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=69fe74f6bb84c4">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="the-white-square-by-the-bridge">The white square by the bridge<a class="anchor-link headerlink" href="#the-white-square-by-the-bridge">¶</a></h2>
+<p>Anna returned to the four squares. This time she laid out sixteen slips of paper. Each represented a 10 × 10 m cell. The tiles do not overlap. In these training masks <code>1</code> marks water, <code>0</code> means dry and <code>None</code> means no observation. These labels are independent of the previous timing experiment.</p>
+<p>“The hamlet has four zeros and the bridge file is missing. How many of those blank slips can I mark as dry?”</p>
+<p>Remember the mill. The file arrived, but only two cells have observations. Predict all three areas in square metres before running the code. Check that they add up to the entire four-tile footprint.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4c144514db9caf">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">expected</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"school"</span><span class="p">,</span> <span class="s2">"hamlet"</span><span class="p">,</span> <span class="s2">"mill"</span><span class="p">,</span> <span class="s2">"bridge"</span><span class="p">)</span>
+<span class="n">masks</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"school"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+    <span class="s2">"hamlet"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+    <span class="s2">"mill"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span>
+<span class="p">}</span>
+<span class="n">cell_m2</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">*</span> <span class="mi">10</span>
+<span class="n">cells</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">expected</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">masks</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"missing:"</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+    <span class="n">cells</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">masks</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">))</span>
+
+<span class="n">wet</span><span class="p">,</span> <span class="n">dry</span><span class="p">,</span> <span class="n">unknown</span> <span class="o">=</span> <span class="p">(</span><span class="n">cells</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">label</span><span class="p">)</span> <span class="o">*</span> <span class="n">cell_m2</span> <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"wet, dry, unknown (m²):"</span><span class="p">,</span> <span class="n">wet</span><span class="p">,</span> <span class="n">dry</span><span class="p">,</span> <span class="n">unknown</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">wet</span><span class="p">,</span> <span class="n">dry</span><span class="p">,</span> <span class="n">unknown</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">700</span><span class="p">,</span> <span class="mi">600</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">wet</span> <span class="o">+</span> <span class="n">dry</span> <span class="o">+</span> <span class="n">unknown</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">cell_m2</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>missing: bridge
+wet, dry, unknown (m²): 300 700 600
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0557b4576580a1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>“Three hundred square metres marked as water, seven hundred dry, six hundred unknown. Four hundred by the bridge and two hundred at the mill.”</p>
+<p>Taras asked for a percentage. Anna had already typed “30%” when she stopped.</p>
+<p>“That’s 300 out of the 1,000 we observed. Dividing by all 1,600 gives the fraction of the entire footprint marked as water, 18.75%. I still don’t know what’s in those six hundred. I’ll report the areas and say how much we could see.”</p>
+<p><strong>Try a new case.</strong> In the <a href="https://github.com/NikoriakViktor/python-fundamentals/tree/main/projects/flood_pipeline">lab project</a> add a bridge mask containing four zeros. Which areas change? Restore the original input and replace the bridge row with a second copy of the school row. Why can’t a count of four rows detect the problem?</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=lab-2-41">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="the-map-is-ready-who-sends-the-boats">The map is ready. Who sends the boats?<a class="anchor-link headerlink" href="#the-map-is-ready-who-sends-the-boats">¶</a></h2>
+<h2 id="two-boats-and-four-calls">Two boats and four calls<a class="anchor-link headerlink" href="#two-boats-and-four-calls">¶</a></h2>
 <p>It is four in the morning in Anna’s story. Taras reads out four calls in the order they came in. Anna hears the words “two boats” and remembers <a href="https://nikoriak.dev/python-fundamentals/en/05_oop/04a_titanic_rescue/">Jack and Rose</a>. In that experiment each seat could be used once. These boats return. A seat can serve another group, but only after a trip is over.</p>
 <p>This last exercise is a scheduling puzzle with invented deadlines. They are supplied directly in the code. The synthetic tile percentages above cannot predict when water reaches a place. No route choice or operational rescue guidance follows from this model.</p>
 <table>
@@ -11414,17 +11428,18 @@ Speedup: x5.2
                 <span class="n">left</span> <span class="o">-=</span> <span class="n">on_board</span>
                 <span class="n">in_time</span> <span class="o">=</span> <span class="n">back</span> <span class="o">&lt;=</span> <span class="n">group</span><span class="o">.</span><span class="n">water_in</span>
                 <span class="n">saved</span> <span class="o">+=</span> <span class="n">on_board</span> <span class="k">if</span> <span class="n">in_time</span> <span class="k">else</span> <span class="mi">0</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">place</span><span class="si">:</span><span class="s2">&lt;7</span><span class="si">}{</span><span class="n">on_board</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2"> people, returned at </span><span class="si">{</span><span class="n">back</span><span class="si">}</span><span class="s2"> min, water at </span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">water_in</span><span class="si">}</span><span class="s2"> min: </span><span class="si">{</span><span class="s1">'in time'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">in_time</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'TOO LATE'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">place</span><span class="si">:</span><span class="s2">&lt;7</span><span class="si">}{</span><span class="n">on_board</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2"> people, returned at </span><span class="si">{</span><span class="n">back</span><span class="si">}</span><span class="s2"> min, deadline at </span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">water_in</span><span class="si">}</span><span class="s2"> min: </span><span class="si">{</span><span class="s1">'in time'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">in_time</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'TOO LATE'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">saved</span>
 
 
 <span class="n">calls</span> <span class="o">=</span> <span class="p">[</span><span class="n">Group</span><span class="p">(</span><span class="s2">"school"</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="n">Group</span><span class="p">(</span><span class="s2">"hamlet"</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="n">Group</span><span class="p">(</span><span class="s2">"mill"</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="n">Group</span><span class="p">(</span><span class="s2">"bridge"</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">10</span><span class="p">)]</span>
 <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">group</span><span class="o">.</span><span class="n">people</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">calls</span><span class="p">)</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Call order:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"rescued"</span><span class="p">,</span> <span class="n">Evacuation</span><span class="p">(</span><span class="n">boats</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">seats</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">trip</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">calls</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="n">total</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Earliest water arrival first:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"rescued"</span><span class="p">,</span> <span class="n">Evacuation</span><span class="p">(</span><span class="n">boats</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">seats</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">trip</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="k">lambda</span> <span class="n">group</span><span class="p">:</span> <span class="n">group</span><span class="o">.</span><span class="n">water_in</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">calls</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="n">total</span><span class="p">)</span>
+<span class="n">by_call</span> <span class="o">=</span> <span class="n">Evacuation</span><span class="p">(</span><span class="n">boats</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">seats</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">trip</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">by_deadline</span> <span class="o">=</span> <span class="n">Evacuation</span><span class="p">(</span><span class="n">boats</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">seats</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">trip</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="k">lambda</span> <span class="n">group</span><span class="p">:</span> <span class="n">group</span><span class="o">.</span><span class="n">water_in</span><span class="p">)</span>
+<span class="n">first</span> <span class="o">=</span> <span class="n">by_call</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">calls</span><span class="p">)</span>
+<span class="n">second</span> <span class="o">=</span> <span class="n">by_deadline</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">calls</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"on time"</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="s2">"/"</span><span class="p">,</span> <span class="n">total</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">total</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">44</span><span class="p">,</span> <span class="mi">44</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -11437,22 +11452,19 @@ Speedup: x5.2
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Call order:
-  school  8 people, returned at 10 min, water at 60 min: in time
-  school  6 people, returned at 10 min, water at 60 min: in time
-  hamlet  8 people, returned at 20 min, water at 40 min: in time
-  hamlet  8 people, returned at 20 min, water at 40 min: in time
-  mill    8 people, returned at 30 min, water at 20 min: TOO LATE
-  bridge  6 people, returned at 30 min, water at 10 min: TOO LATE
-rescued 30 of 44
-Earliest water arrival first:
-  bridge  6 people, returned at 10 min, water at 10 min: in time
-  mill    8 people, returned at 10 min, water at 20 min: in time
-  hamlet  8 people, returned at 20 min, water at 40 min: in time
-  hamlet  8 people, returned at 20 min, water at 40 min: in time
-  school  8 people, returned at 30 min, water at 60 min: in time
-  school  6 people, returned at 30 min, water at 60 min: in time
-rescued 44 of 44
+<pre>  school  8 people, returned at 10 min, deadline at 60 min: in time
+  school  6 people, returned at 10 min, deadline at 60 min: in time
+  hamlet  8 people, returned at 20 min, deadline at 40 min: in time
+  hamlet  8 people, returned at 20 min, deadline at 40 min: in time
+  mill    8 people, returned at 30 min, deadline at 20 min: TOO LATE
+  bridge  6 people, returned at 30 min, deadline at 10 min: TOO LATE
+  bridge  6 people, returned at 10 min, deadline at 10 min: in time
+  mill    8 people, returned at 10 min, deadline at 20 min: in time
+  hamlet  8 people, returned at 20 min, deadline at 40 min: in time
+  hamlet  8 people, returned at 20 min, deadline at 40 min: in time
+  school  8 people, returned at 30 min, deadline at 60 min: in time
+  school  6 people, returned at 30 min, deadline at 60 min: in time
+on time 30 44 / 44
 </pre>
 </div>
 </div>
@@ -11470,6 +11482,11 @@ rescued 44 of 44
 <p>Maksym notices that Anna changed only one argument. The trip duration, available boats and group sizes stayed fixed. The queue policy changed which deadlines those resources could meet. That is the same separation of responsibilities they practiced with the Titanic coordinator.</p>
 <p>An example that succeeds once is not a proof that this policy is optimal. Change the bridge deadline to nine minutes. Even a boat leaving at zero cannot return within nine. Now change the model so destinations take different travel times or two groups can share a trip. You have changed the scheduling problem itself.</p>
 <p><strong>Try one more boundary test.</strong> Replace <code>&lt;=</code> with <code>&lt;</code> in the comparison. The bridge trip returns exactly at ten. Work out how many people switch categories without any boat changing its departure time. This is why a deadline needs an explicit definition.</p>
+<p>At five a message came from Taras on shore. “Forty-four. All of them. And a cat.”</p>
+<p>Anna read it twice and closed the laptop. Only then did she hear Maksym trying to set a flask down quietly in the hallway.</p>
+<p>“You said you were still at headquarters.”</p>
+<p>“You’d fallen asleep by the time I left. I didn’t want to hang up.”</p>
+<p>He took the old napkin with the lifeboats out of his wallet. Anna smoothed it with her palm, drew a cat in the empty corner and moved over to make room for him.</p>
 </div>
 </div>
 </div>
@@ -11525,6 +11542,7 @@ rescued 44 of 44
 <h3 id="where-does-asyncio-fit">Where does asyncio fit?<a class="anchor-link headerlink" href="#where-does-asyncio-fit">¶</a></h3>
 <p>Imagine thousands of requests spending most of their lifetime waiting for a socket. Coordinating those waits with an event loop is another option when the libraries offer asynchronous operations. A long synchronous calculation in that event loop would still delay other work. The same distinction between waiting and computing carries over into <a href="https://nikoriak.dev/python-fundamentals/en/07_concurrency/06_asyncio/">asyncio</a>.</p>
 <p>Before choosing a concurrency tool for your own project, mark each operation on a timeline. Which periods are waits? Which contain Python computation? Which call compiled code? Which move large values? The answers give you a short list of experiments worth running.</p>
+<p><strong>Back to the queue.</strong> Suppose batches arrive at minutes 0, 6, 12, 18 and 24. A single pipeline taking ten minutes per batch finishes its third batch at minute 30. Two batches remain before the next arrival at 30. The first report met its deadline while the backlog grew.</p>
 </div>
 </div>
 </div>
@@ -11574,7 +11592,7 @@ rescued 44 of 44
 <li><strong>Vary one limit.</strong> Keep the same IDs and change only the process count. Repeat each setting three times and explain the spread.</li>
 <li><strong>Catch a duplicate.</strong> In a separate test, replace the last completed ID with the first. Show which count remains unchanged and which assertion fails.</li>
 <li><strong>Trace one failure.</strong> Make a download raise an exception for a chosen ID. Use the future mapping to report that ID. Decide which downstream counters should stay unchanged.</li>
-<li><strong>Change the policy.</strong> Add a third boat to the scheduling example. Predict the call-order result on paper before running it.</li>
+<li><strong>Change the policy.</strong> In a separate cell create a new <code>Evacuation</code> with three boats so the original assertions still apply. Predict the call-order result on paper before running it.</li>
 </ol>
 <p>For each experiment keep the input, one changed condition, the observed result and a sentence explaining what remains uncertain. Someone else should be able to repeat the comparison from those notes.</p>
 </div>
