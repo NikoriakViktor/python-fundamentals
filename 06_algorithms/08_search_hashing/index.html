@@ -6539,13 +6539,128 @@
 <h1 id="python-">Алгоритми пошуку в Python: бінарний пошук, хеш-таблиця<a class="anchor-link headerlink" href="#python-">¶</a></h1>
 <div class="nk-author">Автор: <a rel="author" href="https://nikoriak.dev/about/">Віктор Нікоряк</a></div>
 
-<p><strong>Коротко.</strong> Шукаєш один раз у невпорядкованому списку — досить лінійного пошуку, <code>O(n)</code>. Дані відсортовані або потрібен діапазон — бери бінарний, <code>O(log n)</code>. Багато запитів за точним ключем — словник, тобто хеш-таблиця, <code>O(1)</code> у середньому.</p>
-<p>Анна вже користується <code>dict</code> і <code>bisect</code>, але як вони влаштовані всередині, поки не знає. Максим розповідає їй історію з проєкту, який колись писав для мережі магазинів. Каса магазину сканує товар і питає склад: «чи є товар з таким кодом?» Кодів — мільйон. Відповідь <code>код in список_кодів</code> приходить за кілька мілісекунд — і на кожному скануванні каса стоїть. Відсортуємо коди — бінарний пошук знайде відповідь за двадцять кроків. Тоді Максим спитав себе: чи можна ще краще — знайти елемент, <strong>узагалі не шукаючи</strong>? Тепер він ставить це питання Анні. Та сама задача в диспетчерській — знайти поїздку, водія чи адресу серед мільйона записів.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b9a4e23d58a4f8">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Наступного ранку Ірина принесла з кухні «Смачно» два чеки. На обох стояло 18:00.</p>
+<p>— Учора о шостій кухня віддала два пакети. Чому у звіті один?</p>
+<p>— Перевірю. Я ж зберегла кожне замовлення, — Анна відкрила журнал. — Ось 18, ось 19. Обидва на місці.</p>
+<p>Вона запустила той самий код, яким готувала звіт. Перед запуском запиши, що виявиться під ключем <code>1080</code>. Це шоста вечора в хвилинах від півночі, <code>18 * 60</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=cd6bdf6a72cbbe">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="n">orders</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">17</span><span class="p">,</span> <span class="mi">1079</span><span class="p">),</span> <span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">1080</span><span class="p">),</span> <span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="mi">1080</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">1115</span><span class="p">),</span> <span class="p">(</span><span class="mi">21</span><span class="p">,</span> <span class="mi">1140</span><span class="p">)]</span>
+<span class="n">by_minute</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">minute</span> <span class="ow">in</span> <span class="n">orders</span><span class="p">:</span>
+    <span class="n">by_minute</span><span class="p">[</span><span class="n">minute</span><span class="p">]</span> <span class="o">=</span> <span class="n">number</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">by_minute</span><span class="p">[</span><span class="mi">1080</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">orders</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">by_minute</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>19 5 4
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d269ef489502c5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>— Дев’ятнадцять. П’ять чеків і чотири ключі… <strong>Я вмію знайти запис за хвилиною. А як мені дізнатися з цього словника, чи був у тієї хвилини ще один чек?</strong></p>
+<p>Максим потягнувся до клавіатури й зупинився. Анна все ще дивилася на два папірці.</p>
+<p><strong>Спробуй самостійно.</strong> Закресли в журналі рядок <code>(18, 1080)</code>. Чи зміниться готовий словник?</p>
+<details markdown="1">
+<summary>Максим дістає з кишені конверт</summary>
+<p>— На конверті написано «18:00». Поклади всередину чек 18. Щоб покласти туди ж 19, треба вийняти перший?</p>
+</details>
+<p>— Ні. Я вдруге записувала номер на самому конверті! На ньому залишу хвилину, а всередині збиратиму <strong>список номерів</strong>. Тепер навіть знаю, чому не могла відновити чек. З ним і без нього вийшов би той самий словник.</p>
+<p>— Таку допоміжну структуру називають <strong>індексом</strong>. Тут одному ключу відповідає кілька записів. Обидві хвилини однакові, тож ми двічі звернулися до того самого ключа. При колізії різні ключі претендують на одне місце.</p>
+<p>Ірина вже збиралася йти, коли згадала про вечірню зміну.</p>
+<p>— А скільки всього пакетів ми віддали з шостої до сьомої? Рівно о сьомій починається наступна зміна.</p>
+<p>Анна відклала конверт. <strong>Які номери ввійдуть до звіту?</strong> Знайди їх у журналі, поки в ньому лише п’ять рядків.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=1ee4ef9056ddaf">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt"><span class="md-visually-hidden">In </span>[ ]</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="CodeMirror cm-s-jupyter">
+<div class="highlight highlight-ipynb hl-python copy"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect_left</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+
+<span class="n">orders_at</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">minute</span> <span class="ow">in</span> <span class="n">orders</span><span class="p">:</span>
+    <span class="n">orders_at</span><span class="p">[</span><span class="n">minute</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+
+<span class="n">times</span> <span class="o">=</span> <span class="p">[</span><span class="n">minute</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">minute</span> <span class="ow">in</span> <span class="n">orders</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">times</span> <span class="o">==</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">times</span><span class="p">)</span>
+<span class="n">lo</span> <span class="o">=</span> <span class="n">bisect_left</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="mi">1080</span><span class="p">)</span>
+<span class="n">hi</span> <span class="o">=</span> <span class="n">bisect_left</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="mi">1140</span><span class="p">)</span>
+<span class="n">shift</span> <span class="o">=</span> <span class="p">[</span><span class="n">number</span> <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">orders</span><span class="p">[</span><span class="n">lo</span><span class="p">:</span><span class="n">hi</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">orders_at</span><span class="p">[</span><span class="mi">1080</span><span class="p">],</span> <span class="n">shift</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">orders_at</span><span class="p">[</span><span class="mi">1080</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">19</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">shift</span> <span class="o">==</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">20</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">orders_at</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">1100</span><span class="p">,</span> <span class="p">[])</span> <span class="o">==</span> <span class="p">[]</span> <span class="ow">and</span> <span class="mi">1100</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">orders_at</span>
+<span class="n">next_shift</span> <span class="o">=</span> <span class="p">[</span><span class="n">number</span> <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">orders</span><span class="p">[</span><span class="n">hi</span><span class="p">:</span><span class="n">bisect_left</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="mi">1200</span><span class="p">)]]</span>
+<span class="k">assert</span> <span class="n">next_shift</span> <span class="o">==</span> <span class="p">[</span><span class="mi">21</span><span class="p">]</span> <span class="ow">and</span> <span class="p">(</span><span class="n">shift</span> <span class="o">+</span> <span class="n">next_shift</span><span class="p">)</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="mi">21</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9f6781dcbebeb7">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>— Пальцем я пройшла всі п’ять рядків. Для повторних запитів про одну хвилину я вже маю конверти. А в журналі, впорядкованому за часом, можна знайти дві межі. Ліва вкаже на перший чек о шостій, права зупинить мене перед сьомою.</p>
+<p>Анна сама перевірила наступну зміну. Заміни межі на <code>1140</code> і <code>1200</code>. Чек 21 має з’явитися рівно один раз у двох звітах разом.</p>
+<p>На побудову словника йде в середньому <code>O(n)</code> часу й <code>O(n)</code> додаткової пам’яті. Доступ до списку за ключем у середньому коштує <code>O(1)</code>. Два бінарні пошуки у <strong>вже відсортованому</strong> списку й виведення <code>k</code> результатів разом коштують <code>O(log n + k)</code>. Якщо журнал невпорядкований і звіт потрібен лише раз, Анна може пройти його один раз за <code>O(n)</code>.</p>
+<p>— А я колись на касі шукав один штрихкод серед мільйона, — згадав Максим. — Що б ти підготувала до відкриття магазину, якби сканер питав про кожен товар окремо?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02cfda9b45f963">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <blockquote>
-<p><strong>Головне питання розділу:</strong> як знайти один елемент серед мільйона, не переглянувши жодного зайвого — і яку ціну за це доведеться заплатити?</p>
-</blockquote>
-<blockquote>
-<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_06_dispatch_lookup.html">Як диспетчерська знаходить поїздку</a> — три стратегії пошуку на одній схемі: лінійний (сценарій ①), бінарний (②), словник і кошики (③, ④ — колізія).</p>
+<p>🧭 <strong>Інтерактивна схема:</strong> <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_06_dispatch_lookup.html">Як диспетчерська знаходить поїздку</a> · <a href="https://nikoriak.dev/python-fundamentals/interactive/flow_06_dispatch_lookup.html#receipts">Два чеки</a></p>
 </blockquote>
 <h2 id="_1">Про що цей розділ?<a class="anchor-link headerlink" href="#_1">¶</a></h2>
 <p>Як розробник, ти маєш розглядати пошук та хешування не як алгоритми з підручника, а як <strong>архітектурні стратегії управління продуктивністю</strong>.</p>

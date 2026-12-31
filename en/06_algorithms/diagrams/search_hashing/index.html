@@ -7075,6 +7075,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#two-experiments-before-the-diagrams" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Two experiments before the diagrams
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Two experiments before the diagrams">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#two-bags-at-shift-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Two bags at shift change
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#an-empty-log-with-a-marker-in-every-slot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        An empty log with a marker in every slot
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#can-we-stop-yet" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8411,6 +8450,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#two-experiments-before-the-diagrams" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Two experiments before the diagrams
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Two experiments before the diagrams">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#two-bags-at-shift-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Two bags at shift change
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#an-empty-log-with-a-marker-in-every-slot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        An empty log with a marker in every slot
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#can-we-stop-yet" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8821,6 +8899,64 @@
 
 <p><strong>In short.</strong> Binary search drops half of the sorted data at each step. A hash table computes the hash of a key and goes straight to its slot. If another key has already taken that slot, the table resolves the collision.</p>
 <p>These diagrams go with the chapters <a href="../../03_search_dispatcher/">Searching a dispatch log in Python</a>, <a href="../../04_hashing_dispatcher/">Python dictionaries, composite keys and taxi receipts</a> and <a href="../../08_search_hashing/">Python search algorithms: linear, binary search, hash table</a>. Here you can see the three ways in which Anna looked for a trip in the log: checking every record, dividing in half, and a hash that computes the place of the key at once.</p>
+<h2 id="two-experiments-before-the-diagrams">Two experiments before the diagrams<a class="headerlink" href="#two-experiments-before-the-diagrams" title="Permanent link">&para;</a></h2>
+<h3 id="two-bags-at-shift-change">Two bags at shift change<a class="headerlink" href="#two-bags-at-shift-change" title="Permanent link">&para;</a></h3>
+<p>Anna split the log at 19:00. The courier brought five bags, yet the two reports added up to seven.</p>
+<p>“<strong>How did I count two extra bags without adding a single row to the log?</strong>”</p>
+<p>The minutes since midnight are <code>[1139, 1140, 1140, 1141, 1200]</code>. Prepare reports from 18:00 to 19:00 and from 19:00 to 21:00. On paper circle each entry just once.</p>
+<details>
+<summary>Maksym offers one ruler for both reports</summary>
+<p>“Put it before the first receipt at seven. Where does the first shift end and the second begin?”</p>
+<p>“I need the same boundary for both reports. Both receipts go on the right, into the second shift.”</p>
+<p>“That’s a <strong>half-open interval</strong>. It includes the start and excludes the end.”</p>
+</details>
+<p><strong>Check yourself.</strong> Move the boundary to 19:01. What are the two counts now?</p>
+<details>
+<summary>Check your solution</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect_left</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">minutes</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1139</span><span class="p">,</span> <span class="mi">1140</span><span class="p">,</span> <span class="mi">1140</span><span class="p">,</span> <span class="mi">1141</span><span class="p">,</span> <span class="mi">1200</span><span class="p">]</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">counts</span><span class="p">(</span><span class="n">boundary</span><span class="p">):</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">left</span><span class="p">,</span> <span class="n">split</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="p">[</span><span class="n">bisect_left</span><span class="p">(</span><span class="n">minutes</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1080</span><span class="p">,</span> <span class="n">boundary</span><span class="p">,</span> <span class="mi">1260</span><span class="p">)]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="k">return</span> <span class="n">split</span> <span class="o">-</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">-</span> <span class="n">split</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">assert</span> <span class="n">counts</span><span class="p">(</span><span class="mi">1140</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">assert</span> <span class="n">counts</span><span class="p">(</span><span class="mi">1141</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="p">(</span><span class="mi">1140</span><span class="p">),</span> <span class="n">counts</span><span class="p">(</span><span class="mi">1141</span><span class="p">))</span>
+</code></pre></div>
+</details>
+<h3 id="an-empty-log-with-a-marker-in-every-slot">An empty log with a marker in every slot<a class="headerlink" href="#an-empty-log-with-a-marker-in-every-slot" title="Permanent link">&para;</a></h3>
+<p>Five slots hold five face-down cards. Key 9 starts its search in slot 4.</p>
+<p>“I can see there are zero entries. <strong>How will the search know the key is missing if no card tells it to stop?</strong>”</p>
+<details>
+<summary>Maksym asks Anna to write down each slot she visits</summary>
+<p>“Which digit would you write twice?”</p>
+<p>“Four. After 4, 0, 1, 2, 3 I’ve already checked everywhere.”</p>
+<p>“That’s a <strong>full probe cycle</strong>. With a step of one, we need at most as many checks as there are slots.”</p>
+</details>
+<p><strong>Check yourself.</strong> Now slot 1 holds key 9. Predict how many checks it takes to find it.</p>
+<details>
+<summary>Check your solution</summary>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">deleted</span> <span class="o">=</span> <span class="nb">object</span><span class="p">()</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">slots</span> <span class="o">=</span> <span class="p">[</span><span class="n">deleted</span><span class="p">]</span> <span class="o">*</span> <span class="mi">5</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">trace</span><span class="p">(</span><span class="n">key</span><span class="p">):</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">visited</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">slots</span><span class="p">)):</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="n">pos</span> <span class="o">=</span> <span class="p">(</span><span class="n">key</span> <span class="o">+</span> <span class="n">step</span><span class="p">)</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">slots</span><span class="p">)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="n">visited</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pos</span><span class="p">)</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="k">if</span> <span class="n">slots</span><span class="p">[</span><span class="n">pos</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>            <span class="k">break</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="k">if</span> <span class="n">slots</span><span class="p">[</span><span class="n">pos</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">deleted</span> <span class="ow">and</span> <span class="n">slots</span><span class="p">[</span><span class="n">pos</span><span class="p">]</span> <span class="o">==</span> <span class="n">key</span><span class="p">:</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>            <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="n">visited</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="n">visited</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="k">assert</span> <span class="n">trace</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="n">slots</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">9</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="k">assert</span> <span class="n">trace</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">trace</span><span class="p">(</span><span class="mi">9</span><span class="p">))</span>
+</code></pre></div>
+</details>
 <h2 id="can-we-stop-yet">Can we stop yet?<a class="headerlink" href="#can-we-stop-yet" title="Permanent link">&para;</a></h2>
 <p>On their walk after the shift Anna told Maksym how she found the scarf. At the bus stop he asked her to replay one step.</p>
 <p>“Six names in the log. I’ve read five. Can we go?”</p>
@@ -8998,9 +9134,9 @@
     class FOUND success;
     class NOTFOUND error;</code></pre></p>
 <p><strong>The mathematics of O(log n):</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>n = 1,024 → at most 11 steps  (log₂(1024) + 1 = 11)
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>n = 1,000,000 → at most 20 steps
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>n = 1,000,000,000 → at most 30 steps
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>n = 1,024 → at most 11 steps  (log₂(1024) + 1 = 11)
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>n = 1,000,000 → at most 20 steps
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>n = 1,000,000,000 → at most 30 steps
 </code></pre></div></p>
 <hr />
 <h2 id="4-how-a-hash-table-is-built">4. How a hash table is built<a class="headerlink" href="#4-how-a-hash-table-is-built" title="Permanent link">&para;</a></h2>
