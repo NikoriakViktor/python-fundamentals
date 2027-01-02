@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-import edition
+import devbooks_edition as edition
 
 
 class EditionTest(unittest.TestCase):

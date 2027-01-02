@@ -10,7 +10,7 @@
 
 ```bash
 python -m pip install -r requirements-pdf.txt
-python tools/edition.py
+python tools/devbooks_edition.py
 python tools/test_edition.py
 ```
 

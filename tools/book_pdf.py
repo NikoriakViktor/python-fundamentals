@@ -10,7 +10,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import urljoin, unquote
 
-import edition
+import devbooks_edition as edition
 import markdown
 import pymupdf as pdf
 import yaml
