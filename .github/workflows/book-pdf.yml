@@ -1,11 +1,21 @@
 name: Ukrainian book PDF
 on:
+  pull_request:
+    paths:
+      - 'publishing/**'
+      - 'CITATION.cff'
+      - 'tools/*edition.py'
+      - 'tools/book_pdf.py'
+      - '.github/workflows/book-pdf.yml'
   workflow_dispatch:
   push:
     branches: [main]
     tags: ['v*']
     paths:
       - 'docs/**'
+      - 'publishing/**'
+      - 'CITATION.cff'
+      - 'tools/*edition.py'
       - 'mkdocs.yml'
       - 'LICENSE*'
       - 'tools/book_pdf.py'
@@ -26,6 +36,7 @@ jobs:
           python-version: '3.12'
       - run: |
           pip install -r requirements-pdf.txt
+          python tools/test_edition.py
           python -m playwright install --with-deps chromium --only-shell
           curl -fsSL --retry 3 https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js -o mermaid.js
           python tools/book_pdf.py
