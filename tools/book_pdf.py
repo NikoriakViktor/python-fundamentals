@@ -169,7 +169,7 @@ def build(browser, revision):
                               fontsize=8, color=(.12,.36,.42))
     OUT.mkdir(exist_ok=True)
     dest = OUT/"Python-Fundamentals-UK.pdf"
-    book.save(dest, garbage=3, deflate=True)
+    book.save(dest, garbage=1, deflate=True)
     digest = hashlib.sha256(dest.read_bytes()).hexdigest()
     (OUT/"SHA256SUMS").write_text(f"{digest}  {dest.name}\n")
     (OUT/"edition.json").write_text(json.dumps(dict(commit=revision, pages=len(book),
