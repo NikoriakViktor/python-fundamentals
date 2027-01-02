@@ -28,3 +28,9 @@ mkdocs serve
 ## Ліцензія
 
 Текст книги — CC BY 4.0 ([LICENSE-CONTENT.md](LICENSE-CONTENT.md)), код — MIT ([LICENSE](LICENSE)).
+
+## Nikoriak DevBooks · Українське видання
+
+[Як цитувати](publishing/citation.txt) · [Дані для Zenodo](publishing/zenodo-draft.json) · [Порядок підготовки видання](publishing/README.md)
+
+У GitHub Actions відкрийте **Ukrainian book PDF**. Архів містить PDF, контрольну суму, перелік джерел із номерами сторінок, рекомендоване цитування та метадані.

@@ -1,140 +1,153 @@
-"""Edition-specific navigation and lesson links for the rendered book."""
-from pathlib import Path
+"""Generate front matter and offline deposit metadata from a single edition record."""
+import json
 import re
-from urllib.parse import urljoin
+from datetime import date
+from html import escape
+from pathlib import Path
+from urllib.parse import quote
 
-CHAPTERS = (
-    ("Diagrams", "interactive/"),
-    ("Start", "01_start/"), ("Basics", "02_basics/01_variables_and_types/"),
-    ("Functions", "03_functions/01_functions/"), ("Programs", "04_program/01_modules_stdlib/"),
-    ("Functional", "03_functions/04_function_objects/"), ("Reliability", "04_program/07_context_managers/"),
-    ("OOP", "05_oop/01_classes/"), ("Algorithms", "06_algorithms/01_big_o/"),
-    ("Concurrency", "07_concurrency/01_concurrency_intro/"),
-)
-# The chapters of these folders that belong to the earlier of their two parts, as in STORY of gen_mkdocs.py.
-EARLY_PART = {
-    "03_functions": {"01_functions", "02_functions_abstraction", "02a_args_kwargs", "02a_unpacking", "02a_parameter_kinds", "02a_call_errors", "02a_mutable_default", "02b_four_patterns", "03_namespaces_legb"},
-    "04_program": {"01_modules_stdlib", "01a_command_line", "02_modules_summary", "03_exceptions", "04_exceptions_summary",
-                   "05_files_json", "06_files_json_summary"},
-}
-# One entry per numbered lesson. The values are workbook numbers, not nav positions.
-WORKBOOKS = {
-    "03_functions": [1, 1, 2, 3, 4, 4, 5, 6, 5, 7, 3, 3, 3, 3],
-    "04_program": [1, 1, 2, 2, 3, 3, 4, 5, 6, 7],
-    "05_oop": [1, 2, 3, 3, 4, 4, 5, 6, 7],
-    "06_algorithms": [1, 1, 2, 3, 4, 4, 5, 2, 3, 6, 6, 7, 7, 8, 8, 9, 5],
-    "07_concurrency": [1, 2, 3, 4, 4, 5],
-}
-DIAGRAMS = {
-    "04_bool_and_conditions": "conditions_and_loops",
-    "05_decorators": "flow_03_decorator_call",
-    "07_iterators_generators": "flow_03_generator_pipeline",
-    "07_context_managers": "flow_04_program_with",
-    "05_encapsulation": "flow_05_oop_order_lifecycle",
-    "pattern_03_composition": "pattern_03_composition",
-    "03_search_dispatcher": "flow_06_dispatch_lookup",
-    "07_stack_queue_deque": "flow_06_dispatcher_queue",
-    "01_concurrency_intro": "flow_07_wait_or_compute",
-    "01b_gil_processes": "flow_07_wait_or_compute",
-    "01c_asyncio_first_steps": "flow_07_event_loop",
-    "06_asyncio": "flow_07_event_loop",
-}
-UI = {
-    "Основи Python — Viktor Nikoriak": "Python Fundamentals — Viktor Nikoriak",
-    "Перейти до вихідного коду": "Go to source", "Перейти до змісту": "Skip to content",
-    "Редагувати сторінку": "Edit this page", "Повернутись нагору": "Back to top",
-    "Темна тема": "Dark theme", "Світла тема": "Light theme",
-    "Вкладки": "Tabs", "Навігація": "Navigation", "Зміст": "Contents",
-    "Хедер": "Header", "Футер": "Footer", "Шукати": "Search", "Про книгу": "Book home",
-    "Назад": "Previous", "Вперед": "Next", "текст —": "text —", "код —": "code —",
-    "Скопійовано в буфер": "Copied to clipboard", "Скопіювати в буфер": "Copy to clipboard",
-    "Ще 1 збіг на цій сторінці": "1 more on this page",
-    "Ще # збігів на цій сторінці": "# more on this page",
-    "Збігів не знайдено": "No matching documents", "Знайдено 1 збіг": "1 matching document",
-    "Знайдено # збігів": "# matching documents", "Розпочніть писати для пошуку": "Type to start searching",
-    "Не знайдено запиту": "Missing", "Обрати версію": "Select version",
-}
+import yaml
 
-def english_navigation(body, book, route):
-    def translate(s):
-        for old, new in UI.items():
-            s = s.replace(old, new)
-        return s
+BASE = "https://nikoriak.dev/python-fundamentals/"
+REPO = "https://github.com/NikoriakViktor/python-fundamentals"
+SOURCE = Path("publishing/edition.json")
 
-    # Only replace chrome, preserving Ukrainian examples, links and code in the article.
-    before, tag, rest = body.partition("<article")
-    if not tag:
-        return body
-    content, end, after = rest.partition("</article>")
-    tabs = []
-    for name, path in (("Home", ""), *CHAPTERS):
-        chapter = path.split("/")[0]
-        active = route.split("/")[0] == chapter
-        if active and chapter in EARLY_PART:   # one folder, two parts of the book
-            here = route.split("/")[1] if "/" in route else ""
-            active = (here not in EARLY_PART[chapter]) == (name in ("Functional", "Reliability"))
-        cls = "md-tabs__item" + (" md-tabs__item--active" if active else "")
-        tabs.append(f'<li class="{cls}"><a class="md-tabs__link" href="{book}en/{path}">{name}</a></li>')
-    before = re.sub(r'(<ul class="md-tabs__list"[^>]*>).*?</ul>',
-                    lambda m: m[1] + "".join(tabs) + "</ul>", before, count=1, flags=re.S)
-    # The English edition is the last top-level section of the generated sidebar.
-    start = before.find('class="md-nav md-nav--primary')
-    if start >= 0:
-        menu = before.find('<ul class="md-nav__list"', start)
-        active = before.find('<li class="md-nav__item md-nav__item--active', menu)
-        if 0 <= menu < active and 'data-md-level="1"' in before[active:]:
-            before = before[:before.index(">", menu)+1] + before[active:]
-    if not route:
-        after = re.sub(r'<a [^>]*class="md-footer__link md-footer__link--prev".*?</a>', '', after, count=1, flags=re.S)
-    content = content.replace("Редагувати сторінку", "Edit this page")
-    return translate(before) + tag + content + end + translate(after)
 
-def enrich(body, book, route, lang):
-    en = lang == "en"
-    prefix = "en/" if en else ""
-    if en:
-        body = english_navigation(body, book, route)
-    article = body.partition("<article")[2].partition("</article>")[0]
-    here = book + prefix + route
-    links = {urljoin(here, link) for link in re.findall(r'href="([^"]*)"', article)}
-    other = book + ("" if en else "en/") + route
-    if other not in links and 'id="edition-link"' not in body:
-        label, target = ("Українська", "uk") if en else ("Read in English", "en")
-        switch = f'<p id="edition-link"><a href="{other}" lang="{target}">{label}</a></p>'
-        body = re.sub(r'(<article\b[^>]*>)', lambda m: m[1]+switch, body, count=1)
+def validate(e):
+    if not re.fullmatch(r"[0-9]+(?:[.][0-9]+){1,2}", e["version"]):
+        raise ValueError("Invalid edition version")
+    if e["publication_date"]:
+        date.fromisoformat(e["publication_date"])
+    if e["doi"] and not re.fullmatch(r"10[.][0-9]{4,9}/[^\s]+", e["doi"]):
+        raise ValueError("Expected a bare edition DOI")
+    if e["isbn"]:
+        n = e["isbn"].replace("-", "")
+        if not re.fullmatch(r"97[89][0-9]{10}", n) or sum(
+            int(c) * (1 if i % 2 == 0 else 3) for i, c in enumerate(n)
+        ) % 10:
+            raise ValueError("Invalid ISBN-13")
+    if e["orcid"]:
+        if not re.fullmatch(r"(?:[0-9]{4}-){3}[0-9]{3}[0-9X]", e["orcid"]):
+            raise ValueError("Invalid ORCID format")
+        total = 0
+        for c in e["orcid"].replace("-", "")[:-1]:
+            total = (total + int(c)) * 2
+        if e["orcid"][-1] != "0123456789X"[(12 - total % 11) % 11]:
+            raise ValueError("Invalid ORCID check digit")
 
-    chapter, _, name = route.rstrip("/").partition("/")
-    actions = []
-    if chapter in WORKBOOKS and re.match(r"^\d\d_", name):
-        number = WORKBOOKS[chapter][int(name[:2])-1]
-        directory = Path("docs") / prefix / "practice" / chapter
-        workbook, = directory.glob(f"{number:02}_*.ipynb")
-        url = f"{book}{prefix}practice/{chapter}/{workbook.stem}/"
-        if url not in links:
-            label = "Try the exercises" if en else "Перейти до вправ"
-            actions.append(f'<a href="{url}">{label}</a>')
-    if en and name.split("/")[-1] in DIAGRAMS:
-        diagram = DIAGRAMS[name.split("/")[-1]]
-        url = f"{book}en/interactive/{diagram}.html"
-        if url not in links:
-            actions.append(f'<a href="{url}">Open diagram</a>')
-    if actions and 'id="lesson-actions"' not in article:
-        box = '<p id="lesson-actions">' + ' · '.join(actions) + '</p>'
-        pos = body.find('<aside class="nk-help"')
-        if pos < 0:
-            pos = body.index("</article>")
-        body = body[:pos] + box + body[pos:]
-    return body
 
-def normalize_headings(site):
-    """Preserve heading IDs and fragments when demoting secondary notebook titles."""
-    for path in site.rglob("index.html"):
-        page = path.read_text(encoding="utf-8")
-        head, sep, rest = page.partition("<article")
-        article, end, tail = rest.partition("</article>")
-        if article.count("<h1") < 2:
-            continue
-        first = article.index("</h1>") + 5
-        article = article[:first] + re.sub(r"<(/?)h1\b", r"<\1h2", article[first:])
-        path.write_text(head + sep + article + end + tail, encoding="utf-8")
+def read():
+    e = json.loads(SOURCE.read_text(encoding="utf-8"))
+    validate(e)
+    return e
 
+
+def title(e):
+    return f"{e['title']}: {e['subtitle']}"
+
+
+def author(e):
+    return f"{e['given']} {e['family']}"
+
+
+def citation(e):
+    year = f" ({e['publication_date'][:4]})" if e["publication_date"] else ""
+    url = "https://doi.org/" + quote(e["doi"], safe="/") if e["doi"] else BASE
+    return (f"{e['family']}, {e['given'][0]}.{year} {title(e)}. "
+            f"{e['series']}, версія {e['version']}. {url}")
+
+
+def export(e, folder):
+    validate(e)
+    person = {"name": f"{e['family']}, {e['given']}"}
+    names = {"family-names": e["family"], "given-names": e["given"]}
+    if e["orcid"]:
+        person["orcid"] = e["orcid"]
+        names["orcid"] = "https://orcid.org/" + e["orcid"]
+    rights = "Text and illustrations © 2026 Viktor Nikoriak (CC BY 4.0). Code examples: MIT."
+    metadata = dict(upload_type="publication", publication_type="book", title=title(e),
+                    creators=[person], language="ukr", version=e["version"],
+                    keywords=e["keywords"], access_right="open", license="cc-by-4.0",
+                    description="".join(f"<p>{escape(p)}</p>" for p in
+                                        [e["series"], e["uk"], e["en"], rights]),
+                    related_identifiers=[dict(identifier=BASE, relation="isVariantFormOf"),
+                                         dict(identifier=REPO, relation="isDerivedFrom")])
+    book = dict(type="book", authors=[names], title=title(e), version=e["version"],
+                url=BASE, languages=["uk"], **{"collection-title": e["series"]})
+    if e["isbn"]:
+        metadata["imprint_isbn"] = book["isbn"] = e["isbn"]
+    if e["publication_date"]:
+        metadata["publication_date"] = book["date-released"] = e["publication_date"]
+        book["year"] = int(e["publication_date"][:4])
+    if e["doi"]:
+        book["doi"] = e["doi"]
+    # A reserved Zenodo DOI belongs to the existing draft, never to a new deposit.
+    cff = {"cff-version": "1.2.0", "message": "Please cite the book using the preferred citation.",
+           "authors": [names.copy()], "title": title(e), "version": e["version"],
+           "repository-code": REPO, "url": BASE, "preferred-citation": book}
+    folder.mkdir(exist_ok=True, parents=True)
+    (folder / "CITATION.cff").write_text(yaml.safe_dump(cff, allow_unicode=True, sort_keys=False))
+    (folder / "zenodo-draft.json").write_text(json.dumps(
+        {"metadata": metadata}, ensure_ascii=False, indent=2) + "\n")
+    (folder / "citation.txt").write_text(citation(e) + "\n")
+
+
+def front(e, revision):
+    v = {k: escape(str(x)) if x else "" for k, x in e.items()}
+    name = escape(author(e))
+    year = v["publication_date"][:4]
+    # The figure is a nested sequence of code blocks, drawn with print-safe CSS.
+    bars = "".join(
+        f'<i style="margin-left:{indent * 10}mm;width:{width}mm;background:{color}"></i>'
+        for indent, width, color in [
+            (0, 68, "#ffc65e"), (1, 98, "#66d9c8"), (2, 52, "#fff"),
+            (2, 82, "#fff"), (1, 42, "#66d9c8"), (2, 105, "#fff"), (0, 36, "#ffc65e")]
+    )
+    yield "Обкладинка", f"""
+    <section style="height:255mm;background:#102d40;color:white;padding:13mm;box-sizing:border-box">
+    <div style="font-size:14pt;font-weight:bold;color:#82e1d3">{v['series']}
+    <span style="float:right;font-size:10pt">UK / {v['version']}</span></div>
+    <div style="margin:22mm 0 17mm;border-top:1px solid #66919e;padding-top:5mm">{name}</div>
+    <div style="font:bold 47pt/1.1 'DejaVu Sans';letter-spacing:-.05em">{v['title']}</div>
+    <div style="font-size:16pt;margin:6mm 0 20mm;max-width:125mm">{v['subtitle']}</div>
+    <style>.blocks i{{display:block;height:4mm;margin-bottom:3mm;border-radius:1mm}}</style>
+    <div class="blocks">{bars}</div>
+    <div style="border-top:1px solid #66919e;margin-top:18mm;padding-top:5mm">
+    ПРАКТИКУМ І ДОВІДНИК <span style="float:right">nikoriak.dev</span></div></section>"""
+
+    ids = []
+    if v["orcid"]:
+        ids.append(f'ORCID · <a href="https://orcid.org/{v["orcid"]}">{v["orcid"]}</a>')
+    if v["isbn"]:
+        ids.append("ISBN · " + v["isbn"])
+    if v["doi"]:
+        link = "https://doi.org/" + escape(quote(e["doi"], safe="/"))
+        ids.append(f'DOI · <a href="{link}">{v["doi"]}</a>')
+    yield "Титульна сторінка", f"""
+    <div class="label">{v['series']} / УКРАЇНСЬКЕ ВИДАННЯ</div>
+    <p style="margin-top:24mm;font-size:14pt">{name}</p>
+    <h1 style="font-size:34pt;margin-bottom:3mm">{v['title']}</h1>
+    <h2>{v['subtitle']}</h2>
+    <p>Практикум і довідник · Електронне видання · Версія {v['version']} {year}</p>
+    <p style="margin:14mm 0">{'<br>'.join(ids)}</p>
+    <div class="label">Рекомендоване цитування</div>
+    <p>{escape(citation(e))}</p>
+    <p>Онлайн-видання · <a href="{BASE}">{BASE}</a></p>
+    <p>© 2026 {name}<br>Текст, схеми й ілюстрації · CC BY 4.0<br>Програмний код · MIT</p>
+    <small>Збірка · {escape(revision)}</small>"""
+
+    yield "Анотації", f"""
+    <div class="label">{v['series']} / PYTHON FUNDAMENTALS</div>
+    <h1>Анотація</h1><p>{v['uk']}</p>
+    <h2 lang="en">Python Fundamentals</h2><p lang="en">{v['en']}</p>
+    <h2>Як працювати з книгою</h2>
+    <p>Перед запуском прикладу запишіть, що виведе програма. Змініть одну умову,
+    яка може спростувати ваше пояснення. Якщо результат здивував, знайдіть перший
+    рядок, де значення відрізняється від очікуваного.</p>
+    <p>Розділи доступні в закладках PDF. Щоб виконати вправу, відкрийте
+    <a href="{BASE}">онлайн-видання</a> й перейдіть до відповідного зошита.</p>"""
+
+
+if __name__ == "__main__":
+    export(read(), Path("publishing"))
+    Path("publishing/CITATION.cff").replace("CITATION.cff")
